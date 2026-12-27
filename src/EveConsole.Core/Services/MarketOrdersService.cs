@@ -21,7 +21,8 @@ public enum OrderOutcome { Filled, Expired, Cancelled }
 
 /// <summary>Whose an order is. <paramref name="PlacedById"/> is who has to log in to change it, 0 where that isn't known; for a
 /// character's own order it is the owner.</summary>
-public sealed record OrderHolder(long OwnerId, string OwnerType, string OwnerName, long PlacedById, string PlacedByName, bool PlacedByUs)
+/// <param name="IsPersonal">A character's, or a corporation's that is marked personal.</param>
+public sealed record OrderHolder(long OwnerId, string OwnerType, string OwnerName, long PlacedById, string PlacedByName, bool PlacedByUs, bool IsPersonal)
 {
     public bool IsCorporation => OwnerType == "corporation";
 }
@@ -30,11 +31,12 @@ public sealed record OrderHolder(long OwnerId, string OwnerType, string OwnerNam
 /// <param name="Rival">The best order of anyone else's against it; null when there is none, or none can be known.</param>
 /// <param name="BeatingPrice">The nearest price the game takes that beats the rival's.</param>
 /// <param name="TimeLeftPercent">Of the order's whole duration.</param>
+/// <param name="BuildCost">What a unit costs to build now; null for an item that isn't built.</param>
 public sealed record OpenOrder(
     long OrderId, bool IsBuy, int TypeId, string TypeName, long LocationId, string LocationName, OrderHolder Holder,
     decimal Price, long VolumeRemain, long VolumeTotal, string Range, decimal Escrow,
     DateTimeOffset Issued, DateTimeOffset ExpiresAt, double TimeLeftPercent,
-    OrderState State, bool IsLow, bool IsExpiring, bool IsTracked, RivalOrder? Rival, string RivalLocationName, decimal? BeatingPrice)
+    OrderState State, bool IsLow, bool IsExpiring, bool IsTracked, RivalOrder? Rival, string RivalLocationName, decimal? BeatingPrice, decimal? BuildCost)
 {
     public bool    IsBeaten => State == OrderState.Beaten;
     /// <summary>How far the rival is ahead; 0 or less when it isn't.</summary>
@@ -46,9 +48,10 @@ public sealed record OpenOrder(
 /// <summary>One order that has ended.</summary>
 /// <param name="Opened">When it was placed, as far as is known: ESI gives the last price change, which this can be.</param>
 /// <param name="Ended">When it ended, to within a poll; null where the app never saw it open.</param>
+/// <param name="BuildCost">What a unit costs to build now, not when the order ran; null for an item that isn't built.</param>
 public sealed record PastOrder(
     long OrderId, bool IsBuy, int TypeId, string TypeName, long LocationId, string LocationName, OrderHolder Holder,
-    decimal Price, long VolumeTraded, long VolumeTotal, OrderOutcome Outcome, DateTimeOffset Opened, DateTimeOffset? Ended)
+    decimal Price, long VolumeTraded, long VolumeTotal, OrderOutcome Outcome, DateTimeOffset Opened, DateTimeOffset? Ended, decimal? BuildCost)
 {
     public decimal Isk => Price * VolumeTraded;
 }
@@ -87,6 +90,7 @@ public sealed class MarketOrdersService(IDbContextFactory<AppDbContext> dbFactor
         RivalOrder? RivalOf(MarketOrder o) => (o.IsBuyOrder ? bids : asks).Best(o.TypeId, o.LocationId);
 
         var names = await NamesAsync(db, rows, orders.Select(o => RivalOf(o)?.LocationId ?? 0), ct).ConfigureAwait(false);
+        var build = await BuildCostsAsync(db, orders, ct).ConfigureAwait(false);
         var now   = AppClock.UtcNow;
         var open  = orders.Select(o =>
         {
@@ -102,7 +106,7 @@ public sealed class MarketOrdersService(IDbContextFactory<AppDbContext> dbFactor
             return new OpenOrder(o.OrderId, o.IsBuyOrder, o.TypeId, names.Type(o.TypeId), o.LocationId, names.Place(o.LocationId), names.Holder(o),
                 o.Price, o.VolumeRemain, o.VolumeTotal, o.Range, o.Escrow ?? 0, o.Issued, expires, time, state, low, expiring, tracked,
                 rival, rival is null || rival.LocationId == o.LocationId ? "" : names.Place(rival.LocationId),
-                rival is null ? null : PriceStep.Beating(rival.Price, o.IsBuyOrder));
+                rival is null ? null : PriceStep.Beating(rival.Price, o.IsBuyOrder), build(o.TypeId));
         }).ToList();
 
         // The lists as they were in the game when they were read, not when the app asked.
@@ -124,6 +128,7 @@ public sealed class MarketOrdersService(IDbContextFactory<AppDbContext> dbFactor
         var rows   = all.Where(o => since is null || o.Issued >= since).ToList();
         var orders = Once(rows);
         var names  = await NamesAsync(db, rows, [], ct).ConfigureAwait(false);
+        var build  = await BuildCostsAsync(db, orders, ct).ConfigureAwait(false);
         var seen   = await db.MarketOrderSightings.AsNoTracking().ToDictionaryAsync(s => s.OrderId, ct).ConfigureAwait(false);
         var known  = new DateTimeOffset(2003, 1, 1, 0, 0, 0, TimeSpan.Zero);   // before it, "open since before the app looked"
 
@@ -136,7 +141,7 @@ public sealed class MarketOrdersService(IDbContextFactory<AppDbContext> dbFactor
             DateTimeOffset? ended = outcome == OrderOutcome.Expired ? o.Issued.AddDays(o.Duration)
                                   : sight is not null && sight.LastSeenAt > opened ? sight.LastSeenAt : null;
             return new PastOrder(o.OrderId, o.IsBuyOrder, o.TypeId, names.Type(o.TypeId), o.LocationId, names.Place(o.LocationId), names.Holder(o),
-                                 o.Price, o.VolumeTotal - o.VolumeRemain, o.VolumeTotal, outcome, opened, ended);
+                                 o.Price, o.VolumeTotal - o.VolumeRemain, o.VolumeTotal, outcome, opened, ended, build(o.TypeId));
         }).OrderByDescending(o => o.Opened)];
     }
 
@@ -145,8 +150,17 @@ public sealed class MarketOrdersService(IDbContextFactory<AppDbContext> dbFactor
     private static List<MarketOrder> Once(IEnumerable<MarketOrder> rows) =>
         [.. rows.GroupBy(o => o.OrderId).Select(g => g.FirstOrDefault(o => o.OwnerType == "corporation") ?? g.First())];
 
+    /// <summary>What a unit of each costs to build, from the figures the rest of the app uses.</summary>
+    private static async Task<Func<int, decimal?>> BuildCostsAsync(AppDbContext db, List<MarketOrder> orders, CancellationToken ct)
+    {
+        var types = orders.Select(o => o.TypeId).Distinct().ToList();
+        var costs = await db.BuildCosts.AsNoTracking().Where(b => types.Contains(b.TypeId) && b.TotalCost > 0)
+            .ToDictionaryAsync(b => b.TypeId, b => b.TotalCost, ct).ConfigureAwait(false);
+        return id => costs.TryGetValue(id, out var cost) ? cost : null;
+    }
+
     private sealed record Names(
-        Dictionary<int, string> Types, Dictionary<long, string> Places, Dictionary<long, string> Characters, Dictionary<long, string> Corporations,
+        Dictionary<int, string> Types, Dictionary<long, string> Places, Dictionary<long, string> Characters, Dictionary<long, (string Name, bool IsPersonal)> Corporations,
         Dictionary<long, string> Others, Dictionary<long, long> PlacedBy)
     {
         public string Type(int id)   => Types.GetValueOrDefault(id, "");
@@ -157,11 +171,12 @@ public sealed class MarketOrdersService(IDbContextFactory<AppDbContext> dbFactor
             if (o.OwnerType != "corporation")
             {
                 var name = Characters.GetValueOrDefault(o.OwnerId, "");
-                return new OrderHolder(o.OwnerId, o.OwnerType, name, o.OwnerId, name, true);
+                return new OrderHolder(o.OwnerId, o.OwnerType, name, o.OwnerId, name, true, true);
             }
             var by  = o.IssuedByCharacterId ?? PlacedBy.GetValueOrDefault(o.OrderId);
             var our = Characters.TryGetValue(by, out var who);
-            return new OrderHolder(o.OwnerId, o.OwnerType, Corporations.GetValueOrDefault(o.OwnerId, ""), by, who ?? Others.GetValueOrDefault(by, ""), our);
+            var (corp, personal) = Corporations.GetValueOrDefault(o.OwnerId, ("", false));
+            return new OrderHolder(o.OwnerId, o.OwnerType, corp, by, who ?? Others.GetValueOrDefault(by, ""), our, personal);
         }
     }
 
@@ -173,7 +188,7 @@ public sealed class MarketOrdersService(IDbContextFactory<AppDbContext> dbFactor
             await db.TypeNamesAsync(rows.Select(o => o.TypeId), ct).ConfigureAwait(false),
             await db.PlaceNamesAsync(rows.Select(o => o.LocationId).Concat(otherPlaces), ct).ConfigureAwait(false),
             characters,
-            await db.Corporations.AsNoTracking().ToDictionaryAsync(c => (long)c.Id, c => c.Name, ct).ConfigureAwait(false),
+            await db.Corporations.AsNoTracking().ToDictionaryAsync(c => (long)c.Id, c => (c.Name, c.IsPersonal), ct).ConfigureAwait(false),
             members.Count == 0 ? [] : await db.UniverseNames.AsNoTracking().Where(n => members.Contains(n.EntityId)).ToDictionaryAsync(n => n.EntityId, n => n.Name, ct).ConfigureAwait(false),
             rows.Where(o => o.OwnerType != "corporation").GroupBy(o => o.OrderId).ToDictionary(g => g.Key, g => g.First().OwnerId));
     }

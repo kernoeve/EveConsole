@@ -1390,4 +1390,7 @@
   <data name="ItemsNotFetched" xml:space="preserve">
     <value>아이템을 가져오지 못했습니다</value>
   </data>
+  <data name="TipBuildCostToday" xml:space="preserve">
+    <value>현재 1개당 제조 비용입니다. 주문이 진행되던 당시의 비용이 아닙니다.</value>
+  </data>
 </root>

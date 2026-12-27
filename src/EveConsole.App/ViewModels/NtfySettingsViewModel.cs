@@ -84,9 +84,9 @@ public sealed class NtfySettingsViewModel : ReactiveObject
     private async Task RemoveAsync(int id)
     {
         if (Topics.FirstOrDefault(t => t.Id == id) is not { } topic) return;
-        if (await _alarms.AlarmsUsingAsync(AlarmDestination.KindNtfy, id) is { Count: > 0 } alarms)
+        if (await _alarms.UsedByAsync(AlarmDestination.KindNtfy, id, topic.Name) is { } used)
         {
-            Status = string.Format(SettingsText.DestinationUsedByAlarms, topic.Name, string.Join(", ", alarms));
+            Status = used;
             return;
         }
         await _ntfy.RemoveAsync(id);

@@ -121,9 +121,9 @@ public class DiscordSettingsViewModel : ReactiveObject
             return;
         }
 
-        if (await _alarms.AlarmsUsingAsync(SlackDestination.KindDiscord, id) is { Count: > 0 } alarms)
+        if (await _alarms.UsedByAsync(SlackDestination.KindDiscord, id, hook.Name) is { } used)
         {
-            WebhookStatus = string.Format(SettingsText.DestinationUsedByAlarms, hook.Name, string.Join(", ", alarms));
+            WebhookStatus = used;
             return;
         }
 

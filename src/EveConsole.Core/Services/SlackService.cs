@@ -31,7 +31,8 @@ public class SlackChannel
 /// which of the two won — and the answer, that a webhook silently overrode the channel, was
 /// written in help text rather than shown. Choosing one thing from one list cannot be ambiguous.</para>
 /// </summary>
-public sealed record SlackDestination(string Kind, string Id, string Label, string Url = "")
+/// <param name="CanMention">The webhook has the user's own ID, so a post there can mention them.</param>
+public sealed record SlackDestination(string Kind, string Id, string Label, string Url = "", bool CanMention = false)
 {
     public const string KindChannel = "chan";
     public const string KindWebhook = "hook";
@@ -44,6 +45,10 @@ public sealed record SlackDestination(string Kind, string Id, string Label, stri
     /// <summary>A SLACK webhook. A Discord webhook is <see cref="IsDiscord"/>, and is not this.</summary>
     public bool IsWebhook => Kind == KindWebhook;
     public bool IsDiscord => Kind == KindDiscord;
+    public bool IsNtfy    => Kind == AlarmDestination.KindNtfy;
+
+    /// <summary>It shows a picture only by its address, so its pictures go through the online services.</summary>
+    public bool NeedsHostedPictures => IsWebhook || IsNtfy;
 
     /// <summary>What the dropdown shows. Webhooks are prefixed so one is never read as a channel
     /// of the same name — they land in different workspaces and behave differently.</summary>
@@ -114,11 +119,12 @@ public partial class SlackService
     [System.Text.RegularExpressions.GeneratedRegex("^[UW][A-Z0-9]{6,20}$")]
     private static partial System.Text.RegularExpressions.Regex MemberIdPattern { get; }
 
-    /// <summary>Whom an alarm sent through a webhook mentions; empty for nobody.</summary>
+    /// <summary>Whom an alarm, or a scheduled post that asks for it, mentions through a webhook; empty for nobody.</summary>
     public async Task SetMentionAsync(int id, string memberId, CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
         await db.SlackWebhooks.Where(w => w.Id == id).ExecuteUpdateAsync(s => s.SetProperty(w => w.MentionId, memberId), ct);
+        DataChanges.Announce(DataArea.AlarmDestinations);
     }
 
     public async Task RemoveWebhookAsync(int id, CancellationToken ct = default)

@@ -3719,7 +3719,7 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
     <value>ntfy 通知</value>
   </data>
   <data name="NtfyIntroNote" xml:space="preserve">
-    <value>ntfy 是一项免费的开源服务，可向手机或浏览器发送通知。安装其应用，在此添加主题并在应用中订阅，然后在带有“发送到 Slack、Discord 或 ntfy”动作的警报中选择它。</value>
+    <value>ntfy 是一项免费的开源服务，可向手机或浏览器发送通知。安装其应用，在此添加主题并在应用中订阅，然后在带有“发送到 Slack、Discord 或 ntfy”动作的警报或计划发布中选择它。</value>
   </data>
   <data name="NtfySecretNote" xml:space="preserve">
     <value>⚠ 主题就像密码。在公共服务器上，任何知道主题的人都能读取发送的内容，因此应用会生成一个很长的随机主题并将其隐藏。请勿告诉任何人。</value>
@@ -4635,5 +4635,8 @@ iPhone：在 ntfy 应用中添加主题并输入此主题。如果服务器不�
   </data>
   <data name="LinkedErrTwoMains" xml:space="preserve">
     <value>账号 {0} 有两个主角色：{1} 和 {2}</value>
+  </data>
+  <data name="DestinationUsedByTasks" xml:space="preserve">
+    <value>“{0}”正被以下计划任务使用：{1}。请先将它们改到别处。</value>
   </data>
 </root>

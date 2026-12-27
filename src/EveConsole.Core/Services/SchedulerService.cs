@@ -27,6 +27,7 @@ public class SchedulerService(
     ScheduledBlockRenderer          renderer,
     SlackService                    slack,
     DiscordService                  discord,
+    NtfyService                     ntfy,
     OnlineServices                  online,
     AppErrorLogger                  errors)
 {
@@ -157,6 +158,8 @@ public class SchedulerService(
         // carry. The Slack path below is untouched by it.
         if (cfg.DestinationKind == SlackDestination.KindDiscord)
             return await DiscordPostAsync(cfg, now, ct);
+        if (cfg.DestinationKind == AlarmDestination.KindNtfy)
+            return await NtfyPostAsync(task.Name.Trim(), cfg, now, ct);
 
         var viaWebhook = cfg.DestinationKind == SlackDestination.KindWebhook;
 
@@ -180,6 +183,7 @@ public class SchedulerService(
         if (cfg.SkipIfNoDynamicContent && !plan.AnyDynamicContent && !plan.AnyPictures)
             return (true, WithSkipped(AlarmsText.RunNothingDynamic, skipped));
 
+        var ping       = new Ping { Due = cfg.MentionMe };
         var posted     = 0;
         var characters = 0;
         var anyRich    = false;
@@ -208,7 +212,7 @@ public class SchedulerService(
         // with every table in both broken. The splitter ends each part cleanly.
         Task<SlackPartsResult> PostTextAsync(string text) =>
             SlackMessageSplitter.PostAsync(text, (part, token) => viaWebhook
-                ? PostWebhookAsync(cfg.DestinationId, part, token)
+                ? PostWebhookAsync(cfg.DestinationId, part, ping, token)
                 : slack.PostMessageAsync(cfg.DestinationId, part, ct: token), ct);
 
         foreach (var segment in plan.Segments)
@@ -226,7 +230,7 @@ public class SchedulerService(
                 if (segment.Messages.Count > 0)
                 {
                     sent = await PostRichAsync(segment.Messages, (message, token) => viaWebhook
-                        ? PostWebhookAsync(cfg.DestinationId, message.Fallback, token, message.Blocks)
+                        ? PostWebhookAsync(cfg.DestinationId, message.Fallback, ping, token, message.Blocks)
                         : slack.PostMessageAsync(cfg.DestinationId, message.Fallback, blocks: message.Blocks, ct: token), ct);
 
                     if (sent.Posted == 0 && SlackRichBlocks.RefusedForFormat(sent.Error))
@@ -265,7 +269,7 @@ public class SchedulerService(
             foreach (var (png, title) in segment.Pictures)
             {
                 var error = viaWebhook
-                    ? await PostHostedPictureAsync(cfg.DestinationId, png, title, ct)
+                    ? await PostHostedPictureAsync(cfg.DestinationId, png, title, ping, ct)
                     : await slack.UploadFileAsync(
                         cfg.DestinationId, png,
                         filename: $"{title.Replace(' ', '-').ToLowerInvariant()}.png",
@@ -337,6 +341,9 @@ public class SchedulerService(
         if (cfg.SkipIfNoDynamicContent && !plan.AnyDynamicContent && !plan.AnyPictures)
             return (true, AlarmsText.RunNothingDynamic);
 
+        // Only what goes first mentions anybody.
+        string Mention(int before) => cfg.MentionMe && before == 0 ? hook.MentionId : "";
+
         var posted     = 0;
         var characters = 0;
         var uploaded   = 0;
@@ -349,7 +356,7 @@ public class SchedulerService(
 
             if (segment.Text.Length > 0)
             {
-                var sent = await discord.PostAsync(hook.Url, segment.Text, hook.Name, ct);
+                var sent = await discord.PostAsync(hook.Url, segment.Text, hook.Name, Mention(posted + uploaded), ct);
 
                 posted     += sent.Posted;
                 characters += sent.Characters;
@@ -374,6 +381,7 @@ public class SchedulerService(
                     filename: $"{title.Replace(' ', '-').ToLowerInvariant()}.png",
                     text:     $"**{title}**",
                     name:     hook.Name,
+                    mention:  Mention(posted + uploaded),
                     ct:       ct);
 
                 if (res.Ok) uploaded++;
@@ -390,6 +398,98 @@ public class SchedulerService(
 
         return (true, what);
     }
+
+    /// <summary>
+    /// A post task aimed at an ntfy topic, for a phone.
+    ///
+    /// <para>The same decisions as the other two — empty, nothing dynamic, partly posted. The words go as plain text, in as many
+    /// messages as they need, and a picture by its address, as through a Slack webhook. Only the first message makes the sound asked
+    /// for: a report in five parts is one thing to look at.</para>
+    /// </summary>
+    private async Task<(bool Ok, string Message)> NtfyPostAsync(string name, ScheduledTaskConfig cfg, DateTime now, CancellationToken ct)
+    {
+        if (await ntfy.FindAsync(int.TryParse(cfg.DestinationId, out var id) ? id : 0, ct) is not { } topic) return (false, AlarmsText.SendRemoved);
+        if (name.Length == 0) name = AlarmsText.UnnamedTask;
+
+        var canDraw = await online.AccountAsync(ct) is not null;
+        var plan    = await renderer.PlanPostAsync(cfg.Blocks, now, PlainText, canDraw, forWebhook: true, ct);
+
+        if (!plan.AnyWords && !plan.AnyPictures) return (true, WithSkipped(AlarmsText.RunRenderedEmpty, plan.Skipped));
+        if (cfg.SkipIfNoDynamicContent && !plan.AnyDynamicContent && !plan.AnyPictures)
+            return (true, WithSkipped(AlarmsText.RunNothingDynamic, plan.Skipped));
+
+        var segments   = plan.Segments.Select(s => (Parts: NtfyParts(s.Text), s.Pictures)).ToList();
+        var total      = segments.Sum(s => s.Parts.Count);
+        var posted     = 0;
+        var characters = 0;
+        var uploaded   = 0;
+        var failed     = new List<string>();
+
+        async Task<string?> SendAsync(string title, string text, string? picture = null)
+        {
+            var first = posted + uploaded == 0;
+            if (!first) await Task.Delay(TimeSpan.FromSeconds(1), ct);
+            var priority = cfg.Priority ?? AlarmPoster.DefaultPriority;
+            return await ntfy.SendAsync(topic, title, text, first ? priority : Math.Min(priority, NtfySilent), picture, ct);
+        }
+
+        foreach (var (parts, pictures) in segments)
+        {
+            foreach (var part in parts)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (await SendAsync(total > 1 ? $"{name} ({posted + 1}/{total})" : name, part) is { } error)
+                {
+                    // Nothing reached the topic, so the next pass can try the whole thing again; once some of it did, the run counts.
+                    if (posted + uploaded == 0) return (false, AlarmPoster.Said(topic.Name, error)!);
+                    return (true, WithSkipped(string.Format(AlarmsText.RunPostedPartNtfy, posted, total, characters, error.TrimEnd('.', '。')), plan.Skipped));
+                }
+                posted++;
+                characters += part.Length;
+            }
+
+            foreach (var (png, title) in pictures)
+            {
+                ct.ThrowIfCancellationRequested();
+                var hosted = await online.UploadImageAsync(png, ct);
+                var error  = hosted.Ok ? await SendAsync(name, title, hosted.Url) : hosted.Error;
+                if (error is null) { uploaded++; continue; }
+                failed.Add($"{title}: {error.TrimEnd('.', '。')}");
+                if (hosted is { Ok: true, Id: { } image }) await online.DeleteImageAsync(image, ct);
+            }
+        }
+
+        // Only pictures, and none of them went: nothing has been said, so it is tried again.
+        if (posted + uploaded == 0) return (false, AlarmPoster.Said(topic.Name, string.Join("; ", failed))!);
+
+        var what = posted == 0 ? AlarmsText.RunPosted
+                 : posted > 1  ? string.Format(AlarmsText.RunPostedMessages, characters, posted)
+                 :               string.Format(AlarmsText.RunPostedCharacters, characters);
+        if (uploaded > 0)     what += " " + string.Format(AlarmsText.RunChartsUploaded, uploaded);
+        if (failed.Count > 0) what += " " + string.Format(AlarmsText.RunChartsFailed, failed.Count, string.Join("; ", failed));
+        return (true, WithSkipped(what, plan.Skipped));
+    }
+
+    /// <summary>The markup of a post to ntfy, as the export formats name it: none.</summary>
+    public const string PlainText = "Plain Text";
+
+    /// <summary>The loudest ntfy priority that makes no sound.</summary>
+    private const int NtfySilent = 2;
+
+    /// <summary>Text as the messages ntfy takes. ⚠️ Its limit is in bytes, and a Japanese letter is three of them.</summary>
+    internal static List<string> NtfyParts(string text)
+    {
+        for (var max = 3900; ; max = max * 3 / 4)
+        {
+            var parts = SlackMessageSplitter.Split(text, max).Select(WithoutFences).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+            if (max < 1000 || parts.All(p => System.Text.Encoding.UTF8.GetByteCount(p) <= NtfyService.MaxBytes)) return parts;
+        }
+    }
+
+    /// <summary>Without the lines that open and close a block of code, which plain text would show. They go after a long text is
+    /// cut: they are what keeps a table's header with its rows.</summary>
+    public static string WithoutFences(string text) =>
+        string.Join('\n', text.Replace("\r\n", "\n").Split('\n').Where(line => line.Trim() != "```")).Trim('\n');
 
     /// <summary>
     /// Appends what a webhook could not carry.
@@ -437,16 +537,27 @@ public class SchedulerService(
         return (true, AlarmsText.RunAlertRaised);
     }
 
-    private async Task<SlackPostResult> PostWebhookAsync(string hookId, string body, CancellationToken ct, object? blocks = null)
+    /// <summary>Whether the user is still to be mentioned: by the first message Slack takes, and by no other.</summary>
+    private sealed class Ping { public bool Due { get; set; } }
+
+    private async Task<SlackPostResult> PostWebhookAsync(string hookId, string body, Ping ping, CancellationToken ct, IReadOnlyList<object>? blocks = null)
     {
         if (!int.TryParse(hookId, out var id)) return new SlackPostResult(false, null, null, AlarmsText.RunNoWebhook);
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var hook = await db.SlackWebhooks.FindAsync([id], ct);
 
-        return hook is null
-            ? new SlackPostResult(false, null, null, AlarmsText.RunWebhookDeleted)
-            : await slack.PostWebhookAsync(hook.Url, body, blocks, ct);
+        if (hook is null) return new SlackPostResult(false, null, null, AlarmsText.RunWebhookDeleted);
+
+        if (ping.Due && hook.MentionId.Length > 0)
+        {
+            var mention = $"<@{hook.MentionId}>";
+            body   = $"{mention} {body}";
+            blocks = blocks is null ? null : [SlackRichBlocks.TextSection(mention), .. blocks];
+        }
+        var sent = await slack.PostWebhookAsync(hook.Url, body, blocks, ct);
+        if (sent.Ok) ping.Due = false;
+        return sent;
     }
 
     /// <summary>
@@ -460,7 +571,7 @@ public class SchedulerService(
     /// not spend the day's uploads and the storage on images nobody can see. It still counts
     /// against the day: deleting never gives uploads back.</para>
     /// </summary>
-    private async Task<string?> PostHostedPictureAsync(string hookId, byte[] png, string title, CancellationToken ct)
+    private async Task<string?> PostHostedPictureAsync(string hookId, byte[] png, string title, Ping ping, CancellationToken ct)
     {
         // The same second between posts as the text's parts.
         await Task.Delay(TimeSpan.FromSeconds(1), ct);
@@ -481,7 +592,7 @@ public class SchedulerService(
             },
         ];
 
-        var posted = await PostWebhookAsync(hookId, title, ct, blocks);
+        var posted = await PostWebhookAsync(hookId, title, ping, ct, blocks);
         if (posted.Ok) return null;
 
         if (uploaded.Id is { } id) await online.DeleteImageAsync(id, ct);

@@ -11,7 +11,7 @@ using ReactiveUI;
 namespace EveConsole.ViewModels;
 
 /// <summary>What both of Market Orders' lists show of an order, and what it opens.</summary>
-public abstract class MarketOrderRowVm(long orderId, bool isBuy, int typeId, string typeName, long locationId, string locationName, OrderHolder holder)
+public abstract class MarketOrderRowVm(long orderId, bool isBuy, int typeId, string typeName, long locationId, string locationName, OrderHolder holder, decimal? buildCost)
 {
     public long OrderId    { get; } = orderId;
     public bool IsBuy      { get; } = isBuy;
@@ -25,6 +25,8 @@ public abstract class MarketOrderRowVm(long orderId, bool isBuy, int typeId, str
     public string Owner        { get; } = holder.OwnerName.Length > 0 ? holder.OwnerName
         : string.Format(holder.IsCorporation ? MarketText.CorpNumbered : MarketText.CharacterNumbered, holder.OwnerId);
     public string PlacedBy     { get; } = holder.PlacedByName;
+    public decimal BuildCost     { get; } = buildCost ?? -1;
+    public string  BuildCostText { get; } = buildCost is { } b ? $"{b:N2}" : "—";
 
     public void OpenItem() => EntityNavigator.Instance.Item(TypeId);
     public void OpenLocation()
@@ -36,7 +38,7 @@ public abstract class MarketOrderRowVm(long orderId, bool isBuy, int typeId, str
 }
 
 /// <summary>One open order.</summary>
-public sealed class OpenOrderRowVm(OpenOrder o) : MarketOrderRowVm(o.OrderId, o.IsBuy, o.TypeId, o.TypeName, o.LocationId, o.LocationName, o.Holder)
+public sealed class OpenOrderRowVm(OpenOrder o) : MarketOrderRowVm(o.OrderId, o.IsBuy, o.TypeId, o.TypeName, o.LocationId, o.LocationName, o.Holder, o.BuildCost)
 {
     public OpenOrder Order { get; } = o;
 
@@ -91,7 +93,7 @@ public sealed class OpenOrderRowVm(OpenOrder o) : MarketOrderRowVm(o.OrderId, o.
     public IBrush ExpiresColor { get; } = o.IsExpiring ? Palette.Warn : Palette.TextMuted;
 
     /// <summary>What the row shows: one that reads the same is left as it is by a refresh.</summary>
-    public string Signature => string.Join('|', StateText, TypeName, LocationName, Owner, PlacedBy, PriceText, RivalText, PriceToSetText, RemainingText, ExpiresText);
+    public string Signature => string.Join('|', StateText, TypeName, LocationName, Owner, Holder.IsPersonal, PlacedBy, PriceText, BuildCostText, RivalText, PriceToSetText, RemainingText, ExpiresText);
 
     public static string RangeText(string range) => range switch
     {
@@ -112,7 +114,7 @@ public sealed class OpenOrderRowVm(OpenOrder o) : MarketOrderRowVm(o.OrderId, o.
 }
 
 /// <summary>One order that has ended.</summary>
-public sealed class PastOrderRowVm(PastOrder o) : MarketOrderRowVm(o.OrderId, o.IsBuy, o.TypeId, o.TypeName, o.LocationId, o.LocationName, o.Holder)
+public sealed class PastOrderRowVm(PastOrder o) : MarketOrderRowVm(o.OrderId, o.IsBuy, o.TypeId, o.TypeName, o.LocationId, o.LocationName, o.Holder, o.BuildCost)
 {
     public PastOrder Order { get; } = o;
 
@@ -138,7 +140,7 @@ public sealed class PastOrderRowVm(PastOrder o) : MarketOrderRowVm(o.OrderId, o.
     public TimeSpan       Took       { get; } = o.Ended is { } e ? e - o.Opened : TimeSpan.MinValue;
     public string         TookText   { get; } = o.Ended is { } e ? Length(e - o.Opened) : "";
 
-    public string Signature => string.Join('|', ResultText, TypeName, LocationName, Owner, PlacedBy, PriceText, TradedText, PlacedText, EndedText);
+    public string Signature => string.Join('|', ResultText, TypeName, LocationName, Owner, Holder.IsPersonal, PlacedBy, PriceText, BuildCostText, TradedText, PlacedText, EndedText);
 
     private static string Length(TimeSpan t) => t.TotalDays >= 1
         ? string.Format(CommonText.DurationDaysHoursMinutes, (int)t.TotalDays, t.Hours, t.Minutes)
@@ -173,7 +175,11 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
     public IReadOnlyList<Choice<int>> Periods { get; } =
         [new(30, MarketText.PeriodLast30Days), new(90, MarketText.PeriodLast90Days), new(365, MarketText.PeriodLast365Days), new(0, MarketText.PeriodAllTime)];
 
-    public ObservableCollection<Choice<(string Type, long Id)>> Owners { get; } = [new(("", 0), MarketText.OrdersFilterAllOwners)];
+    private static readonly (string Type, long Id) Everyone = ("", 0), Personal = ("personal", 0);
+
+    /// <summary>Everyone, the characters and personal corporations, then each holder of an order.</summary>
+    public ObservableCollection<Choice<(string Type, long Id)>> Owners { get; } =
+        [new(Everyone, MarketText.OrdersFilterAllOwners), new(Personal, MarketText.ScopeAllCharsCorps)];
     public ObservableCollection<Choice<long>> Stations { get; } = [new(0, MarketText.OrdersFilterAllStations)];
 
     // Views, not the rows: the sort and the filter live there, so both survive a refresh and the tab being left.
@@ -197,7 +203,7 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
         _state   = States[0];
         _result  = Results[0];
         _period  = Periods[1];
-        _owner   = Owners[0];
+        _owner   = Owners[1];
         _station = Stations[0];
         OpenView = new DataGridCollectionView(_open) { Filter = o => o is OpenOrderRowVm r && Shows(r) };
         PastView = new DataGridCollectionView(_past) { Filter = o => o is PastOrderRowVm r && Shows(r) };
@@ -288,11 +294,6 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
             _past.SyncTo([.. past.Select(o => new PastOrderRowVm(o))], r => r.OrderId, r => r.Signature);
             Selected = _open.FirstOrDefault(r => r.OrderId == kept);
 
-            var need = open.Orders.Count(o => o.NeedsAttention);
-            NeedsAttention = need > 0;
-            Attention = open.Orders.Count == 0 ? MarketText.OrdersNone : string.Format(MarketText.OrdersNeedAttention, need, open.Orders.Count);
-            Selling   = string.Format(MarketText.OrdersIskSelling, IskText.Short(open.Orders.Where(o => !o.IsBuy).Sum(o => o.IskLeft)));
-            Escrow    = string.Format(MarketText.OrdersIskEscrow, IskText.Short(open.Orders.Where(o => o.IsBuy).Sum(o => o.Escrow)));
             DataAge   = open.OrdersAt is not { } at || open.Orders.Count == 0 ? ""
                       : open.MarketAt is { } market ? string.Format(MarketText.OrdersDataAge, at.ToLocalTime(), market.ToLocalTime())
                       : string.Format(MarketText.OrdersDataAgeNoMarket, at.ToLocalTime());
@@ -309,18 +310,21 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
     private void FillChoices()
     {
         var rows = _open.Concat<MarketOrderRowVm>(_past).ToList();
-        ListSync.Sync(Owners, [Owners[0], .. rows.DistinctBy(r => (r.Holder.OwnerType, r.Holder.OwnerId))
+        ListSync.Sync(Owners, [Owners[0], Owners[1], .. rows.DistinctBy(r => (r.Holder.OwnerType, r.Holder.OwnerId))
             .Select(r => new Choice<(string Type, long Id)>((r.Holder.OwnerType, r.Holder.OwnerId), r.Owner)).OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)], c => c.Value);
         ListSync.Sync(Stations, [Stations[0], .. rows.DistinctBy(r => r.LocationId)
             .Select(r => new Choice<long>(r.LocationId, r.LocationName)).OrderBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)], c => c.Value);
         // One whose last order has gone is no longer in the list.
-        if (!Owners.Contains(_owner))     { _owner   = Owners[0];   this.RaisePropertyChanged(nameof(Owner)); }
+        if (!Owners.Contains(_owner))     { _owner   = Owners[1];   this.RaisePropertyChanged(nameof(Owner)); }
         if (!Stations.Contains(_station)) { _station = Stations[0]; this.RaisePropertyChanged(nameof(Station)); }
     }
 
+    private bool IsOwners(MarketOrderRowVm r) => _owner.Value == Everyone
+        || (_owner.Value == Personal ? r.Holder.IsPersonal : (r.Holder.OwnerType, r.Holder.OwnerId) == _owner.Value);
+
     private bool Passes(MarketOrderRowVm r) =>
         (_side.Value is null || r.IsBuy == _side.Value)
-        && (_owner.Value.Id == 0 || (r.Holder.OwnerType, r.Holder.OwnerId) == _owner.Value)
+        && IsOwners(r)
         && (_station.Value == 0 || r.LocationId == _station.Value)
         && (_itemName.Trim().Length == 0 || r.TypeName.Contains(_itemName.Trim(), StringComparison.CurrentCultureIgnoreCase));
 
@@ -333,7 +337,19 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
     {
         OpenView.Refresh();
         PastView.Refresh();
+        Total();
         Say();
+    }
+
+    /// <summary>What needs doing and what is tied up, for whoever is chosen, whatever else is filtered out.</summary>
+    private void Total()
+    {
+        var orders = _open.Where(IsOwners).Select(r => r.Order).ToList();
+        var need   = orders.Count(o => o.NeedsAttention);
+        NeedsAttention = need > 0;
+        Attention = orders.Count == 0 ? MarketText.OrdersNone : string.Format(MarketText.OrdersNeedAttention, need, orders.Count);
+        Selling   = string.Format(MarketText.OrdersIskSelling, IskText.Short(orders.Where(o => !o.IsBuy).Sum(o => o.IskLeft)));
+        Escrow    = string.Format(MarketText.OrdersIskEscrow, IskText.Short(orders.Where(o => o.IsBuy).Sum(o => o.Escrow)));
     }
 
     private void Say() => StatusText = IsPast

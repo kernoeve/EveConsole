@@ -13,9 +13,10 @@ static class OrderChecks
 {
     private const int  FarRegion = 10_910_099, SysFar = 30_910_099;
     private const long FarStation = 60_910_099, Citadel = 1_030_910_000_001, Member = 90_910_077;
+    private const int  OtherCorp = 98_910_099;
 
     private const long Undercut = 501, Alone = 502, Uncovered = 503, Low = 504, Expiring = 505, Twins = 506, TwinsToo = 507, Both = 508,
-                       Bid = 510, BidInCitadel = 511, EqualBid = 512, Corp = 520, CorpOld = 521, Gone = 530;
+                       Bid = 510, BidInCitadel = 511, EqualBid = 512, Corp = 520, CorpOld = 521, CorpOther = 522, Gone = 530;
 
     public static async Task RunAsync(Func<Action<Seed>?, Task<World>> newWorld)
     {
@@ -50,6 +51,8 @@ static class OrderChecks
                                  new SdeStargate { StargateId = 50_910_902, SolarSystemId = SysFar, DestinationStargateId = 50_910_901 });
         db.EsiStructureNames.Add(new StructureName { StructureId = Citadel, Name = "Sys-Kilo - Test Citadel", SolarSystemId = Map.SysHub, NearestCelestial = "", PulledAt = DateTimeOffset.UtcNow });
         db.UniverseNames.Add(new UniverseName { EntityId = Member, Name = "Test Member", Category = "character" });
+        db.Corporations.Add(new Corporation { Id = OtherCorp, Name = "Other Corp", Ticker = "OTH", IsPersonal = false });
+        db.BuildCosts.AddRange(new BuildCost { TypeId = Map.Frig, TotalCost = 31_234.56m, UpdatedAt = DateTime.UtcNow }, new BuildCost { TypeId = Map.Navy, TotalCost = 0, UpdatedAt = DateTime.UtcNow });
         db.AssetSnapshots.Add(new AssetSnapshot { OwnerId = Map.PilotA, OwnerType = "character", Kind = "orders", AsOf = DateTimeOffset.UtcNow.AddMinutes(-12) });
 
         db.EsiMarketOrders.AddRange(
@@ -60,6 +63,7 @@ static class OrderChecks
             // The corporation's, once from it and once from the pilot who placed it; and one from before its placer was kept.
             Mine(Corp, false, Map.Polymer, 20m, Map.Hub, Map.OwnCorp, "corporation", by: Member),
             Mine(CorpOld, false, Map.Polymer, 21m, Map.Hub, Map.OwnCorp, "corporation"), Mine(CorpOld, false, Map.Polymer, 21m, Map.Hub, Map.PilotB),
+            Mine(CorpOther, false, Map.Polymer, 22m, Map.Hub, OtherCorp, "corporation", by: Member),
             // Already in the history, and still in the list of open ones, which is fetched less often.
             Mine(Gone, false, Map.MinA, 6m, Map.Hub));
         db.EsiMarketOrders.AddRange(
@@ -100,9 +104,12 @@ static class OrderChecks
         Check("orders: a range doesn't reach into a structure", Is(BidInCitadel, OrderState.Best, 5m, 5.01m), Say(BidInCitadel));
         Check("orders: the same price isn't outbid", Is(EqualBid, OrderState.Best, 900m, 900.1m), Say(EqualBid));
 
-        Check("orders: each once, without those that have ended", open.Orders.Count == 13 && open.Orders.All(o => o.OrderId != Gone), $"{open.Orders.Count}");
-        Check("orders: a corporation's, placed by a member", Of(Corp).Holder == new OrderHolder(Map.OwnCorp, "corporation", "Test Corp", Member, "Test Member", false), $"{Of(Corp).Holder}");
-        Check("orders: a corporation's, its placer known from their own list", Of(CorpOld).Holder == new OrderHolder(Map.OwnCorp, "corporation", "Test Corp", Map.PilotB, "Pilot B", true), $"{Of(CorpOld).Holder}");
+        Check("orders: each once, without those that have ended", open.Orders.Count == 14 && open.Orders.All(o => o.OrderId != Gone), $"{open.Orders.Count}");
+        Check("orders: a corporation's, placed by a member", Of(Corp).Holder == new OrderHolder(Map.OwnCorp, "corporation", "Test Corp", Member, "Test Member", false, true), $"{Of(Corp).Holder}");
+        Check("orders: a corporation's, its placer known from their own list", Of(CorpOld).Holder == new OrderHolder(Map.OwnCorp, "corporation", "Test Corp", Map.PilotB, "Pilot B", true, true), $"{Of(CorpOld).Holder}");
+        Check("orders: whose are personal", !Of(CorpOther).Holder.IsPersonal && open.Orders.Where(o => o.OrderId != CorpOther).All(o => o.Holder.IsPersonal));
+        Check("orders: what an item costs to build, and none where there is no figure", Of(Low).BuildCost == 31_234.56m && Of(Alone).BuildCost is null && Of(Bid).BuildCost is null,
+              $"{Of(Low).BuildCost} {Of(Alone).BuildCost} {Of(Bid).BuildCost}");
         Check("orders: ISK left and escrow", Of(Undercut).IskLeft == 300m && Of(Undercut).Escrow == 0 && Of(Bid).Escrow == 500m);
         Check("orders: how old both sides are", open.OrdersAt is { } a && open.MarketAt is { } m && Near(a, 12) && Near(m, 7), $"{open.OrdersAt} {open.MarketAt}");
     }
@@ -118,6 +125,7 @@ static class OrderChecks
         Check("orders: past, placed when the app first saw it, before the price changed", Days(601) == 12.0, $"{Days(601)}");
         Check("orders: past, one that ran out", Of(602) is { Outcome: OrderOutcome.Expired, VolumeTraded: 60 } && Days(602) == 90, $"{Of(602).Outcome} {Days(602)}");
         Check("orders: past, cancelled, open since before the app looked", Of(603).Outcome == OrderOutcome.Cancelled && Days(603) == 3, $"{Of(603).Outcome} {Days(603)}");
+        Check("orders: past, what the item costs to build now", Of(604).BuildCost == 31_234.56m && Of(601).BuildCost is null);
         Check("orders: past, one never seen open has no end", Of(604) is { Outcome: OrderOutcome.Filled, Ended: null });
         Check("orders: past, only as far back as asked", (await orders.PastAsync(DateTimeOffset.UtcNow.AddDays(-90))).Select(o => o.OrderId).Order().SequenceEqual([Gone, 601L, 603L]));
     }

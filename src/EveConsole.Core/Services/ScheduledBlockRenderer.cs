@@ -424,9 +424,17 @@ public static class ProjectFilters
 /// </summary>
 public sealed class ScheduledTaskConfig
 {
-    /// <summary>Slack posts: "chan" or "hook", matching SlackDestination.</summary>
+    /// <summary>Posts: a kind of <see cref="SlackDestination"/>.</summary>
     public string DestinationKind { get; set; } = "";
     public string DestinationId   { get; set; } = "";
+
+    /// <summary>Posts to a webhook: mention the user, by the ID set for it in Settings, so they are notified.
+    /// ⚠️ Left out of the JSON when off: an import tells a task it already has by its settings' text.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MentionMe { get; set; }
+
+    /// <summary>Posts to ntfy: how urgent, 1 to 5; null for the usual.</summary>
+    public int? Priority { get; set; }
 
     /// <summary>Alerts: the headline. Empty falls back to the task's own name.</summary>
     public string AlertTitle { get; set; } = "";
@@ -833,7 +841,7 @@ public class ScheduledBlockRenderer(
     /// Renders every block, in order, into one message.
     ///
     /// <para><paramref name="formatName"/> is the markup the message is written in: "Slack" for a
-    /// Slack post, "Discord" for a Discord one, as the export formats name them. Only headings and
+    /// Slack post, "Discord" for a Discord one, "Plain Text" for ntfy, as the export formats name them. Only headings and
     /// the reports' own exports change with it; a text section is sent as it was typed.</para>
     /// </summary>
     /// <param name="picturesFollow">The sections whose pictures are going out straight after this
@@ -864,7 +872,7 @@ public class ScheduledBlockRenderer(
     private async Task<string> RenderSectionAsync(MessageBlock b, DateTime nowUtc, string formatName, bool picturesFollow, CancellationToken ct) =>
         b.Type switch
         {
-            MessageBlock.TypeText     => b.Text.Trim(),
+            MessageBlock.TypeText     => formatName == SchedulerService.PlainText ? MessageStyling.WithoutMarks(b.Text).Trim() : b.Text.Trim(),
             MessageBlock.TypeTop10    => await Top10Async(b, nowUtc, formatName, ct),
             MessageBlock.TypeMonthly  => await MonthlyAsync(b, nowUtc, formatName, ct),
             MessageBlock.TypeSale     => await SalePostingAsync(b, formatName, ct),

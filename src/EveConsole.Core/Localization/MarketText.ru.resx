@@ -1426,4 +1426,7 @@
   <data name="ItemsNotFetched" xml:space="preserve">
     <value>Не удалось получить предметы</value>
   </data>
+  <data name="TipBuildCostToday" xml:space="preserve">
+    <value>Стоимость производства единицы сейчас, а не в то время, когда действовал ордер.</value>
+  </data>
 </root>

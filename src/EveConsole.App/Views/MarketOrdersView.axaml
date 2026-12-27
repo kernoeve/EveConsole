@@ -139,6 +139,13 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:IndustryText.ColBuildCost}" Width="110" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:OpenOrderRowVm">
+              <TextBlock Text="{Binding BuildCostText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" ToolTip.Tip="{x:Static loc:MarketText.TipBuildCost}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColBestOther}" Width="110" SortMemberPath="Rival" ClipboardContentBinding="{Binding RivalText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
@@ -243,6 +250,13 @@
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
               <TextBlock Text="{Binding PriceText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:IndustryText.ColBuildCost}" Width="110" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PastOrderRowVm">
+              <TextBlock Text="{Binding BuildCostText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" ToolTip.Tip="{x:Static loc:MarketText.TipBuildCostToday}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>

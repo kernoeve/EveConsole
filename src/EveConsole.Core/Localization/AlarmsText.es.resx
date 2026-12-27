@@ -242,7 +242,7 @@
     <value>Doce meses de tendencias, dibujados como imagen y subidos debajo del mensaje.</value>
   </data>
   <data name="ThisSectionWillNotNote" xml:space="preserve">
-    <value>Esta sección no se publicará. Un webhook de Slack solo puede mostrar imágenes alojadas en línea: inicia sesión en Ajustes, Servicios en línea, o elige arriba un canal del espacio de trabajo. Si no, esta sección se omite al ejecutar la tarea.</value>
+    <value>Esta sección no se publicará. Un webhook de Slack o un tema de ntfy solo puede mostrar imágenes alojadas en línea: inicia sesión en Ajustes, Servicios en línea, o elige arriba un canal de Slack o un webhook de Discord. Si no, esta sección se omite al ejecutar la tarea.</value>
   </data>
   <data name="PostingLabel" xml:space="preserve">
     <value>Publicación</value>
@@ -467,7 +467,7 @@
     <value>Cada gráfico se publica con su propia leyenda. No se lee nada de la lista de la herramienta Índice de sistemas.</value>
   </data>
   <data name="WebhookPicturesNote" xml:space="preserve">
-    <value>Un webhook de Slack solo puede mostrar imágenes alojadas en línea. Hasta que inicies sesión en Ajustes, Servicios en línea, las imágenes de esta sección se omitirán y solo se publicarán sus tablas. Un canal de Slack o un webhook de Discord las lleva en cualquier caso.</value>
+    <value>Un webhook de Slack o un tema de ntfy solo puede mostrar imágenes alojadas en línea. Hasta que inicies sesión en Ajustes, Servicios en línea, las imágenes de esta sección se omitirán y solo se publicarán sus tablas. Un canal de Slack o un webhook de Discord las lleva en cualquier caso.</value>
   </data>
   <data name="SectionNeedsJob" xml:space="preserve">
     <value>La sección {0} ({1}) necesita al menos un trabajo.</value>
@@ -788,7 +788,7 @@
     <value>Generando…</value>
   </data>
   <data name="PreviewChartSkipped" xml:space="preserve">
-    <value>[{0} — omitido: un webhook de Slack necesita iniciar sesión en Ajustes, Servicios en línea]</value>
+    <value>[{0} — omitido: para mostrarlo allí hay que iniciar sesión en Ajustes, Servicios en línea]</value>
   </data>
   <data name="PreviewChartUploaded" xml:space="preserve">
     <value>[{0} — se sube como imagen]</value>
@@ -1637,7 +1637,7 @@
     <value>{0} gráfico(s) con error: {1}.</value>
   </data>
   <data name="RunChartsSkipped" xml:space="preserve">
-    <value>{0} sección(es) de gráficos omitida(s): para mostrar imágenes, un webhook de Slack necesita iniciar sesión en Ajustes, Servicios en línea.</value>
+    <value>{0} sección(es) de gráficos omitida(s): para mostrar imágenes allí, inicia sesión en Ajustes, Servicios en línea.</value>
   </data>
   <data name="RunNoAlertText" xml:space="preserve">
     <value>Nada que generar: la alerta no tiene texto.</value>
@@ -1661,16 +1661,16 @@
     <value>{0:0.##} decenas de miles de ISK</value>
   </data>
   <data name="TaskTypeSlackOrDiscordPost" xml:space="preserve">
-    <value>Publicar en Slack o Discord</value>
+    <value>Publicar en Slack, Discord o ntfy</value>
   </data>
   <data name="DiscordDestination" xml:space="preserve">
     <value>Discord: {0}</value>
   </data>
   <data name="ErrNoDestinationsAny" xml:space="preserve">
-    <value>Todavía no hay canales ni webhooks: añade uno en Ajustes, Slack o Discord.</value>
+    <value>Todavía no hay dónde publicar: añade un canal, un webhook o un tema en Ajustes, Slack, Discord o ntfy.</value>
   </data>
   <data name="SlackAndDiscordDestinationsNote" xml:space="preserve">
-    <value>Canales y webhooks de Slack, y después webhooks de Discord, tal como están en Ajustes, todo en una lista.</value>
+    <value>Canales y webhooks de Slack, webhooks de Discord y después temas de ntfy, tal como están en Ajustes, todo en una lista.</value>
   </data>
   <data name="RunDiscordRefused" xml:space="preserve">
     <value>Discord lo ha rechazado: {0}</value>
@@ -1844,13 +1844,13 @@
     <value>Muestra lo que se ejecutará a partir de ahora, en hora de EVE, mientras la aplicación esté abierta. Las tareas desactivadas no aparecen, y las horas posteriores a la próxima ejecución de una tarea por intervalo son estimaciones, porque cada ejecución cuenta desde la anterior. Haz clic en una tarea para editarla.</value>
   </data>
   <data name="WebhookHostedNote" xml:space="preserve">
-    <value>Este webhook de Slack muestra las imágenes por su dirección, así que se suben a eveconsole.com y se guardan 12 meses. Cualquiera con el enlace puede verlas.</value>
+    <value>Allí las imágenes se muestran por su dirección, así que se suben a eveconsole.com y se guardan 12 meses. Cualquiera con el enlace puede verlas.</value>
   </data>
   <data name="SlackRichOption" xml:space="preserve">
     <value>En Slack, publicar con imágenes y columnas alineadas</value>
   </data>
   <data name="SlackRichNote" xml:space="preserve">
-    <value>Sin marcar, esta sección se publica como tabla de texto. Discord siempre recibe el texto.</value>
+    <value>Sin marcar, esta sección se publica como tabla de texto. Discord y ntfy siempre reciben el texto.</value>
   </data>
   <data name="IntroTextLabel" xml:space="preserve">
     <value>TEXTO SOBRE LA TABLA</value>
@@ -2730,5 +2730,20 @@
   </data>
   <data name="QueryNotAvailable" xml:space="preserve">
     <value>Consulta no ejecutada: usa algo que no está disponible para las consultas.</value>
+  </data>
+  <data name="PostNtfyNote" xml:space="preserve">
+    <value>Se envía como texto sin formato, en partes si es largo. Solo la primera parte suena.</value>
+  </data>
+  <data name="PostMentionMe" xml:space="preserve">
+    <value>Mencionarme</value>
+  </data>
+  <data name="PostMentionNoId" xml:space="preserve">
+    <value>Para que se te mencione, añade tu ID a este webhook en Ajustes, Slack o Discord.</value>
+  </data>
+  <data name="RunPostedPartNtfy" xml:space="preserve">
+    <value>Se han publicado {0} de {1} mensajes ({2:N0} caracteres); ntfy ha rechazado el siguiente: {3}.</value>
+  </data>
+  <data name="UrgencyCaps" xml:space="preserve">
+    <value>URGENCIA</value>
   </data>
 </root>

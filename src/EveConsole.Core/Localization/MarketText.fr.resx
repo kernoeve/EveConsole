@@ -1402,4 +1402,7 @@
   <data name="ItemsNotFetched" xml:space="preserve">
     <value>Impossible de récupérer les articles</value>
   </data>
+  <data name="TipBuildCostToday" xml:space="preserve">
+    <value>Ce que coûte la fabrication d'une unité aujourd'hui, et non son coût pendant que l'ordre était actif.</value>
+  </data>
 </root>

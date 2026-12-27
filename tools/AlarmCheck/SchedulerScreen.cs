@@ -35,7 +35,7 @@ internal static class SchedulerScreenChecks
 
     private sealed record Parts(
         IDbContextFactory<EveConsole.Data.AppDbContext> Db, SchedulerService Scheduler, ScheduledBlockRenderer Renderer,
-        SlackService Slack, DiscordService Discord, CorpActivityService Corp, SalePostingService Sales, AppErrorLogger Errors,
+        SlackService Slack, DiscordService Discord, NtfyService Ntfy, CorpActivityService Corp, SalePostingService Sales, AppErrorLogger Errors,
         BatchAddService Batch, ParkComparisonService Parks, OnlineServices Online, SlackPictureSearch Pictures);
 
     public static async Task RunAsync(World w)
@@ -47,11 +47,12 @@ internal static class SchedulerScreenChecks
             return FakeResponse.Text("ok");
         });
         SlackSettingsChecks.MapSlack();
-        await w.ClearAsync("AlarmAlerts", "ScheduledTasks", "SlackWebhooks", "DiscordWebhooks");
+        await w.ClearAsync("AlarmAlerts", "ScheduledTasks", "SlackWebhooks", "DiscordWebhooks", "NtfyTopics");
         await w.WithAsync(db =>
         {
             db.SlackWebhooks.Add(new SlackWebhook { Id = 1, Name = "Made-up channel", Url = "https://hooks.slack.com/services/made/up/screen" });
             db.DiscordWebhooks.Add(new DiscordWebhook { Id = 1, Name = "Made-up server", Url = "https://discord.com/api/webhooks/123456/made-up-token" });
+            db.NtfyTopics.Add(new NtfyTopic { Id = 1, Name = "Made-up phone", Server = "https://ntfy.example.test", Topic = "made-up-topic", Token = "" });
             db.ScheduledTasks.AddRange(
                 new ScheduledTask
                 {
@@ -73,7 +74,7 @@ internal static class SchedulerScreenChecks
         });
 
         var db = w.Db;
-        var parts = new Parts(db, w.Get<SchedulerService>(), w.Get<ScheduledBlockRenderer>(), w.Get<SlackService>(), w.Get<DiscordService>(),
+        var parts = new Parts(db, w.Get<SchedulerService>(), w.Get<ScheduledBlockRenderer>(), w.Get<SlackService>(), w.Get<DiscordService>(), w.Get<NtfyService>(),
             w.Get<CorpActivityService>(), w.Get<SalePostingService>(), w.Get<AppErrorLogger>(), w.Get<BatchAddService>(), w.Get<ParkComparisonService>(),
             w.Get<OnlineServices>(), new SlackPictureSearch(new EntityBrowserService(db, w.Get<EsiClient>()), db));
 
@@ -106,7 +107,7 @@ internal static class SchedulerScreenChecks
 
     private static async Task ScreenAsync(World w, Parts p)
     {
-        using var vm = new SchedulerViewModel(w.Get<ScheduledTaskStore>(), w.Get<OwnerDirectory>(), p.Scheduler, p.Renderer, p.Slack, p.Discord, p.Corp, p.Sales, p.Errors, p.Batch, p.Parks, p.Online, p.Pictures, w.Get<GameData>());
+        using var vm = new SchedulerViewModel(w.Get<ScheduledTaskStore>(), w.Get<OwnerDirectory>(), p.Scheduler, p.Renderer, p.Slack, p.Discord, p.Ntfy, p.Corp, p.Sales, p.Errors, p.Batch, p.Parks, p.Online, p.Pictures, w.Get<GameData>());
         var asked = new List<string>();
         var answer = false;
         vm.ConfirmDiscard = q => { asked.Add(q); return Task.FromResult(answer); };
@@ -117,8 +118,9 @@ internal static class SchedulerScreenChecks
                                                        && vm.StatusText == string.Format(AlarmsText.TaskCount, 3), vm.StatusText);
         Check("scheduler: last run, and never", vm.Tasks[0].LastRunText == AlarmsText.NeverRun && vm.Tasks[1].LastRunText != AlarmsText.NeverRun
                                                 && vm.Tasks[1].LastResult == "made-up result" && !vm.Tasks[1].Enabled);
-        Check("scheduler: where a post can go — the Slack and the Discord webhook",
-            vm.Destinations.Select(d => d.Label).SequenceEqual([string.Format(AlarmsText.WebhookDestination, "Made-up channel"), string.Format(AlarmsText.DiscordDestination, "Made-up server")]),
+        Check("scheduler: where a post can go — the Slack and the Discord webhook, and the ntfy topic",
+            vm.Destinations.Select(d => d.Label).SequenceEqual([string.Format(AlarmsText.WebhookDestination, "Made-up channel"), string.Format(AlarmsText.DiscordDestination, "Made-up server"),
+                                                              string.Format(AlarmsText.NtfyDestination, "Made-up phone")]),
             string.Join(", ", vm.Destinations.Select(d => d.Label)));
         Check("scheduler: nothing open", !vm.HasEditor && !vm.IsDirty && vm.RunLabel == AlarmsText.RunNow);
 
@@ -176,7 +178,20 @@ internal static class SchedulerScreenChecks
         vm.Destination = vm.Destinations.Single(d => d.IsDiscord);
         await vm.PreviewCommand.Execute().ToTask();
         Check("preview: as Discord will show it", vm.PreviewText.Contains("Made-up yearly words", StringComparison.Ordinal));
+
+        // ntfy: how urgent it is, and no markup in what it will say.
+        vm.Destination = vm.Destinations.Single(d => d.IsNtfy);
+        Check("ntfy: the urgency is offered, the usual one picked, and no mention", vm.IsNtfy && !vm.OffersMention && vm.Priority.Value == AlarmPoster.DefaultPriority);
+        vm.Blocks[0].Text = "*Made-up* yearly words";
+        await vm.PreviewCommand.Execute().ToTask();
+        Equal("preview: as a phone will show it", "Made-up yearly words", vm.PreviewText.Trim());
+        vm.Blocks[0].Text = "Made-up yearly words";
         vm.Destination = vm.Destinations.Single(d => d.IsWebhook);
+
+        // The mention: offered on a webhook, and there to tick once Settings has the user's ID.
+        Check("mention: offered, but there is no ID yet", vm.OffersMention && !vm.CanMention && !vm.IsNtfy);
+        await p.Slack.SetMentionAsync(1, "U0MADEUP1");
+        Check("mention: there once Settings has it, the choice of webhook kept", await Until(() => vm.CanMention) && vm.Destination?.IsWebhook == true && vm.Destinations.Count == 3);
 
         // Run now: posted for real, and stamped as the run.
         Step("run now");
@@ -193,6 +208,22 @@ internal static class SchedulerScreenChecks
         var saved = await w.ReadAsync(db => db.ScheduledTasks.AsNoTracking().SingleAsync(t => t.Id == gamma.Id));
         Check("save: the same task changed", vm.StatusText == AlarmsText.StatusSaved && saved.MonthOfYear == 7 && !saved.SkipIfMissed && vm.Tasks.Count == 3 && !vm.IsDirty
                                              && vm.SelectedTask?.Id == gamma.Id, vm.StatusText);
+
+        async Task<ScheduledTaskConfig> Kept() => ScheduledTaskConfig.FromJson((await w.ReadAsync(db => db.ScheduledTasks.AsNoTracking().SingleAsync(t => t.Id == gamma.Id))).Config);
+        Check("save: no mention and no urgency unless asked", await Kept() is { MentionMe: false, Priority: null });
+        vm.MentionMe = true;
+        Check("mention: ticking it is an edit", vm.IsDirty);
+        await vm.SaveCommand.Execute().ToTask();
+        Check("save: the mention", await Kept() is { MentionMe: true, Priority: null, DestinationKind: SlackDestination.KindWebhook });
+        vm.Destination = vm.Destinations.Single(d => d.IsNtfy);
+        vm.Priority    = vm.Priorities.Single(x => x.Value == 5);
+        await vm.SaveCommand.Execute().ToTask();
+        Check("save: to ntfy with its urgency, and the mention let go", await Kept() is { MentionMe: false, Priority: 5, DestinationKind: AlarmDestination.KindNtfy, DestinationId: "1" });
+        vm.Destination = vm.Destinations.Single(d => d.IsWebhook);
+        vm.MentionMe   = false;
+        await vm.SaveCommand.Execute().ToTask();
+        await p.Slack.SetMentionAsync(1, "");
+        Check("save: back to the webhook", await Kept() is { MentionMe: false, Priority: null, DestinationId: "1" } && await Until(() => !vm.CanMention) && !vm.IsDirty);
 
         // A new task, refused until it has what it needs.
         Step("new");

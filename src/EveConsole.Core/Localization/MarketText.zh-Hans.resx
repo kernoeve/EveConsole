@@ -1390,4 +1390,7 @@
   <data name="ItemsNotFetched" xml:space="preserve">
     <value>无法获取物品</value>
   </data>
+  <data name="TipBuildCostToday" xml:space="preserve">
+    <value>现在制造单件的成本，而不是订单有效时的成本。</value>
+  </data>
 </root>

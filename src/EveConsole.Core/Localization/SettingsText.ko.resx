@@ -3719,7 +3719,7 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
     <value>ntfy 알림</value>
   </data>
   <data name="NtfyIntroNote" xml:space="preserve">
-    <value>ntfy는 휴대폰이나 브라우저로 알림을 보내는 무료 오픈 소스 서비스입니다. 앱을 설치하고 여기에서 토픽을 추가한 다음 앱에서 구독하고, "Slack, Discord 또는 ntfy로 보내기" 동작이 있는 알람에서 선택하십시오.</value>
+    <value>ntfy는 휴대폰이나 브라우저로 알림을 보내는 무료 오픈 소스 서비스입니다. 앱을 설치하고 여기에서 토픽을 추가한 다음 앱에서 구독하고, "Slack, Discord 또는 ntfy로 보내기" 동작이 있는 알람이나 예약 게시에서 선택하십시오.</value>
   </data>
   <data name="NtfySecretNote" xml:space="preserve">
     <value>⚠ 토픽은 비밀번호와 같습니다. 공개 서버에서는 토픽을 아는 사람이면 누구나 보낸 내용을 읽을 수 있으므로, 앱이 길고 무작위인 토픽을 만들어 숨겨 둡니다. 아무에게도 알려 주지 마십시오.</value>
@@ -4635,5 +4635,8 @@ iPhone: ntfy 앱에서 토픽을 추가하고 이 토픽을 입력하십시오. 
   </data>
   <data name="LinkedErrTwoMains" xml:space="preserve">
     <value>계정 {0}에 메인이 둘임: {1}, {2}</value>
+  </data>
+  <data name="DestinationUsedByTasks" xml:space="preserve">
+    <value>"{0}"을(를) 사용하는 예약 작업: {1}. 먼저 다른 곳으로 바꾸십시오.</value>
   </data>
 </root>
