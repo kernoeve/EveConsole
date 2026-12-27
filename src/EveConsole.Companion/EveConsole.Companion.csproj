@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the phone app and EVE Console say to each other, and the phone's end of it. ⚠️ Nothing referenced: it ships in
+       the phone app, where the database, the audio and the rest of EVE Console have no place. -->
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+</Project>

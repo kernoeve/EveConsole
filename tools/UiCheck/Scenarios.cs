@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using EveConsole.Companion;
 using System.Reactive.Threading.Tasks;
 using System.Diagnostics;
 using Avalonia;
@@ -34,6 +36,7 @@ static partial class Scenarios
         await Run("theme editor", ThemeEditor);
         await Run("settings tabs", SettingsTabs);
         await Run("settings mcp", SettingsMcp);
+        await Run("settings phone app", SettingsPhoneApp);
         await Run("settings voices", SettingsVoices);
         await Run("chat pictures", ChatPicturesShown);
         await Run("agent asks", AgentAsks);
@@ -242,6 +245,61 @@ static partial class Scenarios
         }
         Check.Note($"{n} Settings tabs shown");
         await CloseAsync(settings);
+    }
+
+    // ── Settings: the phone app ──────────────────────────────────────────────
+    // Guards letting a phone in: the code comes up once phones may connect and goes when it is used, hidden or the
+    // window closes, and a phone let in is listed and asked about before it goes. The server itself is CompanionCheck's.
+    private static async Task SettingsPhoneApp()
+    {
+        var settings = await OpenSettingsAsync(SettingsText.TabCompanion);
+        if (settings is null) return;
+        var vm      = ((SettingsViewModel)settings.DataContext!).CompanionVm!;
+        var devices = Ui.Services.GetRequiredService<CompanionDevices>();
+        var add     = Ui.Named<Button>(settings, "CompanionAdd")!;
+
+        Check.That(!vm.Enabled && vm.Phones.Count == 0 && !vm.HasCode && !add.IsEffectivelyEnabled, "phones may connect before anyone said so");
+        vm.Enabled = true;
+        await Ui.Settle(100);
+        vm.ExtraText = "not an address";
+        Check.That(vm.Message == SettingsText.CompanionExtraInvalid, "what is no address was taken for one");
+        vm.ExtraText = "pc.example.com";
+        vm.PortText  = "80";
+        Check.That(vm.Message == SettingsText.McpPortInvalid && vm.PortText != "80", "a port that cannot be used was taken");
+
+        await Ui.Click(add, "Add a phone");
+        await Ui.Expect(() => vm.HasCode, $"no code came up: {vm.Message}");
+        var link = PairingLink.Read(vm.Link);
+        Check.That(link is not null && link.Addresses[0].StartsWith("pc.example.com:", StringComparison.Ordinal) && vm.Code is not null, $"the code is not one: {vm.Link}");
+        Check.That(Ui.Named<Border>(settings, "CompanionCode") is { IsEffectivelyVisible: true } && !add.IsEffectivelyVisible, "the code is not on screen");
+        Ui.Shot(settings, "scenario-settings-phone-app");
+
+        await Ui.Click(Ui.Named<Button>(settings, "CompanionHide")!, "Hide");
+        await Ui.Expect(() => !vm.HasCode, "the code did not go");
+        Check.That(await devices.LetInAsync(link!.Secret, "Stranger", "Test", [1, 2, 3]) is null, "a code put away still lets a phone in");
+
+        await Ui.Click(add, "Add a phone, again");
+        await Ui.Expect(() => vm.HasCode, "no second code came up");
+        await devices.LetInAsync(PairingLink.Read(vm.Link)!.Secret, "Example phone", "Android 16", [1, 2, 3]);
+        await Ui.Expect(() => !vm.HasCode && vm.Phones is [{ Name: "Example phone" }], "the phone let in is not listed", 10);
+        Check.That(vm.Message == string.Format(SettingsText.CompanionLetIn, "Example phone"), $"nothing says so: {vm.Message}");
+        Ui.Shot(settings, "scenario-settings-phone-app-listed");
+
+        vm.ShowConfirmDialog = (_, _) => Task.FromResult(false);
+        vm.RemoveCommand.Execute(vm.Phones[0]).Subscribe();
+        await Ui.Settle(200);
+        Check.That(vm.Phones.Count == 1, "answering No removed the phone");
+        vm.ShowConfirmDialog = (_, _) => Task.FromResult(true);
+        vm.RemoveCommand.Execute(vm.Phones[0]).Subscribe();
+        await Ui.Expect(() => vm.Phones.Count == 0, "answering Yes left the phone on the list");
+
+        await Ui.Click(add, "Add a phone, a third time");
+        await Ui.Expect(() => vm.HasCode, "no third code came up");
+        await CloseAsync(settings);
+        await Ui.Expect(() => !vm.HasCode, "the code outlived the window");
+        vm.ExtraText = "";
+        vm.Enabled   = false;
+        await AppLog.ExpectNoneAsync("Settings, Phone App");
     }
 
     // ── Settings: the MCP server ─────────────────────────────────────────────

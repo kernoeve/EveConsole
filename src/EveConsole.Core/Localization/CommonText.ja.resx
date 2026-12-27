@@ -592,4 +592,7 @@
   <data name="BackupUnreadable" xml:space="preserve">
     <value>バックアップ自体を読み取れません：{0}</value>
   </data>
+  <data name="CompanionKeyLocked" xml:space="preserve">
+    <value>スマートフォンがこの EVE Console を識別するための保存済みキーを開けません。データベースのパスワードを変更した場合は、下で新しいキーを作成し、スマートフォンをもう一度ペアリングしてください。</value>
+  </data>
 </root>

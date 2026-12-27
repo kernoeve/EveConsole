@@ -3,6 +3,7 @@ using EveConsole.Alarms;
 using EveConsole.Api;
 using EveConsole.Auth;
 using EveConsole.Data;
+using EveConsole.Companion;
 using EveConsole.Mcp;
 using EveConsole.Models;
 using EveConsole.Monitoring;
@@ -253,6 +254,13 @@ public static class ServiceRegistration
         services.AddSingleton<McpCallLog>();
         services.AddSingleton<McpTools>();
         services.AddSingleton<McpServerService>();
+
+        // The phone app's: the key phones know this EVE Console by, the phones let in, and the server they ask.
+        services.AddSingleton<CompanionIdentity>();
+        services.AddSingleton<CompanionDevices>();
+        services.AddSingleton<CompanionSettings>();
+        services.AddSingleton<CompanionFeed>();
+        services.AddSingleton<CompanionServer>();
 
         services.AddSingleton<AgentService>(sp =>
         {

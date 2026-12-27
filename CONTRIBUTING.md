@@ -90,6 +90,8 @@ The source is in `src/`, one program in five projects:
 | `EveConsole.Core` | Game data, the database and its migrations, ESI, every service, the interface text | nothing of ours |
 | `EveConsole.Agent` | The in-app AI agent, its providers and tools, speaking and listening | Core |
 | `EveConsole.Mcp` | The MCP server, which AI programs outside the app ask: read-only, on this machine only | Core |
+| `EveConsole.CompanionApi` | The server the phone app asks, over the home network or a VPN | Core, Companion |
+| `EveConsole.Companion` | What the phone app and that server say to each other, and the phone's end of it | nothing |
 | `EveConsole.Worker` | The host: which services there are, and which work runs in the background | Core, Agent, Mcp |
 | `EveConsole.App` | The screens (Avalonia), and the program itself, `EveConsole` | all of them |
 

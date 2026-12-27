@@ -4642,4 +4642,67 @@ Selon un personnage : calculé d'après ses compétences, son implant et une ins
   <data name="DestinationUsedByTasks" xml:space="preserve">
     <value>« {0} » est utilisé par ces tâches planifiées : {1}. Dirigez-les ailleurs d'abord.</value>
   </data>
+  <data name="TabCompanion" xml:space="preserve">
+    <value>Application mobile</value>
+  </data>
+  <data name="CompanionNote" xml:space="preserve">
+    <value>Permet à l'application mobile EVE Console de lire sur ce PC, par votre réseau domestique ou votre propre VPN. Rien ne passe par eveconsole.com ni par qui que ce soit d'autre. Ce PC doit être allumé, avec EVE Console ou son service d'arrière-plan en marche.</value>
+  </data>
+  <data name="CompanionFirewallNote" xml:space="preserve">
+    <value>Si un téléphone ne peut pas se connecter, la cause la plus probable est le pare-feu de ce PC : EVE Console doit y être autorisé sur les réseaux privés. Windows pose la question la première fois.</value>
+  </data>
+  <data name="CompanionEnable" xml:space="preserve">
+    <value>Autoriser les téléphones à se connecter à ce PC</value>
+  </data>
+  <data name="CompanionExtra" xml:space="preserve">
+    <value>Autre adresse</value>
+  </data>
+  <data name="CompanionExtraHint" xml:space="preserve">
+    <value>Facultatif : nom ou adresse de ce PC sur votre VPN</value>
+  </data>
+  <data name="CompanionExtraInvalid" xml:space="preserve">
+    <value>Ce n'est pas une adresse. Saisissez un nom ou une adresse IP, suivi de deux-points et du port s'il est différent.</value>
+  </data>
+  <data name="CompanionPhones" xml:space="preserve">
+    <value>Téléphones autorisés</value>
+  </data>
+  <data name="CompanionNoPhones" xml:space="preserve">
+    <value>Aucun pour l'instant.</value>
+  </data>
+  <data name="CompanionAdd" xml:space="preserve">
+    <value>Ajouter un téléphone</value>
+  </data>
+  <data name="CompanionScanTitle" xml:space="preserve">
+    <value>Scannez ceci avec l'application mobile</value>
+  </data>
+  <data name="CompanionScanNote" xml:space="preserve">
+    <value>Il autorise un téléphone, pendant dix minutes. Quiconque le scanne avant vous est autorisé à votre place : n'en partagez pas d'image.</value>
+  </data>
+  <data name="CompanionCopyLink" xml:space="preserve">
+    <value>Copier comme lien</value>
+  </data>
+  <data name="CompanionLetIn" xml:space="preserve">
+    <value>« {0} » est connecté.</value>
+  </data>
+  <data name="CompanionExpired" xml:space="preserve">
+    <value>Le code a expiré. Ajoutez à nouveau le téléphone pour en obtenir un autre.</value>
+  </data>
+  <data name="CompanionSeen" xml:space="preserve">
+    <value>{0}, vu pour la dernière fois : {1}</value>
+  </data>
+  <data name="CompanionRemoveTitle" xml:space="preserve">
+    <value>Retirer le téléphone</value>
+  </data>
+  <data name="CompanionRemoveConfirm" xml:space="preserve">
+    <value>Retirer « {0} » ? Il ne pourra plus rien lire tant qu'il n'est pas ajouté à nouveau.</value>
+  </data>
+  <data name="CompanionNoAddress" xml:space="preserve">
+    <value>Ce PC n'a aucune adresse qu'un téléphone pourrait joindre. Connectez-le à votre réseau ou saisissez une adresse ci-dessus.</value>
+  </data>
+  <data name="CompanionNewKey" xml:space="preserve">
+    <value>Créer une nouvelle clé</value>
+  </data>
+  <data name="CompanionNewKeyConfirm" xml:space="preserve">
+    <value>Créer une nouvelle clé ? Chaque téléphone devra être ajouté à nouveau.</value>
+  </data>
 </root>

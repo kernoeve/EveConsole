@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The server the phone app asks: EVE Console's end of what EveConsole.Companion describes. -->
+  <ItemGroup>
+    <ProjectReference Include="..\EveConsole.Core\EveConsole.Core.csproj" />
+    <ProjectReference Include="..\EveConsole.Companion\EveConsole.Companion.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

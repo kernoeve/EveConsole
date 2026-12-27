@@ -4642,4 +4642,67 @@ Nach Charakter: berechnet aus dessen Skills und Implantat und aus einer Anlage.<
   <data name="DestinationUsedByTasks" xml:space="preserve">
     <value>„{0}“ wird von diesen geplanten Aufgaben verwendet: {1}. Leiten Sie diese zuerst woandershin.</value>
   </data>
+  <data name="TabCompanion" xml:space="preserve">
+    <value>Handy-App</value>
+  </data>
+  <data name="CompanionNote" xml:space="preserve">
+    <value>Damit kann die EVE-Console-App auf dem Handy von diesem PC lesen, über dein Heimnetz oder dein eigenes VPN. Nichts läuft über eveconsole.com oder über Dritte. Dieser PC muss eingeschaltet sein, und EVE Console oder sein Hintergrunddienst muss laufen.</value>
+  </data>
+  <data name="CompanionFirewallNote" xml:space="preserve">
+    <value>Wenn ein Handy keine Verbindung bekommt, liegt es am ehesten an der Firewall dieses PCs: EVE Console muss darin für private Netzwerke zugelassen sein. Windows fragt beim ersten Mal danach.</value>
+  </data>
+  <data name="CompanionEnable" xml:space="preserve">
+    <value>Handys mit diesem PC verbinden lassen</value>
+  </data>
+  <data name="CompanionExtra" xml:space="preserve">
+    <value>Weitere Adresse</value>
+  </data>
+  <data name="CompanionExtraHint" xml:space="preserve">
+    <value>Optional: Name oder Adresse dieses PCs in deinem VPN</value>
+  </data>
+  <data name="CompanionExtraInvalid" xml:space="preserve">
+    <value>Das ist keine Adresse. Gib einen Namen oder eine IP-Adresse ein, bei abweichendem Port mit Doppelpunkt und Port dahinter.</value>
+  </data>
+  <data name="CompanionPhones" xml:space="preserve">
+    <value>Zugelassene Handys</value>
+  </data>
+  <data name="CompanionNoPhones" xml:space="preserve">
+    <value>Noch keine.</value>
+  </data>
+  <data name="CompanionAdd" xml:space="preserve">
+    <value>Handy hinzufügen</value>
+  </data>
+  <data name="CompanionScanTitle" xml:space="preserve">
+    <value>Mit der Handy-App scannen</value>
+  </data>
+  <data name="CompanionScanNote" xml:space="preserve">
+    <value>Er lässt ein Handy zu, innerhalb von zehn Minuten. Wer ihn vor dir scannt, wird statt deiner zugelassen: Teile also kein Bild davon.</value>
+  </data>
+  <data name="CompanionCopyLink" xml:space="preserve">
+    <value>Als Link kopieren</value>
+  </data>
+  <data name="CompanionLetIn" xml:space="preserve">
+    <value>„{0}“ ist verbunden.</value>
+  </data>
+  <data name="CompanionExpired" xml:space="preserve">
+    <value>Der Code ist abgelaufen. Füge das Handy erneut hinzu, um einen neuen zu erhalten.</value>
+  </data>
+  <data name="CompanionSeen" xml:space="preserve">
+    <value>{0}, zuletzt gesehen: {1}</value>
+  </data>
+  <data name="CompanionRemoveTitle" xml:space="preserve">
+    <value>Handy entfernen</value>
+  </data>
+  <data name="CompanionRemoveConfirm" xml:space="preserve">
+    <value>„{0}“ entfernen? Es kann nichts mehr lesen, bis es erneut hinzugefügt wird.</value>
+  </data>
+  <data name="CompanionNoAddress" xml:space="preserve">
+    <value>Dieser PC hat keine Adresse, die ein Handy erreichen könnte. Verbinde ihn mit deinem Netzwerk oder gib oben eine Adresse ein.</value>
+  </data>
+  <data name="CompanionNewKey" xml:space="preserve">
+    <value>Neuen Schlüssel erstellen</value>
+  </data>
+  <data name="CompanionNewKeyConfirm" xml:space="preserve">
+    <value>Neuen Schlüssel erstellen? Jedes Handy muss dann erneut hinzugefügt werden.</value>
+  </data>
 </root>

@@ -592,4 +592,7 @@
   <data name="BackupUnreadable" xml:space="preserve">
     <value>Das Backup selbst ist nicht lesbar: {0}</value>
   </data>
+  <data name="CompanionKeyLocked" xml:space="preserve">
+    <value>Der gespeicherte Schlüssel, an dem Handys dieses EVE Console erkennen, lässt sich nicht öffnen. Wurde das Datenbankpasswort geändert, erstelle unten einen neuen Schlüssel und kopple die Handys erneut.</value>
+  </data>
 </root>

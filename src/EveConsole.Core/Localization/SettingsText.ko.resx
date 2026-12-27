@@ -4639,4 +4639,67 @@ iPhone: ntfy 앱에서 토픽을 추가하고 이 토픽을 입력하십시오. 
   <data name="DestinationUsedByTasks" xml:space="preserve">
     <value>"{0}"을(를) 사용하는 예약 작업: {1}. 먼저 다른 곳으로 바꾸십시오.</value>
   </data>
+  <data name="TabCompanion" xml:space="preserve">
+    <value>휴대폰 앱</value>
+  </data>
+  <data name="CompanionNote" xml:space="preserve">
+    <value>EVE Console 휴대폰 앱이 집 네트워크나 본인의 VPN을 통해 이 PC에서 읽을 수 있게 합니다. eveconsole.com이나 다른 누구도 거치지 않습니다. 이 PC가 켜져 있고 EVE Console 또는 백그라운드 서비스가 실행 중이어야 합니다.</value>
+  </data>
+  <data name="CompanionFirewallNote" xml:space="preserve">
+    <value>휴대폰이 연결되지 않으면 대개 이 PC의 방화벽 때문입니다. 개인 네트워크에서 EVE Console을 허용해야 합니다. Windows는 처음에 이를 묻습니다.</value>
+  </data>
+  <data name="CompanionEnable" xml:space="preserve">
+    <value>휴대폰이 이 PC에 연결하도록 허용</value>
+  </data>
+  <data name="CompanionExtra" xml:space="preserve">
+    <value>다른 주소</value>
+  </data>
+  <data name="CompanionExtraHint" xml:space="preserve">
+    <value>선택 사항: VPN에서 이 PC의 이름 또는 주소</value>
+  </data>
+  <data name="CompanionExtraInvalid" xml:space="preserve">
+    <value>주소가 아닙니다. 이름이나 IP 주소를 입력하고, 포트가 다르면 콜론 뒤에 적으세요.</value>
+  </data>
+  <data name="CompanionPhones" xml:space="preserve">
+    <value>허용된 휴대폰</value>
+  </data>
+  <data name="CompanionNoPhones" xml:space="preserve">
+    <value>아직 없습니다.</value>
+  </data>
+  <data name="CompanionAdd" xml:space="preserve">
+    <value>휴대폰 추가</value>
+  </data>
+  <data name="CompanionScanTitle" xml:space="preserve">
+    <value>휴대폰 앱으로 스캔하세요</value>
+  </data>
+  <data name="CompanionScanNote" xml:space="preserve">
+    <value>10분 안에 휴대폰 한 대만 허용합니다. 먼저 스캔한 사람이 대신 허용되므로 사진을 공유하지 마세요.</value>
+  </data>
+  <data name="CompanionCopyLink" xml:space="preserve">
+    <value>링크로 복사</value>
+  </data>
+  <data name="CompanionLetIn" xml:space="preserve">
+    <value>“{0}”이(가) 연결되었습니다.</value>
+  </data>
+  <data name="CompanionExpired" xml:space="preserve">
+    <value>코드가 만료되었습니다. 휴대폰을 다시 추가하면 새 코드가 나옵니다.</value>
+  </data>
+  <data name="CompanionSeen" xml:space="preserve">
+    <value>{0}, 마지막 접속: {1}</value>
+  </data>
+  <data name="CompanionRemoveTitle" xml:space="preserve">
+    <value>휴대폰 제거</value>
+  </data>
+  <data name="CompanionRemoveConfirm" xml:space="preserve">
+    <value>“{0}”을(를) 제거할까요? 다시 추가할 때까지 아무것도 읽을 수 없습니다.</value>
+  </data>
+  <data name="CompanionNoAddress" xml:space="preserve">
+    <value>이 PC에는 휴대폰이 접속할 수 있는 주소가 없습니다. 네트워크에 연결하거나 위에 주소를 입력하세요.</value>
+  </data>
+  <data name="CompanionNewKey" xml:space="preserve">
+    <value>새 키 만들기</value>
+  </data>
+  <data name="CompanionNewKeyConfirm" xml:space="preserve">
+    <value>새 키를 만들까요? 모든 휴대폰을 다시 추가해야 합니다.</value>
+  </data>
 </root>

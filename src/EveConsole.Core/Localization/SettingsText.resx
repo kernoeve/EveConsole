@@ -6112,4 +6112,88 @@ From a character: worked out from their skills and implant and from a facility.<
     <value>"{0}" is used by these scheduled tasks: {1}. Point them somewhere else first.</value>
     <comment>Removing a webhook or an ntfy topic that scheduled tasks post to. {0} its name, {1} the tasks' names</comment>
   </data>
+  <data name="TabCompanion" xml:space="preserve">
+    <value>Phone App</value>
+    <comment>Settings tab: the phone app that reads from this PC.</comment>
+  </data>
+  <data name="CompanionNote" xml:space="preserve">
+    <value>Lets the EVE Console phone app read from this PC, over your home network or your own VPN. Nothing goes through eveconsole.com or anyone else. This PC has to be on, with EVE Console or its background service running.</value>
+    <comment>What the Phone App settings tab is for.</comment>
+  </data>
+  <data name="CompanionFirewallNote" xml:space="preserve">
+    <value>If a phone cannot connect, the firewall on this PC is the likeliest reason: EVE Console has to be allowed through it on private networks. Windows asks about this the first time.</value>
+    <comment>Advice when a phone cannot connect.</comment>
+  </data>
+  <data name="CompanionEnable" xml:space="preserve">
+    <value>Let phones connect to this PC</value>
+    <comment>Tick box: turns the server for phones on.</comment>
+  </data>
+  <data name="CompanionExtra" xml:space="preserve">
+    <value>Another address</value>
+    <comment>Label of a text box: an address for this PC the user enters, as on a VPN.</comment>
+  </data>
+  <data name="CompanionExtraHint" xml:space="preserve">
+    <value>Optional: this PC’s name or address on your VPN</value>
+    <comment>Placeholder of that box.</comment>
+  </data>
+  <data name="CompanionExtraInvalid" xml:space="preserve">
+    <value>That is not an address. Enter a name or an IP address, with a port after a colon if it is another one.</value>
+    <comment>Said when what was entered is not an address.</comment>
+  </data>
+  <data name="CompanionPhones" xml:space="preserve">
+    <value>Phones let in</value>
+    <comment>Heading of the list of phones allowed to connect.</comment>
+  </data>
+  <data name="CompanionNoPhones" xml:space="preserve">
+    <value>None yet.</value>
+    <comment>Shown when that list is empty.</comment>
+  </data>
+  <data name="CompanionAdd" xml:space="preserve">
+    <value>Add a phone</value>
+    <comment>Button: shows the code a phone scans.</comment>
+  </data>
+  <data name="CompanionScanTitle" xml:space="preserve">
+    <value>Scan this with the phone app</value>
+    <comment>Heading beside the code.</comment>
+  </data>
+  <data name="CompanionScanNote" xml:space="preserve">
+    <value>It lets in one phone, within ten minutes. Anyone who scans it before you do is let in instead, so do not share a picture of it.</value>
+    <comment>What to know about the code.</comment>
+  </data>
+  <data name="CompanionCopyLink" xml:space="preserve">
+    <value>Copy as a link</value>
+    <comment>Button: copies what the code says, for a phone with no camera.</comment>
+  </data>
+  <data name="CompanionLetIn" xml:space="preserve">
+    <value>“{0}” is connected.</value>
+    <comment>Said when a phone has connected with the code. {0}: its name.</comment>
+  </data>
+  <data name="CompanionExpired" xml:space="preserve">
+    <value>The code ran out. Add the phone again for another.</value>
+    <comment>Said when the code ran out unused.</comment>
+  </data>
+  <data name="CompanionSeen" xml:space="preserve">
+    <value>{0}, last seen {1}</value>
+    <comment>Under a phone's name. {0}: what system it runs, {1}: a date and time.</comment>
+  </data>
+  <data name="CompanionRemoveTitle" xml:space="preserve">
+    <value>Remove phone</value>
+    <comment>Title of the question before a phone is taken off the list.</comment>
+  </data>
+  <data name="CompanionRemoveConfirm" xml:space="preserve">
+    <value>Remove “{0}”? It can read nothing more until it is added again.</value>
+    <comment>That question. {0}: the phone's name.</comment>
+  </data>
+  <data name="CompanionNoAddress" xml:space="preserve">
+    <value>This PC has no address a phone could reach. Connect it to your network, or enter an address above.</value>
+    <comment>Said when this PC is on no network.</comment>
+  </data>
+  <data name="CompanionNewKey" xml:space="preserve">
+    <value>Make a new key</value>
+    <comment>Button, shown only when the saved key cannot be opened.</comment>
+  </data>
+  <data name="CompanionNewKeyConfirm" xml:space="preserve">
+    <value>Make a new key? Every phone has to be added again.</value>
+    <comment>The question before it.</comment>
+  </data>
 </root>

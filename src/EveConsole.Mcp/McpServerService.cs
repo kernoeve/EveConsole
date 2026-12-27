@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Net;
-using System.Net.Sockets;
 using System.Security.Claims;
 using System.Text.Json;
 using EveConsole.Agent.Tools;
@@ -16,8 +15,6 @@ using ModelContextProtocol.Server;
 
 namespace EveConsole.Mcp;
 
-public enum McpState { Off, Starting, Running, PortTaken, Failed }
-
 /// <summary>
 /// The MCP server: lets an AI program on this PC ask EVE Console what the in-app agent can, over HTTP. Off until it is
 /// turned on in Settings.
@@ -26,135 +23,25 @@ public enum McpState { Off, Starting, Running, PortTaken, Failed }
 /// only requests addressed to that, from no web page but one on this machine: a site the user happens to have open can
 /// send requests to 127.0.0.1 too, and can make its own name point there. And it wants the token of a program let in.</para>
 /// </summary>
-public sealed class McpServerService(McpSettings settings, McpTools tools, McpCallLog log, AppErrorLogger errors) : IDisposable
+public sealed class McpServerService(McpSettings settings, McpTools tools, McpCallLog log, AppErrorLogger errors) : LocalServer(errors)
 {
     public const string Path = "/mcp";
     private const string ClientId = "mcp-client";
     private const int MaxBody = 1024 * 1024;
 
-    /// <summary>How often a change made by another process on this PC is looked for.</summary>
-    internal TimeSpan Look { get; init; } = TimeSpan.FromSeconds(5);
-    /// <summary>How long a port that is taken is left before it is tried again.</summary>
-    internal TimeSpan Retry { get; init; } = TimeSpan.FromMinutes(1);
     /// <summary>Tool calls a program may make in a minute.</summary>
     internal int CallsAMinute { get; init; } = 60;
 
-    private readonly SemaphoreSlim _wake = new(0, 1);
     private readonly ConcurrentDictionary<string, Allowance> _allowances = new();
-    private CancellationTokenSource? _stop;
-    private Task _loop = Task.CompletedTask;
-    private WebApplication? _app;
-    private int _port;
 
-    public McpState State { get; private set; }
-    /// <summary>Why it failed, in the system's words.</summary>
-    public string Problem { get; private set; } = "";
-    /// <summary>Raised on whichever thread it changed.</summary>
-    public event Action? StateChanged;
+    protected override int WantedPort => settings.Enabled ? settings.Port : 0;
 
-    public void Start()
+    protected override void Listen(Action wake, bool on)
     {
-        if (_stop is not null) return;
-        _stop = new CancellationTokenSource();
-        settings.Changed += Wake;
-        _loop = Task.Run(() => RunAsync(_stop.Token));
+        if (on) settings.Changed += wake; else settings.Changed -= wake;
     }
 
-    public async Task StopAsync()
-    {
-        if (_stop is null) return;
-        settings.Changed -= Wake;
-        await _stop.CancelAsync().ConfigureAwait(false);
-        await _loop.ConfigureAwait(false);
-        _stop.Dispose();
-        _stop = null;
-    }
-
-    public void Dispose()
-    {
-        _stop?.Dispose();
-        _wake.Dispose();
-    }
-
-    private void Wake()
-    {
-        try { _wake.Release(); }
-        catch (SemaphoreFullException) { /* NOSONAR - already told to look */ }
-    }
-
-    private async Task RunAsync(CancellationToken ct)
-    {
-        while (!ct.IsCancellationRequested)
-        {
-            var wait = Look;
-            try { wait = await ApplyAsync(ct).ConfigureAwait(false); }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
-            catch (Exception ex)
-            {
-                errors.Log(nameof(McpServerService), "starting", ex);
-                await CloseAsync().ConfigureAwait(false);
-                Say(McpState.Failed, ex.Message);
-                wait = Retry;
-            }
-
-            try { await _wake.WaitAsync(wait, ct).ConfigureAwait(false); }
-            catch (OperationCanceledException) { break; }
-        }
-        await CloseAsync().ConfigureAwait(false);
-        Say(McpState.Off);
-    }
-
-    /// <summary>Brings the server in line with the settings, and says how long until the next look.</summary>
-    private async Task<TimeSpan> ApplyAsync(CancellationToken ct)
-    {
-        var port = settings.Enabled ? settings.Port : 0;
-        if (port == _port && (_app is not null || port == 0)) return Look;
-
-        await CloseAsync().ConfigureAwait(false);
-        if (port == 0) { Say(McpState.Off); return Look; }
-
-        Say(McpState.Starting);
-        var app = Build(port);
-        try
-        {
-            await app.StartAsync(ct).ConfigureAwait(false);
-        }
-        // Quietly: the app and a background service on one PC share the settings, and one of them answering is enough.
-        catch (IOException ex) when (ex.InnerException is SocketException or Microsoft.AspNetCore.Connections.AddressInUseException)
-        {
-            await app.DisposeAsync().ConfigureAwait(false);
-            Say(McpState.PortTaken);
-            return Retry;
-        }
-        catch
-        {
-            await app.DisposeAsync().ConfigureAwait(false);
-            throw;
-        }
-        _app  = app;
-        _port = port;
-        Say(McpState.Running);
-        return Look;
-    }
-
-    private async Task CloseAsync()
-    {
-        var app = _app;
-        _app  = null;
-        _port = 0;
-        if (app is null) return;
-        using var soon = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        try { await app.StopAsync(soon.Token).ConfigureAwait(false); }
-        catch (OperationCanceledException) { /* NOSONAR - a call still under way is cut off, as it would be by the process ending */ }
-        await app.DisposeAsync().ConfigureAwait(false);
-    }
-
-    private void Say(McpState state, string problem = "")
-    {
-        if (State == state && Problem == problem) return;
-        (State, Problem) = (state, problem);
-        StateChanged?.Invoke();
-    }
+    protected override Task<IHost> BuildAsync(int port, CancellationToken ct) => Task.FromResult<IHost>(Build(port));
 
     // ── The web server ───────────────────────────────────────────────────────
 
@@ -164,7 +51,6 @@ public sealed class McpServerService(McpSettings settings, McpTools tools, McpCa
 
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory, EnvironmentName = Environments.Production });
         builder.Logging.ClearProviders();
-        // ⚠️ The app has a lifetime of its own. The web host's would take Ctrl+C and a service's stop signal for itself.
         builder.Services.AddSingleton<IHostLifetime, NoLifetime>();
         builder.WebHost.ConfigureKestrel(k =>
         {
@@ -254,7 +140,7 @@ public sealed class McpServerService(McpSettings settings, McpTools tools, McpCa
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            errors.Log(nameof(McpServerService), tool.Name, ex);
+            Errors.Log(nameof(McpServerService), tool.Name, ex);
             return Fail((ex is AggregateException { InnerException: { } inner } ? inner : ex).Message);
         }
         finally { allowance.Turn.Release(); }
@@ -280,11 +166,5 @@ public sealed class McpServerService(McpSettings settings, McpTools tools, McpCa
                 return 0;
             }
         }
-    }
-
-    private sealed class NoLifetime : IHostLifetime
-    {
-        public Task WaitForStartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-        public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

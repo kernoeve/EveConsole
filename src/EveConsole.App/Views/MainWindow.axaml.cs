@@ -837,11 +837,12 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                                                    new PiSettingsViewModel(vm.Pi.Tax, vm.Pi.Settings), vm.ReprocessingVm,
                                                    vm.JabberVm, vm.MumbleVm,
                                                    vm.TtsService, vm.SpeechInputService, vm.HotkeyService, vm.IrcVm,
-                                                   vm.ConnectorSettingsVm, vm.McpSettingsVm);
+                                                   vm.ConnectorSettingsVm, vm.McpSettingsVm, vm.CompanionSettingsVm);
             // Not awaited: it asks the web, and the window should not wait for that to open.
             _ = vm.OnlineServicesSettingsVm.RefreshAsync();
             _ = vm.ConnectorSettingsVm.LoadAsync();
             _ = vm.McpSettingsVm.LoadAsync();
+            _ = vm.CompanionSettingsVm.LoadAsync();
             _ = vm.ReprocessingVm.LoadAsync();
             settingsWin = new SettingsWindow { DataContext = settingsVm };
             settingsWin.WireDatabase(dbVm, this);

@@ -14,7 +14,7 @@ public partial class MainWindowViewModel
         SettingsText.TabPriceHistory, SettingsText.TabIndustry, SettingsText.TabTimers, SettingsText.TabPolling, SettingsText.TabGameLogs,
         SettingsText.TabChatLogs, SettingsText.TabMapData, SettingsText.TabKillMails, IntelText.SettingsTab, SettingsText.TabCorpTop10,
         SettingsText.TabAiAgent, SettingsText.TabSlack, SettingsText.TabDiscord, SettingsText.TabNtfy, ShellText.NavJabber, ShellText.NavMumble,
-        ShellText.NavIrc, SettingsText.TabOnlineServices, SettingsText.TabConnector, SettingsText.TabMcp, SettingsText.TabAlerts,
+        ShellText.NavIrc, SettingsText.TabOnlineServices, SettingsText.TabConnector, SettingsText.TabMcp, SettingsText.TabCompanion, SettingsText.TabAlerts,
         SettingsText.TabDatabase, SettingsText.TabDataRetention, SettingsText.TabUpdates, SettingsText.TabOther,
     ];
 

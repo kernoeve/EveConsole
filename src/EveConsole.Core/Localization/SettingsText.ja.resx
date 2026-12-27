@@ -4639,4 +4639,67 @@ iPhone: ntfyアプリでトピックを追加し、このトピックを入力�
   <data name="DestinationUsedByTasks" xml:space="preserve">
     <value>「{0}」は次のスケジュールタスクで使われています: {1}。先に送り先を変えてください。</value>
   </data>
+  <data name="TabCompanion" xml:space="preserve">
+    <value>スマホアプリ</value>
+  </data>
+  <data name="CompanionNote" xml:space="preserve">
+    <value>EVE Console のスマホアプリが、家のネットワークまたは自分の VPN 経由でこの PC から読み取れるようにします。eveconsole.com やほかの誰かを経由することはありません。この PC の電源が入っていて、EVE Console かそのバックグラウンドサービスが動いている必要があります。</value>
+  </data>
+  <data name="CompanionFirewallNote" xml:space="preserve">
+    <value>スマホが接続できないときは、この PC のファイアウォールが原因であることがほとんどです。プライベートネットワークで EVE Console を許可してください。Windows では初回に確認が表示されます。</value>
+  </data>
+  <data name="CompanionEnable" xml:space="preserve">
+    <value>スマホからこの PC への接続を許可する</value>
+  </data>
+  <data name="CompanionExtra" xml:space="preserve">
+    <value>別のアドレス</value>
+  </data>
+  <data name="CompanionExtraHint" xml:space="preserve">
+    <value>任意: VPN 上でのこの PC の名前またはアドレス</value>
+  </data>
+  <data name="CompanionExtraInvalid" xml:space="preserve">
+    <value>アドレスではありません。名前か IP アドレスを入力してください。ポートが違う場合はコロンに続けて入力します。</value>
+  </data>
+  <data name="CompanionPhones" xml:space="preserve">
+    <value>許可したスマホ</value>
+  </data>
+  <data name="CompanionNoPhones" xml:space="preserve">
+    <value>まだありません。</value>
+  </data>
+  <data name="CompanionAdd" xml:space="preserve">
+    <value>スマホを追加</value>
+  </data>
+  <data name="CompanionScanTitle" xml:space="preserve">
+    <value>スマホアプリでこれを読み取ってください</value>
+  </data>
+  <data name="CompanionScanNote" xml:space="preserve">
+    <value>10 分以内に 1 台だけ許可します。先に読み取った人が代わりに許可されるため、画像を共有しないでください。</value>
+  </data>
+  <data name="CompanionCopyLink" xml:space="preserve">
+    <value>リンクとしてコピー</value>
+  </data>
+  <data name="CompanionLetIn" xml:space="preserve">
+    <value>「{0}」が接続されました。</value>
+  </data>
+  <data name="CompanionExpired" xml:space="preserve">
+    <value>コードの期限が切れました。もう一度スマホを追加すると新しいコードが出ます。</value>
+  </data>
+  <data name="CompanionSeen" xml:space="preserve">
+    <value>{0}、最終接続: {1}</value>
+  </data>
+  <data name="CompanionRemoveTitle" xml:space="preserve">
+    <value>スマホを削除</value>
+  </data>
+  <data name="CompanionRemoveConfirm" xml:space="preserve">
+    <value>「{0}」を削除しますか？ もう一度追加するまで何も読み取れなくなります。</value>
+  </data>
+  <data name="CompanionNoAddress" xml:space="preserve">
+    <value>この PC にはスマホから届くアドレスがありません。ネットワークに接続するか、上にアドレスを入力してください。</value>
+  </data>
+  <data name="CompanionNewKey" xml:space="preserve">
+    <value>新しいキーを作成</value>
+  </data>
+  <data name="CompanionNewKeyConfirm" xml:space="preserve">
+    <value>新しいキーを作成しますか？ すべてのスマホをもう一度追加する必要があります。</value>
+  </data>
 </root>

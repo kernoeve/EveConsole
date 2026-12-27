@@ -23,6 +23,7 @@ public class SettingsViewModel : ReactiveObject
     public OnlineServicesSettingsViewModel OnlineVm       { get; }
     public ConnectorSettingsViewModel?    ConnectorVm    { get; }
     public McpSettingsViewModel?          McpVm          { get; }
+    public CompanionSettingsViewModel?    CompanionVm    { get; }
     public GameLogSettingsViewModel       GameLogVm       { get; }
     public ChatLogSettingsViewModel       ChatLogVm       { get; }
     public ZkillboardSettingsViewModel    ZkbVm           { get; }
@@ -80,8 +81,10 @@ public class SettingsViewModel : ReactiveObject
         GlobalHotkeyService?          hotkey  = null,
         IrcViewModel?                 ircVm   = null,
         ConnectorSettingsViewModel?   connectorVm = null,
-        McpSettingsViewModel?         mcpVm   = null)
+        McpSettingsViewModel?         mcpVm   = null,
+        CompanionSettingsViewModel?   companionVm = null)
     {
+        CompanionVm    = companionVm;
         McpVm          = mcpVm;
         ConnectorVm    = connectorVm;
         IrcVm          = ircVm;

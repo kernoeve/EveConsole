@@ -5,6 +5,7 @@
     <ProjectReference Include="..\EveConsole.Agent\EveConsole.Agent.csproj" />
     <ProjectReference Include="..\EveConsole.Core\EveConsole.Core.csproj" />
     <ProjectReference Include="..\EveConsole.Mcp\EveConsole.Mcp.csproj" />
+    <ProjectReference Include="..\EveConsole.CompanionApi\EveConsole.CompanionApi.csproj" />
   </ItemGroup>
 
 </Project>

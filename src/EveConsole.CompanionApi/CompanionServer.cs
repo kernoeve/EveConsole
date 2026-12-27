@@ -1,0 +1,237 @@
+using System.Collections.Concurrent;
+using System.Security.Authentication;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+using EveConsole.Localization;
+using EveConsole.Models;
+using EveConsole.Services;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace EveConsole.Companion;
+
+/// <summary>
+/// What the phone app asks, over the home network or the user's own VPN. Off until it is turned on in Settings.
+///
+/// <para>⚠️ Unlike the MCP server it listens on every address of this PC, so anything on the same network can knock. What
+/// stands in front of it: everything is encrypted, with a key the phone was shown on this PC's screen; a phone is let in only by a code
+/// on that screen, once and for minutes; and after that it signs with a key that never leaves it. Nothing but being an EVE Console
+/// is told to anybody else.</para>
+/// </summary>
+public sealed class CompanionServer(CompanionSettings settings, CompanionIdentity identity, CompanionDevices devices, CompanionFeed feed, AppErrorLogger errors)
+    : LocalServer(errors)
+{
+    private const int MaxBody = 64 * 1024;
+    private const string DeviceItem = "device";
+
+    /// <summary>Wrong codes and signatures from one address in a minute, after which it is not listened to for the rest of it.</summary>
+    internal int RefusalsAMinute { get; init; } = 10;
+    /// <summary>Questions of one phone in a minute.</summary>
+    internal int QuestionsAMinute { get; init; } = 120;
+
+    private readonly CompanionSessions _sessions = new();
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _turns = new(StringComparer.Ordinal);
+    private MinuteLimit _refusals = new(10), _questions = new(120);
+    private string _key = "";
+
+    protected override int WantedPort => settings.Enabled ? settings.Port : 0;
+
+    protected override void Listen(Action wake, bool on)
+    {
+        if (on) settings.Changed += wake; else settings.Changed -= wake;
+    }
+
+    /// <summary>What a phone keeps of this EVE Console.</summary>
+    private ServerInfo Info() => new(Environment.MachineName, settings.Addresses(), Languages.Active.Code, AppVersion.Number);
+
+    protected override async Task<IHost> BuildAsync(int port, CancellationToken ct)
+    {
+        var certificate = await identity.CertificateAsync(ct).ConfigureAwait(false);
+        _key       = CompanionClient.KeyOf(certificate.PublicKey.ExportSubjectPublicKeyInfo());
+        _refusals  = new(RefusalsAMinute);
+        _questions = new(QuestionsAMinute);
+
+        var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory, EnvironmentName = Environments.Production });
+        builder.Logging.ClearProviders();
+        builder.Services.AddSingleton<IHostLifetime, NoLifetime>();
+        builder.WebHost.UseKestrelHttpsConfiguration();
+        builder.WebHost.ConfigureKestrel(k =>
+        {
+            k.AddServerHeader = false;
+            k.Limits.MaxRequestBodySize = MaxBody;
+            k.Limits.MaxConcurrentConnections = 64;
+            k.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(10);
+            k.ListenAnyIP(port, o =>
+            {
+                o.Protocols = HttpProtocols.Http1;
+                o.UseHttps(https =>
+                {
+                    https.ServerCertificate = certificate;
+                    https.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;
+                    https.HandshakeTimeout = TimeSpan.FromSeconds(10);
+                });
+            });
+        });
+
+        var app = builder.Build();
+        app.Lifetime.ApplicationStopped.Register(certificate.Dispose);
+        app.Use(AnswerAsync);
+        app.MapGet(CompanionApi.Hello, http => SayAsync(http, new HelloReply("eve-console", 1), CompanionJson.Default.HelloReply));
+        app.MapPost(CompanionApi.Pair, PairAsync);
+        app.MapPost(CompanionApi.Challenge, ChallengeAsync);
+        app.MapPost(CompanionApi.Session, SessionAsync);
+
+        Known(app, HttpMethods.Delete, CompanionApi.Device, async (http, device) =>
+        {
+            await devices.RemoveAsync(device.Id, http.RequestAborted).ConfigureAwait(false);
+            _sessions.End(device.Id);
+        });
+        Known(app, HttpMethods.Get, CompanionApi.Overview, async (http, _) =>
+        {
+            var hours = int.TryParse(http.Request.Query["hours"], System.Globalization.CultureInfo.InvariantCulture, out var asked) ? asked : 24;
+            await SayAsync(http, await feed.OverviewAsync(hours, http.RequestAborted).ConfigureAwait(false), CompanionJson.Default.OverviewReply).ConfigureAwait(false);
+        });
+        Known(app, HttpMethods.Post, CompanionApi.DismissAlert, async (http, _) =>
+        {
+            var asked = await ReadAsync(http, CompanionJson.Default.DismissRequest).ConfigureAwait(false);
+            if (!await feed.DismissAlertAsync(asked.Key, http.RequestAborted).ConfigureAwait(false)) throw new RefusedException(CompanionErrors.BadRequest);
+        });
+        return app;
+    }
+
+    // ── Who is asking ────────────────────────────────────────────────────────
+
+    /// <summary>What only a phone on the list is answered.</summary>
+    private void Known(WebApplication app, string method, string path, Func<HttpContext, CompanionDevice, Task> answer) =>
+        app.MapMethods(path, [method], async http =>
+        {
+            const string scheme = "Bearer ";
+            var header = http.Request.Headers.Authorization.ToString();
+            if (!header.StartsWith(scheme, StringComparison.OrdinalIgnoreCase) || _sessions.Find(header[scheme.Length..].Trim()) is not { } id)
+                throw new RefusedException(CompanionErrors.NoSession);
+            // ⚠️ Asked of the database every time: a phone taken off the list, on whichever PC, is turned away from then on.
+            if (await devices.FindAsync(id, http.RequestAborted).ConfigureAwait(false) is not { } device)
+            {
+                _sessions.End(id);
+                throw new RefusedException(CompanionErrors.UnknownDevice);
+            }
+            if (!_questions.Take(id)) throw new RefusedException(CompanionErrors.TooMany);
+            await devices.SeenAsync(device, http.RequestAborted).ConfigureAwait(false);
+
+            // One at a time for each phone: a dozen heavy screens asked for at once is the PC's own screens waiting.
+            var turn = _turns.GetOrAdd(id, _ => new SemaphoreSlim(1, 1));
+            await turn.WaitAsync(http.RequestAborted).ConfigureAwait(false);
+            try { await answer(http, device).ConfigureAwait(false); }
+            finally { turn.Release(); }
+        });
+
+    private async Task PairAsync(HttpContext http)
+    {
+        var asked = await ReadAsync(http, CompanionJson.Default.PairRequest).ConfigureAwait(false);
+        if (ReadKey(asked.PublicKey) is not { } publicKey) throw new RefusedException(CompanionErrors.BadRequest);
+        var device = await devices.LetInAsync(asked.Secret, Named(asked.DeviceName, "Phone"), Named(asked.Platform, "?"), publicKey, http.RequestAborted).ConfigureAwait(false)
+            ?? throw new RefusedException(CompanionErrors.BadCode);
+        await SayAsync(http, new PairReply(device.Id, Info()), CompanionJson.Default.PairReply).ConfigureAwait(false);
+        LetIn?.Invoke();
+    }
+
+    /// <summary>A phone was let in, on whichever thread answered it.</summary>
+    public event Action? LetIn;
+
+    private async Task ChallengeAsync(HttpContext http)
+    {
+        var asked = await ReadAsync(http, CompanionJson.Default.ChallengeRequest).ConfigureAwait(false);
+        if (await devices.FindAsync(asked.DeviceId, http.RequestAborted).ConfigureAwait(false) is null) throw new RefusedException(CompanionErrors.UnknownDevice);
+        await SayAsync(http, new ChallengeReply(_sessions.Challenge(asked.DeviceId)), CompanionJson.Default.ChallengeReply).ConfigureAwait(false);
+    }
+
+    private async Task SessionAsync(HttpContext http)
+    {
+        var asked = await ReadAsync(http, CompanionJson.Default.SessionRequest).ConfigureAwait(false);
+        if (!_sessions.Take(asked.Challenge, asked.DeviceId)) throw new RefusedException(CompanionErrors.NoSession);
+        if (await devices.FindAsync(asked.DeviceId, http.RequestAborted).ConfigureAwait(false) is not { } device) throw new RefusedException(CompanionErrors.UnknownDevice);
+        if (!Signed(device, CompanionApi.ToSign(_key, device.Id, asked.Challenge), asked.Signature)) throw new RefusedException(CompanionErrors.UnknownDevice);
+        await SayAsync(http, new SessionReply(_sessions.Open(device.Id), Info()), CompanionJson.Default.SessionReply).ConfigureAwait(false);
+    }
+
+    private static bool Signed(CompanionDevice device, byte[] what, string signature)
+    {
+        try
+        {
+            using var key = ECDsa.Create();
+            key.ImportSubjectPublicKeyInfo(Convert.FromBase64String(device.PublicKey), out _);
+            return key.VerifyData(what, Convert.FromBase64String(signature), HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence);
+        }
+        catch (Exception ex) when (ex is CryptographicException or FormatException) { return false; }
+    }
+
+    /// <summary>A phone's public key, or null for anything but one of the kind that is asked for.</summary>
+    private static byte[]? ReadKey(string text)
+    {
+        try
+        {
+            using var key = ECDsa.Create();
+            key.ImportSubjectPublicKeyInfo(Convert.FromBase64String(text), out _);
+            return key.KeySize == 256 ? key.ExportSubjectPublicKeyInfo() : null;
+        }
+        catch (Exception ex) when (ex is CryptographicException or FormatException) { return null; }
+    }
+
+    /// <summary>⚠️ What a phone calls itself is shown on the PC: one short line of it.</summary>
+    private static string Named(string text, string otherwise)
+    {
+        var line = new string([.. text.Where(c => !char.IsControl(c)).Take(60)]).Trim();
+        return line.Length > 0 ? line : otherwise;
+    }
+
+    // ── Answers ──────────────────────────────────────────────────────────────
+
+    private sealed class RefusedException(string error) : Exception(error);
+
+    /// <summary>Around everything: an address that keeps guessing is not listened to, and whatever goes wrong is told to a phone in one word.</summary>
+    private async Task AnswerAsync(HttpContext http, RequestDelegate next)
+    {
+        var from = http.Connection.RemoteIpAddress?.ToString() ?? "";
+        if (!_refusals.HasRoom(from)) { await RefuseAsync(http, StatusCodes.Status429TooManyRequests, CompanionErrors.TooMany).ConfigureAwait(false); return; }
+        try { await next(http).ConfigureAwait(false); }
+        catch (RefusedException ex)
+        {
+            // A session that ended is an everyday thing. A wrong code or an unknown phone is not.
+            if (ex.Message is CompanionErrors.BadCode or CompanionErrors.UnknownDevice or CompanionErrors.BadRequest) _refusals.Count(from);
+            await RefuseAsync(http, ex.Message switch
+            {
+                CompanionErrors.NoSession or CompanionErrors.UnknownDevice => StatusCodes.Status401Unauthorized,
+                CompanionErrors.BadCode => StatusCodes.Status403Forbidden,
+                CompanionErrors.TooMany => StatusCodes.Status429TooManyRequests,
+                _ => StatusCodes.Status400BadRequest,
+            }, ex.Message).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (http.RequestAborted.IsCancellationRequested) { /* NOSONAR - the phone went away */ }
+        catch (Exception ex)
+        {
+            Errors.Log(nameof(CompanionServer), http.Request.Path, ex);
+            await RefuseAsync(http, StatusCodes.Status500InternalServerError, CompanionErrors.Failed).ConfigureAwait(false);
+        }
+    }
+
+    private static Task RefuseAsync(HttpContext http, int status, string error)
+    {
+        if (http.Response.HasStarted) return Task.CompletedTask;
+        http.Response.StatusCode = status;
+        return SayAsync(http, new ErrorReply(error), CompanionJson.Default.ErrorReply);
+    }
+
+    private static Task SayAsync<T>(HttpContext http, T what, JsonTypeInfo<T> type) => http.Response.WriteAsJsonAsync(what, type, cancellationToken: http.RequestAborted);
+
+    private static async Task<T> ReadAsync<T>(HttpContext http, JsonTypeInfo<T> type) where T : class
+    {
+        try { return await JsonSerializer.DeserializeAsync(http.Request.Body, type, http.RequestAborted).ConfigureAwait(false) ?? throw new RefusedException(CompanionErrors.BadRequest); }
+        catch (Exception ex) when (ex is JsonException or Microsoft.AspNetCore.Http.BadHttpRequestException) { throw new RefusedException(CompanionErrors.BadRequest); }
+    }
+}

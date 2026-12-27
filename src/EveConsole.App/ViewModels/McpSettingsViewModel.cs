@@ -200,10 +200,10 @@ public class McpSettingsViewModel : ReactiveObject
 
     private void ShowState() => Status = _server.State switch
     {
-        McpState.Starting  => SettingsText.McpStateStarting,
-        McpState.Running   => string.Format(SettingsText.McpStateRunning, Address),
-        McpState.PortTaken => string.Format(SettingsText.McpStatePortTaken, _settings.Port),
-        McpState.Failed    => string.Format(SettingsText.McpStateFailed, _server.Problem),
+        LocalServerState.Starting  => SettingsText.McpStateStarting,
+        LocalServerState.Running   => string.Format(SettingsText.McpStateRunning, Address),
+        LocalServerState.PortTaken => string.Format(SettingsText.McpStatePortTaken, _settings.Port),
+        LocalServerState.Failed    => string.Format(SettingsText.McpStateFailed, _server.Problem),
         _                  => SettingsText.McpStateOff,
     };
 }

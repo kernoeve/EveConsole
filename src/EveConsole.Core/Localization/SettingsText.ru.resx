@@ -4648,4 +4648,67 @@ iPhone: добавьте тему в приложении ntfy и введите
   <data name="DestinationUsedByTasks" xml:space="preserve">
     <value>«{0}» используется в запланированных задачах: {1}. Сначала укажите в них другое место.</value>
   </data>
+  <data name="TabCompanion" xml:space="preserve">
+    <value>Приложение для телефона</value>
+  </data>
+  <data name="CompanionNote" xml:space="preserve">
+    <value>Позволяет приложению EVE Console на телефоне читать данные с этого ПК по домашней сети или через ваш собственный VPN. Ничего не проходит через eveconsole.com или кого-либо ещё. ПК должен быть включён, а EVE Console или его фоновая служба — запущены.</value>
+  </data>
+  <data name="CompanionFirewallNote" xml:space="preserve">
+    <value>Если телефон не подключается, скорее всего дело в брандмауэре этого ПК: EVE Console должен быть разрешён в частных сетях. Windows спрашивает об этом в первый раз.</value>
+  </data>
+  <data name="CompanionEnable" xml:space="preserve">
+    <value>Разрешить телефонам подключаться к этому ПК</value>
+  </data>
+  <data name="CompanionExtra" xml:space="preserve">
+    <value>Другой адрес</value>
+  </data>
+  <data name="CompanionExtraHint" xml:space="preserve">
+    <value>Необязательно: имя или адрес этого ПК в вашем VPN</value>
+  </data>
+  <data name="CompanionExtraInvalid" xml:space="preserve">
+    <value>Это не адрес. Введите имя или IP-адрес, а если порт другой — через двоеточие.</value>
+  </data>
+  <data name="CompanionPhones" xml:space="preserve">
+    <value>Разрешённые телефоны</value>
+  </data>
+  <data name="CompanionNoPhones" xml:space="preserve">
+    <value>Пока нет.</value>
+  </data>
+  <data name="CompanionAdd" xml:space="preserve">
+    <value>Добавить телефон</value>
+  </data>
+  <data name="CompanionScanTitle" xml:space="preserve">
+    <value>Отсканируйте это приложением на телефоне</value>
+  </data>
+  <data name="CompanionScanNote" xml:space="preserve">
+    <value>Он допускает один телефон в течение десяти минут. Кто отсканирует его раньше вас, получит доступ вместо вас, поэтому не делитесь его изображением.</value>
+  </data>
+  <data name="CompanionCopyLink" xml:space="preserve">
+    <value>Скопировать как ссылку</value>
+  </data>
+  <data name="CompanionLetIn" xml:space="preserve">
+    <value>«{0}» подключён.</value>
+  </data>
+  <data name="CompanionExpired" xml:space="preserve">
+    <value>Срок действия кода истёк. Добавьте телефон снова, чтобы получить новый.</value>
+  </data>
+  <data name="CompanionSeen" xml:space="preserve">
+    <value>{0}, последнее подключение: {1}</value>
+  </data>
+  <data name="CompanionRemoveTitle" xml:space="preserve">
+    <value>Удалить телефон</value>
+  </data>
+  <data name="CompanionRemoveConfirm" xml:space="preserve">
+    <value>Удалить «{0}»? Он не сможет ничего читать, пока его не добавят снова.</value>
+  </data>
+  <data name="CompanionNoAddress" xml:space="preserve">
+    <value>У этого ПК нет адреса, доступного телефону. Подключите его к сети или введите адрес выше.</value>
+  </data>
+  <data name="CompanionNewKey" xml:space="preserve">
+    <value>Создать новый ключ</value>
+  </data>
+  <data name="CompanionNewKeyConfirm" xml:space="preserve">
+    <value>Создать новый ключ? Каждый телефон придётся добавить заново.</value>
+  </data>
 </root>
