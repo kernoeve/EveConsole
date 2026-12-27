@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
+             x:Class="EveConsole.Views.ChatComposer"
+             x:DataType="views:ChatComposer">
+
+  <StackPanel Spacing="3">
+    <Border x:Name="Frame" Classes="composer">
+      <DockPanel>
+        <!-- What can be made of the words. Not shown where a service has only plain text. -->
+        <views:FormatBar x:Name="Formatting" DockPanel.Dock="Top" Margin="4 3 4 0" />
+
+        <!-- The icons: under the box, or beside it where there is little room. -->
+        <DockPanel x:Name="Icons" DockPanel.Dock="Bottom" Margin="4 0 4 4" LastChildFill="False">
+          <Button x:Name="AttachButton" Classes="icon" Click="OnAttach" ToolTip.Tip="{x:Static loc:EveChatText.AttachTip}">
+            <Viewbox Width="16" Height="16"><Path Width="20" Height="20" Data="M16.5 9.5 L10 16 A4 4 0 0 1 4.2 10.3 L11 3.5 A2.7 2.7 0 0 1 14.9 7.3 L8.2 14 A1.3 1.3 0 0 1 6.3 12.1 L12 6.4" /></Viewbox>
+          </Button>
+          <Button x:Name="FormattingButton" Classes="icon" Click="OnShowFormatting" ToolTip.Tip="{x:Static loc:EveChatText.FormatTip}"><TextBlock Text="Aa" /></Button>
+          <Button x:Name="EmojiButton" Classes="icon" Click="OnEmoji" ToolTip.Tip="{x:Static loc:EveChatText.EmojiTip}">
+            <Viewbox Width="16" Height="16">
+              <Canvas Width="24" Height="24">
+                <Ellipse Classes="face" Canvas.Left="2" Canvas.Top="2" Width="20" Height="20" />
+                <Ellipse Classes="eye" Canvas.Left="7.6" Canvas.Top="8" Width="2.6" Height="2.6" />
+                <Ellipse Classes="eye" Canvas.Left="13.8" Canvas.Top="8" Width="2.6" Height="2.6" />
+                <Path Data="M 7.5 14.2 Q 12 18.8 16.5 14.2" />
+              </Canvas>
+            </Viewbox>
+          </Button>
+          <views:EmoteButton x:Name="EmoteOpener" />
+          <views:EnterKeyButton x:Name="EnterChoice" />
+          <Button x:Name="SendButton" DockPanel.Dock="Right" Classes="icon send" Click="OnSend">
+            <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M2 2.5 L18.5 10 L2 17.5 L4 11.2 L11.5 10 L4 8.8 Z" /></Viewbox>
+          </Button>
+        </DockPanel>
+
+        <!-- What goes with the message: a picture as it is, anything else by its name. -->
+        <ItemsControl x:Name="Files" DockPanel.Dock="Bottom" Margin="8 2 8 4">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ChatAttachment">
+              <Panel Margin="0 4 8 0">
+                <Border Margin="0 6 6 0" CornerRadius="4" ClipToBounds="True" BorderThickness="1" BorderBrush="{DynamicResource BorderDefaultBrush}" ToolTip.Tip="{Binding Name}">
+                  <Panel>
+                    <Image Source="{Binding Picture}" IsVisible="{Binding HasPicture}" MaxWidth="130" Height="64" Stretch="Uniform" />
+                    <StackPanel IsVisible="{Binding !HasPicture}" Margin="8 5" MaxWidth="170">
+                      <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{Binding SizeText}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" />
+                    </StackPanel>
+                  </Panel>
+                </Border>
+                <Button Classes="remove" Click="OnRemoveFile" HorizontalAlignment="Right" VerticalAlignment="Top" Width="16" Height="16" MinHeight="0" Padding="0" CornerRadius="8" FontSize="11" Content="×"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="{x:Static loc:EveChatText.RemoveFile}" />
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <views:TableEditor x:Name="Table" DockPanel.Dock="Top" Margin="8 6" />
+        <views:ChatBox x:Name="Writing" />
+      </DockPanel>
+    </Border>
+    <TextBlock x:Name="Problem" IsVisible="False" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource BadBrush}" />
+    <views:NameList x:Name="Suggestions" />
+  </StackPanel>
+</UserControl>

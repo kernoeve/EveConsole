@@ -497,6 +497,7 @@ public sealed partial class DocumentRowVm
     private static string Plain(string markdown)
     {
         var text = LinkMark().Replace(markdown, "$1");
+        text = ChatRich.FromMarkdown(text, article: true).Text;
         text = LineMark().Replace(text, "");
         text = WordMark().Replace(text, "");
         return string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
@@ -505,7 +506,7 @@ public sealed partial class DocumentRowVm
     // The last may be cut short by where the excerpt ends.
     [GeneratedRegex(@"!?\[([^\]\n]*)\](?:\([^)\n]*(?:\)|$)|$)")]
     private static partial Regex LinkMark();
-    [GeneratedRegex(@"^[ \t]*(?:#{1,6}|>|[-*+]|\d+\.)[ \t]+|^[ \t]*[-*_|: ]{3,}[ \t]*$", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^[ \t]*(?:#{1,6}|>|[-*+•▎☐☑]|\d+\.)[ \t]+|^[ \t]*[-*_|:─ ]{3,}[ \t]*$", RegexOptions.Multiline)]
     private static partial Regex LineMark();
     [GeneratedRegex(@"\*{1,3}|`+|~~|\|")]
     private static partial Regex WordMark();

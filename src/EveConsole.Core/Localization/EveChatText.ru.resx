@@ -152,10 +152,7 @@
     <value>Здесь появятся ветки, которые вы начали, где ответили или где вас упомянули.</value>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**жирный**   *курсив*   ~~зачёркнутый~~   `код`
-``` на отдельной строке начинает и завершает блок кода.
-Начните строку с &gt; для цитаты или с - для списка.
-Введите @ и имя, чтобы привлечь внимание человека.</value>
+    <value>Показать или скрыть форматирование</value>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>Показать в полном размере</value>
@@ -339,5 +336,158 @@
   </data>
   <data name="AlertNamed" xml:space="preserve">
     <value>Когда меня называют или отвечают мне</value>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>Жирный (Ctrl+B)</value>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>Курсив (Ctrl+I)</value>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>Зачёркнутый (Ctrl+Shift+X)</value>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>Ссылка (Ctrl+K)</value>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>Нумерованный список</value>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>Маркированный список</value>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>Цитата</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>Код: несколько слов в строке (Ctrl+Shift+C)</value>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>Блок кода: целые строки с сохранением отступов</value>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>Прикрепить файл (или вставить картинку). Он отправится вместе с сообщением.</value>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>Эмодзи (или введите код, например :smile:)</value>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>Отправить (Enter). Alt+Enter или Shift+Enter начинает новую строку.</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>Веб-адрес</value>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>Убрать ссылку</value>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Enter сохраняет, Escape отменяет</value>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>Добавить тему</value>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>В сообщении может быть до {0} картинок.</value>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>Вы: заметки для себя</value>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>Сохранить изменения в {0}?</value>
+  </data>
+  <data name="ReportsWaiting" xml:space="preserve">
+    <value>Жалобы, ожидающие решения: {0}</value>
+  </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>Вставленное изображение {0}</value>
+  </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>Подчёркнутый (Ctrl+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>Несколько человек печатают…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} печатает в ветке…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>Несколько человек печатают в ветке…</value>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>Обычный текст</value>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>Заголовок {0}</value>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>Размер текста</value>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>Выделить цветом</value>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>Надстрочный</value>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>Подстрочный</value>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>Список задач. Щёлкните квадрат, чтобы отметить.</value>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>Таблица</value>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>Разделительная линия</value>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>Столбец {0}</value>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>Enter отправляет. Щёлкните, чтобы Enter начинал новую строку; тогда отправляет Ctrl+Enter.</value>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Enter начинает новую строку, Ctrl+Enter отправляет. Щёлкните, чтобы Enter снова отправлял.</value>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>Отправить (Ctrl+Enter). Enter начинает новую строку.</value>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Ctrl+Enter сохраняет, Escape отменяет</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>Добавить строку</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>Добавить столбец</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>Удалить таблицу</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>Удалить эту строку</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>Удалить этот столбец</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>По левому краю, по центру или по правому краю</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>Tab — к следующей ячейке. Можно вставить ячейки, скопированные из таблицы.</value>
   </data>
 </root>

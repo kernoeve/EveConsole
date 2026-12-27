@@ -7,12 +7,6 @@
   <data name="Typing" xml:space="preserve">
     <value>{0} が入力中…</value>
   </data>
-  <data name="AttachFile" xml:space="preserve">
-    <value>添付</value>
-  </data>
-  <data name="AttachTip" xml:space="preserve">
-    <value>ファイルをこのサーバーに置き、そのアドレスを送信します。アドレスを知っている人は誰でも開けます。</value>
-  </data>
   <data name="SendingFile" xml:space="preserve">
     <value>{0} を送信中…</value>
   </data>
@@ -97,9 +91,6 @@
   <data name="SenderYou" xml:space="preserve">
     <value>自分</value>
   </data>
-  <data name="NotConnected" xml:space="preserve">
-    <value>未接続のため送信していません。</value>
-  </data>
   <data name="CertificateAsk" xml:space="preserve">
     <value>{0} の証明書、フィンガープリント:
 {1}
@@ -172,9 +163,6 @@
   <data name="Decline" xml:space="preserve">
     <value>拒否</value>
   </data>
-  <data name="Send" xml:space="preserve">
-    <value>送信</value>
-  </data>
   <data name="LoadEarlier" xml:space="preserve">
     <value>以前のメッセージを読み込む</value>
   </data>
@@ -230,7 +218,7 @@
     <value>注意が必要なメッセージで音を鳴らす</value>
   </data>
   <data name="MessageHint" xml:space="preserve">
-    <value>メッセージを入力。Enter で送信、Shift+Enter で改行。</value>
+    <value>メッセージを入力</value>
   </data>
   <data name="ArchiveDirectYes" xml:space="preserve">
     <value>このサーバーはダイレクトメッセージのアーカイブを保持しているため、見逃したものは接続時に取得されます。</value>
@@ -419,9 +407,6 @@
   </data>
   <data name="ReplyingTo" xml:space="preserve">
     <value>{0} に返信中</value>
-  </data>
-  <data name="EditingMessage" xml:space="preserve">
-    <value>メッセージを編集中</value>
   </data>
   <data name="ReplyUnknown" xml:space="preserve">
     <value>ここに残っていないメッセージ</value>

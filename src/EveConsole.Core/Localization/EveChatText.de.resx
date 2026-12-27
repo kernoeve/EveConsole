@@ -152,10 +152,7 @@
     <value>Hier stehen Threads, die du beginnst, in denen du antwortest oder genannt wirst.</value>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**fett**   *kursiv*   ~~durchgestrichen~~   `Code`
-``` in einer eigenen Zeile beginnt und beendet einen Codeblock.
-Beginne eine Zeile mit &gt; für ein Zitat oder - für eine Liste.
-Tippe @ und einen Namen, um jemanden anzusprechen.</value>
+    <value>Formatierung ein- oder ausblenden</value>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>In voller Größe zeigen</value>
@@ -339,5 +336,158 @@ Tippe @ und einen Namen, um jemanden anzusprechen.</value>
   </data>
   <data name="AlertNamed" xml:space="preserve">
     <value>Wenn ich genannt werde oder jemand antwortet</value>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>Fett (Strg+B)</value>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>Kursiv (Strg+I)</value>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>Durchgestrichen (Strg+Umschalt+X)</value>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>Link (Strg+K)</value>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>Nummerierte Liste</value>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>Aufzählung</value>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>Zitat</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>Code: ein paar Wörter innerhalb einer Zeile (Strg+Umschalt+C)</value>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>Codeblock: ganze Zeilen, Abstände bleiben erhalten</value>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>Datei anhängen (oder ein Bild einfügen). Sie wird mit deiner Nachricht gesendet.</value>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>Emoji (oder einen Code wie :smile: eingeben)</value>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>Senden (Eingabe). Alt+Eingabe oder Umschalt+Eingabe beginnt eine neue Zeile.</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>Webadresse</value>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>Link entfernen</value>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Eingabe speichert, Escape bricht ab</value>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>Thema hinzufügen</value>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>Eine Nachricht kann bis zu {0} Bilder haben.</value>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>Du: Notizen an dich selbst</value>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>Änderungen an {0} speichern?</value>
+  </data>
+  <data name="ReportsWaiting" xml:space="preserve">
+    <value>Meldungen, die auf eine Entscheidung warten: {0}</value>
+  </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>Eingefügtes Bild {0}</value>
+  </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>Unterstrichen (Strg+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>Mehrere Personen schreiben…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} schreibt im Thread…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>Mehrere Personen schreiben im Thread…</value>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>Normaler Text</value>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>Überschrift {0}</value>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>Textgröße</value>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>Hervorheben</value>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>Hochgestellt</value>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>Tiefgestellt</value>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>Checkliste. Zum Abhaken auf ein Kästchen klicken.</value>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>Tabelle</value>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>Trennlinie</value>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>Spalte {0}</value>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>Die Eingabetaste sendet. Klicken, damit sie stattdessen eine neue Zeile beginnt; dann sendet Strg+Eingabe.</value>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Die Eingabetaste beginnt eine neue Zeile, Strg+Eingabe sendet. Klicken, damit die Eingabetaste wieder sendet.</value>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>Senden (Strg+Eingabe). Die Eingabetaste beginnt eine neue Zeile.</value>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Strg+Eingabe speichert, Escape bricht ab</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>Zeile hinzufügen</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>Spalte hinzufügen</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>Tabelle entfernen</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>Diese Zeile entfernen</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>Diese Spalte entfernen</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>Links, zentriert oder rechts</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>Tab geht zur nächsten Zelle. Aus einer Tabellenkalkulation kopierte Zellen lassen sich einfügen.</value>
   </data>
 </root>

@@ -103,7 +103,7 @@ public sealed class PanelChatLine : PanelDropLine
 
     private void OnCountsChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is not ("TotalUnread" or "TotalMentions")) return;
+        if (e.PropertyName is not ("TotalUnread" or "TotalMentions" or "TotalReports")) return;
         ToolTip.SetTip(this, _messages ? _main.MessagesVm.WindowTitle : _main.GroupChatVm.IconTip);
         if (IsDropped) Fill();
     }

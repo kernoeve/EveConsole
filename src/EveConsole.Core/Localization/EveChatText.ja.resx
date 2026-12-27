@@ -152,10 +152,7 @@
     <value>自分が始めた、返信した、または名前が出たスレッドがここに表示されます。</value>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**太字**   *斜体*   ~~取り消し線~~   `コード`
-``` だけの行でコードブロックを始め、終えます。
-行の先頭に &gt; で引用、- でリストになります。
-@ と名前を入力すると、その人に知らせます。</value>
+    <value>書式ツールの表示/非表示</value>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>原寸で表示</value>
@@ -339,5 +336,158 @@
   </data>
   <data name="AlertNamed" xml:space="preserve">
     <value>名前を呼ばれたか返信があったとき</value>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>太字 (Ctrl+B)</value>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>斜体 (Ctrl+I)</value>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>取り消し線 (Ctrl+Shift+X)</value>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>リンク (Ctrl+K)</value>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>番号付きリスト</value>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>箇条書き</value>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>引用</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>コード: 行の中の一部の語句 (Ctrl+Shift+C)</value>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>コードブロック: 行全体。空白もそのまま残ります</value>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>ファイルを添付（または画像を貼り付け）。メッセージと一緒に送信されます。</value>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>絵文字（:smile: のようなコードの入力も可）</value>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>送信 (Enter)。Alt+Enter または Shift+Enter で改行します。</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>ウェブアドレス</value>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>リンクを解除</value>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Enter で保存、Escape でキャンセル</value>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>トピックを追加</value>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>1件のメッセージに付けられる画像は{0}枚までです。</value>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>あなた: 自分用メモ</value>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>{0} への変更を保存しますか？</value>
+  </data>
+  <data name="ReportsWaiting" xml:space="preserve">
+    <value>判断待ちの報告: {0}</value>
+  </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>貼り付けた画像 {0}</value>
+  </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>下線 (Ctrl+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>複数の人が入力中…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} がスレッドで入力中…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>複数の人がスレッドで入力中…</value>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>標準テキスト</value>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>見出し {0}</value>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>文字サイズ</value>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>ハイライト</value>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>上付き文字</value>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>下付き文字</value>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>チェックリスト。四角をクリックするとチェックが付きます。</value>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>表</value>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>区切り線</value>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>列 {0}</value>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>Enter で送信します。クリックすると Enter は改行になり、Ctrl+Enter で送信します。</value>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Enter で改行、Ctrl+Enter で送信します。クリックすると Enter での送信に戻ります。</value>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>送信 (Ctrl+Enter)。Enter で改行します。</value>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Ctrl+Enter で保存、Escape でキャンセル</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>行を追加</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>列を追加</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>表を削除</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>この行を削除</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>この列を削除</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>左揃え・中央揃え・右揃え</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>Tab で次のセルへ移動します。表計算ソフトでコピーしたセルを貼り付けられます。</value>
   </data>
 </root>

@@ -760,4 +760,16 @@
   <data name="PageAsk" xml:space="preserve">
     <value>Здесь должна показываться страница сайта {0}. Сайт увидит ваше посещение, как и в браузере.</value>
   </data>
+  <data name="AsMarkdown" xml:space="preserve">
+    <value>Править как Markdown</value>
+  </data>
+  <data name="TipAsMarkdown" xml:space="preserve">
+    <value>Показывает текст со знаками Markdown. Отметьте, прежде чем вставлять статью, уже написанную в Markdown.</value>
+  </data>
+  <data name="OnlyMarkdown" xml:space="preserve">
+    <value>Эта статья остаётся в Markdown: что-то в ней, например картинку, можно записать только так.</value>
+  </data>
+  <data name="ArticleHint" xml:space="preserve">
+    <value>Напишите статью</value>
+  </data>
 </root>

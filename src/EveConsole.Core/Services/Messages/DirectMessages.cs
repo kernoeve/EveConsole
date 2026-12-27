@@ -126,6 +126,12 @@ public interface IDmSource
     Task SendAsync(DmKey key, string text, CancellationToken ct = default);
     Task SetTypingAsync(DmKey key, bool typing, CancellationToken ct = default);
     Task SendFileAsync(DmKey key, Stream content, string fileName, long size, string contentType, CancellationToken ct = default);
+
+    /// <summary>The EVEChat server a conversation is on, where pictures are in the message itself. Null on any other service.</summary>
+    EveConsole.Services.Online.EveChatSession? EveChatOf(DmKey key) => null;
+
+    /// <summary>Sends words together with pictures put on the server for them.</summary>
+    Task SendAsync(DmKey key, string text, EveConsole.Services.Jabber.XmppSendExtras extras, IReadOnlyList<string> pictures, CancellationToken ct = default) => SendAsync(key, text, extras, ct);
     Task AddContactAsync(DmKey key, CancellationToken ct = default);
     Task RemoveContactAsync(DmKey key, CancellationToken ct = default);
 

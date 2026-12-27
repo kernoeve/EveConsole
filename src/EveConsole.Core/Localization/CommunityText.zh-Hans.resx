@@ -760,4 +760,16 @@
   <data name="PageAsk" xml:space="preserve">
     <value>此处将显示 {0} 上的页面。与使用浏览器一样，该网站会看到你的访问。</value>
   </data>
+  <data name="AsMarkdown" xml:space="preserve">
+    <value>以 Markdown 编辑</value>
+  </data>
+  <data name="TipAsMarkdown" xml:space="preserve">
+    <value>显示带有 Markdown 符号的文本。粘贴已是 Markdown 格式的文章前请先勾选。</value>
+  </data>
+  <data name="OnlyMarkdown" xml:space="preserve">
+    <value>本文保持 Markdown 格式：其中有些内容（例如图片）只能这样编写。</value>
+  </data>
+  <data name="ArticleHint" xml:space="preserve">
+    <value>撰写文章</value>
+  </data>
 </root>

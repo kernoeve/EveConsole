@@ -28,7 +28,7 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
     {
         _chat = chat;
         _wanted = room;
-        SendCommand = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, d => !string.IsNullOrWhiteSpace(d)));
+        SendCommand = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, x => x.Attachments.Any, (d, files) => files || !string.IsNullOrWhiteSpace(d)));
         SendCommand.ThrownExceptions.Subscribe(e => StatusText = e.Message);
     }
 
@@ -53,8 +53,39 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
         }
     }
 
+    private ChatAttachments _attachments = new();
+    private bool _formats, _canAttach;
+
+    /// <summary>What goes with the message being written.</summary>
+    public ChatAttachments Attachments { get => _attachments; private set => this.RaiseAndSetIfChanged(ref _attachments, value); }
+    public bool CanAttach { get => _canAttach; private set => this.RaiseAndSetIfChanged(ref _canAttach, value); }
+
+    /// <summary>Whether the room's messages can be formatted.</summary>
+    public bool Formats { get => _formats; private set => this.RaiseAndSetIfChanged(ref _formats, value); }
+
     private string _draft = "", _status = "", _note = "";
-    public string Draft { get => _draft; set => this.RaiseAndSetIfChanged(ref _draft, value); }
+    public string Draft
+    {
+        get => _draft;
+        set
+        {
+            if (_draft == value) return;
+            this.RaiseAndSetIfChanged(ref _draft, value);
+            if (value.Length > 0 && Row is { IsEveChat: true } row) _chat.SayEveChatTyping(row, null);
+        }
+    }
+
+    private GroupChatRowVm? Row => _selected is { } room ? _chat.RowOf(room.Id) : null;
+
+    private string _typingText = "";
+    public string TypingText { get => _typingText; private set { this.RaiseAndSetIfChanged(ref _typingText, value); this.RaisePropertyChanged(nameof(IsSomeoneTyping)); } }
+    public bool IsSomeoneTyping => TypingText.Length > 0;
+
+    private void OnTyping(int server, string channel)
+    {
+        if (Row is { IsEveChat: true } row && row.ServerId == server && row.Key == channel) TypingText = _chat.TypingIn(row);
+    }
+
     public string StatusText { get => _status; private set { this.RaiseAndSetIfChanged(ref _status, value); this.RaisePropertyChanged(nameof(HasStatus)); } }
     public bool HasStatus => StatusText.Length > 0;
 
@@ -68,6 +99,7 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
         _started = true;
         _chat.PanelLineArrived += OnLine;
         _chat.PanelLineReplaced += OnReplaced;
+        _chat.PanelTypingChanged += OnTyping;
         _chat.Rows.CollectionChanged += OnRowsChanged;
         FillRooms();
     }
@@ -78,6 +110,7 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
         _started = false;
         _chat.PanelLineArrived -= OnLine;
         _chat.PanelLineReplaced -= OnReplaced;
+        _chat.PanelTypingChanged -= OnTyping;
         _chat.Rows.CollectionChanged -= OnRowsChanged;
     }
 
@@ -108,8 +141,12 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
     {
         Lines.Clear();
         StatusText = "";
+        TypingText = _chat.TypingIn(Row);
         Note = "";
         if (_selected is not { } room || _chat.RowOf(room.Id) is not { } row) return;
+        Formats     = row.IsEveChat;
+        CanAttach   = row.IsEveChat;
+        Attachments = _chat.NewFilesFor(row);
 
         try
         {
@@ -146,11 +183,17 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
     private async Task SendAsync()
     {
         if (_selected is not { } room || _chat.RowOf(room.Id) is not { } row) return;
-        var text = Draft;
+        var files   = Attachments;
+        var message = new ChatOutgoing(Draft, files.Take());
         Draft = "";
         StatusText = "";
-        try { await _chat.PanelSendAsync(row, text); }
-        catch { Draft = text; throw; }   // nothing typed is lost to a dropped connection
+        try { await _chat.PanelSendAsync(row, message, _ => { }); }
+        catch
+        {
+            if (Draft.Length == 0) Draft = message.Text;   // nothing typed is lost to a dropped connection
+            files.PutBack(message.Files);
+            throw;
+        }
         MarkRead();
     }
 }

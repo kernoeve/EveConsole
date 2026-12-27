@@ -46,14 +46,10 @@
     </ListBox>
 
     <StackPanel Grid.Row="2">
+      <TextBlock Text="{Binding TypingText}" IsVisible="{Binding IsSomeoneTyping}" TextTrimming="CharacterEllipsis" FontSize="10" Margin="8 2 8 0" Foreground="{DynamicResource TextFaintBrush}" />
       <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" FontSize="11" Margin="8 2 8 0"
                  Foreground="{DynamicResource BadBrush}" />
-      <Grid ColumnDefinitions="*,Auto" Margin="6 4">
-        <TextBox x:Name="DraftBox" Text="{Binding Draft}" AcceptsReturn="False" TextWrapping="Wrap" MaxHeight="90" FontSize="12"
-                 PlaceholderText="{x:Static loc:JabberText.MessageHint}" />
-        <Button Grid.Column="1" Content="{x:Static loc:JabberText.Send}" Command="{Binding SendCommand}" Margin="6 0 0 0"
-                VerticalAlignment="Bottom" FontSize="12" />
-      </Grid>
+      <views:ChatComposer x:Name="DraftBox" Margin="6 4" IsCompact="True" Value="{Binding Draft}" Formats="{Binding Formats}" CanAttach="{Binding CanAttach}" Attachments="{Binding Attachments}" Send="{Binding SendCommand}" Hint="{x:Static loc:JabberText.MessageHint}" />
     </StackPanel>
   </Grid>
 </UserControl>

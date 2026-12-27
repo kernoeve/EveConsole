@@ -5,6 +5,7 @@ using Avalonia.Input.Platform;
 using Avalonia.VisualTree;
 using EveConsole.Localization;
 using EveConsole.Services.Online;
+using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
 
@@ -45,16 +46,14 @@ internal static class ChatMenus
 
     /// <summary>What can be done with an EVEChat message, for whoever is reading it.</summary>
     /// <param name="tell">Shows how it went, or why it did not.</param>
-    /// <param name="thread">Opens its thread. Null where there is none to open.</param>
     /// <param name="direct">Writes to its author. Null where that is what this is already.</param>
-    public static List<Control> ForMessage(Control view, EveChatSaid said, Action<string> tell, Action? thread, Action? direct)
+    public static List<Control> ForMessage(Control view, EveChatSaid said, Action<string> tell, Action? direct)
     {
         var (session, m) = (said.Session, said.Message);
         var channel = session.ChannelOf(m.ChannelId);
-        var text    = ChatWords.Shown(m);
+        var text    = ChatRich.FromMarkdown(ChatWords.Shown(m)).Text;   // As it reads, not as it is kept.
         var lines   = new List<Control>();
 
-        if (thread is not null) lines.Add(Line(EveChatText.MenuThread, () => { thread(); return Task.CompletedTask; }));
         if (text.Length > 0) lines.Add(Line(EveChatText.MenuCopy, async () =>
         {
             if (TopLevel.GetTopLevel(view)?.Clipboard is { } clipboard) await clipboard.SetTextAsync(text);

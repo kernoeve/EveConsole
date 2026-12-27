@@ -1012,4 +1012,20 @@
     <value>This is set to show a page on {0}. The site will see your visit, as it would in a web browser.</value>
     <comment>Before a page set in a layout is shown for the first time on this computer. {0} is a site.</comment>
   </data>
+  <data name="AsMarkdown" xml:space="preserve">
+    <value>Edit as Markdown</value>
+    <comment>Checkbox: the article is written in Markdown, with its signs showing.</comment>
+  </data>
+  <data name="TipAsMarkdown" xml:space="preserve">
+    <value>Shows the text with its Markdown signs. Tick it before pasting an article that is already in Markdown.</value>
+    <comment>Tooltip of that checkbox.</comment>
+  </data>
+  <data name="OnlyMarkdown" xml:space="preserve">
+    <value>This article stays in Markdown: something in it, such as a picture, can only be written that way.</value>
+    <comment>Note under it, when it cannot be cleared.</comment>
+  </data>
+  <data name="ArticleHint" xml:space="preserve">
+    <value>Write your article</value>
+    <comment>In the empty box an article is written in.</comment>
+  </data>
 </root>

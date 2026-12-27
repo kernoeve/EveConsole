@@ -34,6 +34,9 @@ public sealed class GroupChatRowVm : ReactiveObject
     public int Unread { get; init; }
     public int Mentions { get; init; }
 
+    /// <summary>Reported messages that wait for this person's decision, on an EVEChat server they run.</summary>
+    public int Reports { get; init; }
+
     /// <summary>What a room is for: see <see cref="JabberRoomType"/>.</summary>
     public int RoomType { get; init; }
 
@@ -56,7 +59,7 @@ public sealed class GroupChatRowVm : ReactiveObject
     public Avalonia.Thickness Indent => new(IsServer ? 0 : 14, IsServer ? 4 : 0, 0, 0);
 
     private string _text = "", _detail = "", _dot = "";
-    private int _unread, _mentions;
+    private int _unread, _mentions, _reports;
 
     public string ShownText { get => _text; private set => this.RaiseAndSetIfChanged(ref _text, value); }
     public string ShownDetail { get => _detail; private set { this.RaiseAndSetIfChanged(ref _detail, value); this.RaisePropertyChanged(nameof(HasDetail)); } }
@@ -105,18 +108,33 @@ public sealed class GroupChatRowVm : ReactiveObject
     public string MentionsText => "@" + _mentions.ToString("N0", CultureInfo.CurrentCulture);
     public string MentionsTip => string.Format(CultureInfo.CurrentCulture, GroupChatText.MentionsTip, _mentions);
 
+    public int ShownReports
+    {
+        get => _reports;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref _reports, value);
+            this.RaisePropertyChanged(nameof(HasReports));
+            this.RaisePropertyChanged(nameof(ReportsText));
+            this.RaisePropertyChanged(nameof(ReportsTip));
+        }
+    }
+    public bool HasReports => _reports > 0;
+    public string ReportsText => "⚑ " + _reports.ToString("N0", CultureInfo.CurrentCulture);
+    public string ReportsTip => string.Format(CultureInfo.CurrentCulture, EveChatText.ReportsWaiting, _reports);
+
     /// <summary>Takes on what a freshly worked-out line says.</summary>
     public GroupChatRowVm Fill(GroupChatRowVm from)
     {
         ShownText = from.Text; ShownDetail = from.Detail; ShownDot = from.Dot;
-        ShownUnread = from.Unread; ShownMentions = from.Mentions;
+        ShownUnread = from.Unread; ShownMentions = from.Mentions; ShownReports = from.Reports;
         ShownRoomType = from.RoomType;
         return this;
     }
 }
 
 /// <summary>One message in a room or on a Mumble server. Both read the same on the screen.</summary>
-public sealed partial class GroupLineVm : ReactiveObject
+public sealed partial class GroupLineVm : ReactiveObject, IChatLine
 {
     public GroupLineVm(long id, string sender, string body, string when, string channel, bool isMention, EmoteSet? emotes = null,
         int deleted = JabberDeleted.No, string deletedReason = "", EveChatSaid? said = null)
@@ -182,7 +200,7 @@ public sealed partial class GroupLineVm : ReactiveObject
 
     private bool _canEdit;
 
-    /// <summary>This account's latest message here, the only one the protocol lets it correct.</summary>
+    /// <summary>One of this account's it can change: on EVEChat any, elsewhere only its latest here, by the protocol's rule.</summary>
     public bool CanEdit { get => _canEdit; set => this.RaiseAndSetIfChanged(ref _canEdit, value); }
 
     /// <summary>An IRC line this person said, on a server that lets it be taken back (REDACT).</summary>
@@ -191,7 +209,21 @@ public sealed partial class GroupLineVm : ReactiveObject
     /// <summary>One of this account's, which it can take back.</summary>
     public bool CanDelete => !IsDeleted && (Redactable || IsOutgoing && ReactTarget.Length > 0 && MessageId.Length > 0);
 
-    public bool CanReply => CanReact && !InThread;
+    /// <summary>On EVEChat, answering is what threads are for.</summary>
+    public bool CanReply => CanReact && !HasSaid;
+    public bool CanThread => HasSaid && !InThread;
+
+    private ChatLineEdit? _edit;
+    public ChatLineEdit? Edit
+    {
+        get => _edit;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _edit, value);
+            this.RaisePropertyChanged(nameof(IsEditing));
+        }
+    }
+    public bool IsEditing => Edit is not null;
 
     public ObservableCollection<ReactionChipVm> Reactions { get; } = [];
 
@@ -377,7 +409,8 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         _sound = sound;
         _mute = mute;
 
-        SendCommand = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, x => x.CanSend, (d, can) => can && !string.IsNullOrWhiteSpace(d)));
+        SendCommand = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, x => x.CanSend, x => x.Attachments.Any, (d, can, files) => can && (files || !string.IsNullOrWhiteSpace(d))));
+        _editing = new ChatLineEditing(Lines);
         LoadEarlierCommand = ReactiveCommand.CreateFromTask(LoadEarlierAsync);
         LeaveRoomCommand = ReactiveCommand.CreateFromTask(LeaveRoomAsync);
         ConnectCommand = ReactiveCommand.Create(Connect);
@@ -454,10 +487,12 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
             this.RaiseAndSetIfChanged(ref _selectedRow, value);
             IsAddingRooms = false;
-            CancelDraftMode();
+            CancelReply();
+            _editing.Stop();
             CloseThread();
-            TypingText = "";
+            TypingText = TypingIn(value);
             this.RaisePropertyChanged(nameof(Draft));
+            this.RaisePropertyChanged(nameof(Attachments));
             DraftEmotes = value is { IsRoom: true } room ? EmotesOf(room.ServerId) : EmoteSet.None;
             _ = OpenSelectedAsync();
         }
@@ -465,7 +500,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
     // ── The icon at the top of the main window ────────────────────────────────
 
-    private int _totalUnread, _totalMentions;
+    private int _totalUnread, _totalMentions, _totalReports;
 
     /// <summary>New messages across every room and server. ⚠️ From the rows, not from what was counted: that holds direct messages too.</summary>
     public int TotalUnread
@@ -497,14 +532,30 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         }
     }
 
+    /// <summary>Reported messages waiting for a decision, on every server this person runs.</summary>
+    public int TotalReports
+    {
+        get => _totalReports;
+        private set
+        {
+            if (_totalReports == value) return;
+            this.RaiseAndSetIfChanged(ref _totalReports, value);
+            this.RaisePropertyChanged(nameof(HasReports));
+            this.RaisePropertyChanged(nameof(ReportsText));
+            this.RaisePropertyChanged(nameof(IconTip));
+        }
+    }
+
     public bool HasUnread => TotalUnread > 0;
     public bool HasMentions => TotalMentions > 0;
+    public bool HasReports => TotalReports > 0;
 
     /// <summary>A busy room is not an alarm: only being named lights the icon up in warning colours.</summary>
     public bool HasOnlyUnread => HasUnread && !HasMentions;
 
     public string UnreadText => TotalUnread.ToString("N0", CultureInfo.CurrentCulture);
     public string MentionsText => "@" + TotalMentions.ToString("N0", CultureInfo.CurrentCulture);
+    public string ReportsText => "⚑ " + TotalReports.ToString("N0", CultureInfo.CurrentCulture);
 
     public string IconTip
     {
@@ -513,6 +564,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             var lines = new List<string> { ShellText.NavGroupChat };
             if (HasUnread) lines.Add(string.Format(CultureInfo.CurrentCulture, GroupChatText.UnreadTip, TotalUnread));
             if (HasMentions) lines.Add(string.Format(CultureInfo.CurrentCulture, GroupChatText.MentionsTip, TotalMentions));
+            if (HasReports) lines.Add(string.Format(CultureInfo.CurrentCulture, EveChatText.ReportsWaiting, TotalReports));
             return string.Join("\n", lines);
         }
     }
@@ -585,6 +637,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         HasServers = Rows.Count > 0;
         TotalUnread = Rows.Sum(r => r.ShownUnread);
         TotalMentions = Rows.Sum(r => r.ShownMentions);
+        TotalReports = Rows.Sum(r => r.ShownReports);
         RefreshDetail();
         SyncAddingRooms();
     }
@@ -693,7 +746,19 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     private bool _canSend, _canAttach, _hasEarlier, _canConnect, _canAddRooms, _includeSubchannels;
 
     public string Title { get => _title; private set => this.RaiseAndSetIfChanged(ref _title, value); }
-    public string Subtitle { get => _subtitle; private set => this.RaiseAndSetIfChanged(ref _subtitle, value); }
+    public string Subtitle { get => _subtitle; private set { this.RaiseAndSetIfChanged(ref _subtitle, value); this.RaisePropertyChanged(nameof(HasSubtitle)); } }
+    public bool HasSubtitle => Subtitle.Length > 0;
+
+    private string _topic = "";
+    private bool _canChangeTopic;
+
+    /// <summary>What a room or channel is about, as whoever runs it says.</summary>
+    public string Topic { get => _topic; private set { this.RaiseAndSetIfChanged(ref _topic, value); this.RaisePropertyChanged(nameof(HasTopic)); this.RaisePropertyChanged(nameof(CanAddTopic)); } }
+    public bool HasTopic => Topic.Length > 0;
+
+    /// <summary>This character runs the EVEChat server the channel is on.</summary>
+    public bool CanChangeTopic { get => _canChangeTopic; private set { this.RaiseAndSetIfChanged(ref _canChangeTopic, value); this.RaisePropertyChanged(nameof(CanAddTopic)); } }
+    public bool CanAddTopic => CanChangeTopic && !HasTopic;
     public string ServerState { get => _serverState; private set => this.RaiseAndSetIfChanged(ref _serverState, value); }
     public string ArchiveText { get => _archiveText; private set { this.RaiseAndSetIfChanged(ref _archiveText, value); this.RaisePropertyChanged(nameof(HasArchiveText)); } }
     public bool HasArchiveText => ArchiveText.Length > 0;
@@ -729,6 +794,25 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             if (row.IsEveChat && value.Length > 0) SayEveChatTyping(row, null);
         }
     }
+
+    private readonly Dictionary<string, ChatAttachments> _files = [];
+    private readonly ChatAttachments _noFiles = new();
+
+    /// <summary>What goes with the message being written. As with its words, each room keeps its own.</summary>
+    public ChatAttachments Attachments => SelectedRow is { } row ? FilesFor(row) : _noFiles;
+
+    private ChatAttachments FilesFor(GroupChatRowVm row)
+    {
+        if (!_files.TryGetValue(row.Identity, out var files)) _files[row.Identity] = files = NewFilesFor(row);
+        return files;
+    }
+
+    /// <summary>Files to go with a message to a room, by what its server takes.</summary>
+    public ChatAttachments NewFilesFor(GroupChatRowVm row) => new()
+    {
+        Refuse = (file, count) => row.IsEveChat ? ChatAttachments.RefusedBy(EveChatOf(row), file, count)
+                                : row.IsJabber && JabberOf(row)?.UploadService is { } service ? ChatAttachments.TooBig(file, service.MaxBytes) : null,
+    };
 
     private bool _isBeingLookedAt;
 
@@ -789,6 +873,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             foreach (var m in page) Lines.Add(ToLine(m));
             HasEarlier = page.Count == PageSize;
             MarkLastEditable();
+            _editing.Keep();
             await LoadReactionsAsync();
         }
         else return;
@@ -835,64 +920,47 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         foreach (var line in Lines) line.CanEdit = ReferenceEquals(line, last);
     }
 
-    // ── What the message box is doing: a reply, or a correction ──────────────
+    // ── Changing a message, where it stands ───────────────────────────────────
 
-    private enum DraftMode { None, Reply, Edit }
-    private DraftMode _mode;
-    private GroupLineVm? _modeLine;
-    private string _draftBar = "";
+    private readonly ChatLineEditing _editing;
 
-    /// <summary>"Replying to…" or "Editing…" above the box, while it is.</summary>
-    public string DraftBarText { get => _draftBar; private set { this.RaiseAndSetIfChanged(ref _draftBar, value); this.RaisePropertyChanged(nameof(HasDraftBar)); } }
-    public bool HasDraftBar => DraftBarText.Length > 0;
-
-    public void BeginReply(GroupLineVm line)
-    {
-        if (!line.CanReply) return;
-        _mode = DraftMode.Reply;
-        _modeLine = line;
-        DraftBarText = string.Format(CultureInfo.CurrentCulture, JabberText.ReplyingTo, line.Sender);
-    }
-
+    /// <summary>Opens a message for changing, in its place in the conversation.</summary>
     public void BeginEdit(GroupLineVm line)
     {
-        if (!line.CanEdit) return;
-        if (line.Said is { } said) foreach (var who in said.Message.Mentions) NameChosen(who);
-        _mode = DraftMode.Edit;
-        _modeLine = line;
-        DraftBarText = JabberText.EditingMessage;
-        Draft = line.Body;
-    }
-
-    /// <summary>The Up key in an empty box, as in other clients: corrects this account's latest message.</summary>
-    public bool BeginEditLast()
-    {
-        if (Lines.LastOrDefault(l => l.CanEdit) is not { } last) return false;
-        BeginEdit(last);
-        return true;
-    }
-
-    public void CancelDraftMode()
-    {
-        if (_mode == DraftMode.Edit) Draft = "";
-        _mode = DraftMode.None;
-        _modeLine = null;
-        DraftBarText = "";
-    }
-
-    /// <summary>What the next message sent says beyond its words, which is then forgotten.</summary>
-    private XmppSendExtras? TakeExtras(string room)
-    {
-        var extras = (_mode, _modeLine) switch
+        if (!line.CanEdit || SelectedRow is not { } row) return;
+        if (line.Said is { } said) { _editing.Begin(line, EveChatEdit(said)); return; }
+        _editing.Begin(line, new ChatLineEdit(line.Body, false, line.Emotes, async text =>
         {
-            (DraftMode.Edit, { } l) => new XmppSendExtras(ReplaceId: l.MessageId),
-            (DraftMode.Reply, { } l) => new XmppSendExtras(ReplyTo: $"{room}/{l.Sender}", ReplyId: l.ReactTarget, ReplyQuote: XmppClient.QuoteFor(l.Sender, l.Body)),
-            _ => null,
-        };
-        _mode = DraftMode.None;
-        _modeLine = null;
-        DraftBarText = "";
-        return extras;
+            if (JabberOf(row) is not { } jabber) return string.Format(CultureInfo.CurrentCulture, MessagesText.CannotSendNotConnected, row.ShownText);
+            await Task.Run(() => _jabber.SendAsync(jabber, row.Key, true, text, default, new XmppSendExtras(ReplaceId: line.MessageId)));
+            return null;
+        }));
+    }
+
+    /// <summary>The Up key in an empty box, as in other clients: this account's latest message. Null when there is none to change.</summary>
+    public GroupLineVm? BeginEditLast()
+    {
+        if (Lines.LastOrDefault(l => l.CanEdit) is not { } last) return null;
+        BeginEdit(last);
+        return last;
+    }
+
+    // ── What the message being written answers ────────────────────────────────
+
+    private GroupLineVm? _replyTo;
+
+    /// <summary>"Replying to…" above the box, while it is.</summary>
+    public string DraftBarText => _replyTo is { } line ? string.Format(CultureInfo.CurrentCulture, JabberText.ReplyingTo, line.Sender) : "";
+    public bool HasDraftBar => _replyTo is not null;
+
+    public void BeginReply(GroupLineVm line) { if (line.CanReply) SetReply(line); }
+    public void CancelReply() => SetReply(null);
+
+    private void SetReply(GroupLineVm? line)
+    {
+        _replyTo = line;
+        this.RaisePropertyChanged(nameof(DraftBarText));
+        this.RaisePropertyChanged(nameof(HasDraftBar));
     }
 
     /// <summary>Takes back one of this account's messages, for everyone. The room's copy back says it is gone.</summary>
@@ -1023,13 +1091,9 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         PanelLineArrived?.Invoke(new GroupChatRowVm { Kind = GroupRowKind.MumbleServer, ServerId = session.Server.Id }.Identity, ToLine(session, line));
 
     /// <summary>Sends to a room or a Mumble server's channel. Throws as the tool's own send does.</summary>
-    public async Task PanelSendAsync(GroupChatRowVm row, string text)
+    public async Task PanelSendAsync(GroupChatRowVm row, ChatOutgoing message, Action<string> sending)
     {
-        if (MumbleOf(row) is { } mumble) await Task.Run(() => _mumble.SendTextAsync(mumble, text, null, false));
-        else if (IrcOf(row) is { } irc) await IrcSendAsync(irc, row, text, "");
-        else if (EveChatOf(row) is { } eveChat) await EveChatSendAsync(eveChat, row, text, null);
-        else if (JabberOf(row) is { } jabber) await Task.Run(() => _jabber.SendAsync(jabber, row.Key, true, text));
-        else throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, MessagesText.CannotSendNotConnected,
+        if (!await DeliverAsync(row, message, null, false, sending)) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, MessagesText.CannotSendNotConnected,
             row.IsMumble ? row.ShownText : PanelRooms().FirstOrDefault(r => r.Id == row.Identity).Name ?? row.ShownText));
     }
 
@@ -1088,72 +1152,60 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     {
         if (SelectedRow is not { } row) return;
 
-        var text = Draft;
-        var extras = TakeExtras(row.Key);
+        var (files, replyTo, tree) = (Attachments, _replyTo, IncludeSubchannels);
+        var message = new ChatOutgoing(Draft, files.Take());
         Draft = "";
+        CancelReply();
         StatusText = "";
         try
         {
-            if (MumbleOf(row) is { } mumble)
-            {
-                var tree = IncludeSubchannels;
-                await Task.Run(() => _mumble.SendTextAsync(mumble, text, null, tree));
+            await DeliverAsync(row, message, replyTo, tree, text => SendingFile = text);
 
-                // ⚠️ Not left on: the next message should not reach a whole tree of channels because this one did.
-                IncludeSubchannels = false;
-            }
-            else if (IrcOf(row) is { } irc) await IrcSendAsync(irc, row, text, extras?.ReplyId ?? "");
-            else if (EveChatOf(row) is { } eveChat) await EveChatSendAsync(eveChat, row, text, extras?.ReplaceId);
-            else if (JabberOf(row) is { } jabber) await Task.Run(() => _jabber.SendAsync(jabber, row.Key, true, text, default, extras));
+            // ⚠️ Not left on: the next message should not reach a whole tree of channels because this one did.
+            if (row.IsMumble) IncludeSubchannels = false;
         }
         catch
         {
-            if (ReferenceEquals(SelectedRow, row)) Draft = text;   // nothing typed is lost to a dropped connection
-            else _drafts[row.Identity] = text;
+            // Nothing written is lost to a dropped connection, nor what was written since.
+            var since = _drafts.GetValueOrDefault(row.Identity, "");
+            _drafts[row.Identity] = message.Text.Length == 0 || since.Length == 0 ? message.Text + since : $"{message.Text}\n\n{since}";
+            files.PutBack(message.Files);
+            if (ReferenceEquals(SelectedRow, row))
+            {
+                this.RaisePropertyChanged(nameof(Draft));
+                if (message.Text.Length > 0) SetReply(replyTo);
+            }
             throw;
         }
     }
 
-    /// <summary>Sends a file the person chose to the room open.</summary>
-    public async Task SendFileAsync(Stream content, string fileName, long size)
+    /// <summary>Sends a message with its files, however the row's service takes them. False when it is on nothing that can be sent to.</summary>
+    private async Task<bool> DeliverAsync(GroupChatRowVm row, ChatOutgoing message, GroupLineVm? replyTo, bool tree, Action<string> sending)
     {
-        if (SelectedRow is { } ircRow && IrcOf(ircRow) is { } irc)
+        if (MumbleOf(row) is { } mumble) await message.ApartAsync(text => Task.Run(() => _mumble.SendTextAsync(mumble, text, null, tree)), (_, _) => Task.CompletedTask, sending);
+        else if (IrcOf(row) is { } irc)
         {
-            await IrcSendFileAsync(irc, ircRow, content, fileName, size);
-            return;
+            var target = irc.ChannelOf(row.Key)?.ServerName ?? row.Key;
+            await message.ApartAsync(text => IrcSendAsync(irc, row, text, replyTo?.ReactTarget ?? ""),
+                (file, content) => _irc!.SendFileAsync(irc, target, content, file.Name, file.Size, JabberViewModel.ContentTypeOf(file.Name)), sending);
         }
-        if (SelectedRow is { IsRoom: true } chatRow && EveChatOf(chatRow) is { } eveChat)
+        else if (EveChatOf(row) is { } eveChat) await EveChatSendAsync(eveChat, row, message, sending);
+        else if (JabberOf(row) is { } jabber)
         {
-            await EveChatSendPictureAsync(eveChat, chatRow, content, fileName);
-            return;
+            var extras = replyTo is null ? null : new XmppSendExtras(ReplyTo: $"{row.Key}/{replyTo.Sender}", ReplyId: replyTo.ReactTarget, ReplyQuote: XmppClient.QuoteFor(replyTo.Sender, replyTo.Body));
+            await message.ApartAsync(text => Task.Run(() => _jabber.SendAsync(jabber, row.Key, true, text, default, extras)),
+                (file, content) => _jabber.SendFileAsync(jabber, row.Key, true, content, file.Name, file.Size, JabberViewModel.ContentTypeOf(file.Name)), sending);
         }
-        if (SelectedRow is not { IsRoom: true } row || JabberOf(row) is not { } session) return;
-
-        if (session.UploadService is { MaxBytes: > 0 } service && size > service.MaxBytes)
-        {
-            StatusText = string.Format(CultureInfo.CurrentCulture, JabberText.FileTooBig, fileName, JabberViewModel.SizeText(size), JabberViewModel.SizeText(service.MaxBytes));
-            return;
-        }
-
-        StatusText = "";
-        SendingFile = string.Format(CultureInfo.CurrentCulture, JabberText.SendingFile, fileName);
-        try
-        {
-            await Task.Run(() => _jabber.SendFileAsync(session, row.Key, true, content, fileName, size, JabberViewModel.ContentTypeOf(fileName)));
-        }
-        catch (Exception e) when (e is XmppException or HttpRequestException or IOException or TaskCanceledException)
-        {
-            StatusText = string.Format(CultureInfo.CurrentCulture, JabberText.SendFileFailed, fileName, e.Message);
-        }
-        finally { SendingFile = ""; }
+        else return false;
+        return true;
     }
 
-    /// <summary>Opens the first thing waiting to be read, for the alert: where they were named first.</summary>
+    /// <summary>Opens the first thing waiting to be read, for the alert: where they were named first, then anything unread, then a report.</summary>
     public async Task ShowUnreadAsync()
     {
         await RefreshAsync();
 
-        var next = Rows.FirstOrDefault(r => r.HasMentions) ?? Rows.FirstOrDefault(r => r.HasUnread);
+        var next = Rows.FirstOrDefault(r => r.HasMentions) ?? Rows.FirstOrDefault(r => r.HasUnread) ?? Rows.FirstOrDefault(r => r.HasReports);
         if (next is not null) SelectedRow = next;
     }
 
@@ -1242,6 +1294,8 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             Title = row.ShownText;
             ArchiveText = "";
             RoomProblem = "";
+            var (topic, change) = TopicOf(row);
+            (Topic, CanChangeTopic) = (topic, change);
 
             if (MumbleOf(row) is { } mumble) ShowMumble(mumble);
             else if (IrcOf(row) is { } irc) ShowIrc(row, irc);
@@ -1258,6 +1312,13 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         }
         finally { _loadingDetail = false; }
     }
+
+    private (string Topic, bool MayChange) TopicOf(GroupChatRowVm row) =>
+        !row.IsRoom ? ("", false)
+        : IrcOf(row) is { } irc ? (irc.ChannelOf(row.Key)?.Topic ?? "", false)
+        : EveChatOf(row) is { } eveChat ? (eveChat.ChannelOf(row.Key)?.Topic ?? "", eveChat.ChannelOf(row.Key)?.Rules is not null)
+        : JabberOf(row) is { } jabber ? (jabber.Locked(s => s.RoomMap.GetValueOrDefault(row.Key)?.Subject) ?? "", false)
+        : ("", false);
 
     private void ShowMumble(MumbleSession session)
     {
@@ -1284,7 +1345,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         CanAttach = CanSend && session.UploadService is not null;
         DraftHint = JabberText.MessageHint;
         CannotSend = !connected ? string.Format(CultureInfo.CurrentCulture, MessagesText.CannotSendNotConnected, NameOf(session)) : "";
-        Subtitle = state is { Subject.Length: > 0 } ? state.Subject : row.Key;
+        Subtitle = row.Key;
 
         Occupants.Clear();
         if (state is null) return;

@@ -34,8 +34,8 @@ public sealed class EveChatSession
     private static readonly TimeSpan Fresh      = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Ping       = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan Silence    = TimeSpan.FromSeconds(95);
-    private static readonly TimeSpan TypingFor  = TimeSpan.FromSeconds(6);
-    private static readonly TimeSpan TypingEach = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan TypingFor  = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan TypingEach = TimeSpan.FromSeconds(8);   // ⚠️ Each is a paid call for whoever runs the server.
     private static readonly TimeSpan NoChatWait = TimeSpan.FromHours(1);
     private static readonly TimeSpan OffWait    = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan Longest    = TimeSpan.FromMinutes(5);
@@ -49,7 +49,7 @@ public sealed class EveChatSession
     private readonly HashSet<long> _arrived = [];
     private readonly Dictionary<long, (long ReadId, int Unread)> _threads = [];
     private readonly HashSet<long> _online = [];
-    private readonly Dictionary<(string, long?, long), DateTime> _typing = [];
+    private readonly Dictionary<(string Channel, long? Thread, long Who), (DateTime At, string Name)> _typing = [];
     private readonly Dictionary<(string, long?), DateTime> _toldTyping = [];
     private readonly SemaphoreSlim _wake = new(0, 1);
     private readonly CancellationTokenSource _stop = new();
@@ -272,6 +272,10 @@ public sealed class EveChatSession
             case ChatEvent.Read when what.ChannelId is not null: ReadElsewhere(what.ChannelId, what.ThreadId, what.ReadId); break;
             case ChatEvent.Typing when what is { ChannelId: not null, Character: not null }: IsTyping(what.ChannelId, what.ThreadId, what.Character); break;
             case ChatEvent.Changed: CatchUpSoon(); break;
+            case ChatEvent.Waiting:
+                lock (_gate) _state = _state is null ? null : _state with { Reports = what.Reports };
+                _service.RaiseChanged(this);
+                break;
             case ChatEvent.Presence:
                 lock (_gate) { if (what.Online) _online.Add(what.CharacterId); else _online.Remove(what.CharacterId); }
                 _service.RaiseChanged(this);
@@ -478,13 +482,13 @@ public sealed class EveChatSession
         if (who.Id == Me.CharacterId) return;
         var key = (channelId, thread, who.Id);
         var at  = AppClock.UtcNow.UtcDateTime;
-        lock (_gate) _typing[key] = at;
+        lock (_gate) _typing[key] = (at, who.Name);
         _service.RaiseTyping(this, channelId, thread, who, true);
         _ = Task.Run(async () =>
         {
             try { await Task.Delay(TypingFor, _stop.Token); }
             catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException) { return; }
-            lock (_gate) { if (_typing.GetValueOrDefault(key) != at) return; }
+            lock (_gate) { if (_typing.GetValueOrDefault(key).At != at) return; }
             StopTyping(channelId, thread, who);
         });
     }
@@ -493,6 +497,12 @@ public sealed class EveChatSession
     {
         lock (_gate) { if (!_typing.Remove((channelId, thread, who.Id))) return; }
         _service.RaiseTyping(this, channelId, thread, who, false);
+    }
+
+    /// <summary>Who is writing something new in a channel, or in one of its threads. Whoever changes a message is not.</summary>
+    public IReadOnlyList<string> TypingIn(string channelId, long? thread)
+    {
+        lock (_gate) return [.. _typing.Where(t => t.Key.Channel == channelId && t.Key.Thread == thread).Select(t => t.Value.Name)];
     }
 
     /// <summary>Says this character is writing, now and then for as long as they are.</summary>
@@ -675,6 +685,10 @@ public sealed class EveChatSession
     }
 
     public Task<OnlineAnswer<ChatReports>> ReportsAsync(CancellationToken ct = default) => CallAsync<ChatReports>(HttpMethod.Get, "v1/chat/reports", ct: ct);
-    public Task<OnlineAnswer<ChatDecided>> DecideAsync(long id, bool takeDown, CancellationToken ct = default) =>
-        CallAsync<ChatDecided>(HttpMethod.Post, $"v1/chat/reports/{id}", new ChatDecision(takeDown), ct: ct);
+    public async Task<OnlineAnswer<ChatDecided>> DecideAsync(long id, bool takeDown, CancellationToken ct = default)
+    {
+        var answer = await CallAsync<ChatDecided>(HttpMethod.Post, $"v1/chat/reports/{id}", new ChatDecision(takeDown), ct: ct);
+        if (Link != EveChatLink.Live) RefreshSoon();   // Otherwise the server says how many are left.
+        return answer;
+    }
 }

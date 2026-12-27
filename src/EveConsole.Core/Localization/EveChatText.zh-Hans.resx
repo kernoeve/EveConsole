@@ -152,10 +152,7 @@
     <value>你发起、回复或被提及的话题会显示在这里。</value>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**粗体**   *斜体*   ~~删除线~~   `代码`
-单独一行的 ``` 表示代码块的开始和结束。
-行首用 &gt; 表示引用，用 - 表示列表。
-输入 @ 和名字可提醒某人。</value>
+    <value>显示或隐藏格式工具</value>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>查看原图</value>
@@ -339,5 +336,158 @@
   </data>
   <data name="AlertNamed" xml:space="preserve">
     <value>有人提到我或回复我时</value>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>粗体 (Ctrl+B)</value>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>斜体 (Ctrl+I)</value>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>删除线 (Ctrl+Shift+X)</value>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>链接 (Ctrl+K)</value>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>编号列表</value>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>项目符号列表</value>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>引用</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>代码：一行中的几个词 (Ctrl+Shift+C)</value>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>代码块：整行，保留空格与缩进</value>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>附加文件（或粘贴图片），将与消息一起发送。</value>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>表情（也可输入 :smile: 这样的代码）</value>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>发送 (Enter)。Alt+Enter 或 Shift+Enter 换行。</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>文字</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>网址</value>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>移除链接</value>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Enter 保存，Escape 取消</value>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>添加主题</value>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>一条消息最多可包含 {0} 张图片。</value>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>你：给自己的笔记</value>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>保存对 {0} 的更改？</value>
+  </data>
+  <data name="ReportsWaiting" xml:space="preserve">
+    <value>等待处理的举报：{0}</value>
+  </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>粘贴的图片 {0}</value>
+  </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>下划线 (Ctrl+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>多人正在输入…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} 正在话题中输入…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>多人正在话题中输入…</value>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>正文</value>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>标题 {0}</value>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>文字大小</value>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>高亮</value>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>上标</value>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>下标</value>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>清单。点击方框即可勾选。</value>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>表格</value>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>分隔线</value>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>列 {0}</value>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>按 Enter 发送。点击后 Enter 改为换行，用 Ctrl+Enter 发送。</value>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Enter 换行，Ctrl+Enter 发送。点击后恢复为 Enter 发送。</value>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>发送（Ctrl+Enter）。Enter 换行。</value>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Ctrl+Enter 保存，Escape 取消</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>添加行</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>添加列</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>删除表格</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>删除此行</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>删除此列</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>左对齐、居中或右对齐</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>按 Tab 转到下一个单元格。可粘贴从电子表格复制的单元格。</value>
   </data>
 </root>

@@ -7,12 +7,6 @@
   <data name="Typing" xml:space="preserve">
     <value>{0} está escribiendo…</value>
   </data>
-  <data name="AttachFile" xml:space="preserve">
-    <value>Adjuntar</value>
-  </data>
-  <data name="AttachTip" xml:space="preserve">
-    <value>Sube el archivo a este servidor y envía su dirección. Cualquiera que tenga la dirección puede abrirlo.</value>
-  </data>
   <data name="SendingFile" xml:space="preserve">
     <value>Enviando {0}…</value>
   </data>
@@ -97,9 +91,6 @@
   <data name="SenderYou" xml:space="preserve">
     <value>Tú</value>
   </data>
-  <data name="NotConnected" xml:space="preserve">
-    <value>Sin conexión, así que no se envió.</value>
-  </data>
   <data name="CertificateAsk" xml:space="preserve">
     <value>Certificado de {0}, huella:
 {1}
@@ -172,9 +163,6 @@ Confía en él solo si coincide con lo que publicó el administrador del servido
   <data name="Decline" xml:space="preserve">
     <value>Rechazar</value>
   </data>
-  <data name="Send" xml:space="preserve">
-    <value>Enviar</value>
-  </data>
   <data name="LoadEarlier" xml:space="preserve">
     <value>Cargar mensajes anteriores</value>
   </data>
@@ -230,7 +218,7 @@ Confía en él solo si coincide con lo que publicó el administrador del servido
     <value>Reproducir un sonido en mensajes que requieren atención</value>
   </data>
   <data name="MessageHint" xml:space="preserve">
-    <value>Escribe un mensaje. Intro envía, Mayús+Intro inicia otra línea.</value>
+    <value>Escribe un mensaje</value>
   </data>
   <data name="ArchiveDirectYes" xml:space="preserve">
     <value>Este servidor guarda un archivo de mensajes directos, así que los que te pierdas se recuperan al conectarte.</value>
@@ -419,9 +407,6 @@ Confía en él solo si coincide con lo que publicó el administrador del servido
   </data>
   <data name="ReplyingTo" xml:space="preserve">
     <value>Respondiendo a {0}</value>
-  </data>
-  <data name="EditingMessage" xml:space="preserve">
-    <value>Editando tu mensaje</value>
   </data>
   <data name="ReplyUnknown" xml:space="preserve">
     <value>un mensaje que no se guarda aquí</value>

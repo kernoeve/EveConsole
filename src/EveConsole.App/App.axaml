@@ -43,6 +43,7 @@
          control resolves, lays out, and draws nothing at all — which looks like a broken
          control rather than a missing style. -->
     <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+    <StyleInclude Source="avares://EveConsole/Views/ChatStyles.axaml" />
 
     <Styles>
 

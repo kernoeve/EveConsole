@@ -112,9 +112,14 @@ public sealed class EveChatDmSource : IDmSource
     {
         if (words.Trim().Length < 2) return [];
         var found = await Task.WhenAll(_service.Sessions.Where(s => s is { IsThere: true, Link: EveChatLink.Live } && s.State!.Settings.Directs)
-            .Select(async s => (await s.PeopleAsync(words, ct)).Where(p => p.Id != s.Me.CharacterId).Select(p => PersonOf(s, p))));
+            .Select(async s => (await s.PeopleAsync(words, ct)).Where(p => p.Id != s.Me.CharacterId).Select(p => PersonOf(s, p)).Concat(Self(s, words))));
         return [.. found.SelectMany(f => f)];
     }
+
+    /// <summary>One's own name finds oneself, to keep notes with. ⚠️ Not from the server: one that has never heard of it still knows who is asking.</summary>
+    private static IEnumerable<DmPerson> Self(EveChatSession s, string words) =>
+        s.Me.CharacterName.Contains(words.Trim(), StringComparison.CurrentCultureIgnoreCase)
+            ? [new DmPerson(KeyOf(s, s.Me.CharacterId), s.Me.CharacterName, s.Server.Name, EveChatText.NotesToSelf)] : [];
 
     public async Task<IReadOnlyList<DmLine>> LoadAsync(DmKey key, long beforeId, int limit, CancellationToken ct = default)
     {
@@ -141,13 +146,17 @@ public sealed class EveChatDmSource : IDmSource
     public Task SendAsync(DmKey key, string text, CancellationToken ct = default) => SendAsync(key, text, new XmppSendExtras(), ct);
 
     /// <summary>Sends, corrects, or answers. ⚠️ An answer here quotes what it is to: a conversation of two has no need of threads.</summary>
-    public async Task SendAsync(DmKey key, string text, XmppSendExtras extras, CancellationToken ct = default)
+    public Task SendAsync(DmKey key, string text, XmppSendExtras extras, CancellationToken ct = default) => SendAsync(key, text, extras, [], ct);
+
+    public EveChatSession? EveChatOf(DmKey key) => _service.SessionOf(key.ServerId);
+
+    public async Task SendAsync(DmKey key, string text, XmppSendExtras extras, IReadOnlyList<string> pictures, CancellationToken ct = default)
     {
         var (s, channel) = await OpenAsync(key, ct);
         if (ChatWords.TryId(extras.ReplaceId, out var was)) { Good(await s.EditAsync(was, ChatWords.Kept(text, s.Seen(was)?.Mentions ?? []), ct)); return; }
         if (ChatWords.TryId(extras.ReplyId, out var to) && s.Seen(to) is { } answered)
             text = string.Join('\n', answered.Body.Split('\n').Take(3).Select(l => "> " + l)) + "\n\n" + text;
-        Good(await s.SendAsync(channel, text, [], ct: ct));
+        Good(await s.SendAsync(channel, text, pictures, ct: ct));
     }
 
     public async Task DeleteOwnAsync(DmKey key, string ownId, CancellationToken ct = default)

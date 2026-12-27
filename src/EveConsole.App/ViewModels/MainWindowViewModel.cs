@@ -511,7 +511,7 @@ public partial class MainWindowViewModel : ReactiveObject
     private Task OpenGroupChatAsync()
     {
         OpenTool("group_chat");
-        return GroupChatVm.HasUnread ? GroupChatVm.ShowUnreadAsync() : Task.CompletedTask;
+        return GroupChatVm.HasUnread || GroupChatVm.HasReports ? GroupChatVm.ShowUnreadAsync() : Task.CompletedTask;
     }
 
     private void StartOnlineCharactersWatch(CharacterWhereabouts whereabouts, AppErrorLogger errorLogger)

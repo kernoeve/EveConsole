@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using System.Reactive.Threading.Tasks;
@@ -25,20 +24,17 @@ public partial class GroupChatView : UserControl
     {
         InitializeComponent();
 
-        DraftBox.AddHandler(KeyDownEvent, OnDraftKey, RoutingStrategies.Tunnel);
-        EmoteBox.Target = DraftBox;
-        ThreadBox.AddHandler(KeyDownEvent, OnThreadKey, RoutingStrategies.Tunnel);
-        foreach (var (names, box) in new[] { (DraftNames, DraftBox), (ThreadNames, ThreadBox) })
+        DraftBox.KeyFirst  += OnDraftKey;
+        ThreadBox.KeyFirst += OnThreadKey;
+        foreach (var box in new[] { DraftBox, ThreadBox })
         {
-            names.Target = box;
-            names.Find   = typed => _vm?.FindPeopleAsync(typed) ?? Task.FromResult<IReadOnlyList<EveConsole.Services.Online.OnlineCharacter>>([]);
-            names.Chosen = who => _vm?.NameChosen(who);
+            box.FindPeople   = typed => _vm?.FindPeopleAsync(typed) ?? Task.FromResult<IReadOnlyList<EveConsole.Services.Online.OnlineCharacter>>([]);
+            box.PersonChosen = who => _vm?.NameChosen(who);
         }
+        AddHandler(ChatLineTools.ChosenEvent, OnLineTool);
         // ⚠️ On the way down: a message's text has a menu of its own, which would otherwise be the one to come up.
         foreach (var list in new[] { LineList, ThreadList }) list.AddHandler(ContextRequestedEvent, OnLineMenu, RoutingStrategies.Tunnel);
         ThreadPart.DataContextChanged += (_, _) => Watch(ThreadPart.DataContext as EveChatThreadVm);
-        ChatPaste.Hook(ThreadBox, () => _vm?.Thread is { CanSend: true, IsSending: false }, (content, name, _) => _vm!.Thread!.SendPictureAsync(content, name));
-        ChatPaste.Hook(DraftBox, () => _vm is { CanAttach: true, IsSendingFile: false }, (content, name, size) => _vm!.SendFileAsync(content, name, size));
 
         DataContextChanged += (_, _) => Adopt(DataContext as GroupChatViewModel);
     }
@@ -92,7 +88,7 @@ public partial class GroupChatView : UserControl
 
     private void OnOpenPicture(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: ChatPictureVm picture } at) _ = PictureWindow.OpenAsync(picture, at);
+        if (sender is Control { DataContext: ChatPictureVm picture } at) _ = PictureViewer.OpenAsync(picture, at);
     }
 
     /// <summary>A picture arriving grows its line: a chat read at its end stays there, one scrolled back is left alone.</summary>
@@ -118,39 +114,20 @@ public partial class GroupChatView : UserControl
         if (_vm is { Lines.Count: > 0 } vm) LineList.ScrollIntoView(vm.Lines[^1]);
     }, DispatcherPriority.Background);
 
-    /// <summary>Enter sends and Shift+Enter is a new line, as in every chat client.</summary>
+    /// <summary>Up in an empty box changes this account's latest message, where it stands; Escape stops replying.</summary>
     private void OnDraftKey(object? sender, KeyEventArgs e)
     {
-        // Choosing from the emote list comes first: Enter there picks one.
-        if (EmoteBox.HandleKey(e) || DraftNames.HandleKey(e)) return;
-
-        // Up in an empty box corrects this account's latest message; Escape stops replying or correcting.
-        if (e.Key == Key.Up && string.IsNullOrEmpty(DraftBox.Text) && _vm?.BeginEditLast() == true)
-        {
-            e.Handled = true;
-            DraftBox.CaretIndex = DraftBox.Text?.Length ?? 0;
-            return;
-        }
-        if (e.Key == Key.Escape && _vm is { HasDraftBar: true } vm2) { e.Handled = true; vm2.CancelDraftMode(); return; }
-
-        if (e.Key != Key.Enter || e.KeyModifiers.HasFlag(KeyModifiers.Shift)) return;
-
-        e.Handled = true;
-        if (_vm is { CanSend: true } vm && !string.IsNullOrWhiteSpace(vm.Draft))
-            vm.SendCommand.Execute().Subscribe(_ => { }, _ => { });
+        if (_vm is not { } vm) return;
+        if (e is { Key: Key.Up, KeyModifiers: KeyModifiers.None } && DraftBox.Value.Length == 0 && vm.BeginEditLast() is { } line) { e.Handled = true; Changing(line, LineList, DraftBox); }
+        else if (e.Key == Key.Escape && vm.HasDraftBar) { e.Handled = true; vm.CancelReply(); }
     }
 
-    private async void OnAttach(object? sender, RoutedEventArgs e)
+    /// <summary>Brings a message being changed into sight, and the keyboard back to the box below once that is over.</summary>
+    private static void Changing(GroupLineVm line, ListBox list, ChatComposer after)
     {
-        if (_vm is not { } vm || TopLevel.GetTopLevel(this) is not { } top) return;
-
-        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false });
-        if (files.Count == 0) return;
-
-        var file = files[0];
-        var size = (await file.GetBasicPropertiesAsync()).Size ?? 0;
-        await using var content = await file.OpenReadAsync();
-        await vm.SendFileAsync(content, file.Name, (long)size);
+        if (line.Edit is not { } edit) return;
+        edit.Closed += after.Write;
+        list.ScrollIntoView(line);
     }
 
     // ── Right-click: someone in the room, or the room ─────────────────────────
@@ -204,9 +181,14 @@ public partial class GroupChatView : UserControl
     /// <summary>A room's own menu: its topic, inviting, bans, leaving. The room is opened first, as a click would.</summary>
     private void OnRowMenu(object? sender, ContextRequestedEventArgs e)
     {
-        if (sender is not Control { DataContext: GroupChatRowVm { IsRoom: true, IsEveChat: false } row } at || _vm is not { } vm) return;
+        if (sender is not Control { DataContext: GroupChatRowVm { IsRoom: true } row } at || _vm is not { } vm) return;
         e.Handled = true;
         vm.SelectedRow = row;
+        if (row.IsEveChat)
+        {
+            if (vm.CanChangeTopic) Show(at, [Line(GroupChatText.MenuChangeTopic, ChangeTopicAsync), Line(EveChatText.Manage, () => { OnManageChat(null, e); return Task.CompletedTask; })]);
+            return;
+        }
         if (row.IsIrc) { ShowIrcChannelMenu(at, vm, row); return; }
 
         var rights = vm.RoomRights();
@@ -214,7 +196,7 @@ public partial class GroupChatView : UserControl
         var lines = new List<Control>();
         if (rights.ChangeTopic) lines.Add(Line(GroupChatText.MenuChangeTopic, async () =>
         {
-            if (await AskAsync(Format(GroupChatText.TopicTitle, room), "", GroupChatText.LabelTopic, "", null) is { Length: > 0 } topic)
+            if (await AskAsync(Format(GroupChatText.TopicTitle, room), "", GroupChatText.LabelTopic, "", null, vm.Topic) is { Length: > 0 } topic)
                 await vm.SetSubjectAsync(topic);
         }));
         if (rights.Invite) lines.Add(Line(GroupChatText.MenuInvite, async () =>
@@ -288,7 +270,7 @@ public partial class GroupChatView : UserControl
         // ⚠️ Only what the channel lets this person do: +t keeps the topic to operators, +i the inviting.
         if (vm.IrcCanChangeTopic()) lines.Add(Line(GroupChatText.MenuChangeTopic, async () =>
         {
-            if (await AskAsync(Format(GroupChatText.TopicTitle, room), "", GroupChatText.LabelTopic, "", null) is { Length: > 0 } topic)
+            if (await AskAsync(Format(GroupChatText.TopicTitle, room), "", GroupChatText.LabelTopic, "", null, vm.Topic) is { Length: > 0 } topic)
                 await vm.IrcSetTopicAsync(topic);
         }));
         if (vm.IrcCanInvite()) lines.Add(Line(GroupChatText.MenuInvite, async () =>
@@ -321,74 +303,49 @@ public partial class GroupChatView : UserControl
 
     private static string Format(string text, params object[] values) => string.Format(System.Globalization.CultureInfo.CurrentCulture, text, values);
 
-    private async Task<string?> AskAsync(string title, string message, string label, string hint, IEnumerable<string>? choices) =>
-        TopLevel.GetTopLevel(this) is Window owner ? await new AskDialog(title, message, label, hint, choices).ShowDialog<string?>(owner) : null;
+    private void OnAddTopic(object? sender, RoutedEventArgs e) => _ = ChangeTopicAsync();
+
+    private async Task ChangeTopicAsync()
+    {
+        if (_vm is { } vm && await AskAsync(Format(GroupChatText.TopicTitle, vm.Title), "", GroupChatText.LabelTopic, "", null, vm.Topic) is { } topic) await vm.SetEveChatTopicAsync(topic);
+    }
+
+    private async Task<string?> AskAsync(string title, string message, string label, string hint, IEnumerable<string>? choices, string text = "") =>
+        TopLevel.GetTopLevel(this) is Window owner ? await new AskDialog(title, message, label, hint, choices, text).ShowDialog<string?>(owner) : null;
 
     private async Task<bool> ConfirmAsync(string message) =>
         // ⚠️ No window means nobody to ask, so nothing that cannot be undone goes ahead.
         TopLevel.GetTopLevel(this) is Window owner && await new ConfirmDialog(message).ShowDialog<bool>(owner);
 
 
-    // ── Reactions ─────────────────────────────────────────────────────────────
-
-    private Flyout? _reactFlyout;
-    private ReactionPicker? _reactPicker;
-    private Func<string, Task>? _reacting;
+    // ── What can be done with a message ───────────────────────────────────────
 
     /// <summary>The message a control under it belongs to.</summary>
     private static T? LineOf<T>(object? sender) where T : class =>
         (sender as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().Select(c => c.DataContext).OfType<T>().FirstOrDefault();
 
-    /// <summary>
-    /// The picker, at the message's own button. ⚠️ Put away when the window stops being the one in use: a flyout is a
-    /// topmost window of its own and would otherwise sit over the next program.
-    /// </summary>
-    private void OpenReactionPicker(Control at, Func<string, Task> react)
+    private void OnLineTool(object? sender, ChatLineActEventArgs e)
     {
-        if (_reactFlyout is null)
+        if (e.Line is not GroupLineVm line || _vm is not { } vm) return;
+        e.Handled = true;
+        switch (e.Act)
         {
-            _reactPicker = new ReactionPicker();
-            _reactFlyout = new Flyout { Content = _reactPicker, Placement = PlacementMode.TopEdgeAlignedRight };
-            _reactPicker.Picked += emoji =>
-            {
-                _reactFlyout.Hide();
-                if (_reacting is { } chosen) _ = chosen(emoji);
-            };
-            if (TopLevel.GetTopLevel(this) is Window window) window.Deactivated += (_, _) => _reactFlyout.Hide();
+            case ChatLineAct.React:  _ = vm.ToggleReactionAsync(line, e.Emoji); break;
+            case ChatLineAct.Thread: _ = OpenThreadAsync(line); break;
+            case ChatLineAct.Reply:  vm.BeginReply(line); DraftBox.Write(); break;
+            case ChatLineAct.Delete: _ = DeleteAsync(vm, line); break;
+            case ChatLineAct.More:   ShowLineMenu((Control)e.Source!, line); break;
+            case ChatLineAct.Edit when line.InThread: vm.Thread?.BeginEdit(line); Changing(line, ThreadList, ThreadBox); break;
+            case ChatLineAct.Edit:   vm.BeginEdit(line); Changing(line, LineList, DraftBox); break;
         }
-
-        _reacting = react;
-        _reactPicker!.Reset();
-        _reactFlyout.ShowAt(at);
     }
 
-    private void OnReply(object? sender, RoutedEventArgs e)
+    private async Task DeleteAsync(GroupChatViewModel vm, GroupLineVm line)
     {
-        if (LineOf<GroupLineVm>(sender) is not { } line || _vm is not { } vm) return;
-        if (line.HasSaid) { _ = OpenThreadAsync(line); return; }
-        vm.BeginReply(line);
-        DraftBox.Focus();
-    }
-
-    private void OnEditOwn(object? sender, RoutedEventArgs e)
-    {
-        if (LineOf<GroupLineVm>(sender) is { InThread: true } inThread) { _vm?.Thread?.BeginEdit(inThread); ThreadBox.Focus(); ThreadBox.CaretIndex = ThreadBox.Text?.Length ?? 0; }
-        else if (LineOf<GroupLineVm>(sender) is { } line && _vm is { } vm) { vm.BeginEdit(line); DraftBox.Focus(); DraftBox.CaretIndex = DraftBox.Text?.Length ?? 0; }
-    }
-
-    private async void OnDeleteOwn(object? sender, RoutedEventArgs e)
-    {
-        if (LineOf<GroupLineVm>(sender) is not { } line || _vm is not { } vm) return;
         if (await ConfirmAsync(EveConsole.Localization.JabberText.ConfirmDeleteOwn)) await vm.DeleteOwnAsync(line);
     }
 
-    private void OnCancelDraftMode(object? sender, RoutedEventArgs e) => _vm?.CancelDraftMode();
-
-    private void OnAddReaction(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control at && LineOf<GroupLineVm>(sender) is { } line && _vm is { } vm)
-            OpenReactionPicker(at, emoji => vm.ToggleReactionAsync(line, emoji));
-    }
+    private void OnCancelReply(object? sender, RoutedEventArgs e) => _vm?.CancelReply();
 
     private void OnReactionChip(object? sender, RoutedEventArgs e)
     {
@@ -416,43 +373,18 @@ public partial class GroupChatView : UserControl
     {
         if (_vm is not { } vm) return;
         await vm.OpenThreadAsync(line);
-        ThreadBox.Focus();
+        ThreadBox.Write();
     }
 
     private void OnOpenThread(object? sender, RoutedEventArgs e) { if (LineOf<GroupLineVm>(sender) is { } line) _ = OpenThreadAsync(line); }
     private void OnThreadRow(object? sender, RoutedEventArgs e) { if (LineOf<EveChatThreadRowVm>(sender) is { } row) _ = _vm?.OpenThreadAsync(row); }
     private void OnCloseThread(object? sender, RoutedEventArgs e) => _vm?.CloseThread();
-    private void OnCancelThreadEdit(object? sender, RoutedEventArgs e) => _watching?.CancelEdit();
 
     private void OnThreadKey(object? sender, KeyEventArgs e)
     {
-        if (ThreadNames.HandleKey(e) || _watching is not { } thread) return;
-
-        if (e.Key == Key.Up && string.IsNullOrEmpty(ThreadBox.Text) && thread.BeginEditLast())
-        {
-            e.Handled = true;
-            ThreadBox.CaretIndex = ThreadBox.Text?.Length ?? 0;
-            return;
-        }
-        if (e.Key == Key.Escape) { e.Handled = true; if (thread.HasDraftBar) thread.CancelEdit(); else _vm?.CloseThread(); return; }
-        if (e.Key != Key.Enter || e.KeyModifiers.HasFlag(KeyModifiers.Shift)) return;
-
-        e.Handled = true;
-        if (thread.CanSend && !string.IsNullOrWhiteSpace(thread.Draft)) thread.SendCommand.Execute().Subscribe(_ => { }, _ => { });
-    }
-
-    private async void OnThreadAttach(object? sender, RoutedEventArgs e)
-    {
-        if (_watching is not { } thread || TopLevel.GetTopLevel(this) is not { } top) return;
-        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false });
-        if (files.Count == 0) return;
-        await using var content = await files[0].OpenReadAsync();
-        await thread.SendPictureAsync(content, files[0].Name);
-    }
-
-    private void OnMore(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control at && LineOf<GroupLineVm>(sender) is { } line) ShowLineMenu(at, line);
+        if (_watching is not { } thread) return;
+        if (e is { Key: Key.Up, KeyModifiers: KeyModifiers.None } && ThreadBox.Value.Length == 0 && thread.BeginEditLast() is { } line) { e.Handled = true; Changing(line, ThreadList, ThreadBox); }
+        else if (e.Key == Key.Escape) { e.Handled = true; _vm?.CloseThread(); }
     }
 
     private void OnLineMenu(object? sender, ContextRequestedEventArgs e)
@@ -465,7 +397,7 @@ public partial class GroupChatView : UserControl
     private void ShowLineMenu(Control at, GroupLineVm line)
     {
         if (line.Said is not { } said || _vm is not { } vm) return;
-        Show(at, ForMessage(this, said, vm.SetStatus, line.InThread ? null : () => _ = OpenThreadAsync(line), () => vm.MessageAuthor(said)));
+        Show(at, ForMessage(this, said, vm.SetStatus, () => vm.MessageAuthor(said)));
     }
 
     private void OnManageChat(object? sender, RoutedEventArgs e)

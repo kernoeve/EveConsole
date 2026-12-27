@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:views="using:EveConsole.Views"
+             x:Class="EveConsole.Views.ArticleEditor">
+  <Border Classes="composer">
+    <DockPanel>
+      <views:FormatBar x:Name="Formatting" DockPanel.Dock="Top" Margin="6 5 6 2" />
+      <TextBlock x:Name="Problem" DockPanel.Dock="Bottom" IsVisible="False" TextWrapping="Wrap" FontSize="11" Margin="12 0 12 6" Foreground="{DynamicResource BadBrush}" />
+      <views:TableEditor x:Name="Table" DockPanel.Dock="Top" Margin="12 6 12 8" />
+      <views:ChatBox x:Name="Writing" IsArticle="True" Formats="True" MaxHeight="Infinity" FontSize="12" Padding="12 8" PlaceholderText="{x:Static loc:CommunityText.ArticleHint}" />
+    </DockPanel>
+  </Border>
+</UserControl>

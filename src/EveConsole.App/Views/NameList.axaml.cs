@@ -2,22 +2,26 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
+using EveConsole.Services;
 using EveConsole.Services.Online;
 using ReactiveUI;
 
 namespace EveConsole.Views;
 
-/// <summary>Somebody the name being typed could be.</summary>
-public sealed class NameSuggestion(OnlineCharacter who) : ReactiveObject
+/// <summary>Somebody the name being typed could be, or an emoji its code could.</summary>
+public sealed class NameSuggestion(OnlineCharacter? who, string emoji = "", string code = "") : ReactiveObject
 {
     private bool _current;
 
-    public OnlineCharacter Who => who;
+    public OnlineCharacter? Who => who;
+    public string Emoji => emoji;
+    public bool IsEmoji => who is null;
+    public string Text => who?.Name ?? $":{code}:";
     public bool IsCurrent { get => _current; set => this.RaiseAndSetIfChanged(ref _current, value); }
 }
 
 /// <summary>
-/// The list that comes up while a name is typed after an @ in a message box. ⚠️ Like <see cref="EmoteButton"/>, the
+/// The list that comes up in a message box while a name is typed after an @, or an emoji's code after a colon. ⚠️ Like <see cref="EmoteButton"/>, the
 /// view the box is in hands its keys here first, through <see cref="HandleKey"/>.
 /// </summary>
 public partial class NameList : UserControl
@@ -25,15 +29,18 @@ public partial class NameList : UserControl
     private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(200);
 
     private List<NameSuggestion> _found = [];
-    private TextBox? _box;
+    private ChatBox? _box;
     private Window? _window;
     private int _current, _asked;
     private string _dismissed = "";
 
+    /// <summary>It has something to choose from, and takes the arrows, Tab and Enter.</summary>
+    public bool IsOpen => Suggest.IsOpen;
+
     public NameList() => InitializeComponent();
 
     /// <summary>The box a chosen name goes into.</summary>
-    public TextBox? Target
+    public ChatBox? Target
     {
         get => _box;
         set
@@ -79,9 +86,19 @@ public partial class NameList : UserControl
 
     private (int Start, string Typed)? Typed() => _box is null ? null : ChatWords.NameTyped(_box.Text ?? "", _box.CaretIndex);
 
+    private const int MostEmojis = 8;
+
+    private (int Start, string Typed)? Code() => _box is { WritesEmojis: true } ? EmojiCodes.TypedAt(_box.Text ?? "", _box.CaretIndex) : null;
+
     private async Task UpdateAsync()
     {
         var asked = ++_asked;
+        if (Code() is { } code)
+        {
+            if (":" + code.Typed == _dismissed) return;
+            Show([.. EmojiCodes.Beginning(code.Typed, MostEmojis).Select(e => new NameSuggestion(null, e.Emoji, e.Code))]);
+            return;
+        }
         if (Find is null || Typed() is not { } typed) { CloseList(); _dismissed = ""; return; }
         if (typed.Start + typed.Typed == _dismissed) return;
 
@@ -90,9 +107,15 @@ public partial class NameList : UserControl
         var found = await Find(typed.Typed);
         if (asked != _asked) return;
         // ⚠️ A whole name already there is one that was chosen, and what follows is the rest of the message.
-        if (found.Count == 0 || _box is not { IsEffectivelyVisible: true } || found.Any(f => typed.Typed.StartsWith(f.Name, StringComparison.CurrentCultureIgnoreCase))) { CloseList(); return; }
+        if (found.Any(f => typed.Typed.StartsWith(f.Name, StringComparison.CurrentCultureIgnoreCase))) { CloseList(); return; }
 
-        _found   = [.. found.Select(f => new NameSuggestion(f))];
+        Show([.. found.Select(f => new NameSuggestion(f))]);
+    }
+
+    private void Show(List<NameSuggestion> found)
+    {
+        if (found.Count == 0 || _box is not { IsEffectivelyVisible: true }) { CloseList(); return; }
+        _found   = found;
         _current = 0;
         _found[0].IsCurrent     = true;
         Names.ItemsSource       = _found;
@@ -115,9 +138,10 @@ public partial class NameList : UserControl
         {
             case Key.Down: Move(1); break;
             case Key.Up: Move(-1); break;
-            case Key.Enter or Key.Tab: Accept(_found[_current].Who); break;
+            case Key.Enter or Key.Tab: Accept(_found[_current]); break;
             case Key.Escape:
-                if (Typed() is { } typed) _dismissed = typed.Start + typed.Typed;
+                if (Code() is { } code) _dismissed = ":" + code.Typed;
+                else if (Typed() is { } typed) _dismissed = typed.Start + typed.Typed;
                 CloseList();
                 break;
             default: return false;
@@ -137,20 +161,21 @@ public partial class NameList : UserControl
     {
         if (sender is not Control { DataContext: NameSuggestion chosen }) return;
         e.Handled = true;
-        Accept(chosen.Who);
+        Accept(chosen);
     }
 
-    private void Accept(OnlineCharacter who)
+    private void Accept(NameSuggestion chosen)
     {
-        var at = Typed();
+        var (code, at) = (Code(), Typed());
         CloseList();
+        if (chosen.Who is not { } who)
+        {
+            if (code is { } c) _box?.Put(c.Start, c.Start + 1 + c.Typed.Length, chosen.Emoji);
+            return;
+        }
         if (_box is null || at is not { } typed) return;
 
         Chosen?.Invoke(who);
-        var text   = _box.Text ?? "";
-        var insert = $"@{who.Name} ";
-        _box.Text       = text[..typed.Start] + insert + text[(typed.Start + 1 + typed.Typed.Length)..];
-        _box.CaretIndex = typed.Start + insert.Length;
-        _box.Focus();
+        _box.Put(typed.Start, typed.Start + 1 + typed.Typed.Length, $"@{who.Name} ");
     }
 }

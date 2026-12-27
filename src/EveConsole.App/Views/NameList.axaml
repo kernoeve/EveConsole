@@ -10,14 +10,17 @@
     <Style Selector="Border.suggest.current"><Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" /></Style>
   </UserControl.Styles>
 
-  <!-- Who the name being typed could be. Nothing in it takes focus, so typing carries on in the box. -->
+  <!-- Who the name being typed could be, or which emoji its code. Nothing in it takes focus, so typing carries on in the box. -->
   <Popup x:Name="Suggest" Placement="TopEdgeAlignedLeft" IsLightDismissEnabled="False">
     <Border Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1" CornerRadius="4" Padding="3" MinWidth="220">
       <ItemsControl x:Name="Names">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="views:NameSuggestion">
             <Border Classes="suggest" Classes.current="{Binding IsCurrent}" PointerPressed="OnPressed">
-              <TextBlock Text="{Binding Who.Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{Binding Emoji}" IsVisible="{Binding IsEmoji}" FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji" FontSize="15" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Text}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+              </StackPanel>
             </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
