@@ -304,4 +304,344 @@
     <value>You have {0}</value>
     <comment>Heading over the places the user has an item in. {0} is how many in all.</comment>
   </data>
+  <data name="WorkingOut" xml:space="preserve">
+    <value>EVE Console is working this out. This can take half a minute.</value>
+    <comment>Phone: something that takes the PC a while is being worked out</comment>
+  </data>
+  <data name="WorkingOutFailed" xml:space="preserve">
+    <value>EVE Console could not work this out. Its Error Log says why.</value>
+    <comment>Phone: it failed</comment>
+  </data>
+  <data name="NoMarkets" xml:space="preserve">
+    <value>No market orders have been read yet. Set up a market in EVE Console, under Settings → Market.</value>
+    <comment>Phone: no market is read yet</comment>
+  </data>
+  <data name="SkillPlansNone" xml:space="preserve">
+    <value>No skill plans yet. They are made in EVE Console.</value>
+    <comment>Phone: no skill plans</comment>
+  </data>
+  <data name="SkillPlanEmpty" xml:space="preserve">
+    <value>Nothing is in this plan yet.</value>
+    <comment>Phone: a skill plan without levels</comment>
+  </data>
+  <data name="SkillPlanTrained" xml:space="preserve">
+    <value>{0:N0} of {1:N0} levels trained</value>
+    <comment>Phone: {0} skill levels of the plan’s {1} are trained</comment>
+  </data>
+  <data name="MarketLevelsNone" xml:space="preserve">
+    <value>No market levels yet. They are made in EVE Console.</value>
+    <comment>Phone: no market levels</comment>
+  </data>
+  <data name="MarketLevelsThere" xml:space="preserve">
+    <value>On sale there</value>
+    <comment>Phone: units on sale at the place</comment>
+  </data>
+  <data name="MarketLevelsCheapest" xml:space="preserve">
+    <value>Cheapest there</value>
+    <comment>Phone: the lowest price asked there</comment>
+  </data>
+  <data name="MarketLevelsAverage" xml:space="preserve">
+    <value>Average there</value>
+    <comment>Phone: the average price asked there</comment>
+  </data>
+  <data name="StandingAll" xml:space="preserve">
+    <value>All</value>
+    <comment>Phone: every standing buy order</comment>
+  </data>
+  <data name="StandingWanting" xml:space="preserve">
+    <value>Need attention</value>
+    <comment>Phone: the standing buy orders that want something done</comment>
+  </data>
+  <data name="OppsPricedAt" xml:space="preserve">
+    <value>Priced at {0}, with the choices last made in EVE Console.</value>
+    <comment>Phone: {0} is a market</comment>
+  </data>
+  <data name="UnitsSold" xml:space="preserve">
+    <value>{0:N0} sold</value>
+    <comment>Phone: {0} units sold</comment>
+  </data>
+  <data name="TradeFrom" xml:space="preserve">
+    <value>Where to buy</value>
+    <comment>Phone: pick the place to buy at</comment>
+  </data>
+  <data name="TradeTo" xml:space="preserve">
+    <value>Where to sell what is bought at {0}</value>
+    <comment>Phone: pick the place to sell at; {0} is where it is bought</comment>
+  </data>
+  <data name="TradeToBuyOrders" xml:space="preserve">
+    <value>To buy orders</value>
+    <comment>Phone: sell to the buy orders there</comment>
+  </data>
+  <data name="TradeUndercut" xml:space="preserve">
+    <value>Own sell order</value>
+    <comment>Phone: sell by an own order under the cheapest</comment>
+  </data>
+  <data name="TradeLimits" xml:space="preserve">
+    <value>For a hold of {0:N0} m³, and no more of an item than is sold there in {1} days.</value>
+    <comment>Phone: {0} is the hold in m³, {1} a number of days</comment>
+  </data>
+  <data name="TradePays" xml:space="preserve">
+    <value>Buy at, on average</value>
+    <comment>Phone: the average price to pay a unit</comment>
+  </data>
+  <data name="TradePaysMost" xml:space="preserve">
+    <value>Last unit at</value>
+    <comment>Phone: the price of the last unit to buy</comment>
+  </data>
+  <data name="ProductionNone" xml:space="preserve">
+    <value>No production plans yet. They are saved in EVE Console, in the Production Calc.</value>
+    <comment>Phone: no production plans</comment>
+  </data>
+  <data name="ProductionOpen" xml:space="preserve">
+    <value>In the calculator now</value>
+    <comment>Phone: what the PC’s calculator holds now</comment>
+  </data>
+  <data name="ProductionSaved" xml:space="preserve">
+    <value>Saved plans</value>
+    <comment>Phone: the saved plans</comment>
+  </data>
+  <data name="ProductionSavedAt" xml:space="preserve">
+    <value>As saved {0}</value>
+    <comment>Phone: {0} is a time. The figures beside it are from then</comment>
+  </data>
+  <data name="ProductionNoPark" xml:space="preserve">
+    <value>Set up an industry park in EVE Console first, under Indy Parks.</value>
+    <comment>Phone: a plan needs an industry park</comment>
+  </data>
+  <data name="ProductionNothing" xml:space="preserve">
+    <value>Nothing here.</value>
+    <comment>Phone: a list of the plan is empty</comment>
+  </data>
+  <data name="ProductionCash" xml:space="preserve">
+    <value>Still to buy</value>
+    <comment>Phone: what buying the missing materials costs</comment>
+  </data>
+  <data name="ProductionMakes" xml:space="preserve">
+    <value>What it makes</value>
+    <comment>Phone: heading over what the plan makes</comment>
+  </data>
+  <data name="ProductionMissing" xml:space="preserve">
+    <value>{0:N0} missing</value>
+    <comment>Phone: {0} units of a material are missing</comment>
+  </data>
+  <data name="ProductionRuns" xml:space="preserve">
+    <value>× {0:N0} runs</value>
+    <comment>Phone: a job’s runs</comment>
+  </data>
+  <data name="FitsNone" xml:space="preserve">
+    <value>No fits yet. Save one in EVE Console or in the game.</value>
+    <comment>Phone: no fits</comment>
+  </data>
+  <data name="FitDps" xml:space="preserve">
+    <value>Damage per second</value>
+    <comment>Phone: a fit’s damage per second</comment>
+  </data>
+  <data name="FitEhp" xml:space="preserve">
+    <value>Effective hit points</value>
+    <comment>Phone: a fit’s effective hit points</comment>
+  </data>
+  <data name="FitDrones" xml:space="preserve">
+    <value>Drones and fighters</value>
+    <comment>Phone: drones and fighters of a fit</comment>
+  </data>
+  <data name="FitCargo" xml:space="preserve">
+    <value>Cargo hold</value>
+    <comment>Phone: the cargo hold</comment>
+  </data>
+  <data name="FitImplants" xml:space="preserve">
+    <value>Implants and boosters</value>
+    <comment>Phone: implants and boosters of a fit</comment>
+  </data>
+  <data name="FitOffence" xml:space="preserve">
+    <value>Offense</value>
+    <comment>Phone: heading over a fit’s damage</comment>
+  </data>
+  <data name="FitDefence" xml:space="preserve">
+    <value>Defense</value>
+    <comment>Phone: heading over a fit’s hit points and resistances</comment>
+  </data>
+  <data name="FitFlight" xml:space="preserve">
+    <value>Capacitor, speed and targeting</value>
+    <comment>Phone: heading over capacitor, speed and targeting</comment>
+  </data>
+  <data name="FitCapacitor" xml:space="preserve">
+    <value>Capacitor</value>
+    <comment>Phone: the capacitor</comment>
+  </data>
+  <data name="FitPower" xml:space="preserve">
+    <value>Power grid</value>
+    <comment>Phone: power grid</comment>
+  </data>
+  <data name="FitCalibration" xml:space="preserve">
+    <value>Calibration</value>
+    <comment>Phone: calibration</comment>
+  </data>
+  <data name="FitOver" xml:space="preserve">
+    <value>Doesn’t fit</value>
+    <comment>Phone: heading over what the fit needs more of than the ship has</comment>
+  </data>
+  <data name="IntelEverywhere" xml:space="preserve">
+    <value>None of your characters is logged in, so this is from everywhere, newest first.</value>
+    <comment>Phone, Intel: no own character is logged in, so distances are unknown</comment>
+  </data>
+  <data name="IntelReach" xml:space="preserve">
+    <value>Within {0} jumps of your characters who are logged in.</value>
+    <comment>Phone, Intel: {0} is a number of jumps</comment>
+  </data>
+  <data name="IntelNone" xml:space="preserve">
+    <value>Nothing reported lately.</value>
+    <comment>Phone, Intel: nothing reported</comment>
+  </data>
+  <data name="MapAboutSystem" xml:space="preserve">
+    <value>About this system</value>
+    <comment>Phone: opens the page about a solar system</comment>
+  </data>
+  <data name="MapNoSystem" xml:space="preserve">
+    <value>No system by that name.</value>
+    <comment>Phone: no solar system by the name typed</comment>
+  </data>
+  <data name="MapHello" xml:space="preserve">
+    <value>Type a system’s name to look it up.</value>
+    <comment>Phone, Universe Map: nothing to list yet</comment>
+  </data>
+  <data name="MapCharacters" xml:space="preserve">
+    <value>Your characters</value>
+    <comment>Phone, Universe Map: heading over the own characters and where they are</comment>
+  </data>
+  <data name="MapRoutes" xml:space="preserve">
+    <value>Saved routes</value>
+    <comment>Phone, Universe Map: heading over the saved routes</comment>
+  </data>
+  <data name="MapOnline" xml:space="preserve">
+    <value>Online</value>
+    <comment>Phone: a character is logged in</comment>
+  </data>
+  <data name="MapSecurity" xml:space="preserve">
+    <value>Security</value>
+    <comment>Phone: a system’s security level</comment>
+  </data>
+  <data name="MapJumpsDay" xml:space="preserve">
+    <value>Jumps, 24 h</value>
+    <comment>Phone: ships that jumped in or out in the last 24 hours</comment>
+  </data>
+  <data name="MapKillsDay" xml:space="preserve">
+    <value>Ship kills, 24 h</value>
+    <comment>Phone: ships destroyed in the last 24 hours</comment>
+  </data>
+  <data name="MapHourDay" xml:space="preserve">
+    <value>Last hour / 24 hours</value>
+    <comment>Phone: heading over figures given as one hour / 24 hours</comment>
+  </data>
+  <data name="MapIncursion" xml:space="preserve">
+    <value>Incursion here</value>
+    <comment>Phone: heading over a Sansha incursion in the system’s constellation</comment>
+  </data>
+  <data name="MapGates" xml:space="preserve">
+    <value>Gates to</value>
+    <comment>Phone: heading over the systems the stargates lead to</comment>
+  </data>
+  <data name="MapSovStructures" xml:space="preserve">
+    <value>Sovereignty structures</value>
+    <comment>Phone: heading over the sovereignty structures</comment>
+  </data>
+  <data name="MapStructures" xml:space="preserve">
+    <value>Stations and structures</value>
+    <comment>Phone: heading over the stations and structures in a system</comment>
+  </data>
+  <data name="MapDistance" xml:space="preserve">
+    <value>From your characters</value>
+    <comment>Phone: heading over how many jumps each own character is away</comment>
+  </data>
+  <data name="MapHere" xml:space="preserve">
+    <value>Here</value>
+    <comment>Phone: the character is in this very system</comment>
+  </data>
+  <data name="MapHostiles" xml:space="preserve">
+    <value>{0:N0} hostile</value>
+    <comment>Phone, a step of a route: {0} hostile pilots were reported there</comment>
+  </data>
+  <data name="MapLostLately" xml:space="preserve">
+    <value>{0:N0} lost in the last hour</value>
+    <comment>Phone, a step of a route: {0} ships and pods were destroyed there in the last hour</comment>
+  </data>
+  <data name="LpAbout" xml:space="preserve">
+    <value>ISK for each loyalty point, on average over what the store offers.</value>
+    <comment>Phone, LP Market Values: what the figure on the right is</comment>
+  </data>
+  <data name="LpHeld" xml:space="preserve">
+    <value>{0:N0} LP</value>
+    <comment>Phone: {0} is a number of loyalty points held</comment>
+  </data>
+  <data name="LpYours" xml:space="preserve">
+    <value>Where you have LP</value>
+    <comment>Phone: heading over the corporations the characters hold loyalty points with</comment>
+  </data>
+  <data name="LpOthers" xml:space="preserve">
+    <value>Other corporations</value>
+    <comment>Phone: heading over the other corporations</comment>
+  </data>
+  <data name="LpBest" xml:space="preserve">
+    <value>Best: {0} at {1}</value>
+    <comment>Phone: {0} is the best offer of a loyalty store, {1} its ISK per point</comment>
+  </data>
+  <data name="LpBestOffer" xml:space="preserve">
+    <value>Best offer</value>
+    <comment>Phone: heading over the best offer of a loyalty store</comment>
+  </data>
+  <data name="LpMedian" xml:space="preserve">
+    <value>Median</value>
+    <comment>Phone: the middle of all the offers’ ISK per point</comment>
+  </data>
+  <data name="LpOffers" xml:space="preserve">
+    <value>Offers counted</value>
+    <comment>Phone: offers that could be valued, of all there are</comment>
+  </data>
+  <data name="LpWorkedOut" xml:space="preserve">
+    <value>Worked out</value>
+    <comment>Phone: when the values were worked out</comment>
+  </data>
+  <data name="IndexHello" xml:space="preserve">
+    <value>No systems are listed in EVE Console yet. Type a name to look one up.</value>
+    <comment>Phone, System Index: the PC’s list is empty</comment>
+  </data>
+  <data name="IndexWeek" xml:space="preserve">
+    <value>{0} points in a week</value>
+    <comment>Phone: {0} is by how many percentage points an index moved in a week, with its sign</comment>
+  </data>
+  <data name="IndexPercent" xml:space="preserve">
+    <value>Index by day, in %</value>
+    <comment>Phone: heading over a chart of cost indices in percent</comment>
+  </data>
+  <data name="BattlesNone" xml:space="preserve">
+    <value>No battles are saved in EVE Console yet.</value>
+    <comment>Phone: no saved battle reports</comment>
+  </data>
+  <data name="BattlesFrom" xml:space="preserve">
+    <value>Fights with at least {0} pilots, the costliest first.</value>
+    <comment>Phone: {0} is the least number of pilots a fight needs to be listed</comment>
+  </data>
+  <data name="BattleDamage" xml:space="preserve">
+    <value>{0:N0} damage</value>
+    <comment>Phone: {0} is the damage a pilot did in a battle</comment>
+  </data>
+  <data name="PeopleHello" xml:space="preserve">
+    <value>Type at least two letters of a name.</value>
+    <comment>Phone, Player Entities: nothing typed yet</comment>
+  </data>
+  <data name="PeopleNone" xml:space="preserve">
+    <value>Nobody by that name.</value>
+    <comment>Phone, Player Entities: no pilot, corporation or alliance by the name typed</comment>
+  </data>
+  <data name="PeopleKills" xml:space="preserve">
+    <value>Kills and losses known here</value>
+    <comment>Phone: heading over the killmails of somebody that this app has stored, which need not be all there are</comment>
+  </data>
+  <data name="PeopleOnlyHere" xml:space="preserve">
+    <value>EVE did not answer in time, so this is only what EVE Console has itself.</value>
+    <comment>Phone: ESI did not answer in time, so only what the app itself has is shown</comment>
+  </data>
+  <data name="PeopleDanger" xml:space="preserve">
+    <value>Dangerous</value>
+    <comment>Phone: zKillboard’s danger ratio, a short label over a percentage</comment>
+  </data>
 </root>

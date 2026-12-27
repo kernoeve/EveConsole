@@ -318,7 +318,6 @@ public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     // Station mode asks "what do I still have to haul in", asset mode asks "what do I
     // have to buy at all". The choice sticks between sessions because a given player
     // almost always wants the same one.
-    private static readonly Setting<bool> RawMissingModeKey = Setting.Bool("prodcalc.raw_missing_by_station", true);
 
     private readonly AppPreferencesService? _prefs;
 
@@ -364,7 +363,7 @@ public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     private async Task OnMissingModeChangedAsync()
     {
         if (_prefs is not null)
-            await _prefs.SetAsync(RawMissingModeKey, _rawMissingByStation);
+            await _prefs.SetAsync(ProductionPlanner.MissingByStation, _rawMissingByStation);
 
         // Recompute in place. The raw material rows notify, so the grid updates without
         // reassigning Plan — which would rebuild and collapse the Jobs tree.
@@ -636,7 +635,7 @@ public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         _errors    = errors;
         Saved      = new ProductionPlansViewModel(plans, errors) { Current = PlanToSaveAsync, Open = OpenContentAsync, IsUnsaved = () => HasQueue && (Saved!.InUse is null || Saved.IsChanged) };
         Compare    = new PlanCompareViewModel(this, planner, plans, errors);
-        _rawMissingByStation = prefs?.Get(RawMissingModeKey) ?? true;
+        _rawMissingByStation = prefs?.Get(ProductionPlanner.MissingByStation) ?? true;
         _jobsByStation       = prefs?.Get(JobsByStationKey) ?? false;
 
         var canAdd  = this.WhenAnyValue(x => x.CanAdd);

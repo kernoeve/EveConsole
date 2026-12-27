@@ -139,12 +139,12 @@ internal static partial class ScreenChecks
         var contracts = await OnAsync(app, "contracts", "active");
         Check("the contracts are the user's own", contracts.Rows().Count == 2, string.Join(" | ", contracts.Rows().Select(r => r.Title)));
 
-
         app.ShowHome();
         Check("and the Overview is where the back button ends", app.Screen == overview && !app.Back());
         await SettleAsync();
         await TapTabAsync(app, 4);
-        Check("the menu has the rest of them", app.Screen is MoreViewModel more && more.Screens.Count == ids.Count - 3);
+        Check("the menu has the rest of them", app.Screen is MoreViewModel more && more.Groups.Sum(g => g.Screens.Count) == ids.Count - 3);
+        Check("under the headings the PC has them under", app.Screen is MoreViewModel { Groups: [{ Name: "General" }, { Name: "Communication" }, ..] all } && all.All(g => g.HasName && g.Screens.Count > 0) && all.Count == 9, string.Join(" | ", ((MoreViewModel)app.Screen!).Groups.Select(g => $"{g.Name} {g.Screens.Count}")));
         Shot("more");
         await TapTabAsync(app, 0);
         await UntilAsync(() => app.Screen is OverviewViewModel { HasFigures: true });

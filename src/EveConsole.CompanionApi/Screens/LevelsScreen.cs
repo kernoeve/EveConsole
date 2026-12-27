@@ -11,6 +11,7 @@ public sealed class LevelsScreen(InvLevelService levels) : ICompanionScreen
     public string Id   => "levels";
     public string Name => ShellText.NavInventoryLevels;
     public string Icon => "boxes";
+    public string Heading => ShellText.NavGroupAssets;
 
     private sealed record Item(InvLevelItem Level, InvTypeMeta Type, InvAvailability Have, long Target)
     {

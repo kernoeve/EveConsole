@@ -62,6 +62,9 @@ public sealed class LocalSettingsFile<T>(string name, T none, Func<T, bool> whol
             Directory.CreateDirectory(AppConfig.AppDataDir);
             File.WriteAllText(tmp, JsonSerializer.Serialize(next, JsonOpts));
             if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(tmp, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            // ⚠️ Always later than the one it replaces. The other process goes by this time, and the clock behind it moves
+            // in steps: two changes within one of them had the same, and the second was never seen there.
+            if (File.GetLastWriteTimeUtc(tmp) <= _readAt) File.SetLastWriteTimeUtc(tmp, _readAt.AddMilliseconds(1));
             File.Move(tmp, FilePath, overwrite: true);
             _saved  = next;
             _readAt = File.GetLastWriteTimeUtc(FilePath);

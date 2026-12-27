@@ -11,6 +11,7 @@ public sealed class CharactersScreen(CharacterSummaryService summaries, Characte
     public string Id   => "characters";
     public string Name => ShellText.NavCharacters;
     public string Icon => "people";
+    public string Heading => ShellText.NavGroupGeneral;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

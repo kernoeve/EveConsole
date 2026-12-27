@@ -1,9 +1,7 @@
 using System.Globalization;
 using EveConsole.Localization;
-using EveConsole.Services;
-using EveConsole.Services.Skills;
 
-namespace EveConsole.ViewModels;
+namespace EveConsole.Services.Skills;
 
 /// <summary>Skills, levels and training times as the screens word them.</summary>
 public static class SkillLabels

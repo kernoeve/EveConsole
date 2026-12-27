@@ -229,4 +229,259 @@
   <data name="ItemsYours" xml:space="preserve">
     <value>Du hast {0}</value>
   </data>
+  <data name="WorkingOut" xml:space="preserve">
+    <value>EVE Console berechnet das gerade. Das kann eine halbe Minute dauern.</value>
+  </data>
+  <data name="WorkingOutFailed" xml:space="preserve">
+    <value>EVE Console konnte das nicht berechnen. Warum, steht im Fehlerprotokoll.</value>
+  </data>
+  <data name="NoMarkets" xml:space="preserve">
+    <value>Es wurden noch keine Marktaufträge gelesen. Richte in EVE Console unter Einstellungen → Markt einen Markt ein.</value>
+  </data>
+  <data name="SkillPlansNone" xml:space="preserve">
+    <value>Noch keine Skillpläne. Sie werden in EVE Console angelegt.</value>
+  </data>
+  <data name="SkillPlanEmpty" xml:space="preserve">
+    <value>In diesem Plan ist noch nichts.</value>
+  </data>
+  <data name="SkillPlanTrained" xml:space="preserve">
+    <value>{0:N0} von {1:N0} Stufen trainiert</value>
+  </data>
+  <data name="MarketLevelsNone" xml:space="preserve">
+    <value>Noch keine Marktbestände. Sie werden in EVE Console angelegt.</value>
+  </data>
+  <data name="MarketLevelsThere" xml:space="preserve">
+    <value>Dort im Angebot</value>
+  </data>
+  <data name="MarketLevelsCheapest" xml:space="preserve">
+    <value>Dort am günstigsten</value>
+  </data>
+  <data name="MarketLevelsAverage" xml:space="preserve">
+    <value>Dort im Schnitt</value>
+  </data>
+  <data name="StandingAll" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="StandingWanting" xml:space="preserve">
+    <value>Brauchen Aufmerksamkeit</value>
+  </data>
+  <data name="OppsPricedAt" xml:space="preserve">
+    <value>Preise von {0}, mit den zuletzt in EVE Console getroffenen Einstellungen.</value>
+  </data>
+  <data name="UnitsSold" xml:space="preserve">
+    <value>{0:N0} verkauft</value>
+  </data>
+  <data name="TradeFrom" xml:space="preserve">
+    <value>Wo einkaufen</value>
+  </data>
+  <data name="TradeTo" xml:space="preserve">
+    <value>Wo verkaufen, was in {0} gekauft wird</value>
+  </data>
+  <data name="TradeToBuyOrders" xml:space="preserve">
+    <value>An Kaufaufträge</value>
+  </data>
+  <data name="TradeUndercut" xml:space="preserve">
+    <value>Eigener Verkaufsauftrag</value>
+  </data>
+  <data name="TradeLimits" xml:space="preserve">
+    <value>Für einen Laderaum von {0:N0} m³ und nicht mehr von einem Gegenstand, als dort in {1} Tagen verkauft wird.</value>
+  </data>
+  <data name="TradePays" xml:space="preserve">
+    <value>Kaufpreis im Schnitt</value>
+  </data>
+  <data name="TradePaysMost" xml:space="preserve">
+    <value>Letzte Einheit zu</value>
+  </data>
+  <data name="ProductionNone" xml:space="preserve">
+    <value>Noch keine Produktionspläne. Sie werden in EVE Console im Produktionsrechner gespeichert.</value>
+  </data>
+  <data name="ProductionOpen" xml:space="preserve">
+    <value>Jetzt im Rechner</value>
+  </data>
+  <data name="ProductionSaved" xml:space="preserve">
+    <value>Gespeicherte Pläne</value>
+  </data>
+  <data name="ProductionSavedAt" xml:space="preserve">
+    <value>Stand: {0}</value>
+  </data>
+  <data name="ProductionNoPark" xml:space="preserve">
+    <value>Richte zuerst in EVE Console unter Indy-Parks einen Park ein.</value>
+  </data>
+  <data name="ProductionNothing" xml:space="preserve">
+    <value>Hier ist nichts.</value>
+  </data>
+  <data name="ProductionCash" xml:space="preserve">
+    <value>Noch zu kaufen</value>
+  </data>
+  <data name="ProductionMakes" xml:space="preserve">
+    <value>Was entsteht</value>
+  </data>
+  <data name="ProductionMissing" xml:space="preserve">
+    <value>{0:N0} fehlen</value>
+  </data>
+  <data name="ProductionRuns" xml:space="preserve">
+    <value>× {0:N0} Durchläufe</value>
+  </data>
+  <data name="FitsNone" xml:space="preserve">
+    <value>Noch keine Ausrüstungen. Speichere eine in EVE Console oder im Spiel.</value>
+  </data>
+  <data name="FitDps" xml:space="preserve">
+    <value>Schaden pro Sekunde</value>
+  </data>
+  <data name="FitEhp" xml:space="preserve">
+    <value>Effektive Trefferpunkte</value>
+  </data>
+  <data name="FitDrones" xml:space="preserve">
+    <value>Drohnen und Jäger</value>
+  </data>
+  <data name="FitCargo" xml:space="preserve">
+    <value>Frachtraum</value>
+  </data>
+  <data name="FitImplants" xml:space="preserve">
+    <value>Implantate und Booster</value>
+  </data>
+  <data name="FitOffence" xml:space="preserve">
+    <value>Angriff</value>
+  </data>
+  <data name="FitDefence" xml:space="preserve">
+    <value>Verteidigung</value>
+  </data>
+  <data name="FitFlight" xml:space="preserve">
+    <value>Energiespeicher, Tempo und Zielerfassung</value>
+  </data>
+  <data name="FitCapacitor" xml:space="preserve">
+    <value>Energiespeicher</value>
+  </data>
+  <data name="FitPower" xml:space="preserve">
+    <value>Energienetz</value>
+  </data>
+  <data name="FitCalibration" xml:space="preserve">
+    <value>Kalibrierung</value>
+  </data>
+  <data name="FitOver" xml:space="preserve">
+    <value>Passt nicht</value>
+  </data>
+  <data name="IntelEverywhere" xml:space="preserve">
+    <value>Keiner deiner Charaktere ist eingeloggt, daher ist hier alles von überall, das Neueste zuerst.</value>
+  </data>
+  <data name="IntelReach" xml:space="preserve">
+    <value>Bis {0} Sprünge von deinen eingeloggten Charakteren.</value>
+  </data>
+  <data name="IntelNone" xml:space="preserve">
+    <value>In letzter Zeit wurde nichts gemeldet.</value>
+  </data>
+  <data name="MapAboutSystem" xml:space="preserve">
+    <value>Über dieses System</value>
+  </data>
+  <data name="MapNoSystem" xml:space="preserve">
+    <value>Kein System mit diesem Namen.</value>
+  </data>
+  <data name="MapHello" xml:space="preserve">
+    <value>Gib den Namen eines Systems ein, um es nachzuschlagen.</value>
+  </data>
+  <data name="MapCharacters" xml:space="preserve">
+    <value>Deine Charaktere</value>
+  </data>
+  <data name="MapRoutes" xml:space="preserve">
+    <value>Gespeicherte Routen</value>
+  </data>
+  <data name="MapOnline" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="MapSecurity" xml:space="preserve">
+    <value>Sicherheit</value>
+  </data>
+  <data name="MapJumpsDay" xml:space="preserve">
+    <value>Sprünge, 24 Std.</value>
+  </data>
+  <data name="MapKillsDay" xml:space="preserve">
+    <value>Abschüsse, 24 Std.</value>
+  </data>
+  <data name="MapHourDay" xml:space="preserve">
+    <value>Letzte Stunde / 24 Stunden</value>
+  </data>
+  <data name="MapIncursion" xml:space="preserve">
+    <value>Invasion hier</value>
+  </data>
+  <data name="MapGates" xml:space="preserve">
+    <value>Sternentore nach</value>
+  </data>
+  <data name="MapSovStructures" xml:space="preserve">
+    <value>Souveränitätsstrukturen</value>
+  </data>
+  <data name="MapStructures" xml:space="preserve">
+    <value>Stationen und Strukturen</value>
+  </data>
+  <data name="MapDistance" xml:space="preserve">
+    <value>Von deinen Charakteren</value>
+  </data>
+  <data name="MapHere" xml:space="preserve">
+    <value>Hier</value>
+  </data>
+  <data name="MapHostiles" xml:space="preserve">
+    <value>{0:N0} feindlich</value>
+  </data>
+  <data name="MapLostLately" xml:space="preserve">
+    <value>{0:N0} Verluste in der letzten Stunde</value>
+  </data>
+  <data name="LpAbout" xml:space="preserve">
+    <value>ISK je Loyalitätspunkt, im Schnitt über das Angebot des Stores.</value>
+  </data>
+  <data name="LpHeld" xml:space="preserve">
+    <value>{0:N0} LP</value>
+  </data>
+  <data name="LpYours" xml:space="preserve">
+    <value>Wo du LP hast</value>
+  </data>
+  <data name="LpOthers" xml:space="preserve">
+    <value>Andere Corporations</value>
+  </data>
+  <data name="LpBest" xml:space="preserve">
+    <value>Am besten: {0} mit {1}</value>
+  </data>
+  <data name="LpBestOffer" xml:space="preserve">
+    <value>Bestes Angebot</value>
+  </data>
+  <data name="LpMedian" xml:space="preserve">
+    <value>Median</value>
+  </data>
+  <data name="LpOffers" xml:space="preserve">
+    <value>Gezählte Angebote</value>
+  </data>
+  <data name="LpWorkedOut" xml:space="preserve">
+    <value>Berechnet</value>
+  </data>
+  <data name="IndexHello" xml:space="preserve">
+    <value>In EVE Console sind noch keine Systeme gelistet. Gib einen Namen ein, um eines nachzuschlagen.</value>
+  </data>
+  <data name="IndexWeek" xml:space="preserve">
+    <value>{0} Punkte in einer Woche</value>
+  </data>
+  <data name="IndexPercent" xml:space="preserve">
+    <value>Index pro Tag, in %</value>
+  </data>
+  <data name="BattlesNone" xml:space="preserve">
+    <value>In EVE Console sind noch keine Schlachten gespeichert.</value>
+  </data>
+  <data name="BattlesFrom" xml:space="preserve">
+    <value>Kämpfe mit mindestens {0} Piloten, die teuersten zuerst.</value>
+  </data>
+  <data name="BattleDamage" xml:space="preserve">
+    <value>{0:N0} Schaden</value>
+  </data>
+  <data name="PeopleHello" xml:space="preserve">
+    <value>Gib mindestens zwei Buchstaben eines Namens ein.</value>
+  </data>
+  <data name="PeopleNone" xml:space="preserve">
+    <value>Niemand mit diesem Namen.</value>
+  </data>
+  <data name="PeopleKills" xml:space="preserve">
+    <value>Hier bekannte Abschüsse und Verluste</value>
+  </data>
+  <data name="PeopleOnlyHere" xml:space="preserve">
+    <value>EVE hat nicht rechtzeitig geantwortet, daher steht hier nur, was EVE Console selbst hat.</value>
+  </data>
+  <data name="PeopleDanger" xml:space="preserve">
+    <value>Gefährlich</value>
+  </data>
 </root>

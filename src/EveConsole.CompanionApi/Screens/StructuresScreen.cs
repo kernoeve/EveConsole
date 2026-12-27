@@ -12,6 +12,7 @@ public sealed class StructuresScreen(CorpStructureStore store, OwnerDirectory ow
     public string Id   => "structures";
     public string Name => ShellText.NavCorpStructures;
     public string Icon => "structure";
+    public string Heading => ShellText.NavGroupCorp;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

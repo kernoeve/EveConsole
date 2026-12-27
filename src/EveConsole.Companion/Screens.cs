@@ -12,7 +12,8 @@ public sealed record MenuReply(IReadOnlyList<MenuEntry> Screens);
 
 /// <param name="Icon">A word such as "alarm"; a phone that has no drawing of it makes do with a plain one.</param>
 /// <param name="Short">For where there is little room, when it is not the name itself.</param>
-public sealed record MenuEntry(string Id, string Name, string Icon, string? Short = null);
+/// <param name="Group">What it is under in the menu.</param>
+public sealed record MenuEntry(string Id, string Name, string Icon, string? Short = null, string? Group = null);
 
 /// <summary>What is asked of a screen.</summary>
 /// <param name="Show">One of its <see cref="ScreenReply.Choices"/>, or null for the first.</param>

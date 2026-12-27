@@ -32,9 +32,9 @@ public record LpCorpValueVm(
     public void OpenCorporation()
         => EntityNavigator.Instance.Entity(EntityKind.NpcCorp, CorporationId);
 
-    public string IskPerLpText => Format(IskPerLp);
-    public string MedianText   => Format(MedianIskPerLp);
-    public string BestText     => Format(BestIskPerLp);
+    public string IskPerLpText => LpValueService.Shown(IskPerLp);
+    public string MedianText   => LpValueService.Shown(MedianIskPerLp);
+    public string BestText     => LpValueService.Shown(BestIskPerLp);
 
     /// <summary>Highlighted when the median sits well below the mean. Both cover the same
     /// offers, so a wide gap is not a discrepancy — it says the store's average is being
@@ -42,13 +42,6 @@ public record LpCorpValueVm(
     public IBrush MedianColor =>
         Math.Abs(IskPerLp - MedianIskPerLp) > Math.Max(50, Math.Abs(MedianIskPerLp))
             ? Palette.Warn : Palette.TextMuted;
-
-    /// <summary>Values span several orders of magnitude between corporations, so the
-    /// precision follows the number rather than being fixed.</summary>
-    private static string Format(double v) =>
-        Math.Abs(v) >= 100 ? v.ToString("N0")
-        : Math.Abs(v) >= 1 ? v.ToString("N2")
-                           : v.ToString("N4");
 
     public string CoverageText => TotalOffers == 0
         ? "—"

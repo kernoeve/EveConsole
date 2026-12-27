@@ -1053,7 +1053,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             var seen = await _service.LastSeenAsync(id, ct);
             if (seen is { } s && !ct.IsCancellationRequested)
             {
-                var line = LastSeenLine(s.Row, s.System, AppClock.UtcNow);
+                var line = EveConsole.Services.Intel.IntelWords.LastSeen(s.Row, s.System, AppClock.UtcNow);
                 await OnUi.InvokeAsync(() =>
                 {
                     if (ct.IsCancellationRequested) return;
@@ -1075,25 +1075,5 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { IntelStatus = string.Format(CommonText.ErrorWithMessage, ex.Message); }
-    }
-
-    /// <summary>"Last seen in X, 3 h ago · Sabre · Reported", from the pilot's last-seen row.</summary>
-    public static string LastSeenLine(EveConsole.Models.IntelLastSeen row, string system, DateTimeOffset now)
-    {
-        var at = EveConsole.Services.Intel.IntelSnapshotBuilder.TryParse(row.SeenAt, out var t) ? t : now;
-        var parts = new List<string>
-        {
-            string.Format(System.Globalization.CultureInfo.CurrentCulture, IntelText.PilotLastSeen, system, IntelWords.LongAge(at, now)),
-        };
-        if (row.ShipTypeId is > 0 and int type) parts.Add(SdeNames.Type(type, row.ShipName ?? ""));
-        else if (row.ShipName is { Length: > 0 } ship) parts.Add(ship);
-        parts.Add(row.Source switch
-        {
-            EveConsole.Models.IntelLastSeenSource.LocalPaste   => IntelText.PilotSourceLocal,
-            EveConsole.Models.IntelLastSeenSource.KillAttacker => IntelText.PilotSourceAttacker,
-            EveConsole.Models.IntelLastSeenSource.KillVictim   => IntelText.PilotSourceVictim,
-            _                                                  => IntelText.PilotSourceReport,
-        });
-        return string.Join(" · ", parts.Where(p => p.Length > 0));
     }
 }

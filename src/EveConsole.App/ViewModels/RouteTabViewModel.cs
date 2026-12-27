@@ -585,7 +585,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
             return true;
         }
 
-        Summary  = SummaryOf(plan);
+        Summary  = RouteWords.Summary(plan);
         LegsText = plan.LegJumps.Count < 2 ? "" : string.Join("   ", plan.LegJumps.Select((jumps, i) =>
             string.Format(MapText.RouteLegJumps, i + 1, LabelOf(places, stops[i]), LabelOf(places, stops[i + 1]), jumps)));
 
@@ -595,7 +595,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
             {
                 var preference = Preferences.First(p => p.Value == requests[i].Preference);
                 var passed = plans[i].Steps.Select(s => s.SystemId).Distinct().ToList();
-                Options.Add(new RouteOptionVm(preference.Label, SummaryOf(plans[i]),
+                Options.Add(new RouteOptionVm(preference.Label, RouteWords.Summary(plans[i]),
                     string.Format(MapText.RouteOptionDanger, passed.Count(marks.ContainsKey), passed.Sum(Kills)), requests[i].Preference == wanted,
                     ReactiveCommand.CreateFromTask(async () => { Preference = preference; await PlanAsync(); })));
             }
@@ -608,9 +608,6 @@ public sealed class RouteTabViewModel : MapTabViewModel
     }
 
     private static string LabelOf(List<PlaceMatch> places, int systemId) => places.First(p => p.SystemId == systemId).Label;
-
-    private static string SummaryOf(RoutePlan plan) => string.Format(MapText.RouteSummary, plan.Jumps, plan.BridgeJumps,
-        plan.Steps.Count(s => s.Hop == RouteHop.Wormhole), plan.Steps.Min(s => s.Security).ToString("0.0", CultureInfo.CurrentCulture));
 
     private int _intelBusy;
 
@@ -713,18 +710,7 @@ public sealed class RouteStepRowVm : ReactiveObject
         SecurityText = s.Security.ToString("0.0", CultureInfo.CurrentCulture);
         Kills       = kills;
         ApplyIntel(intel, now);
-        Via = s.Hop switch
-        {
-            RouteHop.Start    => MapText.RouteViaStart,
-            RouteHop.Gate     => MapText.RouteViaGate,
-            RouteHop.Bridge   => s.Bridge is { } b
-                ? (b.Zone == 0 ? MapText.RouteViaBridge : string.Format(MapText.RouteViaBridgeZone, b.Zone, b.Multiplier))
-                : MapText.RouteViaBridge,
-            RouteHop.Wormhole => s.Wormhole is { } w
-                ? string.Format(MapText.RouteViaWormhole, w.Signature, w.LandsOn)
-                : MapText.RouteViaWormholeShort,
-            _ => "",
-        };
+        Via = RouteWords.Via(s);
         IsJump  = s.Hop is RouteHop.Bridge or RouteHop.Wormhole;
         IsAvoided = s.IsAvoided;
         OpenCommand = ReactiveCommand.Create(() => tab.Tool.OpenSystem(s.SystemId));

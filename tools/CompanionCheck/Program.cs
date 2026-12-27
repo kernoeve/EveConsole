@@ -33,7 +33,8 @@ using Npgsql;
 //  --require-pg makes its absence a failure, and --only-pg leaves SQLite out.
 // ─────────────────────────────────────────────────────────────────────────────
 
-CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+// ⚠️ For every thread: the server answers on its own, and those have the machine's culture, which on a build machine is none.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
 SQLitePCL.Batteries_V2.Init();
 
 var server = Environment.GetEnvironmentVariable("EVECONSOLE_PG");
@@ -47,6 +48,8 @@ var scratch = Path.Combine(Path.GetTempPath(), $"companioncheck-{Guid.NewGuid():
 Directory.CreateDirectory(scratch);
 AppConfig.UseProfile(scratch);
 // Never the database a developer's environment points the app at.
+// ⚠️ Nothing leaves this PC: whatever the made-up web has no answer for ends at a closed port. A phone reaches the PC by its number, past it.
+System.Net.Http.HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:9") { BypassList = [@"^https?://\d+\.\d+\.\d+\.\d+[:/]", @"^https?://localhost[:/]"] };
 Environment.SetEnvironmentVariable("EVECONSOLE_DB_CONNECTION", null);
 
 try

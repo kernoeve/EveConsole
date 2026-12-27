@@ -14,6 +14,7 @@ public sealed class StoresScreen(StoreDirectory stores) : ICompanionScreen
     public string Id   => "stores";
     public string Name => ShellText.NavStores;
     public string Icon => "store";
+    public string Heading => ShellText.NavGroupMarket;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

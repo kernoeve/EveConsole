@@ -10,6 +10,7 @@ public sealed class IncomeScreen(WalletLedger ledger) : ICompanionScreen
     public string Id   => "income";
     public string Name => ShellText.NavIncomeExpense;
     public string Icon => "bars";
+    public string Heading => ShellText.NavGroupFinance;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

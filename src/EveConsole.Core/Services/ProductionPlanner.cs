@@ -18,6 +18,9 @@ public sealed record PlannedPlan(ProductionPlan Plan, List<PlanComponent> Compon
 /// </summary>
 public sealed class ProductionPlanner(IDbContextFactory<AppDbContext> dbFactory, ProductionCalculatorService calculator)
 {
+    /// <summary>Whether what is missing is counted at each place, or against everything owned anywhere.</summary>
+    public static readonly Setting<bool> MissingByStation = Setting.Bool("prodcalc.raw_missing_by_station", true);
+
     private readonly IndustryBlueprintService _prints = new(dbFactory);
     private readonly IndustryTimeService      _times  = new(dbFactory);
 

@@ -111,9 +111,7 @@ public class StandingBuyOrderRowVm(StandingBuyOrderRow r)
     /// that state onto the Overview panel, which has no price column of its own.
     /// Volume and expiry stay out of here — those are already shown as their own
     /// columns, whereas the competing bid is not.</summary>
-    public string Status { get; } = r.MatchStatus != "matched" ? MarketText.OrderStateMissing
-                                  : r.IsOutbid                 ? MarketText.OrderStateOutbid
-                                  : MarketText.OrderStateActive;
+    public string Status { get; } = StandingOrderWords.Status(r);
 
     /// <summary>Colour cue: red when the order isn't there at all, amber when it is
     /// but is running out — either of volume or of time — green otherwise.</summary>
@@ -132,9 +130,7 @@ public class StandingBuyOrderRowVm(StandingBuyOrderRow r)
 
     /// <summary>Sort key tracking the status colour — red, then orange, then healthy.
     /// Derived here rather than in the caller so it cannot drift from StatusColor.</summary>
-    public int SeverityRank { get; } = r.MatchStatus != "matched"                ? 0   // red
-                                     : r.IsOutbid || r.IsLow || r.IsExpiringSoon ? 1   // orange
-                                     : 2;                                              // green
+    public int SeverityRank { get; } = StandingOrderWords.Severity(r);
 
     public bool IsLow          { get; } = r.IsLow;
     public bool IsExpiringSoon { get; } = r.IsExpiringSoon;
@@ -143,24 +139,7 @@ public class StandingBuyOrderRowVm(StandingBuyOrderRow r)
     /// <summary>Written out so the reason for a highlight never depends on reading
     /// colour. Both conditions can apply at once, so they are combined rather than
     /// one shadowing the other.</summary>
-    public string Note { get; } = BuildNote(r);
-
-    private static string BuildNote(StandingBuyOrderRow r)
-    {
-        if (r.MatchStatus != "matched") return MarketText.NoteNoLiveOrder;
-
-        var parts = new List<string>();
-        // Outbid leads: the other two mean the order is running out, this one means it
-        // is not working at all.
-        if (r.IsOutbid)
-            parts.Add(string.Format(MarketText.NoteOutbidBy, r.OutbidBy, r.CompetingBestBid));
-        if (r.IsLow)
-            parts.Add(string.Format(MarketText.NoteBelowVolume, StandingBuyOrderService.LowRemainingThresholdPercent));
-        if (r.IsExpiringSoon)
-            parts.Add(string.Format(MarketText.NoteUnderDuration, StandingBuyOrderService.LowTimeThresholdPercent));
-
-        return parts.Count == 0 ? "" : string.Format(MarketText.NoteNeedsAttention, string.Join("; ", parts));
-    }
+    public string Note { get; } = StandingOrderWords.Note(r);
 }
 
 /// <summary>

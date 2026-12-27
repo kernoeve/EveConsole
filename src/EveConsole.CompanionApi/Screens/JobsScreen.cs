@@ -12,6 +12,7 @@ public sealed class JobsScreen(IndustryJobBrowser jobs) : ICompanionScreen
     public string Id   => "jobs";
     public string Name => ShellText.NavIndustryJobs;
     public string Icon => "factory";
+    public string Heading => ShellText.NavGroupIndustry;
     public string? Short => IndustryText.TabJobs;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)

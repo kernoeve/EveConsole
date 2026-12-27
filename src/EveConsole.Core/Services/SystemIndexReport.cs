@@ -24,6 +24,11 @@ public sealed record IndexSystem(int SystemId, string Name, string Region, int S
 /// </summary>
 public static class SystemIndexReport
 {
+    /// <summary>The systems the tool lists on this PC, in their order.</summary>
+    public static List<int> Listed() =>
+        [.. (UiState.Get(UiState.SystemIndexSystems) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(s => int.TryParse(s, System.Globalization.CultureInfo.InvariantCulture, out var id) ? id : 0).Where(id => id > 0).Distinct()];
+
     public static string ActivityName(string activity) => activity switch
     {
         "manufacturing"                   => IndustryText.IndexManufacturing,

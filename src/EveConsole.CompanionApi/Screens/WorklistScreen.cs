@@ -24,6 +24,7 @@ public sealed class WorklistScreen(WorklistService worklist, AppErrorLogger erro
     public string Id   => "worklist";
     public string Name => ShellText.NavWorklist;
     public string Icon => "checklist";
+    public string Heading => ShellText.NavGroupGeneral;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

@@ -246,13 +246,19 @@ public sealed class MoreViewModel : Observable
 {
     public MoreViewModel(PhoneViewModel app, IEnumerable<MenuEntry> screens)
     {
-        Screens = [.. screens.Select(s => new TabVm(s.Id, s.Name, Icons.Of(s.Icon), () => app.Go(s.Id, s.Name)))];
+        Groups = [.. screens.GroupBy(s => s.Group ?? "").Select(g => new MenuGroupVm(g.Key, [.. g.Select(s => new TabVm(s.Id, s.Name, Icons.Of(s.Icon), () => app.Go(s.Id, s.Name)))]))];
         Connection = new("", MobileText.PhoneSettings, Icons.Of("settings"), app.ShowConnection);
     }
 
-    public IReadOnlyList<TabVm> Screens { get; }
-    public bool NoScreens => Screens.Count == 0;
+    public IReadOnlyList<MenuGroupVm> Groups { get; }
+    public bool NoScreens => Groups.Count == 0;
     public TabVm Connection { get; }
+}
+
+/// <summary>The screens under one heading of the menu. An EVE Console from before there were headings has them all under none.</summary>
+public sealed record MenuGroupVm(string Name, IReadOnlyList<TabVm> Screens)
+{
+    public bool HasName => Name.Length > 0;
 }
 
 /// <summary>A way to a screen: at the bottom, or in the menu.</summary>
@@ -297,6 +303,17 @@ internal static class Icons
         ["scales"]    = "M12,4 L12,20 M7,20 L17,20 M5,7 L19,7 M5,7 L2.5,13 L7.5,13 Z M19,7 L16.5,13 L21.5,13 Z",
         ["boxes"]     = "M4,13 L11,13 L11,20 L4,20 Z M13,13 L20,13 L20,20 L13,20 Z M8.5,4 L15.5,4 L15.5,11 L8.5,11 Z",
         ["shield"]    = "M12,3 L19,6 L19,12 C19,16.5 16,19.5 12,21 C8,19.5 5,16.5 5,12 L5,6 Z",
+        ["book"]      = "M4,5 L10,5 L12,7 L14,5 L20,5 L20,18 L14,18 L12,20 L10,18 L4,18 Z M12,7 L12,20",
+        ["ship"]      = "M12,3 L15,10 L20,16 L15,16 L13.5,20 L10.5,20 L9,16 L4,16 L9,10 Z M12,9 L12,13",
+        ["blueprint"] = "M4,4 L20,4 L20,20 L4,20 Z M4,9 L20,9 M9,9 L9,20 M13,13 L17,13 M13,16 L17,16",
+        ["trend"]     = "M3,17 L9,11 L13,15 L21,7 M15.5,7 L21,7 L21,12.5",
+        ["swap"]      = "M4,8 L19,8 M15,4 L19,8 L15,12 M20,16 L5,16 M9,12 L5,16 L9,20",
+        ["eye"]       = "M2,12 C6,5.5 18,5.5 22,12 C18,18.5 6,18.5 2,12 M12,9 A3,3 0 1 1 11.99,9",
+        ["map"]       = "M6,6 L17,5 M6,6 L10,14 M17,5 L10,14 M10,14 L18,18 M4.5,6 A1.5,1.5 0 1 1 7.5,6 A1.5,1.5 0 1 1 4.5,6 M15.5,5 A1.5,1.5 0 1 1 18.5,5 A1.5,1.5 0 1 1 15.5,5 M8.5,14 A1.5,1.5 0 1 1 11.5,14 A1.5,1.5 0 1 1 8.5,14 M16.5,18 A1.5,1.5 0 1 1 19.5,18 A1.5,1.5 0 1 1 16.5,18",
+        ["medal"]     = "M12,10 A5,5 0 1 1 11.99,10 M9,10.5 L6,3 M15,10.5 L18,3 M10,3 L12,8 L14,3",
+        ["gauge"]     = "M4,18 A9,9 0 1 1 20,18 M12,14 L16.5,9 M12,14 L12.01,14 M4,18 L6,17 M20,18 L18,17",
+        ["swords"]    = "M4,4 L16,16 M20,4 L8,16 M13.5,18.5 L18.5,13.5 M5.5,13.5 L10.5,18.5 M16.5,16.5 L20,20 M7.5,16.5 L4,20",
+        ["search"]    = "M10,4 A6,6 0 1 1 9.99,4 M14.5,14.5 L20.5,20.5",
         ["unknown"]   = "M5,5 L19,5 L19,19 L5,19 Z",
     };
 

@@ -229,4 +229,259 @@
   <data name="ItemsYours" xml:space="preserve">
     <value>所持数 {0}</value>
   </data>
+  <data name="WorkingOut" xml:space="preserve">
+    <value>EVE Consoleが計算しています。30秒ほどかかることがあります。</value>
+  </data>
+  <data name="WorkingOutFailed" xml:space="preserve">
+    <value>EVE Consoleは計算できませんでした。理由はエラーログにあります。</value>
+  </data>
+  <data name="NoMarkets" xml:space="preserve">
+    <value>マーケットの注文がまだ読み込まれていません。EVE Consoleの「設定 → マーケット」でマーケットを設定してください。</value>
+  </data>
+  <data name="SkillPlansNone" xml:space="preserve">
+    <value>スキルプランはまだありません。EVE Consoleで作成します。</value>
+  </data>
+  <data name="SkillPlanEmpty" xml:space="preserve">
+    <value>このプランにはまだ何もありません。</value>
+  </data>
+  <data name="SkillPlanTrained" xml:space="preserve">
+    <value>{1:N0}レベル中{0:N0}レベル習得済み</value>
+  </data>
+  <data name="MarketLevelsNone" xml:space="preserve">
+    <value>出品レベルはまだありません。EVE Consoleで作成します。</value>
+  </data>
+  <data name="MarketLevelsThere" xml:space="preserve">
+    <value>そこでの販売数</value>
+  </data>
+  <data name="MarketLevelsCheapest" xml:space="preserve">
+    <value>そこでの最安値</value>
+  </data>
+  <data name="MarketLevelsAverage" xml:space="preserve">
+    <value>そこでの平均</value>
+  </data>
+  <data name="StandingAll" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="StandingWanting" xml:space="preserve">
+    <value>要対応</value>
+  </data>
+  <data name="OppsPricedAt" xml:space="preserve">
+    <value>{0}の価格。条件はEVE Consoleで最後に選んだものです。</value>
+  </data>
+  <data name="UnitsSold" xml:space="preserve">
+    <value>{0:N0}個販売</value>
+  </data>
+  <data name="TradeFrom" xml:space="preserve">
+    <value>購入する場所</value>
+  </data>
+  <data name="TradeTo" xml:space="preserve">
+    <value>{0}で買ったものを売る場所</value>
+  </data>
+  <data name="TradeToBuyOrders" xml:space="preserve">
+    <value>買い注文に売る</value>
+  </data>
+  <data name="TradeUndercut" xml:space="preserve">
+    <value>自分の売り注文</value>
+  </data>
+  <data name="TradeLimits" xml:space="preserve">
+    <value>カーゴ{0:N0} m³、各アイテムはそこで{1}日間に売れる量まで。</value>
+  </data>
+  <data name="TradePays" xml:space="preserve">
+    <value>平均購入価格</value>
+  </data>
+  <data name="TradePaysMost" xml:space="preserve">
+    <value>最後の1個の価格</value>
+  </data>
+  <data name="ProductionNone" xml:space="preserve">
+    <value>生産プランはまだありません。EVE Consoleの生産計算で保存します。</value>
+  </data>
+  <data name="ProductionOpen" xml:space="preserve">
+    <value>現在計算機にあるもの</value>
+  </data>
+  <data name="ProductionSaved" xml:space="preserve">
+    <value>保存したプラン</value>
+  </data>
+  <data name="ProductionSavedAt" xml:space="preserve">
+    <value>{0}に保存</value>
+  </data>
+  <data name="ProductionNoPark" xml:space="preserve">
+    <value>先にEVE Consoleでインディパークを設定してください。</value>
+  </data>
+  <data name="ProductionNothing" xml:space="preserve">
+    <value>何もありません。</value>
+  </data>
+  <data name="ProductionCash" xml:space="preserve">
+    <value>残りの購入額</value>
+  </data>
+  <data name="ProductionMakes" xml:space="preserve">
+    <value>生産されるもの</value>
+  </data>
+  <data name="ProductionMissing" xml:space="preserve">
+    <value>{0:N0}不足</value>
+  </data>
+  <data name="ProductionRuns" xml:space="preserve">
+    <value>× {0:N0}ラン</value>
+  </data>
+  <data name="FitsNone" xml:space="preserve">
+    <value>装備はまだありません。EVE Consoleかゲーム内で保存してください。</value>
+  </data>
+  <data name="FitDps" xml:space="preserve">
+    <value>毎秒ダメージ</value>
+  </data>
+  <data name="FitEhp" xml:space="preserve">
+    <value>有効HP</value>
+  </data>
+  <data name="FitDrones" xml:space="preserve">
+    <value>ドローンと艦載戦闘機</value>
+  </data>
+  <data name="FitCargo" xml:space="preserve">
+    <value>カーゴホールド</value>
+  </data>
+  <data name="FitImplants" xml:space="preserve">
+    <value>インプラントとブースター</value>
+  </data>
+  <data name="FitOffence" xml:space="preserve">
+    <value>攻撃</value>
+  </data>
+  <data name="FitDefence" xml:space="preserve">
+    <value>防衛</value>
+  </data>
+  <data name="FitFlight" xml:space="preserve">
+    <value>キャパシタ・速度・ターゲット</value>
+  </data>
+  <data name="FitCapacitor" xml:space="preserve">
+    <value>キャパシタ</value>
+  </data>
+  <data name="FitPower" xml:space="preserve">
+    <value>パワーグリッド</value>
+  </data>
+  <data name="FitCalibration" xml:space="preserve">
+    <value>キャリブレーション</value>
+  </data>
+  <data name="FitOver" xml:space="preserve">
+    <value>装備しきれません</value>
+  </data>
+  <data name="IntelEverywhere" xml:space="preserve">
+    <value>ログイン中のキャラクターがいないため、全域の情報を新しい順に表示しています。</value>
+  </data>
+  <data name="IntelReach" xml:space="preserve">
+    <value>ログイン中のキャラクターから{0}ジャンプ以内。</value>
+  </data>
+  <data name="IntelNone" xml:space="preserve">
+    <value>最近の報告はありません。</value>
+  </data>
+  <data name="MapAboutSystem" xml:space="preserve">
+    <value>この星系について</value>
+  </data>
+  <data name="MapNoSystem" xml:space="preserve">
+    <value>その名前の星系はありません。</value>
+  </data>
+  <data name="MapHello" xml:space="preserve">
+    <value>星系名を入力して検索します。</value>
+  </data>
+  <data name="MapCharacters" xml:space="preserve">
+    <value>自分のキャラクター</value>
+  </data>
+  <data name="MapRoutes" xml:space="preserve">
+    <value>保存したルート</value>
+  </data>
+  <data name="MapOnline" xml:space="preserve">
+    <value>オンライン</value>
+  </data>
+  <data name="MapSecurity" xml:space="preserve">
+    <value>セキュリティ</value>
+  </data>
+  <data name="MapJumpsDay" xml:space="preserve">
+    <value>ジャンプ（24時間）</value>
+  </data>
+  <data name="MapKillsDay" xml:space="preserve">
+    <value>艦船撃破（24時間）</value>
+  </data>
+  <data name="MapHourDay" xml:space="preserve">
+    <value>過去1時間 / 24時間</value>
+  </data>
+  <data name="MapIncursion" xml:space="preserve">
+    <value>ここでの侵略</value>
+  </data>
+  <data name="MapGates" xml:space="preserve">
+    <value>スターゲートの行き先</value>
+  </data>
+  <data name="MapSovStructures" xml:space="preserve">
+    <value>主権ストラクチャ</value>
+  </data>
+  <data name="MapStructures" xml:space="preserve">
+    <value>ステーションとストラクチャ</value>
+  </data>
+  <data name="MapDistance" xml:space="preserve">
+    <value>自分のキャラクターから</value>
+  </data>
+  <data name="MapHere" xml:space="preserve">
+    <value>ここ</value>
+  </data>
+  <data name="MapHostiles" xml:space="preserve">
+    <value>敵対 {0:N0}</value>
+  </data>
+  <data name="MapLostLately" xml:space="preserve">
+    <value>過去1時間の損失 {0:N0}</value>
+  </data>
+  <data name="LpAbout" xml:space="preserve">
+    <value>ストアの全オファーの平均で見た、ロイヤルティポイント1点あたりのISK。</value>
+  </data>
+  <data name="LpHeld" xml:space="preserve">
+    <value>{0:N0} LP</value>
+  </data>
+  <data name="LpYours" xml:space="preserve">
+    <value>LPを持っているコーポレーション</value>
+  </data>
+  <data name="LpOthers" xml:space="preserve">
+    <value>その他のコーポレーション</value>
+  </data>
+  <data name="LpBest" xml:space="preserve">
+    <value>最良: {0}（{1}）</value>
+  </data>
+  <data name="LpBestOffer" xml:space="preserve">
+    <value>最良のオファー</value>
+  </data>
+  <data name="LpMedian" xml:space="preserve">
+    <value>中央値</value>
+  </data>
+  <data name="LpOffers" xml:space="preserve">
+    <value>計算したオファー</value>
+  </data>
+  <data name="LpWorkedOut" xml:space="preserve">
+    <value>計算日時</value>
+  </data>
+  <data name="IndexHello" xml:space="preserve">
+    <value>EVE Consoleにはまだ星系が登録されていません。名前を入力して検索できます。</value>
+  </data>
+  <data name="IndexWeek" xml:space="preserve">
+    <value>1週間で{0}ポイント</value>
+  </data>
+  <data name="IndexPercent" xml:space="preserve">
+    <value>日別の指数（%）</value>
+  </data>
+  <data name="BattlesNone" xml:space="preserve">
+    <value>EVE Consoleにはまだ戦闘が保存されていません。</value>
+  </data>
+  <data name="BattlesFrom" xml:space="preserve">
+    <value>{0}人以上の戦闘を、損失の大きい順に表示。</value>
+  </data>
+  <data name="BattleDamage" xml:space="preserve">
+    <value>ダメージ {0:N0}</value>
+  </data>
+  <data name="PeopleHello" xml:space="preserve">
+    <value>名前を2文字以上入力してください。</value>
+  </data>
+  <data name="PeopleNone" xml:space="preserve">
+    <value>その名前は見つかりません。</value>
+  </data>
+  <data name="PeopleKills" xml:space="preserve">
+    <value>ここにあるキルとロス</value>
+  </data>
+  <data name="PeopleOnlyHere" xml:space="preserve">
+    <value>EVEから時間内に応答がなかったため、EVE Consoleが持つ情報だけを表示しています。</value>
+  </data>
+  <data name="PeopleDanger" xml:space="preserve">
+    <value>危険度</value>
+  </data>
 </root>

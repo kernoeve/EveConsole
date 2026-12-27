@@ -21,7 +21,7 @@ internal static class MadeUp
 
         db.SdeGroups.Add(new SdeGroup { GroupId = 255, CategoryId = 16, Name = "Gunnery", Published = true });
         foreach (var (id, group, name) in new[] { (34, 18, "Tritanium"), (35, 18, "Pyerite"), (587, 25, "Rifter"), (691, 105, "Rifter Blueprint"), (3300, 255, "Gunnery"), (3301, 255, "Small Hybrid Turret"), (11399, 1034, "Morphite") })
-            db.SdeTypes.Add(new SdeType { TypeId = id, GroupId = group, Name = name, Volume = 0.01, PortionSize = 1, Published = true, Description = id == 587 ? "A small ship.<br><br>It is <b>made up</b>, as everything here is." : "" });
+            db.SdeTypes.Add(new SdeType { TypeId = id, GroupId = group, Name = name, Volume = 0.01, PortionSize = 1, Published = true, MarketGroupId = id == 691 ? 2 : null, Description = id == 587 ? "A small ship.<br><br>It is <b>made up</b>, as everything here is." : "" });
         db.SdeStations.Add(new SdeStation { StationId = Station, Name = StationName, SolarSystemId = 30_000_001, RegionId = 10_000_001, Security = 0.9 });
         db.SdeStations.Add(new SdeStation { StationId = OtherStation, Name = OtherName, SolarSystemId = 30_000_002, RegionId = 10_000_001, Security = 0.5 });
 
@@ -74,6 +74,8 @@ internal static class MadeUp
         Belongings(db, now);
         Post(db, now);
         Rooms(db, now);
+        MadeUpPlans.Fill(db, now);
+        MadeUpPlaces.Fill(db, now);
     }
 
     /// <summary>Contracts, what buyers ordered, and the shop they ordered it in.</summary>
@@ -110,7 +112,7 @@ internal static class MadeUp
         Order(2, 34, 500_000, "pending", 2_450_000, 1, o => { o.LinkedContractId = 501; o.LinkedContracts = "501:500000"; o.UnitsContracted = 500_000; });
         Order(3, 587, 1, "completed", 520_000, 20, o => { o.LinkedContractId = 503; o.LinkedContracts = "503:1"; o.UnitsDelivered = 1; o.CompletedOn = now.AddDays(-19).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture); });
         Order(4, 587, 2, "canceled", 1_040_000, 30);
-        db.BuildCosts.Add(new BuildCost { TypeId = 587, TotalCost = 400_000m });
+        db.BuildCosts.Add(new BuildCost { TypeId = 587, TypeName = "Rifter", TotalCost = 400_000m, BuildSeconds = 3_600, UpdatedAt = now.UtcDateTime });
 
         // ── The item browser: what it is made from, its market, and a quickbar with a folder ──
         db.SdeGroups.Add(new SdeGroup { GroupId = 25, CategoryId = 6, Name = "Frigate", Published = true });

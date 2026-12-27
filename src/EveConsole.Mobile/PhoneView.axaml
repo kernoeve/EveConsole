@@ -459,7 +459,16 @@
         <TextBlock Text="{x:Static loc:MobileText.More}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" Margin="16 16 16 10" />
         <ScrollViewer Grid.Row="1">
           <StackPanel Margin="16 4 16 24" Spacing="16">
-            <ItemsControl Name="Menu" ItemsSource="{Binding Screens}" ItemTemplate="{StaticResource MenuLine}" />
+            <ItemsControl Name="Menu" ItemsSource="{Binding Groups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="m:MenuGroupVm">
+                  <StackPanel>
+                    <TextBlock Classes="heading" Text="{Binding Name}" IsVisible="{Binding HasName}" Margin="0 10 0 8" />
+                    <ItemsControl ItemsSource="{Binding Screens}" ItemTemplate="{StaticResource MenuLine}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <TextBlock Classes="note" Text="{x:Static loc:MobileText.NoMoreScreens}" IsVisible="{Binding NoScreens}" />
             <ContentControl Content="{Binding Connection}" ContentTemplate="{StaticResource MenuLine}" HorizontalContentAlignment="Stretch" />
           </StackPanel>

@@ -12,6 +12,7 @@ public sealed class OrderTrackerScreen(TrackedOrderStore store) : ICompanionScre
     public string Id   => "tracker";
     public string Name => ShellText.NavOrderTracker;
     public string Icon => "truck";
+    public string Heading => ShellText.NavGroupMarket;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

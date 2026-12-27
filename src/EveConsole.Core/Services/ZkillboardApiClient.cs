@@ -364,6 +364,22 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
         /// <summary>The average number of pilots on its kills in the period, or null when
         /// zKillboard gives no breakdown to work it from.</summary>
         public double? AvgGangSize { get; init; }
+
+        /// <summary>
+        /// How dangerous, in percent: ships and points destroyed, against those and ships and points lost, rounded
+        /// down. Null for a period with neither. The division comes first, as in zKillboard, so a share on a whole
+        /// number rounds down the same way: 29 of 100 is 28.999… that way, and 28%.
+        /// </summary>
+        public int? Danger
+        {
+            get
+            {
+                if (IsEmpty) return null;
+                var destroyed = (double)ShipsDestroyed + PointsDestroyed;
+                var lost      = (double)ShipsLost + PointsLost;
+                return (int)Math.Floor(destroyed / (lost + destroyed) * 100);
+            }
+        }
     }
 
     /// <summary>The summary zKillboard shows above an entity's kill list, for each period.</summary>

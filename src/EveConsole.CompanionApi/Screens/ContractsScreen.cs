@@ -13,6 +13,7 @@ public sealed class ContractsScreen(ContractsStore store, ContractNameResolver r
     public string Id   => "contracts";
     public string Name => ShellText.NavContracts;
     public string Icon => "contract";
+    public string Heading => ShellText.NavGroupMarket;
 
     private sealed record Known(List<ContractRecord> Contracts, Dictionary<int, List<ContractItem>> Items, IReadOnlyDictionary<int, string> Types,
         IReadOnlyDictionary<long, string> Parties, HashSet<long> Mine);

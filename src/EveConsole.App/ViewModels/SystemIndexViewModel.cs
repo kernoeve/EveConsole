@@ -104,10 +104,7 @@ public sealed class SystemIndexViewModel : ReactiveObject
         if (!_loaded)
         {
             _loaded = true;
-            var ids = (UiState.Get(UiState.SystemIndexSystems) ?? "")
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(s => int.TryParse(s, out var id) ? id : 0).Where(id => id > 0).Distinct().ToList();
-            foreach (var r in await LookUpAsync(ids)) Systems.Add(Row(r));
+            foreach (var r in await LookUpAsync(SystemIndexReport.Listed())) Systems.Add(Row(r));
         }
         await RefreshAsync();
     }

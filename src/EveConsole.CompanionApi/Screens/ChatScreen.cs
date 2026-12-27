@@ -36,6 +36,7 @@ public sealed class ChatScreen : ICompanionScreen
     public string Id   => "chat";
     public string Name => PhoneText.Chat;
     public string Icon => "chat";
+    public string Heading => ShellText.NavGroupCommunication;
 
     public Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct) => ask.Page is { } page ? OpenAsync(page, ct) : ListAsync(ct);
 

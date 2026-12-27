@@ -32,6 +32,7 @@ internal sealed class World : IAsyncDisposable
         var web    = new FakeWeb(new FakeSso());
         var online = new FakeOnline { HasChat = true };
         online.Install(web);
+        MadeUpPlaces.Answer(web);
         web.Install(services);
         var world = new World { Services = services.BuildServiceProvider(), Online = online, Models = new FakeLlm(web) };
         foreach (var type in new[] { typeof(ClaudeProvider), typeof(OpenAiCompatibleProvider) })

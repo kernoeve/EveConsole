@@ -229,4 +229,259 @@
   <data name="ItemsYours" xml:space="preserve">
     <value>보유 {0}</value>
   </data>
+  <data name="WorkingOut" xml:space="preserve">
+    <value>EVE Console가 계산하고 있습니다. 30초 정도 걸릴 수 있습니다.</value>
+  </data>
+  <data name="WorkingOutFailed" xml:space="preserve">
+    <value>EVE Console가 계산하지 못했습니다. 이유는 오류 로그에 있습니다.</value>
+  </data>
+  <data name="NoMarkets" xml:space="preserve">
+    <value>아직 읽은 거래소 주문이 없습니다. EVE Console의 설정 → 거래소에서 거래소를 설정하세요.</value>
+  </data>
+  <data name="SkillPlansNone" xml:space="preserve">
+    <value>아직 스킬 계획이 없습니다. EVE Console에서 만듭니다.</value>
+  </data>
+  <data name="SkillPlanEmpty" xml:space="preserve">
+    <value>이 계획은 아직 비어 있습니다.</value>
+  </data>
+  <data name="SkillPlanTrained" xml:space="preserve">
+    <value>{1:N0}레벨 중 {0:N0}레벨 훈련됨</value>
+  </data>
+  <data name="MarketLevelsNone" xml:space="preserve">
+    <value>아직 거래소 재고 수준이 없습니다. EVE Console에서 만듭니다.</value>
+  </data>
+  <data name="MarketLevelsThere" xml:space="preserve">
+    <value>그곳 판매 수량</value>
+  </data>
+  <data name="MarketLevelsCheapest" xml:space="preserve">
+    <value>그곳 최저가</value>
+  </data>
+  <data name="MarketLevelsAverage" xml:space="preserve">
+    <value>그곳 평균</value>
+  </data>
+  <data name="StandingAll" xml:space="preserve">
+    <value>전체</value>
+  </data>
+  <data name="StandingWanting" xml:space="preserve">
+    <value>확인 필요</value>
+  </data>
+  <data name="OppsPricedAt" xml:space="preserve">
+    <value>{0} 가격 기준, EVE Console에서 마지막으로 고른 조건입니다.</value>
+  </data>
+  <data name="UnitsSold" xml:space="preserve">
+    <value>{0:N0}개 판매</value>
+  </data>
+  <data name="TradeFrom" xml:space="preserve">
+    <value>살 곳</value>
+  </data>
+  <data name="TradeTo" xml:space="preserve">
+    <value>{0}에서 산 것을 팔 곳</value>
+  </data>
+  <data name="TradeToBuyOrders" xml:space="preserve">
+    <value>구매 주문에 판매</value>
+  </data>
+  <data name="TradeUndercut" xml:space="preserve">
+    <value>내 판매 주문</value>
+  </data>
+  <data name="TradeLimits" xml:space="preserve">
+    <value>화물실 {0:N0} m³, 아이템마다 그곳에서 {1}일 동안 팔리는 양까지.</value>
+  </data>
+  <data name="TradePays" xml:space="preserve">
+    <value>평균 매입가</value>
+  </data>
+  <data name="TradePaysMost" xml:space="preserve">
+    <value>마지막 한 개 가격</value>
+  </data>
+  <data name="ProductionNone" xml:space="preserve">
+    <value>아직 생산 계획이 없습니다. EVE Console의 생산 계산기에서 저장합니다.</value>
+  </data>
+  <data name="ProductionOpen" xml:space="preserve">
+    <value>지금 계산기에 있는 것</value>
+  </data>
+  <data name="ProductionSaved" xml:space="preserve">
+    <value>저장된 계획</value>
+  </data>
+  <data name="ProductionSavedAt" xml:space="preserve">
+    <value>{0} 저장</value>
+  </data>
+  <data name="ProductionNoPark" xml:space="preserve">
+    <value>먼저 EVE Console에서 산업 단지를 설정하세요.</value>
+  </data>
+  <data name="ProductionNothing" xml:space="preserve">
+    <value>아무것도 없습니다.</value>
+  </data>
+  <data name="ProductionCash" xml:space="preserve">
+    <value>남은 구매액</value>
+  </data>
+  <data name="ProductionMakes" xml:space="preserve">
+    <value>생산하는 것</value>
+  </data>
+  <data name="ProductionMissing" xml:space="preserve">
+    <value>{0:N0} 부족</value>
+  </data>
+  <data name="ProductionRuns" xml:space="preserve">
+    <value>× {0:N0} 런</value>
+  </data>
+  <data name="FitsNone" xml:space="preserve">
+    <value>아직 피팅이 없습니다. EVE Console이나 게임에서 저장하세요.</value>
+  </data>
+  <data name="FitDps" xml:space="preserve">
+    <value>초당 피해량</value>
+  </data>
+  <data name="FitEhp" xml:space="preserve">
+    <value>유효 HP</value>
+  </data>
+  <data name="FitDrones" xml:space="preserve">
+    <value>드론 및 파이터</value>
+  </data>
+  <data name="FitCargo" xml:space="preserve">
+    <value>화물실</value>
+  </data>
+  <data name="FitImplants" xml:space="preserve">
+    <value>임플란트 및 부스터</value>
+  </data>
+  <data name="FitOffence" xml:space="preserve">
+    <value>공격</value>
+  </data>
+  <data name="FitDefence" xml:space="preserve">
+    <value>방어</value>
+  </data>
+  <data name="FitFlight" xml:space="preserve">
+    <value>캐패시터, 속도, 타기팅</value>
+  </data>
+  <data name="FitCapacitor" xml:space="preserve">
+    <value>캐패시터</value>
+  </data>
+  <data name="FitPower" xml:space="preserve">
+    <value>파워그리드</value>
+  </data>
+  <data name="FitCalibration" xml:space="preserve">
+    <value>캘리브레이션</value>
+  </data>
+  <data name="FitOver" xml:space="preserve">
+    <value>장착 불가</value>
+  </data>
+  <data name="IntelEverywhere" xml:space="preserve">
+    <value>접속 중인 캐릭터가 없어 모든 지역의 정보를 최신순으로 표시합니다.</value>
+  </data>
+  <data name="IntelReach" xml:space="preserve">
+    <value>접속 중인 캐릭터로부터 {0}점프 이내.</value>
+  </data>
+  <data name="IntelNone" xml:space="preserve">
+    <value>최근 보고된 것이 없습니다.</value>
+  </data>
+  <data name="MapAboutSystem" xml:space="preserve">
+    <value>이 성계 정보</value>
+  </data>
+  <data name="MapNoSystem" xml:space="preserve">
+    <value>그런 이름의 성계가 없습니다.</value>
+  </data>
+  <data name="MapHello" xml:space="preserve">
+    <value>성계 이름을 입력해 찾아보세요.</value>
+  </data>
+  <data name="MapCharacters" xml:space="preserve">
+    <value>내 캐릭터</value>
+  </data>
+  <data name="MapRoutes" xml:space="preserve">
+    <value>저장된 경로</value>
+  </data>
+  <data name="MapOnline" xml:space="preserve">
+    <value>온라인</value>
+  </data>
+  <data name="MapSecurity" xml:space="preserve">
+    <value>보안</value>
+  </data>
+  <data name="MapJumpsDay" xml:space="preserve">
+    <value>점프, 24시간</value>
+  </data>
+  <data name="MapKillsDay" xml:space="preserve">
+    <value>함선 파괴, 24시간</value>
+  </data>
+  <data name="MapHourDay" xml:space="preserve">
+    <value>최근 1시간 / 24시간</value>
+  </data>
+  <data name="MapIncursion" xml:space="preserve">
+    <value>이곳의 인커전</value>
+  </data>
+  <data name="MapGates" xml:space="preserve">
+    <value>스타게이트 연결</value>
+  </data>
+  <data name="MapSovStructures" xml:space="preserve">
+    <value>소버린티 구조물</value>
+  </data>
+  <data name="MapStructures" xml:space="preserve">
+    <value>정거장 및 구조물</value>
+  </data>
+  <data name="MapDistance" xml:space="preserve">
+    <value>내 캐릭터로부터</value>
+  </data>
+  <data name="MapHere" xml:space="preserve">
+    <value>여기</value>
+  </data>
+  <data name="MapHostiles" xml:space="preserve">
+    <value>적대 {0:N0}</value>
+  </data>
+  <data name="MapLostLately" xml:space="preserve">
+    <value>최근 1시간 손실 {0:N0}</value>
+  </data>
+  <data name="LpAbout" xml:space="preserve">
+    <value>상점 전체 품목 평균으로 본 로열티 포인트당 ISK.</value>
+  </data>
+  <data name="LpHeld" xml:space="preserve">
+    <value>{0:N0} LP</value>
+  </data>
+  <data name="LpYours" xml:space="preserve">
+    <value>LP를 보유한 코퍼레이션</value>
+  </data>
+  <data name="LpOthers" xml:space="preserve">
+    <value>그 밖의 코퍼레이션</value>
+  </data>
+  <data name="LpBest" xml:space="preserve">
+    <value>최고: {0} ({1})</value>
+  </data>
+  <data name="LpBestOffer" xml:space="preserve">
+    <value>최고 품목</value>
+  </data>
+  <data name="LpMedian" xml:space="preserve">
+    <value>중앙값</value>
+  </data>
+  <data name="LpOffers" xml:space="preserve">
+    <value>계산한 품목</value>
+  </data>
+  <data name="LpWorkedOut" xml:space="preserve">
+    <value>계산 시각</value>
+  </data>
+  <data name="IndexHello" xml:space="preserve">
+    <value>EVE Console에 아직 등록된 성계가 없습니다. 이름을 입력해 찾아보세요.</value>
+  </data>
+  <data name="IndexWeek" xml:space="preserve">
+    <value>일주일간 {0}포인트</value>
+  </data>
+  <data name="IndexPercent" xml:space="preserve">
+    <value>일별 지수(%)</value>
+  </data>
+  <data name="BattlesNone" xml:space="preserve">
+    <value>EVE Console에 아직 저장된 전투가 없습니다.</value>
+  </data>
+  <data name="BattlesFrom" xml:space="preserve">
+    <value>파일럿 {0}명 이상의 전투, 손실이 큰 순.</value>
+  </data>
+  <data name="BattleDamage" xml:space="preserve">
+    <value>피해 {0:N0}</value>
+  </data>
+  <data name="PeopleHello" xml:space="preserve">
+    <value>이름을 두 글자 이상 입력하세요.</value>
+  </data>
+  <data name="PeopleNone" xml:space="preserve">
+    <value>그런 이름을 찾을 수 없습니다.</value>
+  </data>
+  <data name="PeopleKills" xml:space="preserve">
+    <value>여기 저장된 킬과 손실</value>
+  </data>
+  <data name="PeopleOnlyHere" xml:space="preserve">
+    <value>EVE가 제때 응답하지 않아 EVE Console이 가진 정보만 표시합니다.</value>
+  </data>
+  <data name="PeopleDanger" xml:space="preserve">
+    <value>위험도</value>
+  </data>
 </root>

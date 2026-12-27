@@ -11,6 +11,8 @@ public interface ICompanionScreen
     /// <summary>As the PC's own menu has it.</summary>
     string Name { get; }
     string Icon { get; }
+    /// <summary>What it is under in the PC's own menu.</summary>
+    string Heading { get; }
     /// <summary>A shorter name for the bottom of the screen, where the whole of it has no room.</summary>
     string? Short => null;
 
@@ -41,13 +43,13 @@ internal static class Say
     private const int MostRows = 400;
 
     /// <summary>The screen with these under what it has, the first of them where there are too many, and saying so.</summary>
-    public static ScreenReply Listed<T>(ScreenReply screen, IEnumerable<T> all, Func<T, ScreenRow> row)
+    public static ScreenReply Listed<T>(ScreenReply screen, IEnumerable<T> all, Func<T, ScreenRow> row, string title = "")
     {
         var list = all as IReadOnlyCollection<T> ?? [.. all];
         if (list.Count == 0 && screen.Empty is not null) return screen with { Sections = [] };
         return screen with
         {
-            Sections = [.. screen.Sections, new("", [.. list.Take(MostRows).Select(row)])],
+            Sections = [.. screen.Sections, new(title, [.. list.Take(MostRows).Select(row)])],
             Note     = Lines(screen.Note, list.Count > MostRows ? string.Format(PhoneText.OnlyFirst, MostRows, list.Count) : null),
         };
     }
@@ -76,6 +78,7 @@ internal static class Say
     public static string Type(long id, PrintKind print = PrintKind.None) => $"types/{id}/{(print == PrintKind.None ? "icon" : PrintLabel.Picture(print))}";
     public static string Portrait(long id)    => $"characters/{id}/portrait";
     public static string Corporation(long id) => $"corporations/{id}/logo";
+    public static string Alliance(long id)    => $"alliances/{id}/logo";
     public static string Owner(long id, bool corporation) => corporation ? Corporation(id) : Portrait(id);
 }
 

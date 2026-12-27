@@ -11,6 +11,7 @@ public sealed class OrdersScreen(MarketOrdersService orders) : ICompanionScreen
     public string Id   => "orders";
     public string Name => ShellText.NavMarketOrders;
     public string Icon => "tag";
+    public string Heading => ShellText.NavGroupMarket;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

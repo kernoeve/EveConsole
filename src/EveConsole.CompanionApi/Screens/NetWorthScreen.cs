@@ -13,6 +13,7 @@ public sealed class NetWorthScreen(NetWorthService worth, OwnerDirectory owners)
     public string Id   => "worth";
     public string Name => ShellText.NavNetWorth;
     public string Icon => "bars";
+    public string Heading => ShellText.NavGroupFinance;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

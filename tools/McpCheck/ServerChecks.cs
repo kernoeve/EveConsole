@@ -179,6 +179,11 @@ internal static class ServerChecks
             settings.SetPort(((IPEndPoint)squatter.LocalEndpoint).Port);
             await UntilAsync(server, LocalServerState.PortTaken);
             Check("a port that is taken: said so", server.State == LocalServerState.PortTaken, server.State.ToString());
+            settings.SetEnabled(false);
+            await UntilAsync(server, LocalServerState.Off);
+            Check("turned off while its port is taken: off", server.State == LocalServerState.Off, server.State.ToString());
+            settings.SetEnabled(true);
+            await UntilAsync(server, LocalServerState.PortTaken);
             squatter.Stop();
             await UntilAsync(server, LocalServerState.Running);
             Check("and taken up once it is free", await StatusAsync(settings.Port, token) == HttpStatusCode.OK, server.State.ToString());
@@ -189,6 +194,13 @@ internal static class ServerChecks
         Check("another process sees the same", elsewhere.Enabled && elsewhere.Port == settings.Port && elsewhere.Find(token)?.Name == "Example second");
         var theirs = elsewhere.AddClient("Example elsewhere");
         Check("a program let in there gets in here", await StatusAsync(settings.Port, theirs) == HttpStatusCode.OK);
+        var (missed, first, second) = (0, FreePort(), FreePort());
+        for (var i = 0; i < 300; i++)
+        {
+            elsewhere.SetPort(settings.Port == first ? second : first);
+            if (settings.Port != elsewhere.Port) missed++;
+        }
+        Check("changes there, one right after another, are all seen here", missed == 0, $"{missed} of 300 missed");
         elsewhere.SetEnabled(false);
         await UntilAsync(server, LocalServerState.Off);
         Check("turned off there: off here", server.State == LocalServerState.Off && !await AnswersAsync(settings.Port), server.State.ToString());

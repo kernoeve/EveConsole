@@ -139,12 +139,12 @@ namespace EveConsole.Tools.IntelCheck
                     new System.Globalization.CultureInfo("en-US");
                 var report = Seen(P1, S2, Ago(185));
                 report.ShipTypeId = 0; report.ShipName = "Sabre";
-                var line = EveConsole.ViewModels.EntityTabViewModel.LastSeenLine(report, "QZ-X77", Now);
+                var line = EveConsole.Services.Intel.IntelWords.LastSeen(report, "QZ-X77", Now);
                 c.Check("pilot page: last seen from a report, with the hull said", line == "Last seen in QZ-X77, 3 h ago · Sabre · Reported", line);
                 var kill = Seen(P1, S2, Now.AddDays(-3).AddMinutes(-5), IntelLastSeenSource.KillVictim);
-                line = EveConsole.ViewModels.EntityTabViewModel.LastSeenLine(kill, "XQ1-Z2", Now);
+                line = EveConsole.Services.Intel.IntelWords.LastSeen(kill, "XQ1-Z2", Now);
                 c.Check("pilot page: days for an old sighting, and a loss said as one", line == "Last seen in XQ1-Z2, 3 d ago · Lost a ship", line);
-                c.Check("ages: minutes within the hour", EveConsole.ViewModels.IntelWords.LongAge(Ago(42), Now) == "42 min");
+                c.Check("ages: minutes within the hour", EveConsole.Services.Intel.IntelWords.LongAge(Ago(42), Now) == "42 min");
             }
             finally
             {

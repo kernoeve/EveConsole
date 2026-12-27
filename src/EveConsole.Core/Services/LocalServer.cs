@@ -111,7 +111,7 @@ public abstract class LocalServer(AppErrorLogger errors) : IDisposable
     private async Task<TimeSpan> ApplyAsync(CancellationToken ct)
     {
         var port = WantedPort;
-        if (!_isStale && port == _port && (_host is not null || port == 0)) return Look;
+        if (!_isStale && port == _port && _host is not null) return Look;
 
         _isStale = false;
         await CloseAsync().ConfigureAwait(false);

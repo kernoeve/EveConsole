@@ -13,6 +13,7 @@ public sealed class SalesScreen(SalesHistory history) : ICompanionScreen
     public string Id   => "sales";
     public string Name => ShellText.NavSalesTracker;
     public string Icon => "chart";
+    public string Heading => ShellText.NavGroupMarket;
 
     // Every sale there is, with what each cost: too much to put together each minute somebody looks.
     private readonly Kept<SalesLoadResult> _sales = new(TimeSpan.FromMinutes(5));
