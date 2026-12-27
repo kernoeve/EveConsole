@@ -249,8 +249,14 @@ static partial class Scenarios
         await Letters(Here(), "DPS");
         await Ui.Settle();
         Ui.Shot(window, shot);
-        // The last row is empty, and taken away.
-        await Ui.Click(Ui.All<Button>(table).Where(b => ToolTip.GetTip(b) as string == EveChatText.TableRemoveRow).Last(), "taking the last row away");
+        // The last row is empty, and taken away with the mouse, which leaves the column that was written in.
+        var icon = Ui.All<Button>(table).Last(b => ToolTip.GetTip(b) as string == EveChatText.TableRemoveRow);
+        var top  = TopLevel.GetTopLevel(table)!;
+        var at   = icon.TranslatePoint(new Point(icon.Bounds.Width / 2, icon.Bounds.Height / 2), top)!.Value;
+        top.MouseDown(at, MouseButton.Left);
+        top.MouseUp(at, MouseButton.Left);
+        await Ui.Settle();
+        Check.Equal((9, 7), (Ui.All<ChatBox>(table).Count(), Ui.All<ChatBox>(table).ToList().FindIndex(c => c.IsFocused)), "the cells, and the one written in, once the last row is taken away");
         for (var i = 0; i < 2; i++) Press(table, Key.Tab);
         Check.Equal(12, Ui.All<ChatBox>(table).Count(), "the cells once Tab in the last one made another row");
         Press(table, Key.Escape);
