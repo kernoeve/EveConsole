@@ -22,15 +22,17 @@ public class CompanionSettingsViewModel : ReactiveObject
     private readonly CompanionServer   _server;
     private readonly CompanionIdentity _identity;
     private readonly CompanionDevices  _devices;
+    private readonly CompanionCompare  _compare;
     /// <summary>That of the code on screen, or null with none.</summary>
     private string? _secret;
 
-    public CompanionSettingsViewModel(CompanionSettings settings, CompanionServer server, CompanionIdentity identity, CompanionDevices devices)
+    public CompanionSettingsViewModel(CompanionSettings settings, CompanionServer server, CompanionIdentity identity, CompanionDevices devices, CompanionCompare compare)
     {
         _settings  = settings;
         _server    = server;
         _identity  = identity;
         _devices   = devices;
+        _compare   = compare;
         _portText  = settings.Port.ToString();
         _extraText = settings.ExtraAddress;
 
@@ -39,6 +41,9 @@ public class CompanionSettingsViewModel : ReactiveObject
         CopyLinkCommand = ReactiveCommand.CreateFromTask(CopyLinkAsync);
         RemoveCommand   = ReactiveCommand.CreateFromTask<CompanionPhoneVm>(p => TryAsync(() => RemoveAsync(p)));
         NewKeyCommand   = ReactiveCommand.CreateFromTask(() => TryAsync(NewKeyAsync));
+        SameCommand     = ReactiveCommand.CreateFromTask(() => TryAsync(() => AnswerAsync(true)));
+        OtherCommand    = ReactiveCommand.CreateFromTask(() => TryAsync(() => AnswerAsync(false)));
+        _compare.Asked += phone => OnUi.Post(() => { if (_secret is not null) Comparing = phone; });
         // As long-lived as the server: this view model is made once.
         _server.StateChanged += () => OnUi.Post(ShowState);
         ShowState();
@@ -52,6 +57,28 @@ public class CompanionSettingsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> CopyLinkCommand { get; }
     public ReactiveCommand<CompanionPhoneVm, Unit> RemoveCommand { get; }
     public ReactiveCommand<Unit, Unit> NewKeyCommand   { get; }
+    public ReactiveCommand<Unit, Unit> SameCommand     { get; }
+    public ReactiveCommand<Unit, Unit> OtherCommand    { get; }
+
+    private ComparingPhone? _comparing;
+    /// <summary>A phone without a camera that shows a number and waits, or null.</summary>
+    public ComparingPhone? Comparing
+    {
+        get => _comparing;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref _comparing, value);
+            this.RaisePropertyChanged(nameof(ComparingTitle));
+            this.RaisePropertyChanged(nameof(HasCode));
+            this.RaisePropertyChanged(nameof(IsComparing));
+        }
+    }
+    public bool   IsComparing    => _comparing is not null;
+    public string ComparingTitle => _comparing is { } p ? string.Format(SettingsText.CompanionCompareTitle, p.Name) : "";
+
+    private string _typeAddresses = "";
+    /// <summary>For typing into the phone.</summary>
+    public string TypeAddresses { get => _typeAddresses; private set => this.RaiseAndSetIfChanged(ref _typeAddresses, value); }
 
     /// <summary>Set by the Settings window while it is open.</summary>
     public Func<string, string, Task<bool>>? ShowConfirmDialog { get; set; }
@@ -120,10 +147,12 @@ public class CompanionSettingsViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref _link, value);
             this.RaisePropertyChanged(nameof(Code));
             this.RaisePropertyChanged(nameof(HasCode));
+            this.RaisePropertyChanged(nameof(CanAdd));
         }
     }
     public bool[,]? Code => Link.Length > 0 ? QrCode.Encode(Link) : null;
-    public bool HasCode => Link.Length > 0;
+    public bool HasCode => Link.Length > 0 && !IsComparing;
+    public bool CanAdd  => Link.Length == 0;
 
     public async Task LoadAsync()
     {
@@ -154,7 +183,18 @@ public class CompanionSettingsViewModel : ReactiveObject
         var secret = await Task.Run(() => _devices.OfferAsync());
         _secret = secret;
         Link    = new PairingLink(key, secret, addresses).ToText(MostInCode);
+        TypeAddresses = string.Join('\n', addresses.Take(3));
         _ = TryAsync(() => WatchAsync(secret));
+    }
+
+    /// <summary>Let in, it is found by <see cref="WatchAsync"/> like one that used the code.</summary>
+    private async Task AnswerAsync(bool same)
+    {
+        if (Comparing is not { } phone) return;
+        Comparing = null;
+        var secret = same ? _secret : null;
+        var isIn   = await Task.Run(() => _compare.AnswerAsync(phone, secret));
+        if (!isIn) Message = string.Format(SettingsText.CompanionCompareRefused, phone.Name);
     }
 
     /// <summary>Waits for a phone to use the code. ⚠️ Asked of the database: a background service on this PC may be the one that answers the phone.</summary>
@@ -182,6 +222,7 @@ public class CompanionSettingsViewModel : ReactiveObject
         if (_secret is not { } secret) return;
         _secret = null;
         Link    = "";
+        Comparing = null;
         await Task.Run(() => _devices.WithdrawAsync(secret));
     }
 

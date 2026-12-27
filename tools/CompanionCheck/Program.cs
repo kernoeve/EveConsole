@@ -93,7 +93,7 @@ static async Task ServeAsync(string[] addresses)
     var settings = world.Get<CompanionSettings>();
     settings.SetPort(port);
     settings.SetEnabled(true);
-    using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Get<CompanionNews>(), world.Services.GetServices<ICompanionScreen>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
+    using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Get<CompanionNews>(), world.Get<CompanionCompare>(), world.Services.GetServices<ICompanionScreen>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
     server.Start();
     var key = CompanionClient.KeyOf(await world.Get<CompanionIdentity>().PublicKeyAsync());
 
@@ -103,9 +103,18 @@ static async Task ServeAsync(string[] addresses)
         while (await Console.In.ReadLineAsync() is { } line)
             if (line.Length > 0) await NewsChecks.FireAsync(world, line, line.EndsWith('?') ? new(7, "example", line, 30) : null);
     });
+    // Nobody sits in front of it: whoever compares numbers with it is let in.
+    var secret = "";
+    var compare = world.Get<CompanionCompare>();
+    compare.Asked += phone => Task.Run(async () =>
+    {
+        Console.WriteLine($"{phone.Name} should show {phone.Number}");
+        await Task.Delay(TimeSpan.FromSeconds(8));
+        await compare.AnswerAsync(phone, secret);
+    });
     while (true)
     {
-        var link = new PairingLink(key, await devices.OfferAsync(), addresses.Length > 0 ? addresses : [$"10.0.2.2:{port}"]).ToText();
+        var link = new PairingLink(key, secret = await devices.OfferAsync(), addresses.Length > 0 ? addresses : [$"10.0.2.2:{port}"]).ToText();
         var picture = Path.Combine(AppConfig.AppDataDir, "code.png");
         Draw(QrCode.Encode(link)!, picture);
         Console.WriteLine($"{link}\n{picture}");

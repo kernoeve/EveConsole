@@ -111,3 +111,5 @@ internal sealed class MinuteLimit(int most)
         return recent;
     }
 }
+
+internal sealed class RefusedException(string error) : Exception(error);

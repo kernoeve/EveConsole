@@ -68,7 +68,7 @@ public sealed class CompanionNews
         // The stages of one situation follow each other in one place; an ordinary alarm's firings stand side by side.
         var ack = s.Ack;
         var id  = ack is null ? $"alarm:{Guid.NewGuid():N}" : string.Create(CultureInfo.InvariantCulture, $"alarm:{ack.AlarmId}:{ack.ScopeKey}");
-        Add(new(id, NewsKinds.Alarm, title, Short(s.PhoneBody ?? ""), AppClock.UtcNow, "alarms", ack is null ? null : AlarmsText.ButtonAcknowledge), ack);
+        Add(new(id, NewsKinds.Alarm, title, Short(s.PhoneBody ?? ""), AppClock.UtcNow, "alarms?history", ack is null ? null : AlarmsText.ButtonAcknowledge), ack);
     }
 
     /// <param name="room">Where it was said, or null when it was said to them alone.</param>

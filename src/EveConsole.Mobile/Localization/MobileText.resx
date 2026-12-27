@@ -268,4 +268,36 @@
     <value>Connected to {0} for notifications</value>
     <comment>Android's own notification while the connection is kept. {0} is the PC's name.</comment>
   </data>
+  <data name="WithoutCamera" xml:space="preserve">
+    <value>Connect without the camera</value>
+    <comment>Button on the first screen. SettingsText.CompanionNoCamera on the PC names it.</comment>
+  </data>
+  <data name="AddressTitle" xml:space="preserve">
+    <value>Your PC's address</value>
+    <comment>Title of the page where the PC's address is typed, and spoken name of the box.</comment>
+  </data>
+  <data name="AddressNote" xml:space="preserve">
+    <value>In EVE Console on your PC, go to Settings → Phone App and press “Add a phone”. The address is shown beside the code.</value>
+    <comment>“Add a phone” is SettingsText.CompanionAdd on the PC.</comment>
+  </data>
+  <data name="NotAnAddress" xml:space="preserve">
+    <value>That is not an address. It looks like {0}.</value>
+    <comment>{0} is an example of an address.</comment>
+  </data>
+  <data name="NotOffered" xml:space="preserve">
+    <value>Press “Add a phone” in EVE Console on your PC first, then try again.</value>
+    <comment>The PC is not waiting for a phone. “Add a phone” is SettingsText.CompanionAdd.</comment>
+  </data>
+  <data name="CompareTitle" xml:space="preserve">
+    <value>Is it the same number?</value>
+    <comment>Over a number of six digits, which the PC shows too.</comment>
+  </data>
+  <data name="CompareNote" xml:space="preserve">
+    <value>EVE Console on your PC shows a number too. If it is this one, let the phone in there.</value>
+    <comment>Under the number.</comment>
+  </data>
+  <data name="NotLetIn" xml:space="preserve">
+    <value>The PC did not let this phone in.</value>
+    <comment>The PC's user said no, or nothing.</comment>
+  </data>
 </root>

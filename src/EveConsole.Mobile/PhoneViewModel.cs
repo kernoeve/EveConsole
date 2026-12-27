@@ -58,7 +58,8 @@ public sealed class PhoneViewModel : Observable, IDisposable
         if (Question is not null) { Answer(false); return true; }
         if (_client is null)
         {
-            if (Screen is not ConfirmViewModel) return false;
+            if (Screen is not (ConfirmViewModel or AddressViewModel)) return false;
+            (Screen as AddressViewModel)?.Stop();
             Screen = new WelcomeViewModel(this);
             return true;
         }
@@ -90,15 +91,21 @@ public sealed class PhoneViewModel : Observable, IDisposable
         Screen = screen;
     }
 
-    public bool Has(string opens) => _menu.Any(s => s.Id == opens.Split('/', 2)[0]);
+    public bool Has(string opens) => _menu.Any(s => s.Id == opens.Split(['/', '?'], 2)[0]);
 
-    /// <summary>On to one of the PC's screens, or a page of one: "orders", "characters/90000001".</summary>
+    /// <summary>On to one of the PC's screens, a page of one, or one of the things it can show: "orders", "characters/90000001", "alarms?history".</summary>
     /// <param name="name">What it is called until the PC says.</param>
     public void Go(string opens, string name = "")
     {
         if (!Has(opens)) return;
         if (opens.Split('/', 2) is [var screen, var page]) Push(new ScreenViewModel(this, screen, name, page));
-        else Push(Of(_menu.First(s => s.Id == opens)));
+        else
+        {
+            var parts = opens.Split('?', 2);
+            var whole = Of(_menu.First(s => s.Id == parts[0]));
+            if (parts.Length > 1) whole.Choose(parts[1]);
+            Push(whole);
+        }
     }
 
     /// <summary>From outside the app: the page a notification is about, with the way back to the Overview.</summary>
@@ -222,15 +229,22 @@ public sealed class PhoneViewModel : Observable, IDisposable
             server = await Task.Run(() => CompanionClient.PairAsync(link, _phone.Key, _phone.Name, _phone.Platform));
         }
         catch (CompanionException ex) { return Problem(ex.Problem, pairing: true); }
+        LetIn(server);
+        return "";
+    }
 
+    /// <summary>A PC has let this phone in.</summary>
+    public void LetIn(PairedServer server)
+    {
         // Another EVE Console, or the same with a new code: what its owner wants to be told of is as it was.
         var wishes = _store.Wishes();
         _store.Forget();
         _store.Keep(server);
         if (wishes is not null) _store.Keep(wishes);
         Connect(server);
-        return "";
     }
+
+    public void ShowAddress() => Screen = new AddressViewModel(this);
 
     private void Connect(PairedServer server)
     {
@@ -343,10 +357,12 @@ public sealed class WelcomeViewModel : Observable
             if (await _app.Phone.ScanAsync(MobileText.ScanPrompt) is { } text) await ConnectAsync(text);
         });
         Paste = new(async () => await ConnectAsync(ReadClipboard is null ? null : await ReadClipboard()));
+        Type  = new(_app.ShowAddress);
     }
 
     public Tap Scan  { get; }
     public Tap Paste { get; }
+    public Tap Type  { get; }
 
     /// <summary>Set by the view.</summary>
     public Func<Task<string?>>? ReadClipboard { get; set; }
@@ -364,6 +380,69 @@ public sealed class WelcomeViewModel : Observable
         IsConnecting = true;
         Message = await _app.PairAsync(link);
         IsConnecting = false;
+    }
+}
+
+/// <summary>Without a camera: the PC's address typed, and a number to compare.</summary>
+public sealed class AddressViewModel : Observable
+{
+    private readonly PhoneViewModel _app;
+    private Action? _stop;
+
+    public AddressViewModel(PhoneViewModel app)
+    {
+        _app    = app;
+        Connect = new(ConnectAsync);
+        Cancel  = new(() => _app.Back());
+    }
+
+    public Tap Connect { get; }
+    public Tap Cancel  { get; }
+
+    /// <summary>What an address looks like.</summary>
+    public string Example { get; } = $"192.168.1.20:{CompanionApi.DefaultPort}";
+
+    private string _address = "";
+    public string Address { get => _address; set => Set(ref _address, value); }
+
+    private string _number = "";
+    /// <summary>To be the same on the PC, or "" before there is one.</summary>
+    public string Number { get => _number; private set { if (Set(ref _number, value)) Changed(nameof(HasNumber)); } }
+    public bool HasNumber => _number.Length > 0;
+
+    private bool _isConnecting;
+    public bool IsConnecting { get => _isConnecting; private set => Set(ref _isConnecting, value); }
+
+    private string _message = "";
+    public string Message { get => _message; private set => Set(ref _message, value); }
+
+    /// <summary>Left: nobody waits for the PC any more.</summary>
+    public void Stop() => _stop?.Invoke();
+
+    private async Task ConnectAsync()
+    {
+        if (IsConnecting) return;
+        Message = "";
+        if (ComparePairing.AddressOf(Address) is not { } address) { Message = string.Format(MobileText.NotAnAddress, Example); return; }
+        IsConnecting = true;
+        using var stop = new CancellationTokenSource();
+        _stop = stop.Cancel;
+        var ct = stop.Token;
+        var phone = _app.Phone;
+        try
+        {
+            using var asked = await Task.Run(() => ComparePairing.StartAsync(address, phone.Key, phone.Name, phone.Platform, ct), ct);
+            Number = asked.Number;
+            var server = await Task.Run(() => asked.FinishAsync(ct), ct);
+            if (!ct.IsCancellationRequested) _app.LetIn(server);
+        }
+        catch (OperationCanceledException) { /* NOSONAR - it was left */ }
+        catch (CompanionException ex)
+        {
+            Message = ex.Problem != CompanionProblem.BadCode ? PhoneViewModel.Problem(ex.Problem, pairing: true) : HasNumber ? MobileText.NotLetIn : MobileText.NotOffered;
+        }
+        _stop = null;
+        (Number, IsConnecting) = ("", false);
     }
 }
 

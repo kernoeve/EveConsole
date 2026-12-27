@@ -71,8 +71,8 @@ public sealed class CompanionClient : IDisposable
     {
         Server = server;
         _key   = key;
-        _http    = Http(server.Key, () => Server.Info.Addresses);
-        _patient = Http(server.Key, () => Server.Info.Addresses);
+        _http    = Http(server.Key.Equals, () => Server.Info.Addresses);
+        _patient = Http(server.Key.Equals, () => Server.Info.Addresses);
         _patient.Timeout = Timeout.InfiniteTimeSpan;
     }
 
@@ -91,13 +91,15 @@ public sealed class CompanionClient : IDisposable
     /// <summary>Has this phone let in, with the code on the PC's screen.</summary>
     public static async Task<PairedServer> PairAsync(PairingLink link, IDeviceKey key, string deviceName, string platform, CancellationToken ct = default)
     {
-        using var http = Http(link.Key, () => link.Addresses);
+        using var http = Http(link.Key.Equals, () => link.Addresses);
         var reply = await SendAsync(http, HttpMethod.Post, CompanionApi.Pair, null,
             new PairRequest(link.Secret, deviceName, platform, Convert.ToBase64String(key.PublicKey)), CompanionJson.Default.PairRequest, CompanionJson.Default.PairReply, ct).ConfigureAwait(false);
-        // The address that has just worked is worth keeping, whatever the PC thinks its addresses are.
-        var addresses = reply.Server.Addresses.Concat(link.Addresses).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        return new(link.Key, reply.DeviceId, reply.Server with { Addresses = addresses });
+        return Paired(link.Key, reply, link.Addresses);
     }
+
+    /// <summary>What is kept of a PC that let this phone in. The address that has just worked is worth keeping, whatever the PC thinks its addresses are.</summary>
+    internal static PairedServer Paired(string key, PairReply reply, IReadOnlyList<string> worked) =>
+        new(key, reply.DeviceId, reply.Server with { Addresses = [.. reply.Server.Addresses.Concat(worked).Distinct(StringComparer.OrdinalIgnoreCase)] });
 
     public Task<OverviewReply> OverviewAsync(int hours, CancellationToken ct = default) =>
         AskAsync<object, OverviewReply>(HttpMethod.Get, $"{CompanionApi.Overview}?hours={hours}", null, null, CompanionJson.Default.OverviewReply, ct);
@@ -201,7 +203,7 @@ public sealed class CompanionClient : IDisposable
 
     private sealed class NoSessionException : Exception;
 
-    private static async Task<TReply> SendAsync<TBody, TReply>(
+    internal static async Task<TReply> SendAsync<TBody, TReply>(
         HttpClient http, HttpMethod method, string path, string? token, TBody? body, JsonTypeInfo<TBody>? bodyType, JsonTypeInfo<TReply>? replyType, CancellationToken ct)
         where TBody : class where TReply : class
     {
@@ -243,14 +245,15 @@ public sealed class CompanionClient : IDisposable
     /// <summary>What a server's public key is known by.</summary>
     public static string KeyOf(byte[] publicKey) => Base64Url.EncodeToString(SHA256.HashData(publicKey));
 
+    /// <param name="isRight">Whether a server with that key is the one asked for.</param>
     /// <summary>
     /// ⚠️ "http" and yet encrypted: the connection handed to it is already TLS, made and checked in <see cref="ConnectAsync"/>. It is done
     /// there because which of the addresses is the right one is only known once the other end has shown its key: at another house,
     /// 192.168.1.20 is somebody else's printer.
     /// </summary>
-    private static HttpClient Http(string key, Func<IReadOnlyList<string>> addresses) => new(new SocketsHttpHandler
+    internal static HttpClient Http(Func<string, bool> isRight, Func<IReadOnlyList<string>> addresses) => new(new SocketsHttpHandler
     {
-        ConnectCallback = async (_, ct) => await ConnectAsync(key, addresses(), ct).ConfigureAwait(false),
+        ConnectCallback = async (_, ct) => await ConnectAsync(isRight, addresses(), ct).ConfigureAwait(false),
         UseProxy = false,
         AllowAutoRedirect = false,
         UseCookies = false,
@@ -263,11 +266,11 @@ public sealed class CompanionClient : IDisposable
         Timeout = TimeSpan.FromSeconds(45),
     };
 
-    private static async Task<Stream> ConnectAsync(string key, IReadOnlyList<string> addresses, CancellationToken ct)
+    private static async Task<Stream> ConnectAsync(Func<string, bool> isRight, IReadOnlyList<string> addresses, CancellationToken ct)
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         stop.CancelAfter(ConnectWithin);
-        var tries = addresses.Select(a => PairingLink.ReadAddress(a) is var (host, port) ? TryAsync(key, host, port, stop.Token) : null).OfType<Task<Stream>>().ToList();
+        var tries = addresses.Select(a => PairingLink.ReadAddress(a) is var (host, port) ? TryAsync(isRight, host, port, stop.Token) : null).OfType<Task<Stream>>().ToList();
         Exception? last = null, stranger = null;
         while (tries.Count > 0)
         {
@@ -293,7 +296,7 @@ public sealed class CompanionClient : IDisposable
         }
     }
 
-    private static async Task<Stream> TryAsync(string key, string host, int port, CancellationToken ct)
+    private static async Task<Stream> TryAsync(Func<string, bool> isRight, string host, int port, CancellationToken ct)
     {
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
         SslStream? tls = null;
@@ -308,7 +311,7 @@ public sealed class CompanionClient : IDisposable
                 EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
                 CertificateRevocationCheckMode = X509RevocationMode.NoCheck,
                 // Whose key it is, and nothing else: the certificate around it is made up on the spot.
-                RemoteCertificateValidationCallback = (_, shown, _, _) => !(stranger = shown is null || !IsKey(shown, key)),
+                RemoteCertificateValidationCallback = (_, shown, _, _) => !(stranger = shown is null || !isRight(KeyOf(shown))),
             }, ct).ConfigureAwait(false);
             return tls;
         }
@@ -321,9 +324,9 @@ public sealed class CompanionClient : IDisposable
         }
     }
 
-    private static bool IsKey(X509Certificate shown, string key)
+    private static string KeyOf(X509Certificate shown)
     {
         using var certificate = X509CertificateLoader.LoadCertificate(shown.GetRawCertData());
-        return KeyOf(certificate.PublicKey.ExportSubjectPublicKeyInfo()) == key;
+        return KeyOf(certificate.PublicKey.ExportSubjectPublicKeyInfo());
     }
 }

@@ -202,4 +202,28 @@
   <data name="NotifyWatching" xml:space="preserve">
     <value>Connecté à {0} pour les notifications</value>
   </data>
+  <data name="WithoutCamera" xml:space="preserve">
+    <value>Connecter sans l’appareil photo</value>
+  </data>
+  <data name="AddressTitle" xml:space="preserve">
+    <value>Adresse de votre PC</value>
+  </data>
+  <data name="AddressNote" xml:space="preserve">
+    <value>Dans EVE Console sur votre PC, allez dans Paramètres → Application mobile et appuyez sur « Ajouter un téléphone ». L’adresse est affichée à côté du code.</value>
+  </data>
+  <data name="NotAnAddress" xml:space="preserve">
+    <value>Ce n’est pas une adresse. Elle ressemble à {0}.</value>
+  </data>
+  <data name="NotOffered" xml:space="preserve">
+    <value>Appuyez d’abord sur « Ajouter un téléphone » dans EVE Console sur votre PC, puis réessayez.</value>
+  </data>
+  <data name="CompareTitle" xml:space="preserve">
+    <value>Est-ce le même nombre ?</value>
+  </data>
+  <data name="CompareNote" xml:space="preserve">
+    <value>EVE Console affiche aussi un nombre sur votre PC. Si c’est celui-ci, autorisez-y le téléphone.</value>
+  </data>
+  <data name="NotLetIn" xml:space="preserve">
+    <value>Le PC n’a pas autorisé ce téléphone.</value>
+  </data>
 </root>

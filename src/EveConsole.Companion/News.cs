@@ -6,7 +6,7 @@ public sealed record NewsReply(string Next, IReadOnlyList<NewsItem> Items);
 
 /// <param name="Id">What it is about. Newer news of the same takes its place.</param>
 /// <param name="Kind">One of <see cref="NewsKinds"/>.</param>
-/// <param name="Opens">The screen about it, "alarms" or "chat/…".</param>
+/// <param name="Opens">The screen about it, "alarms?history" or "chat/…".</param>
 /// <param name="Answer">What the button says that puts an end to it, or null when nothing does.</param>
 public sealed record NewsItem(string Id, string Kind, string Title, string Text, DateTimeOffset At, string? Opens = null, string? Answer = null);
 

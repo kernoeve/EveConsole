@@ -175,12 +175,38 @@
           <TextBlock Text="{x:Static loc:MobileText.WelcomeText}" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
           <Button Name="Scan" Classes="main" Content="{x:Static loc:MobileText.Scan}" Command="{Binding Scan}" IsEnabled="{Binding !IsConnecting}" HorizontalAlignment="Stretch" Margin="0 16 0 0" />
           <Button Name="Paste" Classes="quiet" Content="{x:Static loc:MobileText.Paste}" Command="{Binding Paste}" IsEnabled="{Binding !IsConnecting}" HorizontalAlignment="Stretch" />
+          <Button Name="Type" Classes="quiet" Content="{x:Static loc:MobileText.WithoutCamera}" Command="{Binding Type}" IsEnabled="{Binding !IsConnecting}" HorizontalAlignment="Stretch" />
           <StackPanel IsVisible="{Binding IsConnecting}" Spacing="8">
             <ProgressBar IsIndeterminate="{Binding IsConnecting}" />
             <TextBlock Classes="note" Text="{x:Static loc:MobileText.Connecting}" TextAlignment="Center" />
           </StackPanel>
           <Border Classes="warning" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Name="WelcomeMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </DataTemplate>
+
+    <!-- ── Without a camera ──────────────────────────────────────────────── -->
+    <DataTemplate x:DataType="m:AddressViewModel">
+      <ScrollViewer>
+        <StackPanel Margin="24 48 24 24" Spacing="16" MaxWidth="480">
+          <StackPanel Spacing="16" IsVisible="{Binding !HasNumber}">
+            <TextBlock Text="{x:Static loc:MobileText.AddressTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextBrightBrush}" />
+            <TextBlock Text="{x:Static loc:MobileText.AddressNote}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBox Name="Address" Text="{Binding Address}" PlaceholderText="{Binding Example}" IsEnabled="{Binding !IsConnecting}" MinHeight="48" VerticalContentAlignment="Center"
+                     TextInputOptions.ContentType="Url" AutomationProperties.Name="{x:Static loc:MobileText.AddressTitle}" />
+            <Button Name="AddressConnect" Classes="main" Content="{x:Static loc:MobileText.Connect}" Command="{Binding Connect}" IsEnabled="{Binding !IsConnecting}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+          <StackPanel Spacing="16" IsVisible="{Binding HasNumber}">
+            <TextBlock Text="{x:Static loc:MobileText.CompareTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextBrightBrush}" />
+            <TextBlock Name="Number" Text="{Binding Number}" FontSize="44" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0 16" Foreground="{DynamicResource TextBrightBrush}" />
+            <TextBlock Text="{x:Static loc:MobileText.CompareNote}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+          </StackPanel>
+          <ProgressBar IsIndeterminate="{Binding IsConnecting}" IsVisible="{Binding IsConnecting}" />
+          <Button Name="AddressCancel" Classes="quiet" Content="{x:Static loc:MobileText.Cancel}" Command="{Binding Cancel}" HorizontalAlignment="Stretch" />
+          <Border Classes="warning" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Name="AddressMessage" Text="{Binding Message}" TextWrapping="Wrap" />
           </Border>
         </StackPanel>
       </ScrollViewer>
@@ -217,7 +243,7 @@
             <Path Data="M20,12 A8,8 0 1 1 17.6,6.3 M20,3.5 L20,8 L15.5,8" />
           </Button>
           <Button Name="Connection" Grid.Column="2" Classes="icon" Command="{Binding Connection}" AutomationProperties.Name="{x:Static loc:MobileText.PhoneSettings}">
-            <Path Data="M3,4 L21,4 L21,16 L3,16 Z M8,20 L16,20 M12,16 L12,20" />
+            <Path Data="M3,7 L13,7 M18,7 L21,7 M3,17 L6,17 M11,17 L21,17 M13,7 A2.5,2.5 0 1 1 18,7 A2.5,2.5 0 1 1 13,7 M6,17 A2.5,2.5 0 1 1 11,17 A2.5,2.5 0 1 1 6,17" />
           </Button>
         </Grid>
         <ProgressBar Grid.Row="1" Height="2" MinHeight="2" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static m:PhoneView.Shown}}" />

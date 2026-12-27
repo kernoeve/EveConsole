@@ -109,16 +109,28 @@ public sealed class ScreenViewModel : PageViewModel
         Empty = sections.Exists(s => s.Rows.Count > 0) ? "" : here ? MobileText.NothingFound : reply.Empty ?? "";
     }
 
+    /// <summary>One of the things it can show, before or after it is known to.</summary>
+    internal void Choose(string show)
+    {
+        if (_show == show) return;
+        Turn(show);
+    }
+
     private Task ChooseAsync(ChoiceVm choice)
     {
         if (choice.IsChosen) return Task.CompletedTask;
-        foreach (var c in Choices) c.IsChosen = c == choice;
-        _show  = choice.Id;
+        Turn(choice.Id);
+        return RefreshAsync();
+    }
+
+    private void Turn(string show)
+    {
+        foreach (var c in Choices) c.IsChosen = c.Id == show;
+        _show  = show;
         Offset = 0;
         // What it last had of that is shown until there is newer.
         if (App.Store.Screen(Screen, _show, _page) is { } kept) Show(kept);
         else Items.Clear();
-        return RefreshAsync();
     }
 
     protected override void Found()

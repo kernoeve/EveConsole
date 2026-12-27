@@ -4705,4 +4705,22 @@ Nach Charakter: berechnet aus dessen Skills und Implantat und aus einer Anlage.<
   <data name="CompanionNewKeyConfirm" xml:space="preserve">
     <value>Neuen Schlüssel erstellen? Jedes Handy muss dann erneut hinzugefügt werden.</value>
   </data>
+  <data name="CompanionNoCamera" xml:space="preserve">
+    <value>Keine Kamera? Drücke auf dem Handy „Ohne Kamera verbinden“ und gib diese Adresse ein:</value>
+  </data>
+  <data name="CompanionCompareTitle" xml:space="preserve">
+    <value>„{0}“ möchte sich verbinden</value>
+  </data>
+  <data name="CompanionCompareNote" xml:space="preserve">
+    <value>Zeigt das Handy genau diese Zahl? Wenn nicht, versucht vielleicht jemand anderes, sich zu verbinden.</value>
+  </data>
+  <data name="CompanionCompareYes" xml:space="preserve">
+    <value>Ja, zulassen</value>
+  </data>
+  <data name="CompanionCompareNo" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="CompanionCompareRefused" xml:space="preserve">
+    <value>„{0}“ wurde nicht zugelassen.</value>
+  </data>
 </root>

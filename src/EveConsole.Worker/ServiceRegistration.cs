@@ -261,6 +261,7 @@ public static class ServiceRegistration
         services.AddSingleton<CompanionSettings>();
         services.AddSingleton<CompanionFeed>();
         services.AddSingleton<CompanionNews>();
+        services.AddSingleton<CompanionCompare>();
         // In the order of the phone's menu: the first of them are at the bottom of its screen.
         services.AddSingleton<ICompanionScreen, AlarmsScreen>();
         services.AddSingleton<ICompanionScreen, WorklistScreen>();

@@ -9,6 +9,10 @@ public static class CompanionApi
     /// <summary>How a phone knows it has an EVE Console, before it says who it is.</summary>
     public const string Hello = "/v1/hello";
     public const string Pair  = "/v1/pair";
+    /// <summary>Without a camera, in this order: asking, the phone's random number for the PC's, and the wait for a yes.</summary>
+    public const string Compare       = "/v1/pair/compare";
+    public const string CompareNumber = "/v1/pair/compare/number";
+    public const string CompareWait   = "/v1/pair/compare/wait";
     /// <summary>A number to sign, and then the signature for a session.</summary>
     public const string Challenge = "/v1/session/challenge";
     public const string Session   = "/v1/session";
@@ -91,6 +95,10 @@ public sealed record DismissRequest(string Key);
 [JsonSerializable(typeof(HelloReply))]
 [JsonSerializable(typeof(PairRequest))]
 [JsonSerializable(typeof(PairReply))]
+[JsonSerializable(typeof(CompareStart))]
+[JsonSerializable(typeof(CompareOffer))]
+[JsonSerializable(typeof(CompareNumber))]
+[JsonSerializable(typeof(CompareWait))]
 [JsonSerializable(typeof(ChallengeRequest))]
 [JsonSerializable(typeof(ChallengeReply))]
 [JsonSerializable(typeof(SessionRequest))]

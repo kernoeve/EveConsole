@@ -4702,4 +4702,22 @@ iPhone：在 ntfy 应用中添加主题并输入此主题。如果服务器不�
   <data name="CompanionNewKeyConfirm" xml:space="preserve">
     <value>创建新密钥？所有手机都需要重新添加。</value>
   </data>
+  <data name="CompanionNoCamera" xml:space="preserve">
+    <value>没有摄像头？请在手机上按“不用摄像头连接”，并输入此地址：</value>
+  </data>
+  <data name="CompanionCompareTitle" xml:space="preserve">
+    <value>“{0}”想要连接</value>
+  </data>
+  <data name="CompanionCompareNote" xml:space="preserve">
+    <value>手机上显示的是同一个数字吗？如果不是，可能是其他人在尝试连接。</value>
+  </data>
+  <data name="CompanionCompareYes" xml:space="preserve">
+    <value>是，允许连接</value>
+  </data>
+  <data name="CompanionCompareNo" xml:space="preserve">
+    <value>否</value>
+  </data>
+  <data name="CompanionCompareRefused" xml:space="preserve">
+    <value>未允许“{0}”连接。</value>
+  </data>
 </root>

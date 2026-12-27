@@ -15,9 +15,15 @@ public sealed class NewsWatch(IPhone phone, PhoneStore store) : IDisposable
 
     private readonly Lock _gate = new();
     private CancellationTokenSource? _now;
+    /// <summary>When what is open was asked, or null while it waits to try again.</summary>
+    private DateTimeOffset? _asked;
 
     /// <summary>The phone is on another network: what is open is dead without knowing it, and what was out of reach may not be.</summary>
     public void Again() { lock (_gate) _now?.Cancel(); }
+
+    /// <summary>Now and then, from the phone's own clock. ⚠️ While a phone sleeps the waits here stand still: one that found the PC turned off,
+    /// or whose question died with it, would wait until its owner picks it up.</summary>
+    public void Look() { if (_asked is not { } at || AppClock.UtcNow - at > CompanionApi.LongestWait + TimeSpan.FromSeconds(30)) Again(); }
 
     public void Dispose() { lock (_gate) { _now?.Dispose(); _now = null; } }
 
@@ -34,6 +40,7 @@ public sealed class NewsWatch(IPhone phone, PhoneStore store) : IDisposable
             lock (_gate) _now = now;
             try
             {
+                _asked = AppClock.UtcNow;
                 var reply = await client.NewsAsync(store.Place()?.Next, wishes, now.Token).ConfigureAwait(false);
                 failed = 0;
                 foreach (var item in reply.Items)
@@ -43,6 +50,7 @@ public sealed class NewsWatch(IPhone phone, PhoneStore store) : IDisposable
             catch (CompanionException ex) when (ex.Problem == CompanionProblem.Removed) { return; }
             catch (CompanionException)
             {
+                _asked = null;
                 try { await Task.Delay(Waits[Math.Min(failed++, Waits.Count - 1)], now.Token).ConfigureAwait(false); }
                 catch (OperationCanceledException) { failed = 0; }   // NOSONAR - another network, or stopped, which the loop sees
             }

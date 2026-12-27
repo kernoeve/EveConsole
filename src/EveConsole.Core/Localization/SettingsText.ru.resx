@@ -4711,4 +4711,22 @@ iPhone: добавьте тему в приложении ntfy и введите
   <data name="CompanionNewKeyConfirm" xml:space="preserve">
     <value>Создать новый ключ? Каждый телефон придётся добавить заново.</value>
   </data>
+  <data name="CompanionNoCamera" xml:space="preserve">
+    <value>Нет камеры? Нажмите на телефоне «Подключить без камеры» и введите этот адрес:</value>
+  </data>
+  <data name="CompanionCompareTitle" xml:space="preserve">
+    <value>«{0}» хочет подключиться</value>
+  </data>
+  <data name="CompanionCompareNote" xml:space="preserve">
+    <value>Телефон показывает это же число? Если нет, возможно, подключиться пытается кто-то другой.</value>
+  </data>
+  <data name="CompanionCompareYes" xml:space="preserve">
+    <value>Да, допустить</value>
+  </data>
+  <data name="CompanionCompareNo" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="CompanionCompareRefused" xml:space="preserve">
+    <value>«{0}» не получил доступ.</value>
+  </data>
 </root>

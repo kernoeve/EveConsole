@@ -31,7 +31,7 @@ internal static class NewsChecks
         Check("while one question is open the others are answered", (await phone.OverviewAsync(24)).HasCharacters && !waiting.IsCompleted);
         await FireAsync(w, "Undocked");
         var told = await waiting;
-        Check("an alarm reaches it the moment it goes off", told.Items is [{ Kind: NewsKinds.Alarm, Title: "Undocked", Text: "what it is about", Opens: "alarms", Answer: null }], string.Join(" | ", told.Items));
+        Check("an alarm reaches it the moment it goes off", told.Items is [{ Kind: NewsKinds.Alarm, Title: "Undocked", Text: "what it is about", Opens: "alarms?history", Answer: null }], string.Join(" | ", told.Items));
         Check("a phone that was away is told when it is back", (await phone.NewsAsync(first.Next, Both)).Items.Count == 1);
 
         var none = phone.NewsAsync(told.Next, new(Messages: true));
@@ -111,6 +111,11 @@ internal static class NewsChecks
         await ScreenChecks.UntilAsync(() => !phone.Told.IsEmpty);
         Check("on another network it goes on from where it was", phone.Told.ToArray() is [{ Title: "After another network" }], string.Join(" | ", phone.Told));
         phone.Told.Clear();
+        app.GoFromOutside("alarms?history");
+        var alarms = (ScreenViewModel)app.Screen!;
+        await ScreenChecks.LoadedAsync(alarms);
+        Check("an alarm's leads to what went off", alarms is { Screen: "alarms" } && alarms.Choices.Single(c => c.IsChosen).Id == "history", string.Join(" ", alarms.Choices.Select(c => $"{c.Id} {c.IsChosen}")));
+        app.ShowHome();
 
         await stop.CancelAsync();
         await running.WaitAsync(TimeSpan.FromSeconds(5));

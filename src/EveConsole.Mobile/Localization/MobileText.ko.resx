@@ -202,4 +202,28 @@
   <data name="NotifyWatching" xml:space="preserve">
     <value>알림을 위해 {0}에 연결됨</value>
   </data>
+  <data name="WithoutCamera" xml:space="preserve">
+    <value>카메라 없이 연결</value>
+  </data>
+  <data name="AddressTitle" xml:space="preserve">
+    <value>PC 주소</value>
+  </data>
+  <data name="AddressNote" xml:space="preserve">
+    <value>PC의 EVE Console에서 설정 → 휴대폰 앱으로 이동해 “휴대폰 추가”를 누르세요. 주소는 코드 옆에 표시됩니다.</value>
+  </data>
+  <data name="NotAnAddress" xml:space="preserve">
+    <value>주소가 아닙니다. {0}와 같은 형식입니다.</value>
+  </data>
+  <data name="NotOffered" xml:space="preserve">
+    <value>먼저 PC의 EVE Console에서 “휴대폰 추가”를 누른 뒤 다시 시도하세요.</value>
+  </data>
+  <data name="CompareTitle" xml:space="preserve">
+    <value>같은 숫자인가요?</value>
+  </data>
+  <data name="CompareNote" xml:space="preserve">
+    <value>PC의 EVE Console에도 숫자가 표시됩니다. 이 숫자와 같으면 PC에서 휴대폰을 허용하세요.</value>
+  </data>
+  <data name="NotLetIn" xml:space="preserve">
+    <value>PC에서 이 휴대폰을 허용하지 않았습니다.</value>
+  </data>
 </root>

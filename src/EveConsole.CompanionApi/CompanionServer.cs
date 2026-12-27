@@ -25,7 +25,7 @@ namespace EveConsole.Companion;
 /// on that screen, once and for minutes; and after that it signs with a key that never leaves it. Nothing but being an EVE Console
 /// is told to anybody else.</para>
 /// </summary>
-public sealed class CompanionServer(CompanionSettings settings, CompanionIdentity identity, CompanionDevices devices, CompanionFeed feed, CompanionNews news, IEnumerable<ICompanionScreen> screens, AppErrorLogger errors)
+public sealed class CompanionServer(CompanionSettings settings, CompanionIdentity identity, CompanionDevices devices, CompanionFeed feed, CompanionNews news, CompanionCompare compare, IEnumerable<ICompanionScreen> screens, AppErrorLogger errors)
     : LocalServer(errors)
 {
     private const int MaxBody = 64 * 1024;
@@ -94,6 +94,19 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         app.Use(AnswerAsync);
         app.MapGet(CompanionApi.Hello, http => SayAsync(http, new HelloReply("eve-console", 1), CompanionJson.Default.HelloReply));
         app.MapPost(CompanionApi.Pair, PairAsync);
+        app.MapPost(CompanionApi.Compare, CompareAsync);
+        app.MapPost(CompanionApi.CompareNumber, async http =>
+        {
+            var asked = await ReadAsync(http, CompanionJson.Default.CompareNumber).ConfigureAwait(false);
+            await SayAsync(http, await compare.NumberAsync(asked, http.RequestAborted).ConfigureAwait(false), CompanionJson.Default.CompareNumber).ConfigureAwait(false);
+        });
+        app.MapPost(CompanionApi.CompareWait, async http =>
+        {
+            var asked = await ReadAsync(http, CompanionJson.Default.CompareWait).ConfigureAwait(false);
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(http.RequestAborted, app.Lifetime.ApplicationStopping);
+            await SayAsync(http, new PairReply(await compare.WaitAsync(asked.Id, stop.Token).ConfigureAwait(false), Info()), CompanionJson.Default.PairReply).ConfigureAwait(false);
+            LetIn?.Invoke();
+        });
         app.MapPost(CompanionApi.Challenge, ChallengeAsync);
         app.MapPost(CompanionApi.Session, SessionAsync);
 
@@ -192,6 +205,14 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         LetIn?.Invoke();
     }
 
+    private async Task CompareAsync(HttpContext http)
+    {
+        var asked = await ReadAsync(http, CompanionJson.Default.CompareStart).ConfigureAwait(false);
+        if (ReadKey(asked.PublicKey) is not { } publicKey) throw new RefusedException(CompanionErrors.BadRequest);
+        var offer = await compare.StartAsync(_key, Named(asked.DeviceName, "Phone"), Named(asked.Platform, "?"), publicKey, http.RequestAborted).ConfigureAwait(false);
+        await SayAsync(http, offer, CompanionJson.Default.CompareOffer).ConfigureAwait(false);
+    }
+
     /// <summary>A phone was let in, on whichever thread answered it.</summary>
     public event Action? LetIn;
 
@@ -242,8 +263,6 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
     }
 
     // ── Answers ──────────────────────────────────────────────────────────────
-
-    private sealed class RefusedException(string error) : Exception(error);
 
     /// <summary>Around everything: an address that keeps guessing is not listened to, and whatever goes wrong is told to a phone in one word.</summary>
     private async Task AnswerAsync(HttpContext http, RequestDelegate next)

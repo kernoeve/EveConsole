@@ -250,6 +250,14 @@ static partial class Scenarios
     // ── Settings: the phone app ──────────────────────────────────────────────
     // Guards letting a phone in: the code comes up once phones may connect and goes when it is used, hidden or the
     // window closes, and a phone let in is listed and asked about before it goes. The server itself is CompanionCheck's.
+    private sealed class PhoneKey : IDeviceKey, IDisposable
+    {
+        private readonly System.Security.Cryptography.ECDsa _key = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        public byte[] PublicKey => _key.ExportSubjectPublicKeyInfo();
+        public byte[] Sign(byte[] data) => throw new NotSupportedException();
+        public void Dispose() => _key.Dispose();
+    }
+
     private static async Task SettingsPhoneApp()
     {
         var settings = await OpenSettingsAsync(SettingsText.TabCompanion);
@@ -294,8 +302,34 @@ static partial class Scenarios
         vm.RemoveCommand.Execute(vm.Phones[0]).Subscribe();
         await Ui.Expect(() => vm.Phones.Count == 0, "answering Yes left the phone on the list");
 
+        // One without a camera: refused, and let in, by the number both show.
         await Ui.Click(add, "Add a phone, a third time");
         await Ui.Expect(() => vm.HasCode, "no third code came up");
+        Check.That(vm.TypeAddresses.StartsWith("pc.example.com:", StringComparison.Ordinal), $"no address to type: {vm.TypeAddresses}");
+        await Ui.Expect(() => Ui.Services.GetRequiredService<CompanionServer>().State == LocalServerState.Running, "the server is not running");
+        var here = $"127.0.0.1:{Ui.Services.GetRequiredService<CompanionSettings>().Port}";
+        using (var key = new PhoneKey())
+        {
+            using var wrong = await Task.Run(() => ComparePairing.StartAsync(here, key, "Phone with no camera", "Test"));
+            await Ui.Expect(() => vm.IsComparing && !vm.HasCode, "the phone's number did not come up");
+            Check.Equal(wrong.Number, Ui.Named<TextBlock>(settings, "CompanionNumber")?.Text, "the number on the PC");
+            Ui.Shot(settings, "scenario-settings-phone-app-number");
+            await Ui.Click(Ui.Named<Button>(settings, "CompanionOther")!, "No");
+            await Ui.Expect(() => vm.HasCode && vm.Message == string.Format(SettingsText.CompanionCompareRefused, "Phone with no camera"), $"a no was not taken: {vm.Message}");
+            Check.That(vm.Phones.Count == 0, "a phone refused was let in");
+
+            using var right = await Task.Run(() => ComparePairing.StartAsync(here, key, "Phone with no camera", "Test"));
+            await Ui.Expect(() => vm.Comparing?.Number == right.Number, "the second number did not come up");
+            await Ui.Click(Ui.Named<Button>(settings, "CompanionSame")!, "Yes");
+            await Ui.Expect(() => vm is { IsComparing: false, HasCode: false, Phones: [{ Name: "Phone with no camera" }] }, $"the phone was not let in: {vm.Message}", 10);
+            var paired = await Task.Run(() => right.FinishAsync());
+            Check.That(paired.DeviceId == vm.Phones[0].Id, "the phone was told another id");
+            vm.RemoveCommand.Execute(vm.Phones[0]).Subscribe();
+            await Ui.Expect(() => vm.Phones.Count == 0, "the phone stayed on the list");
+        }
+
+        await Ui.Click(add, "Add a phone, a fourth time");
+        await Ui.Expect(() => vm.HasCode, "no fourth code came up");
         await CloseAsync(settings);
         await Ui.Expect(() => !vm.HasCode, "the code outlived the window");
         vm.ExtraText = "";

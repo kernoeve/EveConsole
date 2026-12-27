@@ -6196,4 +6196,28 @@ From a character: worked out from their skills and implant and from a facility.<
     <value>Make a new key? Every phone has to be added again.</value>
     <comment>The question before it.</comment>
   </data>
+  <data name="CompanionNoCamera" xml:space="preserve">
+    <value>No camera? Press “Connect without the camera” on the phone and type this address:</value>
+    <comment>Under the code for the phone app, before the addresses to type. The name in it is a button in the phone app: MobileText.WithoutCamera.</comment>
+  </data>
+  <data name="CompanionCompareTitle" xml:space="preserve">
+    <value>“{0}” wants to connect</value>
+    <comment>A phone asks to be let in. {0} is its name.</comment>
+  </data>
+  <data name="CompanionCompareNote" xml:space="preserve">
+    <value>Does the phone show this same number? If it does not, somebody else may be trying to get in.</value>
+    <comment>Over a number of six digits.</comment>
+  </data>
+  <data name="CompanionCompareYes" xml:space="preserve">
+    <value>Yes, let it in</value>
+    <comment>Button: the numbers are the same, and the phone is let in.</comment>
+  </data>
+  <data name="CompanionCompareNo" xml:space="preserve">
+    <value>No</value>
+    <comment>Button: the numbers are not the same.</comment>
+  </data>
+  <data name="CompanionCompareRefused" xml:space="preserve">
+    <value>“{0}” was not let in.</value>
+    <comment>{0} is a phone's name.</comment>
+  </data>
 </root>

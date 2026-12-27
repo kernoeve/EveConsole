@@ -4705,4 +4705,22 @@ Selon un personnage : calculé d'après ses compétences, son implant et une ins
   <data name="CompanionNewKeyConfirm" xml:space="preserve">
     <value>Créer une nouvelle clé ? Chaque téléphone devra être ajouté à nouveau.</value>
   </data>
+  <data name="CompanionNoCamera" xml:space="preserve">
+    <value>Pas d’appareil photo ? Appuyez sur « Connecter sans l’appareil photo » sur le téléphone et saisissez cette adresse :</value>
+  </data>
+  <data name="CompanionCompareTitle" xml:space="preserve">
+    <value>« {0} » veut se connecter</value>
+  </data>
+  <data name="CompanionCompareNote" xml:space="preserve">
+    <value>Le téléphone affiche-t-il ce même nombre ? Sinon, quelqu’un d’autre essaie peut-être de se connecter.</value>
+  </data>
+  <data name="CompanionCompareYes" xml:space="preserve">
+    <value>Oui, l’autoriser</value>
+  </data>
+  <data name="CompanionCompareNo" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="CompanionCompareRefused" xml:space="preserve">
+    <value>« {0} » n’a pas été autorisé.</value>
+  </data>
 </root>

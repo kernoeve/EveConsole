@@ -94,6 +94,9 @@ public sealed class WatchService : Service
         if (OperatingSystem.IsAndroidVersionAtLeast(29)) StartForeground(Notifications.Watching, note, ForegroundService.TypeConnectedDevice);
         else StartForeground(Notifications.Watching, note);
 
+        LookLater();
+        if (intent?.Action == LookAgain && _watch is { } going) { going.Look(); return StartCommandResult.Sticky; }
+
         // Asked for again: something else is wanted, or it is another PC.
         End();
         var stop  = _stop  = new();
@@ -108,6 +111,12 @@ public sealed class WatchService : Service
         return StartCommandResult.Sticky;
     }
 
+    private const string LookAgain = "look";
+    private AlarmManager Clock => (AlarmManager)GetSystemService(AlarmService)!;
+    private PendingIntent Look => PendingIntent.GetForegroundService(this, 0, new Intent(this, typeof(WatchService)).SetAction(LookAgain), PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent)!;
+    /// <summary>In ten minutes or so, asleep or not: Android allows one that wakes a sleeping phone every nine.</summary>
+    private void LookLater() => Clock.SetAndAllowWhileIdle(AlarmType.ElapsedRealtimeWakeup, SystemClock.ElapsedRealtime() + (long)TimeSpan.FromMinutes(10).TotalMilliseconds, Look);
+
     private ConnectivityManager Connectivity => (ConnectivityManager)GetSystemService(ConnectivityService)!;
 
     private void End()
@@ -121,6 +130,7 @@ public sealed class WatchService : Service
     public override void OnDestroy()
     {
         End();
+        Clock.Cancel(Look);
         base.OnDestroy();
     }
 

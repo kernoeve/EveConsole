@@ -56,7 +56,7 @@ internal static partial class ScreenChecks
         var settings = new CompanionSettings(errors);
         settings.SetPort(PhoneChecks.FreePort());
         settings.SetEnabled(true);
-        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Services.GetServices<ICompanionScreen>(), errors)
+        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Services.GetServices<ICompanionScreen>(), errors)
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, QuestionsAMinute = 10_000, OnlyThisPc = true,
         };
@@ -96,6 +96,9 @@ internal static partial class ScreenChecks
         _window.Show();
         await SettleAsync();
         Shot("1-welcome");
+
+        if (Runs("screens")) await CompareChecks.TypeAsync(w, app, $"127.0.0.1:{settings.Port}", TapAsync, Shot);
+        await SettleAsync();
 
         // ── The code ──
         var welcome = app.Screen as WelcomeViewModel;

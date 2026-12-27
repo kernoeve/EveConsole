@@ -4705,4 +4705,22 @@ Según un personaje: calculado con sus habilidades y su implante, y con una inst
   <data name="CompanionNewKeyConfirm" xml:space="preserve">
     <value>¿Crear una clave nueva? Habrá que añadir de nuevo todos los teléfonos.</value>
   </data>
+  <data name="CompanionNoCamera" xml:space="preserve">
+    <value>¿Sin cámara? Pulsa «Conectar sin la cámara» en el teléfono y escribe esta dirección:</value>
+  </data>
+  <data name="CompanionCompareTitle" xml:space="preserve">
+    <value>«{0}» quiere conectarse</value>
+  </data>
+  <data name="CompanionCompareNote" xml:space="preserve">
+    <value>¿Muestra el teléfono este mismo número? Si no, puede que otra persona esté intentando entrar.</value>
+  </data>
+  <data name="CompanionCompareYes" xml:space="preserve">
+    <value>Sí, permitir</value>
+  </data>
+  <data name="CompanionCompareNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="CompanionCompareRefused" xml:space="preserve">
+    <value>No se ha permitido la conexión de «{0}».</value>
+  </data>
 </root>

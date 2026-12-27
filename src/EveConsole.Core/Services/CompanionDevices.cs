@@ -62,6 +62,14 @@ public sealed class CompanionDevices(IDbContextFactory<AppDbContext> dbFactory)
         return secret;
     }
 
+    /// <summary>Whether a code is on some PC's screen now, waiting for a phone.</summary>
+    public async Task<bool> IsOfferingAsync(CancellationToken ct = default)
+    {
+        var now = AppClock.UtcNow;
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return (await db.CompanionOffers.AsNoTracking().Where(o => o.DeviceId == null).ToListAsync(ct).ConfigureAwait(false)).Exists(o => o.ExpiresAt > now);
+    }
+
     /// <summary>The phone a code let in, or null while it has let none.</summary>
     public async Task<CompanionDevice?> LetInByAsync(string secret, CancellationToken ct = default)
     {
