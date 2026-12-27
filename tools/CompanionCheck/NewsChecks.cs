@@ -57,6 +57,7 @@ internal static class NewsChecks
         await Task.Delay(300);
         await FireAsync(w, "By a slower clock");
         Check("it is told by a PC whose clock is behind, too", (await later.WaitAsync(TimeSpan.FromSeconds(5))).Items is [{ Title: "By a slower clock" }]);
+        Check("and a phone that asks the first time after that is still told nothing of before", (await phone.NewsAsync(null, Both)).Items.Count == 0);
 
         var older = phone.NewsAsync(staged.Next, new(Messages: true));
         await Task.Delay(300);

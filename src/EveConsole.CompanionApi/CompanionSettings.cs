@@ -57,7 +57,7 @@ public sealed class CompanionSettings(AppErrorLogger errors)
 /// <summary>The IPv4 addresses of this PC that a phone may reach it by, likeliest first.</summary>
 public static class LocalAddresses
 {
-    /// <summary>Networks that end inside this PC: those of virtual machines and containers.</summary>
+    /// <summary>What virtual networks are called. Mostly those of virtual machines and containers, which end inside this PC.</summary>
     private static readonly string[] Inside = ["vEthernet", "Hyper-V", "VirtualBox", "VMware", "docker", "br-", "veth", "virbr", "WSL"];
 
     public static IReadOnlyList<IPAddress> Find()
@@ -65,16 +65,23 @@ public static class LocalAddresses
         var found = new List<(IPAddress Address, int Rank)>();
         foreach (var net in Networks())
         {
-            if (net.OperationalStatus != OperationalStatus.Up || net.NetworkInterfaceType == NetworkInterfaceType.Loopback
-                || Inside.Any(i => net.Name.Contains(i, StringComparison.OrdinalIgnoreCase) || net.Description.Contains(i, StringComparison.OrdinalIgnoreCase))) continue;
+            if (net.OperationalStatus != OperationalStatus.Up || net.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
             var ip = net.GetIPProperties();
-            // One with a way out is the home network. One without is a VPN's, mostly.
-            var rank = ip.GatewayAddresses.Any(g => !g.Address.Equals(IPAddress.Any)) ? 0 : 1;
+            if (RankOf(net.Name, net.Description, ip.GatewayAddresses.Any(g => !g.Address.Equals(IPAddress.Any))) is not { } rank) continue;
             foreach (var own in ip.UnicastAddresses)
                 if (own.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(own.Address) && !IsUnassigned(own.Address))
                     found.Add((own.Address, rank));
         }
         return [.. found.OrderBy(f => f.Rank).Select(f => f.Address).Distinct()];
+    }
+
+    /// <summary>How likely a phone reaches it, 0 the likeliest; null for one that ends inside this PC. ⚠️ Not by its name alone: with a virtual switch
+    /// on the network card the home network itself is a virtual one, and in a virtual machine there is no other.</summary>
+    internal static int? RankOf(string name, string description, bool hasWayOut)
+    {
+        // One with a way out is the home network. One without is a VPN's, mostly.
+        if (hasWayOut) return 0;
+        return Inside.Any(i => name.Contains(i, StringComparison.OrdinalIgnoreCase) || description.Contains(i, StringComparison.OrdinalIgnoreCase)) ? null : 1;
     }
 
     private static NetworkInterface[] Networks()

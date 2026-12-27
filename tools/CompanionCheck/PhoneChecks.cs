@@ -235,6 +235,9 @@ internal static class PhoneChecks
         Check("or an IPv6 one", settings.SetExtraAddress("fd00::1") && settings.Addresses()[0] == $"[fd00::1]:{settings.Port}", settings.Addresses()[0]);
         Check("and nothing that is not one", !settings.SetExtraAddress("not an address") && settings.ExtraAddress == "fd00::1");
         settings.SetExtraAddress("");
+        Check("a home network on a virtual switch is one, and what ends inside the PC is not",
+            LocalAddresses.RankOf("vEthernet (Home)", "Hyper-V Virtual Ethernet Adapter", true) == 0 && LocalAddresses.RankOf("vEthernet (WSL)", "Hyper-V Virtual Ethernet Adapter", false) is null
+            && LocalAddresses.RankOf("Ethernet", "Example Network Card", true) == 0 && LocalAddresses.RankOf("My VPN", "WireGuard Tunnel", false) == 1);
         Check("this PC's own", settings.Addresses().All(a => PairingLink.ReadAddress(a) is not null && !a.StartsWith("127.", StringComparison.Ordinal) && !a.StartsWith("169.254.", StringComparison.Ordinal)));
     }
 

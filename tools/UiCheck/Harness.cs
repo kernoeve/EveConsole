@@ -414,7 +414,7 @@ static class Ui
             using var frame = window.CaptureRenderedFrame();
             frame?.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
-        catch (Exception ex) { Check.Fail($"picture '{name}' could not be saved: {ex.Message}"); }
+        catch (Exception ex) { Check.Fail($"picture '{name}' could not be saved: {ex}"); }
         return path;
     }
 }

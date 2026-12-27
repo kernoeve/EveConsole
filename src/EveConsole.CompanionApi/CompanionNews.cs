@@ -121,9 +121,15 @@ public sealed class CompanionNews
     public async Task<NewsReply> SinceAsync(string? since, NotifyWishes about, TimeSpan wait, CancellationToken ct)
     {
         var now   = AppClock.UtcNow.ToUnixTimeMilliseconds();
-        var from  = long.TryParse(since, NumberStyles.None, CultureInfo.InvariantCulture, out var asked) && asked < now + (long)TimeSpan.FromDays(1).TotalMilliseconds ? asked : now;
-        // ⚠️ From a PC whose clock is ahead of this one's: what comes in here goes after that, or this phone would never be told of it.
-        lock (_gate) _last = Math.Max(_last, from);
+        var knows = long.TryParse(since, NumberStyles.None, CultureInfo.InvariantCulture, out var asked) && asked < now + (long)TimeSpan.FromDays(1).TotalMilliseconds;
+        var from  = knows ? asked : now;
+        lock (_gate)
+        {
+            // ⚠️ From a PC whose clock is ahead of this one's: what comes in here goes after that, or this phone would never be told of it.
+            _last = Math.Max(_last, from);
+            // And one that knows no place comes after all there is, also where that is ahead of the clock since.
+            if (!knows) from = _last;
+        }
         // ⚠️ Answered at once then: a phone that knows no place yet has none to come back to when the line is cut.
         var until = AppClock.UtcNow + (since is null ? TimeSpan.Zero : wait);
         while (true)
