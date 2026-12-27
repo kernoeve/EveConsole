@@ -469,4 +469,19 @@
   <data name="BattleDamage" xml:space="preserve">
     <value>урон {0:N0}</value>
   </data>
+  <data name="PeopleHello" xml:space="preserve">
+    <value>Введите не менее двух букв имени.</value>
+  </data>
+  <data name="PeopleNone" xml:space="preserve">
+    <value>Никого с таким именем нет.</value>
+  </data>
+  <data name="PeopleKills" xml:space="preserve">
+    <value>Известные здесь убийства и потери</value>
+  </data>
+  <data name="PeopleOnlyHere" xml:space="preserve">
+    <value>EVE не ответила вовремя, поэтому здесь только то, что есть в самой EVE Console.</value>
+  </data>
+  <data name="PeopleDanger" xml:space="preserve">
+    <value>Опасность</value>
+  </data>
 </root>

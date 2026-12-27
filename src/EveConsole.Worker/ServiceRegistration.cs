@@ -297,6 +297,7 @@ public static class ServiceRegistration
         services.AddSingleton<ICompanionScreen, MapScreen>();
         services.AddSingleton<ICompanionScreen, IntelScreen>();
         services.AddSingleton<ICompanionScreen, BattlesScreen>();
+        services.AddSingleton<ICompanionScreen, PeopleScreen>();
         services.AddSingleton<ICompanionScreen, ChatScreen>();
         services.AddSingleton<LookUpConversation>();
         services.AddSingleton<ICompanionScreen, AgentScreen>();

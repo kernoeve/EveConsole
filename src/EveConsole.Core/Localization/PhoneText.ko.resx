@@ -469,4 +469,19 @@
   <data name="BattleDamage" xml:space="preserve">
     <value>피해 {0:N0}</value>
   </data>
+  <data name="PeopleHello" xml:space="preserve">
+    <value>이름을 두 글자 이상 입력하세요.</value>
+  </data>
+  <data name="PeopleNone" xml:space="preserve">
+    <value>그런 이름을 찾을 수 없습니다.</value>
+  </data>
+  <data name="PeopleKills" xml:space="preserve">
+    <value>여기 저장된 킬과 손실</value>
+  </data>
+  <data name="PeopleOnlyHere" xml:space="preserve">
+    <value>EVE가 제때 응답하지 않아 EVE Console이 가진 정보만 표시합니다.</value>
+  </data>
+  <data name="PeopleDanger" xml:space="preserve">
+    <value>위험도</value>
+  </data>
 </root>

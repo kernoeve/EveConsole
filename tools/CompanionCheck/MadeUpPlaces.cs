@@ -5,6 +5,7 @@ using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Battle;
 using EveConsole.Services.Intel;
+using EveConsole.Tools.FakeEsi;
 
 namespace EveConsole.Tools.CompanionCheck;
 
@@ -21,6 +22,23 @@ internal static class MadeUpPlaces
         Intel(db, now);
         Fight(db, now);
         Points(db, now);
+    }
+
+    /// <summary>What the game and zKillboard say of Other Pilot, whom nobody here has any more of than a name.</summary>
+    public static void Answer(FakeWeb web)
+    {
+        web.Esi("characters/{}", FakeAuth.None, null, c => c.Id(0) != 90_000_009 ? FakeResponse.Error(404, "Character not found") : FakeResponse.Json(new
+        {
+            name = "Other Pilot", corporation_id = 98_000_009, birthday = AppClock.UtcNow.AddYears(-9), bloodline_id = 1, race_id = 1, gender = "female", security_status = -4.7, description = "Hello <b>there</b>.",
+        }));
+        web.Esi("characters/{}/corporationhistory", FakeAuth.None, null, c => FakeResponse.Json(c.Id(0) != 90_000_009 ? [] : new[]
+        {
+            new { corporation_id = 98_000_009, record_id = 2, start_date = AppClock.UtcNow.AddDays(-400) }, new { corporation_id = (int)Red, record_id = 1, start_date = AppClock.UtcNow.AddDays(-900) },
+        }));
+        web.Map("zkillboard.com", HttpMethod.Get, "api/stats/characterID/{}", _ => FakeResponse.Text("""
+            {"id": 90000009, "shipsDestroyed": 1234, "shipsLost": 210, "pointsDestroyed": 9000, "pointsLost": 1500, "iskDestroyed": 98700000000, "iskLost": 12300000000,
+             "rankings": {"recent": {"all": {"metrics": {"shipsDestroyed": 45, "shipsLost": 6}}}}}
+            """, "application/json"));
     }
 
     private static void Space(AppDbContext db, DateTimeOffset now)

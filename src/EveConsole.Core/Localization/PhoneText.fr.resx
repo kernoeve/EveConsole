@@ -469,4 +469,19 @@
   <data name="BattleDamage" xml:space="preserve">
     <value>{0:N0} dégâts</value>
   </data>
+  <data name="PeopleHello" xml:space="preserve">
+    <value>Saisissez au moins deux lettres d’un nom.</value>
+  </data>
+  <data name="PeopleNone" xml:space="preserve">
+    <value>Personne de ce nom.</value>
+  </data>
+  <data name="PeopleKills" xml:space="preserve">
+    <value>Victoires et pertes connues ici</value>
+  </data>
+  <data name="PeopleOnlyHere" xml:space="preserve">
+    <value>EVE n’a pas répondu à temps : voici seulement ce qu’EVE Console possède.</value>
+  </data>
+  <data name="PeopleDanger" xml:space="preserve">
+    <value>Dangereux</value>
+  </data>
 </root>

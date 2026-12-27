@@ -91,13 +91,8 @@ public class ZkbStatsVm : ReactiveObject
 
     private void ShowRatios(ZkillboardApiClient.ZkbPeriod p)
     {
-        // Dangerous: ships and points destroyed, against those and ships and points lost, rounded
-        // down. The division comes first, as in zKillboard, so a share on a whole number rounds
-        // down the same way: 29 of 100 is 28.999… that way, and 28%.
-        HasDanger = p.ShipsDestroyed + p.ShipsLost > 0;
-        var destroyed = (double)p.ShipsDestroyed + p.PointsDestroyed;
-        var lost      = (double)p.ShipsLost + p.PointsLost;
-        var danger = HasDanger ? (int)Math.Floor(destroyed / (lost + destroyed) * 100) : 0;
+        HasDanger = p.Danger is not null;
+        var danger = p.Danger ?? 0;
         DangerValue = danger;
         DangerText  = string.Format(CorpText.ZkbDangerous, danger);
         SnugglyText = string.Format(CorpText.ZkbSnuggly, 100 - danger);

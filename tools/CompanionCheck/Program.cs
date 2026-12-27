@@ -47,6 +47,8 @@ var scratch = Path.Combine(Path.GetTempPath(), $"companioncheck-{Guid.NewGuid():
 Directory.CreateDirectory(scratch);
 AppConfig.UseProfile(scratch);
 // Never the database a developer's environment points the app at.
+// ⚠️ Nothing leaves this PC: whatever the made-up web has no answer for ends at a closed port. A phone reaches the PC by its number, past it.
+System.Net.Http.HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:9") { BypassList = [@"^https?://\d+\.\d+\.\d+\.\d+[:/]", @"^https?://localhost[:/]"] };
 Environment.SetEnvironmentVariable("EVECONSOLE_DB_CONNECTION", null);
 
 try

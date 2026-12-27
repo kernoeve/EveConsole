@@ -90,7 +90,7 @@ internal static class IntelRows
         var from = s.NearestOrigin is { } id ? intel.Own.FirstOrDefault(o => o.CharacterId == id)?.Name : null;
         ScreenRow Pilot(IntelHostile p) => new(PilotName(p.CharacterId, p.Name), Say.Lines(p.Ship, Say.Dots(intel.EntityName(p.CorporationId), intel.EntityName(p.AllianceId))),
             IntelWords.Age(p.SeenAt, now), Say.Dots(p.OnKill ? IntelText.PilotSourceAttacker : null, p.NoVisual ? IntelText.PilotNoVisual : null),
-            Tone: p.Tier is StandingTier.Red or StandingTier.Orange ? "bad" : null, Picture: Say.Portrait(p.CharacterId));
+            Tone: p.Tier is StandingTier.Red or StandingTier.Orange ? "bad" : null, Picture: Say.Portrait(p.CharacterId), Opens: PeopleScreen.Pilot(p.CharacterId));
         return [.. Say.Filled(
         [
             Say.Facts("", (MapText.Region, intel.RegionName(s.SystemId)), (IntelText.ColNearest, IntelWords.JumpsTip(s.Jumps, s.ViaWormhole, from)),

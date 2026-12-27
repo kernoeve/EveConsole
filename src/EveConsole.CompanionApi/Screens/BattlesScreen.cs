@@ -158,7 +158,7 @@ public sealed class BattlesScreen(BattleReportService battles, CorpActivityServi
         var types  = await battles.ShipTypesAsync([.. first.Select(p => p.ShipTypeId).Distinct()], ct).ConfigureAwait(false);
         return ByTeam(report, first, p => p.Team, p => new(called.GetValueOrDefault(p.CharacterId > 0 ? p.CharacterId : p.CorporationId, ""),
             Say.Lines(types.TryGetValue(p.ShipTypeId, out var type) ? SdeNames.Type(p.ShipTypeId, type.Name) : null, called.GetValueOrDefault(p.AllianceId > 0 ? p.AllianceId : p.CorporationId)),
-            string.Format(PhoneText.BattleDamage, p.Damage), p.IskLost > 0 ? $"−{IskText.Short(p.IskLost)}" : null, Tone: p.Lost > 0 ? "bad" : null, Picture: p.CharacterId > 0 ? Say.Portrait(p.CharacterId) : Say.Corporation(p.CorporationId)));
+            string.Format(PhoneText.BattleDamage, p.Damage), p.IskLost > 0 ? $"−{IskText.Short(p.IskLost)}" : null, Tone: p.Lost > 0 ? "bad" : null, Picture: p.CharacterId > 0 ? Say.Portrait(p.CharacterId) : Say.Corporation(p.CorporationId), Opens: PeopleScreen.Pilot(p.CharacterId)));
     }
 
     /// <summary>The newest first: that is what is new when it is looked at again.</summary>

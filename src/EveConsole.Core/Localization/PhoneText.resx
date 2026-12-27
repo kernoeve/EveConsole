@@ -624,4 +624,24 @@
     <value>{0:N0} damage</value>
     <comment>Phone: {0} is the damage a pilot did in a battle</comment>
   </data>
+  <data name="PeopleHello" xml:space="preserve">
+    <value>Type at least two letters of a name.</value>
+    <comment>Phone, Player Entities: nothing typed yet</comment>
+  </data>
+  <data name="PeopleNone" xml:space="preserve">
+    <value>Nobody by that name.</value>
+    <comment>Phone, Player Entities: no pilot, corporation or alliance by the name typed</comment>
+  </data>
+  <data name="PeopleKills" xml:space="preserve">
+    <value>Kills and losses known here</value>
+    <comment>Phone: heading over the killmails of somebody that this app has stored, which need not be all there are</comment>
+  </data>
+  <data name="PeopleOnlyHere" xml:space="preserve">
+    <value>EVE did not answer in time, so this is only what EVE Console has itself.</value>
+    <comment>Phone: ESI did not answer in time, so only what the app itself has is shown</comment>
+  </data>
+  <data name="PeopleDanger" xml:space="preserve">
+    <value>Dangerous</value>
+    <comment>Phone: zKillboard’s danger ratio, a short label over a percentage</comment>
+  </data>
 </root>

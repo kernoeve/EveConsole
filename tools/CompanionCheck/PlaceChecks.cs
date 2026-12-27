@@ -102,6 +102,32 @@ internal static partial class ScreenChecks
         await LoadedAsync(battle);
         Check("which open as well", battle.Title == "Elsewhere" && battle.Rows().Count >= 2, $"{battle.Title} {battle.Said()}");
 
+        // ── Who is who ──
+        var people = await OnAsync(app, "people");
+        Check("nobody is listed before a name is typed", people.Rows().Count == 0 && people.Empty == PhoneText.PeopleHello, people.Empty);
+        await FindAsync(people, "Other P");
+        Check("a pilot is found by part of a name", people.Rows() is [{ Title: "Other Pilot" }], people.Said());
+        var somebody = await IntoAsync(app, people, "Other Pilot");
+        Check("their record", somebody.Items.OfType<FiguresVm>().First().All is [{ Value: "1,234" }, { Value: "210" }, { Value: "45 / 6" }, { Value: "85%" }], string.Join(" | ", somebody.Items.OfType<FiguresVm>().SelectMany(f => f.All).Select(f => f.Value)));
+        Check("where they were last", somebody.Rows()[0].Title.StartsWith("Last seen in Elsewhere, ", StringComparison.Ordinal) && somebody.Rows()[0].Title.Contains("Rifter"), somebody.Said());
+        Check("their corporations, now and before", somebody.Rows().Count(r => r.Title == "Other Corporation") == 2 && somebody.Rows().Exists(r => r.Title == "Red Example Corporation"), somebody.Said());
+        Check("and the kills known here", somebody.Rows().Count(r => r.Title is "Rifter" or "Capsule") == 2, somebody.Said());
+        Shot("people-pilot");
+        var theirs = await IntoAsync(app, somebody, "Red Example Corporation");
+        Check("a corporation the game says nothing of is what is known here", theirs.Warning.Length == 0 && theirs.Rows().Count > 0 && theirs.Note.Contains(PhoneText.PeopleOnlyHere), $"{theirs.Note} {theirs.Said()}");
+        people = await OnAsync(app, "people");
+        await people.Choices.First(c => c.Id == "corps").Choose.RunAsync();
+        await FindAsync(people, "Green Ex");
+        Check("corporations as well", people.Rows() is [{ Title: "Green Example Corporation" }], people.Said());
+        Shot("people-corporations");
+        intel = await OnAsync(app, "intel");
+        await intel.Choices.First(c => c.Id == "board").Choose.RunAsync();
+        await LoadedAsync(intel);
+        await intel.Rows().First(r => r.Title == "Elsewhere").Open.RunAsync();
+        await ((PageViewModel)app.Screen!).Rows().First(r => r.Title == "Other Pilot").Open.RunAsync();
+        Check("and intel leads to a pilot", app.Screen is ScreenViewModel { Screen: "people" });
+        await LoadedAsync((ScreenViewModel)app.Screen!);
+
         app.ShowHome();
         await using var db = await w.OpenAsync();
         var errors = await db.AppErrors.AsNoTracking().Where(e => e.Source == "CompanionServer").Select(e => e.Message).ToListAsync();
