@@ -30,6 +30,8 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
 {
     private const int MaxBody = 64 * 1024;
     private const string DeviceItem = "device";
+    /// <summary>⚠️ Of one address, so that a stranger who opens all there are does not shut the phones out. A phone has two or three.</summary>
+    private const int MostConnectionsEach = 16;
 
     /// <summary>Wrong codes and signatures from one address in a minute, after which it is not listened to for the rest of it.</summary>
     internal int RefusalsAMinute { get; init; } = 10;
@@ -41,6 +43,9 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
 
     private readonly CompanionSessions _sessions = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _turns = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> _connections = new(StringComparer.Ordinal);
+    /// <summary>The question for news that each phone has open.</summary>
+    private readonly Dictionary<string, CancellationTokenSource> _open = new(StringComparer.Ordinal);
     private MinuteLimit _refusals = new(10), _questions = new(120);
     private string _key = "";
 
@@ -48,7 +53,8 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
 
     protected override void Listen(Action wake, bool on)
     {
-        if (on) settings.Changed += wake; else settings.Changed -= wake;
+        if (on) { settings.Changed += wake; identity.Renewed += BuildAgain; }
+        else    { settings.Changed -= wake; identity.Renewed -= BuildAgain; }
     }
 
     /// <summary>What a phone keeps of this EVE Console.</summary>
@@ -72,7 +78,9 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         {
             k.AddServerHeader = false;
             k.Limits.MaxRequestBodySize = MaxBody;
-            k.Limits.MaxConcurrentConnections = 64;
+            k.Limits.MaxConcurrentConnections = 256;
+            // Longer than a phone keeps one it has no use for, so that it is never cut off as it asks.
+            k.Limits.KeepAliveTimeout = TimeSpan.FromSeconds(45);
             k.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(10);
             if (OnlyThisPc) k.Listen(IPAddress.Loopback, port, Secured);
             else k.ListenAnyIP(port, Secured);
@@ -80,6 +88,18 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         void Secured(ListenOptions o)
         {
             o.Protocols = HttpProtocols.Http1;
+            o.Use(next => async connection =>
+            {
+                var from = (connection.RemoteEndPoint as IPEndPoint)?.Address.ToString() ?? "";
+                lock (_connections)
+                {
+                    var open = _connections.GetValueOrDefault(from);
+                    if (open >= MostConnectionsEach) { connection.Abort(); return; }
+                    _connections[from] = open + 1;
+                }
+                try { await next(connection).ConfigureAwait(false); }
+                finally { lock (_connections) if (--_connections[from] == 0) _connections.Remove(from); }
+            });
             o.UseHttps(https =>
             {
                 https.ServerCertificate = certificate;
@@ -144,7 +164,17 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
             var q = http.Request.Query;
             // ⚠️ Until the server stops as well: turned off in Settings, it would otherwise wait for every phone's question to end.
             using var stop = CancellationTokenSource.CreateLinkedTokenSource(http.RequestAborted, app.Lifetime.ApplicationStopping);
-            var reply = await news.SinceAsync(Asked(q["since"]), new(q["alarms"] == "1", q["messages"] == "1"), NewsWait, stop.Token).ConfigureAwait(false);
+            CancellationTokenSource? older;
+            lock (_open)
+            {
+                older = _open.GetValueOrDefault(device.Id);
+                _open[device.Id] = stop;
+                // One for each phone. It asks again when it has lost the one before, which here still looks open.
+                older?.Cancel();
+            }
+            NewsReply reply;
+            try { reply = await news.SinceAsync(Asked(q["since"]), new(q["alarms"] == "1", q["messages"] == "1"), NewsWait, stop.Token).ConfigureAwait(false); }
+            finally { lock (_open) if (_open.GetValueOrDefault(device.Id) == stop) _open.Remove(device.Id); }
             // Minutes have passed: a phone taken off the list meanwhile is told nothing more.
             if (await devices.FindAsync(device.Id, http.RequestAborted).ConfigureAwait(false) is null) throw new RefusedException(CompanionErrors.UnknownDevice);
             await SayAsync(http, reply, CompanionJson.Default.NewsReply).ConfigureAwait(false);
@@ -152,7 +182,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         Known(app, HttpMethods.Post, CompanionApi.News, async (http, _) =>
         {
             var asked = await ReadAsync(http, CompanionJson.Default.NewsAnswer).ConfigureAwait(false);
-            if (!await news.AnswerAsync(asked.Id, http.RequestAborted).ConfigureAwait(false)) throw new GoneException();
+            if (!await news.AnswerAsync(asked.Id).ConfigureAwait(false)) throw new GoneException();
         });
         return app;
     }
@@ -183,6 +213,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
                 _sessions.End(id);
                 throw new RefusedException(CompanionErrors.UnknownDevice);
             }
+            http.Items[DeviceItem] = id;
             if (!_questions.Take(id)) throw new RefusedException(CompanionErrors.TooMany);
             await devices.SeenAsync(device, http.RequestAborted).ConfigureAwait(false);
 
@@ -268,7 +299,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
     private async Task AnswerAsync(HttpContext http, RequestDelegate next)
     {
         var from = http.Connection.RemoteIpAddress?.ToString() ?? "";
-        if (!_refusals.HasRoom(from)) { await RefuseAsync(http, StatusCodes.Status429TooManyRequests, CompanionErrors.TooMany).ConfigureAwait(false); return; }
+        if (!_refusals.HasRoom(from)) { http.Response.Headers.Connection = "close"; await RefuseAsync(http, StatusCodes.Status429TooManyRequests, CompanionErrors.TooMany).ConfigureAwait(false); return; }
         try { await next(http).ConfigureAwait(false); }
         catch (RefusedException ex)
         {
@@ -286,6 +317,8 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         catch (OperationCanceledException) { http.Abort(); /* NOSONAR - the phone went away, or the server is being turned off */ }
         catch (Exception ex)
         {
+            // ⚠️ From a stranger it counts as a guess: they would otherwise fill the log as fast as they can ask.
+            if (!http.Items.ContainsKey(DeviceItem)) _refusals.Count(from);
             Errors.Log(nameof(CompanionServer), http.Request.Path, ex);
             await RefuseAsync(http, StatusCodes.Status500InternalServerError, CompanionErrors.Failed).ConfigureAwait(false);
         }
@@ -302,7 +335,13 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
 
     private static async Task<T> ReadAsync<T>(HttpContext http, JsonTypeInfo<T> type) where T : class
     {
-        try { return await JsonSerializer.DeserializeAsync(http.Request.Body, type, http.RequestAborted).ConfigureAwait(false) ?? throw new RefusedException(CompanionErrors.BadRequest); }
+        try
+        {
+            var read = await JsonSerializer.DeserializeAsync(http.Request.Body, type, http.RequestAborted).ConfigureAwait(false);
+            // ⚠️ What is left out is null, also where the record says it never is.
+            if (read is null || type.Properties.Any(p => !p.IsGetNullable && p.Get?.Invoke(read) is null)) throw new RefusedException(CompanionErrors.BadRequest);
+            return read;
+        }
         catch (Exception ex) when (ex is JsonException or Microsoft.AspNetCore.Http.BadHttpRequestException) { throw new RefusedException(CompanionErrors.BadRequest); }
     }
 }

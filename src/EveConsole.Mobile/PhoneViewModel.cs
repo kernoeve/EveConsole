@@ -35,13 +35,13 @@ public sealed class PhoneViewModel : Observable, IDisposable
             var was = _screen;
             if (!Set(ref _screen, value)) return;
             (was as IShown)?.InFront(false);
-            if (_isInFront) (value as IShown)?.InFront(true);
+            if (_isSeen) (value as IShown)?.InFront(true);
             MarkOnScreen();
             MarkTab();
         }
     }
 
-    private void MarkOnScreen() => NewsWatch.OnScreen = _isInFront && _screen is ScreenViewModel s ? s.Path : "";
+    private void MarkOnScreen() => NewsWatch.OnScreen = _isSeen && _screen is ScreenViewModel s ? s.Path : "";
 
     /// <summary>The interface is in another language now: what is on screen has to be made anew.</summary>
     public event Action? LanguageChanged;
@@ -107,7 +107,9 @@ public sealed class PhoneViewModel : Observable, IDisposable
             var parts = opens.Split('?', 2);
             var whole = Of(_menu.First(s => s.Id == parts[0]));
             if (parts.Length > 1) whole.Choose(parts[1]);
-            Push(whole);
+            // One with a place of its own at the bottom is there, and not on top of the Overview.
+            if (Screen == _home && Tabs.Any(t => t.Id == whole.Screen)) ShowRoot(whole);
+            else Push(whole);
         }
     }
 
@@ -132,10 +134,19 @@ public sealed class PhoneViewModel : Observable, IDisposable
         _isInFront = yes;
         if (!yes) _left = AppClock.UtcNow;
         else if (_client is not null && _store.Lock && AppClock.UtcNow - _left > LockAfter) IsLocked = true;
+        See();
         if (yes && IsLocked) _ = UnlockAsync();
+    }
+
+    /// <summary>⚠️ In front and not locked: what nobody can see is not read, and what came in is not kept from its owner.</summary>
+    private bool _isSeen;
+    private void See()
+    {
+        if (_isSeen == (_isInFront && !_isLocked)) return;
+        _isSeen = !_isSeen;
         MarkOnScreen();
-        (Screen as IShown)?.InFront(yes);
-        if (yes) _ = AskMenuAsync();
+        (Screen as IShown)?.InFront(_isSeen);
+        if (_isSeen) _ = AskMenuAsync();
     }
 
     // ── The lock ─────────────────────────────────────────────────────────────
@@ -147,7 +158,7 @@ public sealed class PhoneViewModel : Observable, IDisposable
 
     private bool _isLocked;
     /// <summary>Nothing is shown until the phone's owner has shown that it is them.</summary>
-    public bool IsLocked { get => _isLocked; private set => Set(ref _isLocked, value); }
+    public bool IsLocked { get => _isLocked; private set { if (Set(ref _isLocked, value)) See(); } }
     public Tap Unlock { get; }
 
     private async Task UnlockAsync()

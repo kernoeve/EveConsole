@@ -14,11 +14,29 @@ namespace EveConsole.Services;
 public sealed class CompanionIdentity : IDisposable
 {
     private const string Reference = "companion-key";
+    private const string Renewal   = """{"Kind":"companion-key-renewed"}""";
+
+    private readonly ClientSignals _signals;
+    /// <summary>There is another key now, made here or by another process on this database. On whichever thread heard of it.</summary>
+    public event Action? Renewed;
+
+    public CompanionIdentity(ClientSignals signals) => (_signals = signals).Received += Signalled;
+
+    private void Signalled(string payload)
+    {
+        if (payload != Renewal) return;
+        _key = null;
+        Renewed?.Invoke();
+    }
 
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private byte[]? _key;
+    private volatile byte[]? _key;
 
-    public void Dispose() => _gate.Dispose();
+    public void Dispose()
+    {
+        _signals.Received -= Signalled;
+        _gate.Dispose();
+    }
 
     /// <summary>The public key phones know this EVE Console by, made the first time it is asked for.</summary>
     public async Task<byte[]> PublicKeyAsync(CancellationToken ct = default)
@@ -50,6 +68,7 @@ public sealed class CompanionIdentity : IDisposable
             await Task.Run(() => AppConfig.SetServicePassword(Reference, null), ct).ConfigureAwait(false);
         }
         finally { _gate.Release(); }
+        await _signals.PublishAsync(Renewal, ct).ConfigureAwait(false);
     }
 
     private async Task<ECDsa> KeyAsync(CancellationToken ct)
@@ -58,9 +77,10 @@ public sealed class CompanionIdentity : IDisposable
         try
         {
             // Off this thread: the database is asked, or the keyring, and neither can be awaited.
-            _key ??= await Task.Run(Saved, ct).ConfigureAwait(false);
+            var saved = _key ?? await Task.Run(Saved, ct).ConfigureAwait(false);
+            _key = saved;
             var key = ECDsa.Create();
-            key.ImportPkcs8PrivateKey(_key, out _);
+            key.ImportPkcs8PrivateKey(saved, out _);
             return key;
         }
         finally { _gate.Release(); }

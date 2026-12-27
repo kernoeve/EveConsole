@@ -41,7 +41,15 @@ internal sealed class KeyStoreKey : IDeviceKey
     private const string Name  = "eveconsole-device";
 
     /// <summary>⚠️ Not before it is needed: the app opens with what it last had, and need not wait for this.</summary>
-    private readonly Lazy<(IPrivateKey Private, byte[] Public)> _key = new(() =>
+    private (IPrivateKey Private, byte[] Public) Key()
+    {
+        // Of all of them in this app: two that found no key at one moment would each make one, and the later replaces the earlier.
+        lock (Gate) return _key ??= Open();
+    }
+    private (IPrivateKey, byte[])? _key;
+    private static readonly Lock Gate = new();
+
+    private static (IPrivateKey, byte[]) Open()
     {
         var store = KeyStore.GetInstance(Store)!;
         store.Load(null);
@@ -55,15 +63,22 @@ internal sealed class KeyStoreKey : IDeviceKey
             make.GenerateKeyPair();
         }
         return (Java.Interop.JavaObjectExtensions.JavaCast<IPrivateKey>(store.GetKey(Name, null)!)!, store.GetCertificate(Name)!.PublicKey!.GetEncoded()!);
-    });
+    }
 
-    public byte[] PublicKey => _key.Value.Public;
+    public byte[] PublicKey => Try(() => Key().Public);
 
-    public byte[] Sign(byte[] data)
+    /// <summary>⚠️ The store fails now and then, as just after the phone started. Said like any other trouble, and tried again the next time.</summary>
+    private static T Try<T>(Func<T> what)
+    {
+        try { return what(); }
+        catch (Exception ex) { throw new CompanionException(CompanionProblem.Failed, ex.Message, ex); }
+    }
+
+    public byte[] Sign(byte[] data) => Try(() =>
     {
         using var signature = Signature.GetInstance("SHA256withECDSA")!;
-        signature.InitSign(_key.Value.Private);
+        signature.InitSign(Key().Private);
         signature.Update(data);
         return signature.Sign()!;
-    }
+    });
 }

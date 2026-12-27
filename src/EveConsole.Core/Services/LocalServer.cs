@@ -23,6 +23,7 @@ public abstract class LocalServer(AppErrorLogger errors) : IDisposable
     private Task _loop = Task.CompletedTask;
     private IHost? _host;
     private int _port;
+    private volatile bool _isStale;
 
     public LocalServerState State { get; private set; }
     /// <summary>Why it failed, in the system's words.</summary>
@@ -71,6 +72,13 @@ public abstract class LocalServer(AppErrorLogger errors) : IDisposable
     /// <summary>Tries again now, where it would have waited: whatever stood in its way may be gone.</summary>
     public void LookAgain() => Wake();
 
+    /// <summary>What it was built with is out of date: down, and up again.</summary>
+    protected void BuildAgain()
+    {
+        _isStale = true;
+        Wake();
+    }
+
     private void Wake()
     {
         try { _wake.Release(); }
@@ -103,8 +111,9 @@ public abstract class LocalServer(AppErrorLogger errors) : IDisposable
     private async Task<TimeSpan> ApplyAsync(CancellationToken ct)
     {
         var port = WantedPort;
-        if (port == _port && (_host is not null || port == 0)) return Look;
+        if (!_isStale && port == _port && (_host is not null || port == 0)) return Look;
 
+        _isStale = false;
         await CloseAsync().ConfigureAwait(false);
         if (port == 0) { Say(LocalServerState.Off); return Look; }
 

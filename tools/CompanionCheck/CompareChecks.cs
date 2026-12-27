@@ -63,6 +63,27 @@ internal static class CompareChecks
             await PhoneChecks.RefusedAsync("and the phone is told", CompanionProblem.BadCode, () => over.FinishAsync());
         }
         Check("nobody is on the list", (await devices.ListAsync()).Count == 0);
+        // Two numbers were told for this code. ⚠️ With no end to them, somebody in between would go on until one is that on the phone.
+        for (var i = 3; i <= 5; i++) (await ComparePairing.StartAsync(here, key, "Phone", "Test")).Dispose();
+        await PhoneChecks.RefusedAsync("a sixth number for one code", CompanionProblem.BadCode, () => ComparePairing.StartAsync(here, key, "Phone", "Test"));
+        await devices.WithdrawAsync(secret);
+
+        secret = await devices.OfferAsync();
+        using (var asked = await ComparePairing.StartAsync(here, key, "Phone", "Test"))
+        {
+            // As when the PC with the window says yes and its signal is lost on the way.
+            await devices.LetInAsync(secret, "Phone", "Test", key.PublicKey);
+            var server = await asked.FinishAsync().WaitAsync(TimeSpan.FromSeconds(10));
+            Check("another code has numbers again, and a yes that was not heard of is found on the list", await devices.ListAsync() is [{ } one] && one.Id == server.DeviceId);
+            await devices.RemoveAllAsync();
+        }
+        secret = await devices.OfferAsync();
+        using (var asked = await ComparePairing.StartAsync(here, key, "Phone", "Test"))
+        {
+            await PhoneChecks.UntilAsync(() => window.Shown?.Number == asked.Number);
+            Check("a yes to one that waits no longer lets nobody in", window.Shown!.Until > AppClock.UtcNow.AddMinutes(2)
+                && !await compare.AnswerAsync(window.Shown with { Until = AppClock.UtcNow.AddSeconds(-1) }, secret) && (await devices.ListAsync()).Count == 0);
+        }
         await devices.WithdrawAsync(secret);
     }
 

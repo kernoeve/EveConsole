@@ -120,7 +120,10 @@ public sealed class CompanionNews
     /// <summary>What came since then of what it wants, or what comes within this time. Nothing of before for one that asks the first time.</summary>
     public async Task<NewsReply> SinceAsync(string? since, NotifyWishes about, TimeSpan wait, CancellationToken ct)
     {
-        var from  = long.TryParse(since, NumberStyles.None, CultureInfo.InvariantCulture, out var asked) ? asked : AppClock.UtcNow.ToUnixTimeMilliseconds();
+        var now   = AppClock.UtcNow.ToUnixTimeMilliseconds();
+        var from  = long.TryParse(since, NumberStyles.None, CultureInfo.InvariantCulture, out var asked) && asked < now + (long)TimeSpan.FromDays(1).TotalMilliseconds ? asked : now;
+        // ⚠️ From a PC whose clock is ahead of this one's: what comes in here goes after that, or this phone would never be told of it.
+        lock (_gate) _last = Math.Max(_last, from);
         // ⚠️ Answered at once then: a phone that knows no place yet has none to come back to when the line is cut.
         var until = AppClock.UtcNow + (since is null ? TimeSpan.Zero : wait);
         while (true)
@@ -130,7 +133,7 @@ public sealed class CompanionNews
             {
                 more = _more.Task;
                 var found = _kept.Where(k => k.Place > from && (k.Item.Kind == NewsKinds.Alarm ? about.Alarms : about.Messages)).ToList();
-                // ⚠️ Up to the last that was looked at, wanted or not. Another PC's clock may be ahead of this one's: never back.
+                // ⚠️ Up to the last that was looked at, wanted or not. Never back.
                 var next = Math.Max(from, _kept.Count > 0 ? _kept[^1].Place : 0);
                 if (found.Count > 0 || AppClock.UtcNow >= until) return new(next.ToString(CultureInfo.InvariantCulture), [.. found.Select(k => k.Item)]);
             }
@@ -141,11 +144,13 @@ public sealed class CompanionNews
     }
 
     /// <summary>The situation is seen to: quiet on every PC, as from the window there. False when it is over already.</summary>
-    public async Task<bool> AnswerAsync(string id, CancellationToken ct)
+    public async Task<bool> AnswerAsync(string id)
     {
         AlarmAck? ack;
-        lock (_gate) if (!_acks.Remove(id, out ack)) return false;
-        await _alarms.AcknowledgeAsync(ack, ct).ConfigureAwait(false);
+        lock (_gate) if (!_acks.TryGetValue(id, out ack)) return false;
+        // ⚠️ To the end, also when the phone has given up waiting; and forgotten only once it is written, so that it can be pressed again.
+        if (!await _alarms.AcknowledgeAsync(ack, CancellationToken.None).ConfigureAwait(false)) throw new RefusedException(CompanionErrors.Failed);
+        lock (_gate) if (_acks.GetValueOrDefault(id) == ack) _acks.Remove(id);
         return true;
     }
 }

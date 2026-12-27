@@ -62,12 +62,18 @@ public sealed class CompanionDevices(IDbContextFactory<AppDbContext> dbFactory)
         return secret;
     }
 
-    /// <summary>Whether a code is on some PC's screen now, waiting for a phone.</summary>
-    public async Task<bool> IsOfferingAsync(CancellationToken ct = default)
+    public async Task<CompanionDevice?> FindByKeyAsync(string publicKey, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.CompanionDevices.AsNoTracking().FirstOrDefaultAsync(d => d.PublicKey == publicKey, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>The newest code on a PC's screen that waits for a phone, by its hash, or null when none does.</summary>
+    public async Task<string?> OfferedAsync(CancellationToken ct = default)
     {
         var now = AppClock.UtcNow;
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
-        return (await db.CompanionOffers.AsNoTracking().Where(o => o.DeviceId == null).ToListAsync(ct).ConfigureAwait(false)).Exists(o => o.ExpiresAt > now);
+        return (await db.CompanionOffers.AsNoTracking().Where(o => o.DeviceId == null).ToListAsync(ct).ConfigureAwait(false)).Where(o => o.ExpiresAt > now).MaxBy(o => o.ExpiresAt)?.Hash;
     }
 
     /// <summary>The phone a code let in, or null while it has let none.</summary>
@@ -103,6 +109,8 @@ public sealed class CompanionDevices(IDbContextFactory<AppDbContext> dbFactory)
         // ⚠️ Taken by the write itself, so that of two phones with one code at one moment only one is let in.
         if (await db.CompanionOffers.Where(o => o.Hash == hash && o.DeviceId == null)
                 .ExecuteUpdateAsync(s => s.SetProperty(o => o.DeviceId, device.Id), ct).ConfigureAwait(false) != 1) return null;
+        // ⚠️ A phone has one key, and one place on the list: taken off it, it must not have another left.
+        db.CompanionDevices.RemoveRange(await db.CompanionDevices.Where(d => d.PublicKey == device.PublicKey).ToListAsync(ct).ConfigureAwait(false));
         db.CompanionDevices.Add(device);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return device;

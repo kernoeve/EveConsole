@@ -253,7 +253,21 @@ internal static partial class ScreenChecks
         phone.IsOwner = true;
         await TapAsync("Unlock");
         Check("its owner is back where they were", !app.IsLocked && app.Screen == settings && Named<ContentControl>("Page") is not null);
-        using (var again = new PhoneViewModel(phone)) Check("the app started anew is locked", again.IsLocked);
+        using (var again = new PhoneViewModel(phone))
+        {
+            app.InFront(false);
+            phone.IsOwner = false;
+            again.InFront(true);
+            again.GoFromOutside("alarms?history");
+            await SettleAsync();
+            Check("the app started anew is locked, and what is behind that counts as seen by nobody", again.IsLocked && NewsWatch.OnScreen.Length == 0, NewsWatch.OnScreen);
+            phone.IsOwner = true;
+            await again.Unlock.RunAsync();
+            await SettleAsync();
+            Check("unlocked, it is where the notification led", !again.IsLocked && NewsWatch.OnScreen == "alarms", NewsWatch.OnScreen);
+            again.InFront(false);
+            app.InFront(true);
+        }
 
         phone.IsOwner = false;
         settings.IsLockOn = false;

@@ -382,9 +382,9 @@ public sealed class AlarmActionRunner
     /// <summary>
     /// Takes an acknowledgement: the situation is quiet for its snooze, on every client. The row
     /// is what the worker's condition and the other clients' repeating sounds read; the local
-    /// sound stops at once rather than at its next look.
+    /// sound stops at once rather than at its next look. False when it could not be written down.
     /// </summary>
-    public async Task AcknowledgeAsync(AlarmAck ack, CancellationToken ct = default)
+    public async Task<bool> AcknowledgeAsync(AlarmAck ack, CancellationToken ct = default)
     {
         EndLoop((ack.AlarmId, ack.ScopeKey), tellWindow: false);
 
@@ -392,10 +392,12 @@ public sealed class AlarmActionRunner
         {
             await WriteSnoozeAsync(ack.AlarmId, ack.ScopeKey, ack.Episode,
                                    AppClock.UtcNow.AddMinutes(Math.Max(1, ack.SnoozeMinutes)), ct);
+            return true;
         }
         catch (Exception ex)
         {
             _errors.Log("AlarmActionRunner", $"acknowledging alarm {ack.AlarmId} for {ack.ScopeKey}", ex);
+            return false;
         }
     }
 

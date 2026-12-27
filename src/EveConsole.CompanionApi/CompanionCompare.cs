@@ -6,7 +6,12 @@ using EveConsole.Services;
 namespace EveConsole.Companion;
 
 /// <summary>A phone that asks to be let in, for the user to compare the numbers.</summary>
-public sealed record ComparingPhone(string Id, string Name, string Platform, string PublicKey, string Number);
+public sealed record ComparingPhone(string Id, string Name, string Platform, string PublicKey, string Number)
+{
+    /// <summary>When it stops waiting. By the clock of the PC that heard of it, and a little early: a yes after that lets in a phone that has given up.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DateTimeOffset Until { get; init; }
+}
 
 /// <summary>
 /// Letting in a phone without a camera (<see cref="Comparison"/>). ⚠️ Two processes may be at it: the one the phone reached, and the one
@@ -18,8 +23,17 @@ public sealed class CompanionCompare
     private const string AskKind = "companion-compare", AnswerKind = "companion-compared";
     private sealed record Signal(string Kind, ComparingPhone? Phone = null, string? Id = null, string? DeviceId = null);
 
+    /// <summary>⚠️ How many numbers there are for one code. Each is a chance in a million for somebody in between; without an end to them a
+    /// computer would go on until one fits.</summary>
+    private const int MostNumbers = 5;
+    private static readonly TimeSpan Early = TimeSpan.FromSeconds(10), LookEvery = TimeSpan.FromSeconds(3);
+
     private sealed class Asking
     {
+        /// <summary>The code it was asked under.</summary>
+        public required string Offer { get; init; }
+        /// <summary>The phone's place on the list from before, or null.</summary>
+        public required string? Before { get; init; }
         public required string Id { get; init; }
         public required ComparingPhone Phone { get; init; }
         public required string ServerKey { get; init; }
@@ -34,6 +48,7 @@ public sealed class CompanionCompare
     private readonly CompanionDevices _devices;
     private readonly Lock _gate = new();
     private Asking? _asking;
+    private (string Offer, int Numbers) _told = ("", 0);
 
     public CompanionCompare(ClientSignals signals, CompanionDevices devices)
     {
@@ -46,10 +61,10 @@ public sealed class CompanionCompare
     internal async Task<CompareOffer> StartAsync(string serverKey, string name, string platform, byte[] publicKey, CancellationToken ct)
     {
         // Only while a window somewhere is open for it: at any other time nobody would be there to say yes, and nobody should be asked.
-        if (!await _devices.IsOfferingAsync(ct).ConfigureAwait(false)) throw new RefusedException(CompanionErrors.BadCode);
+        if (await _devices.OfferedAsync(ct).ConfigureAwait(false) is not { } offer) throw new RefusedException(CompanionErrors.BadCode);
         var id    = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
         var key   = Convert.ToBase64String(publicKey);
-        var asking = new Asking { Id = id, ServerKey = serverKey, Phone = new(id, name, platform, key, "") };
+        var asking = new Asking { Id = id, Offer = offer, Before = (await _devices.FindByKeyAsync(key, ct).ConfigureAwait(false))?.Id, ServerKey = serverKey, Phone = new(id, name, platform, key, "") };
         lock (_gate)
         {
             // ⚠️ One at a time: another that came in between would change the number under the user's finger. The same phone may start over.
@@ -69,6 +84,9 @@ public sealed class CompanionCompare
             // Once: with a second try the phone's side could look for one that fits.
             if (asking.IsTold) throw new RefusedException(CompanionErrors.BadCode);
             asking.IsTold = true;
+            if (_told.Offer != asking.Offer) _told = (asking.Offer, 0);
+            // As with no code at all, which is what the phone says then: another has to be put on the screen.
+            if (++_told.Numbers > MostNumbers) throw new RefusedException(CompanionErrors.BadCode);
         }
         var shown = asking.Phone with { Number = Comparison.Number(asking.ServerKey, asking.Phone.PublicKey, phone.Number, asking.Number) };
         await _signals.PublishAsync(JsonSerializer.Serialize(new Signal(AskKind, Phone: shown)), ct).ConfigureAwait(false);
@@ -80,9 +98,16 @@ public sealed class CompanionCompare
     {
         Asking asking;
         lock (_gate) asking = Of(id);
-        var left = asking.Until - AppClock.UtcNow;
-        try { return (left > TimeSpan.Zero ? await asking.Answer.Task.WaitAsync(left, ct).ConfigureAwait(false) : null) ?? throw new RefusedException(CompanionErrors.BadCode); }
-        catch (TimeoutException) { throw new RefusedException(CompanionErrors.BadCode); }
+        while (true)
+        {
+            var left = asking.Until - AppClock.UtcNow;
+            if (left > TimeSpan.Zero)
+                try { return await asking.Answer.Task.WaitAsync(left < LookEvery ? left : LookEvery, ct).ConfigureAwait(false) ?? throw new RefusedException(CompanionErrors.BadCode); }
+                catch (TimeoutException) { /* NOSONAR - looked for below */ }
+            // ⚠️ A signal from another PC can be lost, and the list is what counts: no phone is on it that was told no.
+            if (await _devices.FindByKeyAsync(asking.Phone.PublicKey, ct).ConfigureAwait(false) is { } device && device.Id != asking.Before) return device.Id;
+            if (left <= TimeSpan.Zero) throw new RefusedException(CompanionErrors.BadCode);
+        }
     }
 
     private Asking Of(string id) => _asking is { } a && CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(a.Id), System.Text.Encoding.UTF8.GetBytes(id))
@@ -96,7 +121,7 @@ public sealed class CompanionCompare
     /// <param name="secret">Of the code on screen, which this uses up; null when the numbers were not the same.</param>
     public async Task<bool> AnswerAsync(ComparingPhone phone, string? secret, CancellationToken ct = default)
     {
-        var device = secret is null ? null
+        var device = secret is null || phone.Until < AppClock.UtcNow ? null
             : await _devices.LetInAsync(secret, phone.Name, phone.Platform, Convert.FromBase64String(phone.PublicKey), ct).ConfigureAwait(false);
         await _signals.PublishAsync(JsonSerializer.Serialize(new Signal(AnswerKind, Id: phone.Id, DeviceId: device?.Id)), ct).ConfigureAwait(false);
         return device is not null;
@@ -108,7 +133,7 @@ public sealed class CompanionCompare
         Signal? s;
         try { s = JsonSerializer.Deserialize<Signal>(payload); }
         catch (JsonException) { return; }   // NOSONAR - some other signal with that word in it
-        if (s is { Kind: AskKind, Phone: { } phone }) Asked?.Invoke(phone);
+        if (s is { Kind: AskKind, Phone: { } phone }) Asked?.Invoke(phone with { Until = AppClock.UtcNow + ComparePairing.Life - Early });
         else if (s is { Kind: AnswerKind })
             lock (_gate) if (_asking?.Id == s.Id) _asking?.Answer.TrySetResult(s.DeviceId);
     }

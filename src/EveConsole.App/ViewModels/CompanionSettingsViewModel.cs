@@ -43,7 +43,7 @@ public class CompanionSettingsViewModel : ReactiveObject
         NewKeyCommand   = ReactiveCommand.CreateFromTask(() => TryAsync(NewKeyAsync));
         SameCommand     = ReactiveCommand.CreateFromTask(() => TryAsync(() => AnswerAsync(true)));
         OtherCommand    = ReactiveCommand.CreateFromTask(() => TryAsync(() => AnswerAsync(false)));
-        _compare.Asked += phone => OnUi.Post(() => { if (_secret is not null) Comparing = phone; });
+        _compare.Asked += phone => OnUi.Post(() => Ask(phone));
         // As long-lived as the server: this view model is made once.
         _server.StateChanged += () => OnUi.Post(ShowState);
         ShowState();
@@ -187,6 +187,12 @@ public class CompanionSettingsViewModel : ReactiveObject
         _ = TryAsync(() => WatchAsync(secret));
     }
 
+    private void Ask(ComparingPhone phone)
+    {
+        // ⚠️ Not another phone's number under the user's finger: every PC hears of every phone, whichever PC it asked.
+        if (_secret is not null && (Comparing is not { } now || now.PublicKey == phone.PublicKey || now.Until < AppClock.UtcNow)) Comparing = phone;
+    }
+
     /// <summary>Let in, it is found by <see cref="WatchAsync"/> like one that used the code.</summary>
     private async Task AnswerAsync(bool same)
     {
@@ -205,6 +211,7 @@ public class CompanionSettingsViewModel : ReactiveObject
         {
             await Task.Delay(LookEvery);
             if (_secret != secret) return;   // put away, or another in its place
+            if (Comparing is { } waited && waited.Until < AppClock.UtcNow) Comparing = null;   // it waits no longer
             var phone = await Task.Run(() => _devices.LetInByAsync(secret));
             if (_secret != secret) return;
             if (phone is null && AppClock.UtcNow < until) continue;

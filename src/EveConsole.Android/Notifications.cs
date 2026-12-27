@@ -83,6 +83,7 @@ public sealed class WatchService : Service
     private CancellationTokenSource? _stop;
     private NewsWatch? _watch;
     private Networks? _networks;
+    private int _latest;
 
     public override IBinder? OnBind(Intent? intent) => null;
 
@@ -94,6 +95,7 @@ public sealed class WatchService : Service
         if (OperatingSystem.IsAndroidVersionAtLeast(29)) StartForeground(Notifications.Watching, note, ForegroundService.TypeConnectedDevice);
         else StartForeground(Notifications.Watching, note);
 
+        _latest = startId;
         LookLater();
         if (intent?.Action == LookAgain && _watch is { } going) { going.Look(); return StartCommandResult.Sticky; }
 
@@ -107,10 +109,17 @@ public sealed class WatchService : Service
                 while (!stop.IsCancellationRequested)
                 {
                     try { await watch.RunAsync(stop.Token); break; }
-                    // A full phone, say. ⚠️ Not the end of it: the service would stand there and watch nothing.
-                    catch (IOException) { await Task.Delay(TimeSpan.FromMinutes(1)); }
+                    // A full phone, or a key store not up yet after a start. ⚠️ Not the end of it: the service would stand there and watch nothing.
+                    catch (Exception) when (!stop.IsCancellationRequested) { await Task.Delay(TimeSpan.FromMinutes(1)); }
+                    catch (Exception) { /* NOSONAR - stopped, in the middle of something */ }
                 }
-            if (!stop.IsCancellationRequested) StopSelf(startId);
+            // ⚠️ On the thread the starts come in on, and with the latest of them: Android ignores an earlier one.
+            new Handler(Looper.MainLooper!).Post(() =>
+            {
+                if (_watch != watch) return;
+                End();
+                StopSelf(_latest);
+            });
         });
         _networks = new(watch);
         Connectivity.RegisterDefaultNetworkCallback(_networks);

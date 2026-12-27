@@ -47,7 +47,7 @@ internal static class PhoneChecks
 
         // ── The key ──
         var key = CompanionClient.KeyOf(await identity.PublicKeyAsync());
-        using (var other = new CompanionIdentity())
+        using (var other = new CompanionIdentity(w.Get<ClientSignals>()))
             Check("another process on this database is known by the same key", CompanionClient.KeyOf(await other.PublicKeyAsync()) == key);
         var schema = w.Get<AgentSchema>();
         Check("the agent is not told of the phones", schema.IsHidden("CompanionDevices") && schema.IsHidden("CompanionOffers") && !schema.TableNames.Any(t => t.StartsWith("Companion", StringComparison.Ordinal)));
@@ -139,6 +139,15 @@ internal static class PhoneChecks
             var got = await RawAsync(settings.Port, method, path);
             Check($"{what}: {(int)want}", got.Status == want, got.ToString());
         }
+        var logged = await LoggedAsync(w);
+        foreach (var path in new[] { CompanionApi.Pair, CompanionApi.Compare, CompanionApi.CompareNumber, CompanionApi.CompareWait, CompanionApi.Challenge, CompanionApi.Session })
+        {
+            var got = await RawAsync(settings.Port, HttpMethod.Post, path, "{}");
+            Check($"{path} with everything left out: 400", got.Status == HttpStatusCode.BadRequest, got.ToString());
+        }
+        Check("and none of it fills the log", await LoggedAsync(w) == logged);
+        await CrowdAsync(settings.Port);
+        Check("while the phone goes on", (await phone.OverviewAsync(24)).HasCharacters);
         var hello = await RawAsync(settings.Port, HttpMethod.Get, CompanionApi.Hello);
         Check("a stranger learns that it is an EVE Console, and no more", hello.Text == """{"app":"eve-console","version":1}""", hello.Text);
         Check("nothing is said unencrypted", !await SpeaksPlainlyAsync(settings.Port));
@@ -166,6 +175,8 @@ internal static class PhoneChecks
         }, CompanionProblem.Removed);
         await RefusedAsync("a phone taken off the list, in the middle of its session", CompanionProblem.Removed, () => phone.OverviewAsync(24));
         var again = await CompanionClient.PairAsync(link with { Secret = await devices.OfferAsync() }, phoneKey, "Example phone", "Android 16");
+        again = await CompanionClient.PairAsync(link with { Secret = await devices.OfferAsync() }, phoneKey, "Example phone", "Android 16");
+        Check("let in twice, it is on the list once", await devices.ListAsync() is [{ } once] && once.Id == again.DeviceId);
         using (var back = new CompanionClient(again, phoneKey))
         {
             Check("it can be let in again", (await back.OverviewAsync(24)).HasCharacters);
@@ -174,6 +185,18 @@ internal static class PhoneChecks
         }
 
         await CompareChecks.AskAsync(w, here, key);
+
+        // ── Another key, made by any EVE Console on this database ──
+        await identity.RenewAsync();
+        await devices.RemoveAllAsync();
+        var newKey = CompanionClient.KeyOf(await identity.PublicKeyAsync());
+        Check("a new key is another", newKey != key);
+        link = link with { Key = newKey };
+        await Task.Delay(500);
+        await UntilAsync(() => server.State == LocalServerState.Running);
+        var anew = await CompanionClient.PairAsync(link with { Secret = await devices.OfferAsync() }, phoneKey, "Example phone", "Android 16");
+        Check("and the server shows it from then on", anew.Key == newKey);
+        await devices.RemoveAllAsync();
 
         // ── Too many ──
         settings.SetEnabled(false);
@@ -186,11 +209,6 @@ internal static class PhoneChecks
         for (var i = 0; i < 3; i++) await RefusedAsync($"guess {i + 1}", CompanionProblem.BadCode, () => CompanionClient.PairAsync(link with { Secret = new string('B', 22) }, strangerKey, "Stranger", "Test"));
         await RefusedAsync("and no more guesses", CompanionProblem.TooMany, () => CompanionClient.PairAsync(link with { Secret = new string('B', 22) }, strangerKey, "Stranger", "Test"));
         await strict.StopAsync();
-
-        // ── Another key ──
-        await identity.RenewAsync();
-        await devices.RemoveAllAsync();
-        Check("a new key is another", CompanionClient.KeyOf(await identity.PublicKeyAsync()) != key);
         settings.SetEnabled(false);
     }
 
@@ -248,13 +266,42 @@ internal static class PhoneChecks
     }
 
     /// <summary>What a caller who does not care whose key it is gets.</summary>
-    private static async Task<(HttpStatusCode Status, string Text)> RawAsync(int port, HttpMethod method, string path)
+    private static async Task<(HttpStatusCode Status, string Text)> RawAsync(int port, HttpMethod method, string path, string body = "{ nonsense")
     {
         using var http = new HttpClient(new SocketsHttpHandler { SslOptions = { RemoteCertificateValidationCallback = (_, _, _, _) => true } });
         using var request = new HttpRequestMessage(method, $"https://127.0.0.1:{port}{path}");
-        if (method == HttpMethod.Post) request.Content = new StringContent("{ nonsense", Encoding.UTF8, "application/json");
+        if (method == HttpMethod.Post) request.Content = new StringContent(body, Encoding.UTF8, "application/json");
         using var response = await http.SendAsync(request);
         return (response.StatusCode, await response.Content.ReadAsStringAsync());
+    }
+
+    private static async Task<int> LoggedAsync(World w)
+    {
+        await using var db = await w.OpenAsync();
+        return await db.AppErrors.CountAsync();
+    }
+
+    /// <summary>One address that opens connection after connection has only so many of them.</summary>
+    private static async Task CrowdAsync(int port)
+    {
+        var crowd = new List<TcpClient>();
+        var closed = 0;
+        try
+        {
+            for (var i = 0; i < 30; i++)
+            {
+                var tcp = new TcpClient();
+                crowd.Add(tcp);
+                await tcp.ConnectAsync(IPAddress.Loopback, port);
+            }
+            await Task.Delay(300);
+            foreach (var tcp in crowd)
+                try { if (tcp.Client.Poll(0, SelectMode.SelectRead) && tcp.Client.Receive(new byte[1], SocketFlags.Peek) == 0) closed++; }
+                catch (SocketException) { closed++; }
+        }
+        finally { foreach (var tcp in crowd) tcp.Dispose(); }
+        Check("of thirty connections of one stranger some are left open, and the rest are not", closed is >= 14 and < 30, $"{closed} closed");
+        await Task.Delay(300);
     }
 
     private static async Task<bool> SpeaksPlainlyAsync(int port)

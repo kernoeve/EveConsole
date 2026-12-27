@@ -51,6 +51,19 @@ internal static class NewsChecks
             Check("answered on the phone, it is quiet on every PC", await db.AlarmSnoozes.AsNoTracking().AnyAsync(s => s.AlarmId == 7 && s.ScopeKey == "example" && s.Episode == "one"));
         await PhoneChecks.RefusedAsync("answering it twice", CompanionProblem.Gone, () => phone.AnswerNewsAsync(staged.Items[^1].Id));
 
+        // Its last answer was from another PC, whose clock is two minutes ahead of this one's.
+        var ahead = AppClock.UtcNow.AddMinutes(2).ToUnixTimeMilliseconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var later = phone.NewsAsync(ahead, Both);
+        await Task.Delay(300);
+        await FireAsync(w, "By a slower clock");
+        Check("it is told by a PC whose clock is behind, too", (await later.WaitAsync(TimeSpan.FromSeconds(5))).Items is [{ Title: "By a slower clock" }]);
+
+        var older = phone.NewsAsync(staged.Next, new(Messages: true));
+        await Task.Delay(300);
+        var newer = phone.NewsAsync(staged.Next, new(Messages: true));
+        await PhoneChecks.RefusedAsync("the question before, when it asks another", CompanionProblem.Unreachable, async () => await older.WaitAsync(TimeSpan.FromSeconds(5)));
+        Check("which stays open", !newer.IsCompleted);
+
         using var gone = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
         try { await phone.NewsAsync(staged.Next, new(Messages: true), gone.Token); Check("it can stop asking", false); }
         catch (OperationCanceledException) { Check("it can stop asking", true); }
@@ -115,6 +128,7 @@ internal static class NewsChecks
         var alarms = (ScreenViewModel)app.Screen!;
         await ScreenChecks.LoadedAsync(alarms);
         Check("an alarm's leads to what went off", alarms is { Screen: "alarms" } && alarms.Choices.Single(c => c.IsChosen).Id == "history", string.Join(" ", alarms.Choices.Select(c => $"{c.Id} {c.IsChosen}")));
+        Check("and at the bottom that is where one is", app.Tabs.Single(t => t.IsChosen).Id == "alarms" && app.Back() && app.Screen is OverviewViewModel, string.Join(",", app.Tabs.Where(t => t.IsChosen).Select(t => t.Id)));
         app.ShowHome();
 
         await stop.CancelAsync();
