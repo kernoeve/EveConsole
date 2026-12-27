@@ -276,7 +276,8 @@ public static class MarkdownRenderer
     /// </summary>
     private static Control BuildTable(Table table)
     {
-        var rows = table.OfType<TableRow>().ToList();
+        // Headings nobody wrote are not shown: Markdown has no table without them.
+        var rows = table.OfType<TableRow>().Where(r => !r.IsHeader || r.OfType<TableCell>().Any(c => c.Count > 0)).ToList();
         var columnCount = rows.Count == 0 ? 0 : rows.Max(r => r.Count);
         if (columnCount == 0) return new StackPanel();
 

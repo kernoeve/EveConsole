@@ -64,6 +64,8 @@
     <Setter Property="Focusable" Value="False" />
   </Style>
   <Style Selector="Button.icon:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" /></Style>
+  <Style Selector="Button.icon:disabled"><Setter Property="Opacity" Value="0.4" /></Style>
+  <Style Selector="Button.icon:disabled /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
   <Style Selector="Button.icon.on /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" /></Style>
   <Style Selector="Button.icon Path"><Setter Property="Stroke" Value="{DynamicResource TextMutedBrush}" /><Setter Property="StrokeThickness" Value="1.8" /><Setter Property="StrokeLineCap" Value="Round" /><Setter Property="StrokeJoin" Value="Round" /></Style>
   <Style Selector="Button.icon.on Path"><Setter Property="Stroke" Value="{DynamicResource AccentBrush}" /></Style>

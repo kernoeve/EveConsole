@@ -44,6 +44,8 @@ public partial class FormatBar : UserControl
             _box.LinkWanted   += AskLink;
             Classes.Set("full", _box.IsArticle);
             EnterApart.IsVisible = EnterChoice.IsVisible = !_box.IsArticle;
+            // In a cell of a table there are only words.
+            foreach (Control whole in new Control[] { Sizes, NumbersButton, BulletsButton, ChecksButton, QuoteButton, BlockButton, TableButton, RuleButton }) whole.IsEnabled = !_box.IsCell;
             ShowLooks();
         }
     }
@@ -138,29 +140,7 @@ public partial class FormatBar : UserControl
         asking.ShowAt(Anchor ?? this);
     }
 
-    private void OnTable(object? sender, RoutedEventArgs e)
-    {
-        var columns = Number(3, 10);
-        var rows    = Number(3, 50);
-        var insert  = new Button { Name = "InsertTableButton", Content = EveChatText.TableInsert, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
-        var asking  = _open = new Flyout
-        {
-            Placement = Placed,
-            Content   = new StackPanel
-            {
-                Spacing  = 4,
-                Children = { new TextBlock { Text = EveChatText.TableColumns, FontSize = 11 }, columns, new TextBlock { Text = EveChatText.TableRows, FontSize = 11 }, rows, insert },
-            },
-        };
-        insert.Click += (_, _) =>
-        {
-            asking.Hide();
-            Box?.InsertTable((int)(columns.Value ?? 1), (int)(rows.Value ?? 1), i => string.Format(System.Globalization.CultureInfo.CurrentCulture, EveChatText.TableHeading, i));
-        };
-        asking.ShowAt(Anchor ?? this);
-
-        static NumericUpDown Number(int now, int most) => new() { Value = now, Minimum = 1, Maximum = most, Increment = 1, FormatString = "0", Width = 160, FontSize = 12 };
-    }
+    private void OnTable(object? sender, RoutedEventArgs e) => Box?.WantTable();
 
     private void OnEmoji(object? sender, RoutedEventArgs e)
     {

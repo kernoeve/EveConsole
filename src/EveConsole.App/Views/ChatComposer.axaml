@@ -57,6 +57,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
+        <views:TableEditor x:Name="Table" DockPanel.Dock="Top" Margin="8 6" />
         <views:ChatBox x:Name="Writing" />
       </DockPanel>
     </Border>

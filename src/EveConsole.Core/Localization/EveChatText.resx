@@ -536,21 +536,9 @@
     <value>Line across</value>
     <comment>Tooltip: puts a line across the page.</comment>
   </data>
-  <data name="TableColumns" xml:space="preserve">
-    <value>Columns</value>
-    <comment>Label of a number.</comment>
-  </data>
-  <data name="TableRows" xml:space="preserve">
-    <value>Rows</value>
-    <comment>Label of a number.</comment>
-  </data>
-  <data name="TableInsert" xml:space="preserve">
-    <value>Insert Table</value>
-    <comment>Button.</comment>
-  </data>
   <data name="TableHeading" xml:space="preserve">
     <value>Column {0}</value>
-    <comment>What a new table’s columns are headed with, to be typed over. {0} = 1, 2, 3…</comment>
+    <comment>Shown in a table’s heading while nothing is in it. {0} = 1, 2, 3…</comment>
   </data>
   <data name="EnterSendsTip" xml:space="preserve">
     <value>Enter sends. Click to have Enter start a new line instead; Ctrl+Enter then sends.</value>
@@ -567,5 +555,37 @@
   <data name="EditHintBreaks" xml:space="preserve">
     <value>Ctrl+Enter saves, Escape cancels</value>
     <comment>Beside the buttons of a message being changed, for whoever chose that Enter starts a new line.</comment>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>Add Row</value>
+    <comment>Button under a table being filled in.</comment>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>Add Column</value>
+    <comment>Button under a table being filled in.</comment>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>Remove Table</value>
+    <comment>Button under a table being filled in: takes all of it away.</comment>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>Done</value>
+    <comment>Button under a table being filled in: back to the message or article it is in.</comment>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>Remove this row</value>
+    <comment>Tooltip of the × beside a row.</comment>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>Remove this column</value>
+    <comment>Tooltip of the × over a column.</comment>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>Left, center or right</value>
+    <comment>Tooltip of the icon over a column, which goes from one to the next.</comment>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>Tab goes to the next cell. Cells copied from a spreadsheet can be pasted.</value>
+    <comment>Beside the buttons under a table being filled in.</comment>
   </data>
 </root>

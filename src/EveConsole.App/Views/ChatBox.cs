@@ -58,6 +58,9 @@ public sealed partial class ChatBox : TextBox
     /// <summary>Whether an article is written here: it has a few more styles than a message, and Enter only ever starts a new line.</summary>
     public bool IsArticle { get => GetValue(IsArticleProperty); set => SetValue(IsArticleProperty, value); }
 
+    /// <summary>Whether it is a cell of a table: words and their looks, without lists, headings or anything else that is a line's.</summary>
+    public bool IsCell { get; init; }
+
     /// <summary>Turns <c>:tada:</c> into what it stands for. Not where a server has emotes of its own, which are written so too.</summary>
     public bool WritesEmojis { get; set; } = true;
 
@@ -66,6 +69,9 @@ public sealed partial class ChatBox : TextBox
 
     /// <summary>A link is wanted for what is selected.</summary>
     public event Action? LinkWanted;
+
+    /// <summary>A table is wanted, or the one the caret is in is to be changed.</summary>
+    public event Action? TableWanted;
 
     /// <summary>What the caret is in may be another style than before.</summary>
     public event Action? LooksChanged;
@@ -97,6 +103,15 @@ public sealed partial class ChatBox : TextBox
         _next = null;
         var rich = Formats ? ChatRich.FromMarkdown(value, IsArticle) : ChatRich.Plain(value);
         Show(rich, rich.Text.Length, tell: false);
+    }
+
+    /// <summary>Another text altogether, already with its looks.</summary>
+    internal void Load(ChatRich rich)
+    {
+        _undo.Clear();
+        _redo.Clear();
+        _next = null;
+        Show(rich, rich.Text.Length);
     }
 
     /// <summary>The text changed under the marks: those of what stayed stay, and what is new looks like what it was put into.</summary>
@@ -308,7 +323,7 @@ public sealed partial class ChatBox : TextBox
     /// <summary>Makes the lines selected a list or a quote, or plain again.</summary>
     public void Toggle(ChatLineKind kind)
     {
-        if (!Formats) return;
+        if (!Formats || IsCell) return;
         var (from, to) = Selected;
         var had    = KindHere == kind;
         var starts = LineStarts(from, to);
@@ -343,7 +358,7 @@ public sealed partial class ChatBox : TextBox
     /// <summary>Makes the lines selected headings, 1 to 4, or words again.</summary>
     public void SetHeading(int level)
     {
-        if (!Formats) return;
+        if (!Formats || IsCell) return;
         var (from, to) = Selected;
         var heading = ChatRich.Heading(level);
         var rich    = Rich;
@@ -370,26 +385,54 @@ public sealed partial class ChatBox : TextBox
     /// <summary>A line across, under the one the caret is in.</summary>
     public void InsertRule()
     {
-        if (!Formats) return;
+        if (!Formats || IsCell) return;
         var at = LineEnd(Selected.To);
         PutLines(at, ChatRich.Rule, default);
         Focus();
     }
 
-    /// <summary>A table to fill in, under the line the caret is in, as Markdown has it.</summary>
-    /// <param name="heading">What a column is headed with, by its number.</param>
-    public void InsertTable(int columns, int rows, Func<int, string> heading)
+    /// <summary>Asks for the table the caret is in to be changed, or for a new one.</summary>
+    public void WantTable() { if (Formats && !IsCell) TableWanted?.Invoke(); }
+
+    /// <summary>The lines of the table the caret is in.</summary>
+    internal (int From, int To)? TableHere
     {
-        if (!Formats || columns < 1) return;
-        var heads = Enumerable.Range(1, columns).Select(heading).ToList();
-        string Row(Func<string, string> cell) => "| " + string.Join(" | ", heads.Select(cell)) + " |";
-        List<string> lines = [Row(h => h), Row(h => new string('-', Math.Max(3, h.Length))), .. Enumerable.Repeat(Row(h => new string(' ', Math.Max(3, h.Length))), rows)];
-        var at    = LineEnd(Selected.To);
-        var first = PutLines(at, string.Join('\n', lines), new ChatMark(ChatStyle.Raw)) + 2;
-        // Its first heading, to be typed over.
-        SetCurrentValue(CaretIndexProperty, first + heads[0].Length);
-        SetCurrentValue(SelectionStartProperty, first);
-        SetCurrentValue(SelectionEndProperty, first + heads[0].Length);
+        get
+        {
+            var (start, end) = (LineStart(Selected.From), LineEnd(Selected.From));
+            if (start == end || !_marks[start].Has(ChatStyle.Raw)) return null;
+            while (start > 0 && _marks[LineStart(start - 1)].Has(ChatStyle.Raw)) start = LineStart(start - 1);
+            while (end + 1 < Said.Length && _marks[end + 1].Has(ChatStyle.Raw)) end = LineEnd(end + 1);
+            return (start, end);
+        }
+    }
+
+    /// <summary>Puts a new table under the line the caret is in. Returns where it begins.</summary>
+    internal int InsertTable(string table) => PutLines(LineEnd(Selected.To), table, new ChatMark(ChatStyle.Raw));
+
+    /// <summary>Puts a table in place of the lines it was.</summary>
+    /// <param name="anew">Whether this is the first change of several, which are undone as one.</param>
+    internal void PutTable(int from, int to, string table, bool anew)
+    {
+        if (anew) Remember(new State(Rich, CaretIndex));
+        _typedTo = -1;
+        Show(With(from, to, table, new ChatMark(ChatStyle.Raw)), from + table.Length);
+    }
+
+    /// <summary>Takes a table's lines away.</summary>
+    internal void RemoveTable(int from, int to)
+    {
+        if (to < Said.Length) to++;
+        else if (from > 0) from--;
+        Change(With(from, to, "", default), from);
+    }
+
+    /// <summary>Goes to the line after one, and makes it when there is none.</summary>
+    internal void GoAfter(int line)
+    {
+        var end = LineEnd(Math.Min(line, Said.Length));
+        if (end == Said.Length) Change(With(end, end, "\n", default), end + 1);
+        else { SetCurrentValue(SelectionStartProperty, end + 1); SetCurrentValue(SelectionEndProperty, end + 1); SetCurrentValue(CaretIndexProperty, end + 1); }
         Focus();
     }
 
@@ -473,10 +516,10 @@ public sealed partial class ChatBox : TextBox
             case Key.X when control && shift && Formats: Toggle(ChatStyle.Strike); break;
             case Key.C when control && shift && Formats: Toggle(ChatStyle.Code); break;
             case Key.K when control && Formats: LinkWanted?.Invoke(); break;
-            case Key.Back when Formats && !control && Selected is var (rule, till) && rule == till && LineEnd(rule) == rule && Said[LineStart(rule)..rule] == ChatRich.Rule:
+            case Key.Back when Formats && !IsCell && !control && Selected is var (rule, till) && rule == till && LineEnd(rule) == rule && Said[LineStart(rule)..rule] == ChatRich.Rule:
                 Change(With(LineStart(rule), rule, "", default), LineStart(rule));
                 break;
-            case Key.Back when Formats && !control && Selected is var (at, to) && at == to && LineStart(at) is var start && at > start && LeadAt(Said, start) is var lead and > 0 && start + lead == at:
+            case Key.Back when Formats && !IsCell && !control && Selected is var (at, to) && at == to && LineStart(at) is var start && at > start && LeadAt(Said, start) is var lead and > 0 && start + lead == at:
                 Change(With(start, at, "", default), start);
                 break;
             case Key.Tab when Formats && !control && Indent(shift): break;
@@ -527,11 +570,14 @@ public sealed partial class ChatBox : TextBox
         Change(With(from, to, "\n" + begins, default), from + 1 + begins.Length);
     }
 
-    /// <summary>A click on the box of a checklist's line ticks it.</summary>
+    /// <summary>A click on the box of a checklist's line ticks it, and one on a table opens it.</summary>
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (!Formats || e.InitialPressMouseButton != MouseButton.Left || SelectionStart != SelectionEnd || KindHere != ChatLineKind.Checks) return;
+        if (!Formats || IsCell || e.InitialPressMouseButton != MouseButton.Left || SelectionStart != SelectionEnd) return;
+        // ⚠️ On the table itself: a click under the last line of all puts the caret into that line too.
+        if (TableHere is not null && _presenter is { } drawn && e.GetPosition(drawn) is var at && at.Y <= drawn.TextLayout.Height) { WantTable(); return; }
+        if (KindHere != ChatLineKind.Checks) return;
         var start = LineStart(CaretIndex);
         var box   = start + LeadAt(Said, start) - ChatRich.Undone.Length;
         if (CaretIndex > box + 1) return;
@@ -565,19 +611,7 @@ public sealed partial class ChatBox : TextBox
 
         var start  = LineStart(caret);
         var before = Said[start..caret];
-        if (typed == ' ' && before.TrimStart(' ') is "- " or "* ") { Change(With(caret - 2, caret, ChatRich.Bullet, default), caret); return; }
-        if (typed == ' ' && before is "> ") { Change(With(start, caret, ChatRich.Quote, default), start + ChatRich.Quote.Length); return; }
-        if (typed == ' ' && before is "# " or "## " or "### " or "#### ") { Change(With(start, caret, "", default), start); SetHeading(before.Length - 1); return; }
-        if (typed == ' ' && before is "• [ ] " or "• [x] ") { Change(With(start, caret, before[3] == ' ' ? ChatRich.Undone : ChatRich.Done, default), start + ChatRich.Undone.Length); return; }
-        if (typed == '-' && before == "---" && caret == LineEnd(caret)) { Change(With(start, caret, "", default), start); InsertRule(); return; }
-        if (typed == '`' && before == "```" && caret == LineEnd(caret))
-        {
-            Change(With(start, caret, "", default), start);
-            _next    = ChatStyle.Block;
-            _typedTo = CaretIndex;
-            LooksChanged?.Invoke();
-            return;
-        }
+        if (!IsCell && TypedLine(typed, caret, start, before)) return;
         if (typed is not ('*' or '_' or '~' or '`') || Signs().Match(before) is not { Success: true } match) return;
 
         var which = Enumerable.Range(1, SignStyles.Length).First(i => match.Groups[i].Success);
@@ -592,6 +626,25 @@ public sealed partial class ChatBox : TextBox
         _next    = here.Style & ~SignStyles[which - 1];
         _typedTo = CaretIndex;
         LooksChanged?.Invoke();
+    }
+
+    /// <summary>What a line begins with, that makes something of the whole of it.</summary>
+    private bool TypedLine(char typed, int caret, int start, string before)
+    {
+        if (typed == ' ' && before.TrimStart(' ') is "- " or "* ") { Change(With(caret - 2, caret, ChatRich.Bullet, default), caret); return true; }
+        if (typed == ' ' && before is "> ") { Change(With(start, caret, ChatRich.Quote, default), start + ChatRich.Quote.Length); return true; }
+        if (typed == ' ' && before is "# " or "## " or "### " or "#### ") { Change(With(start, caret, "", default), start); SetHeading(before.Length - 1); return true; }
+        if (typed == ' ' && before is "• [ ] " or "• [x] ") { Change(With(start, caret, before[3] == ' ' ? ChatRich.Undone : ChatRich.Done, default), start + ChatRich.Undone.Length); return true; }
+        if (typed == '-' && before == "---" && caret == LineEnd(caret)) { Change(With(start, caret, "", default), start); InsertRule(); return true; }
+        if (typed == '`' && before == "```" && caret == LineEnd(caret))
+        {
+            Change(With(start, caret, "", default), start);
+            _next    = ChatStyle.Block;
+            _typedTo = CaretIndex;
+            LooksChanged?.Invoke();
+            return true;
+        }
+        return false;
     }
 }
 
@@ -629,6 +682,7 @@ public sealed class ChatTextPresenter : TextPresenter
         text = text.Insert(caret, preedit);
         marks.InsertRange(caret, Enumerable.Repeat(caret > 0 ? marks[caret - 1] with { Url = null } : default, preedit.Length));
 
+        var (drawn, bars) = Barred(text, marks);
         var emojis = new bool[text.Length];
         foreach (var (start, length) in EmojiCodes.In(text)) Array.Fill(emojis, true, start, length);
 
@@ -641,12 +695,39 @@ public sealed class ChatTextPresenter : TextPresenter
             if (mark != default || emoji || composed || sign) spans.Add(new Avalonia.Utilities.ValueSpan<TextRunProperties>(at, end - at, Looks(mark, emoji, composed, sign)));
             at = end;
         }
-        return new TextLayout(text, new Typeface(FontFamily, FontStyle, FontWeight, FontStretch), FontSize, Foreground, TextAlignment, TextWrapping,
+        return new TextLayout(drawn, new Typeface(FontFamily, FontStyle, FontWeight, FontStretch), FontSize, Foreground, TextAlignment, TextWrapping,
             maxWidth: _room.Width == 0 ? double.PositiveInfinity : _room.Width, maxHeight: _room.Height == 0 ? double.PositiveInfinity : _room.Height,
             flowDirection: FlowDirection, lineHeight: LineHeight, letterSpacing: LetterSpacing, fontFeatures: FontFeatures, textStyleOverrides: spans);
 
         (ChatMark Mark, bool Emoji, bool Composed, bool Sign) At(int i) =>
-            (marks[i], emojis[i], i >= caret && i < caret + preedit.Length, box.Formats && (text[i] is '•' or '▎' or '☐' or '☑' && (i == 0 || text[i - 1] is '\n' or ' ') || text[i] == ChatRich.Rule[0]));
+            (marks[i], emojis[i], i >= caret && i < caret + preedit.Length, bars[i] || box.Formats && (text[i] is '•' or '▎' or '☐' or '☑' && (i == 0 || text[i - 1] is '\n' or ' ') || text[i] == ChatRich.Rule[0]));
+    }
+
+    /// <summary>A table's lines with lines in place of the signs that stand for them, and which those are. ⚠️ One for one, as the caret goes by the letter.</summary>
+    private static (string Text, bool[] Bars) Barred(string text, List<ChatMark> marks)
+    {
+        var bars = new bool[text.Length];
+        if (!marks.Any(m => m.Has(ChatStyle.Raw))) return (text, bars);
+        var drawn = text.ToCharArray();
+        for (var start = 0; start < text.Length;)
+        {
+            var end = text.IndexOf('\n', start) is var found and >= 0 ? found : text.Length;
+            var row = text.AsSpan(start, end - start);
+            if (start < end && marks[start].Has(ChatStyle.Raw) && row[0] == '|')
+            {
+                var under = row.IndexOfAnyExcept("|-: ") < 0 && row.Contains('-');
+                var last  = row.TrimEnd().Length - 1;
+                for (var i = 0; i < row.Length; i++)
+                {
+                    var bar = row[i] == '|' && (i == 0 || row[i - 1] != '\\');
+                    if (!bar && !under) continue;
+                    drawn[start + i] = !under ? '│' : !bar ? '─' : i == 0 ? '├' : i == last ? '┤' : '┼';
+                    bars[start + i]  = true;
+                }
+            }
+            start = end + 1;
+        }
+        return (new string(drawn), bars);
     }
 
     private GenericTextRunProperties Looks(ChatMark mark, bool emoji, bool composed, bool sign)
@@ -661,7 +742,7 @@ public sealed class ChatTextPresenter : TextPresenter
         // As MarkdownStyles has them, for text of 12.
         var size  = FontSize * (level switch { 1 => 21, 2 => 16, 3 => 13, _ => 12 }) / 12 * (mark.Has(ChatStyle.Raised) || mark.Has(ChatStyle.Lowered) ? 0.75 : 1);
         var place = mark.Has(ChatStyle.Raised) ? BaselineAlignment.Superscript : mark.Has(ChatStyle.Lowered) ? BaselineAlignment.Subscript : BaselineAlignment.Baseline;
-        var color = mark.Url is not null ? "InfoBrush" : code || sign || level == 1 ? "AccentBrush" : mark.Has(ChatStyle.Strike) ? "TextFaintBrush" : level is 2 or 3 ? "TextBrightBrush" : level == 4 ? "TextMutedBrush" : mark.Has(ChatStyle.Highlight) ? "WarnBrush" : null;
+        var color = sign && mark.Has(ChatStyle.Raw) ? "TextFaintBrush" : mark.Url is not null ? "InfoBrush" : code || sign || level == 1 ? "AccentBrush" : mark.Has(ChatStyle.Strike) ? "TextFaintBrush" : level is 2 or 3 ? "TextBrightBrush" : level == 4 ? "TextMutedBrush" : mark.Has(ChatStyle.Highlight) ? "WarnBrush" : null;
         var under = code || mark.Has(ChatStyle.Raw) ? "SurfaceRaisedBrush" : mark.Has(ChatStyle.Highlight) ? "WarnSurfaceBrush" : null;
         return new GenericTextRunProperties(face, size, lines.Count > 0 ? lines : null, (color is null ? null : Brush(color)) ?? Foreground, under is null ? null : Brush(under), place, fontFeatures: FontFeatures);
     }

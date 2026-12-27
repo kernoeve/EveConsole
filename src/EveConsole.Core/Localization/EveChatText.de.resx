@@ -451,15 +451,6 @@
   <data name="FormatRule" xml:space="preserve">
     <value>Trennlinie</value>
   </data>
-  <data name="TableColumns" xml:space="preserve">
-    <value>Spalten</value>
-  </data>
-  <data name="TableRows" xml:space="preserve">
-    <value>Zeilen</value>
-  </data>
-  <data name="TableInsert" xml:space="preserve">
-    <value>Tabelle einfügen</value>
-  </data>
   <data name="TableHeading" xml:space="preserve">
     <value>Spalte {0}</value>
   </data>
@@ -474,5 +465,29 @@
   </data>
   <data name="EditHintBreaks" xml:space="preserve">
     <value>Strg+Eingabe speichert, Escape bricht ab</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>Zeile hinzufügen</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>Spalte hinzufügen</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>Tabelle entfernen</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>Diese Zeile entfernen</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>Diese Spalte entfernen</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>Links, zentriert oder rechts</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>Tab geht zur nächsten Zelle. Aus einer Tabellenkalkulation kopierte Zellen lassen sich einfügen.</value>
   </data>
 </root>

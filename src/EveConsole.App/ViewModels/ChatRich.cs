@@ -112,10 +112,23 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
         catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return false; }
     }
 
-    /// <summary>What a reader gets of an article, but for differences nobody sees.</summary>
-    private static string Shape(string article)
+    /// <summary>Whether two texts are the same to whoever reads them.</summary>
+    internal static bool SaysTheSame(string one, string other, bool article) => Shape(one, article) == Shape(other, article);
+
+    /// <summary>What is in a cell of a table.</summary>
+    internal static ChatRich OfCell(Markdig.Extensions.Tables.TableCell cell, string markdown, bool article) => new Reader(markdown, article).Read(cell);
+
+    /// <summary>One line of words, as a cell of a table has them.</summary>
+    internal string ToCell(bool article)
     {
-        var html = Markdown.ToHtml(article, ArticlePipeline).Replace(Joint.ToString(), "", StringComparison.Ordinal);
+        var begin = Text.Length - Text.TrimStart().Length;
+        return Words(new Line(Text.Replace('\n', ' '), [.. Marks.Select(m => m with { Style = m.Style & ~(ChatStyle.Whole | ChatStyle.Headings) })], ChatStyle.None, article, InCell: true).From(begin));
+    }
+
+    /// <summary>What a reader gets of an article, but for differences nobody sees.</summary>
+    private static string Shape(string text, bool article = true)
+    {
+        var html = Markdown.ToHtml(text, article ? ArticlePipeline : Pipeline).Replace(Joint.ToString(), "", StringComparison.Ordinal);
         html = Blank().Replace(html, " ");
         html = Loose().Replace(html, "$1$2");
         return Deep().Replace(html, "${1}4>");
@@ -146,7 +159,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
     [GeneratedRegex(@"^(?:[-+*]|\d{1,9}[.)])(?= |$)|^[>=]|^-(?=-)")]
     private static partial Regex LineSign();
 
-    private readonly record struct Line(string Text, ChatMark[] Marks, ChatStyle Whole, bool IsArticle)
+    private readonly record struct Line(string Text, ChatMark[] Marks, ChatStyle Whole, bool IsArticle, bool InCell = false)
     {
         public bool IsBlock => Whole.HasFlag(ChatStyle.Block);
         public bool IsRaw   => Whole.HasFlag(ChatStyle.Raw);
@@ -480,7 +493,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
                 // ⚠️ Whatever comes right behind it without a space would be part of it, so what sets signs apart must not.
                 var free = !apart || i + length < words.Length || (!styled && at + length == line.Length);
                 if (free && !inLink && (at == 0 || char.IsWhiteSpace(Before()) || Before() == '(') && length == found.Length && !Unreadable().IsMatch(found.Value)
-                    && !(article && found.Value.AsSpan().ContainsAny("|^=~")))
+                    && !(article && found.Value.AsSpan().ContainsAny("|^=~")) && !(of.InCell && found.Value.Contains('|')))
                 {
                     md.Append(found.Value);
                     i += length - 1;
@@ -498,7 +511,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
                 case '|':
                 case '^' or '~' or '=' when article: md.Append('\\').Append(c); break;
                 case '#' when Before() is ' ' or '#': md.Append("\\#"); break;   // One begins a heading, or ends it.
-                case '_' when !(IsWordy(Before()) && IsWordy(After())): md.Append("\\_"); break;
+                case '_' when of.InCell || !(IsWordy(Before()) && IsWordy(After())):   // One in the next cell would do for its other half. md.Append("\\_"); break;
                 case '~' or '+' when styled || Before() == c || After() == c || (md.Length > 0 && md[^1] == c): md.Append('\\').Append(c); break;
                 // ⚠️ Not with a slash: how somebody named is kept would still be found in it.
                 case '<': md.Append(After() is '@' or '!' ? "&lt;" : "\\<"); break;
@@ -551,6 +564,12 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
         {
             Blocks(Markdown.Parse(markdown, article ? ArticlePipeline : Pipeline), "", "");
             if (_text.Length == 0 && markdown.Length > 0) return Plain(markdown);   // What it takes for a definition of a link, it shows nothing of.
+            return new ChatRich(_text.ToString(), _marks);
+        }
+
+        public ChatRich Read(ContainerBlock cell)
+        {
+            foreach (var leaf in cell.OfType<LeafBlock>()) if (leaf.Inline is { } inline) Inlines(inline, default, "");
             return new ChatRich(_text.ToString(), _marks);
         }
 

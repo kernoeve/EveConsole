@@ -198,15 +198,21 @@ static partial class Scenarios
         await Ui.Click(Icon("ChecksButton"), "a checklist");
         await Letters(box, "ammo\ndrones :tada:\n\n");
         await Ui.Click(Icon("RuleButton"), "a line across");
-        await Ui.Click(Icon("TableButton"), "a table");
-        Button? Insert() => Ui.OpenPopups().SelectMany(p => p.Child?.GetVisualDescendants().OfType<Button>() ?? []).FirstOrDefault(b => b.Name == "InsertTableButton");
-        if (await Ui.Expect(() => Insert() is not null, "the table's icon asks for no size")) await Ui.PointerClick(Insert(), "Insert Table");
-        await Letters(box, "Hull :tada:");
-        await Ui.Settle();
+        await FilledIn(Ui.Named<TableEditor>(writing, "Table")!, writing, window, "scenario-evechat-table");
+        Check.That(box.IsVisible && box.IsFocused, "the message is not written on in once its table is done");
+        await Letters(box, "See you");
         Ui.Shot(window, "scenario-evechat-announcing");
+
+        // Opened again by a click on it, and with Ctrl+Enter from a cell all of it goes.
         var before = fake.Said.Count;
-        Press(box, Key.Enter);
-        await Ui.Expect(() => fake.Said.Count == before + 1 && fake.Said[^1].Body is var body && body.StartsWith("# Fleet tonight\nBring:\n- [ ] ammo\n- [ ] drones 🎉\n\n---\n\n| Hull 🎉 | ", StringComparison.Ordinal), $"the announcement as it is sent: {fake.Said[^1].Body}");
+        await ClickInto(box, "Drone boat");
+        var table = Ui.Named<TableEditor>(writing, "Table")!;
+        await Ui.Expect(() => table.IsOpen && !box.IsVisible && Ui.All<ChatBox>(table).Count() == 12, "a click on a table does not open it");
+        Press(table, Key.Enter, RawInputModifiers.Control);
+        await Ui.Expect(() => fake.Said.Count == before + 1, "Ctrl+Enter in a cell did not send");
+        Check.Equal("# Fleet tonight\nBring:\n- [ ] ammo\n- [ ] drones 🎉\n\n---\n\n| Hull 🎉    | Role    |  No |\n| ---------- | ------- | --: |\n| Drone boat | **DPS** |  12 |\n| Logistics  | A\\|B    |   3 |\n|            |         |     |\n\nSee you",
+            fake.Said[^1].Body, "the announcement as it is sent");
+        await Ui.Expect(() => !table.IsOpen && box.IsVisible && string.IsNullOrEmpty(box.Text), "the table is still open once it is sent");
 
         fake.Say(vm.Lines[^1].Said!.Message.ChannelId, bo, $"# Seen, <@{fake.Me.Id}>\n| Pilot | Ship |\n|---|--:|\n| <@{bo.Id}> | 3 |");
         await Ui.Expect(() => Ui.All<ChatTextView>(view).Any(t => t.Said is { } said && said.Message.Id == fake.Said[^1].Id), "what was answered is not shown");
@@ -218,6 +224,50 @@ static partial class Scenarios
         Check.Equal("md-h1", Class($"Seen, @{fake.Me.Name}"), "how a heading that names somebody is shown");
         Check.That(texts.Any(t => t.Inlines?.Text == "@" + bo.Name && t.FindAncestorOfType<Border>() is { } cell && cell.Classes.Contains("md-td")), "somebody named in a table is not shown by name");
         Ui.Shot(window, "scenario-evechat-announcement");
+    }
+
+    /// <summary>A table made with its icon and filled in by the keys, the clipboard and the icons over its columns.</summary>
+    private static async Task FilledIn(TableEditor table, Control around, Window window, string shot)
+    {
+        ChatBox Here() => Ui.All<ChatBox>(table).Single(c => c.IsFocused);
+        await Ui.Click(Ui.Named<Button>(around, "TableButton"), "a table");
+        if (!await Ui.Expect(() => table.IsOpen && Ui.All<ChatBox>(table).Count() == 12 && Ui.All<ChatBox>(table).First().IsFocused, "the table's icon opens none to fill in")) return;
+        Check.That(!Ui.Named<Button>(around, "BulletsButton")!.IsEnabled && Ui.Named<Button>(around, "BoldButton")!.IsEnabled, "what a cell can have is not what is offered");
+        await Letters(Here(), "Hull :tada:");
+        Press(table, Key.Tab);
+        await Letters(Here(), "Role");
+        Press(table, Key.Tab);
+        await Letters(Here(), "No");
+        await Ui.Click(Ui.All<Button>(table).Where(b => ToolTip.GetTip(b) as string == EveChatText.TableAlign).Last(), "to the center");
+        await Ui.Click(Ui.All<Button>(table).Where(b => ToolTip.GetTip(b) as string == EveChatText.TableAlign).Last(), "to the right");
+        Press(table, Key.Tab);
+        await TopLevel.GetTopLevel(table)!.Clipboard!.SetTextAsync("Drone boat\t\t12\r\nLogistics\tA|B\t3\r\n");
+        Here().Paste();
+        await Ui.Expect(() => Ui.All<ChatBox>(table).Any(c => c.Text == "A|B"), "cells copied from a spreadsheet are not in the table");
+        Press(table, Key.Tab);
+        Press(table, Key.B, RawInputModifiers.Control);
+        await Letters(Here(), "DPS");
+        await Ui.Settle();
+        Ui.Shot(window, shot);
+        // The last row is empty, and taken away.
+        await Ui.Click(Ui.All<Button>(table).Where(b => ToolTip.GetTip(b) as string == EveChatText.TableRemoveRow).Last(), "taking the last row away");
+        for (var i = 0; i < 2; i++) Press(table, Key.Tab);
+        Check.Equal(12, Ui.All<ChatBox>(table).Count(), "the cells once Tab in the last one made another row");
+        Press(table, Key.Escape);
+        await Ui.Expect(() => !table.IsOpen, "Escape does not leave the table");
+    }
+
+    /// <summary>A click where some words are in a box.</summary>
+    private static async Task ClickInto(ChatBox box, string words)
+    {
+        var drawn = box.GetVisualDescendants().OfType<ChatTextPresenter>().Single();
+        drawn.BringIntoView(drawn.TextLayout.HitTestTextPosition(box.Text!.IndexOf(words, StringComparison.Ordinal) + 2));
+        await Ui.Settle();
+        var top = TopLevel.GetTopLevel(box)!;
+        var at  = drawn.TranslatePoint(drawn.TextLayout.HitTestTextPosition(box.Text!.IndexOf(words, StringComparison.Ordinal) + 2).Center, top)!.Value;
+        top.MouseDown(at, MouseButton.Left);
+        top.MouseUp(at, MouseButton.Left);
+        await Ui.Settle(60);
     }
 
     private static void Press(Control at, Key key, RawInputModifiers with = RawInputModifiers.None)

@@ -451,15 +451,6 @@
   <data name="FormatRule" xml:space="preserve">
     <value>Ligne de séparation</value>
   </data>
-  <data name="TableColumns" xml:space="preserve">
-    <value>Colonnes</value>
-  </data>
-  <data name="TableRows" xml:space="preserve">
-    <value>Lignes</value>
-  </data>
-  <data name="TableInsert" xml:space="preserve">
-    <value>Insérer le tableau</value>
-  </data>
   <data name="TableHeading" xml:space="preserve">
     <value>Colonne {0}</value>
   </data>
@@ -474,5 +465,29 @@
   </data>
   <data name="EditHintBreaks" xml:space="preserve">
     <value>Ctrl+Entrée enregistre, Échap annule</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>Ajouter une ligne</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>Ajouter une colonne</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>Supprimer le tableau</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>Supprimer cette ligne</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>Supprimer cette colonne</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>À gauche, centré ou à droite</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>Tab passe à la cellule suivante. Vous pouvez coller des cellules copiées d’un tableur.</value>
   </data>
 </root>

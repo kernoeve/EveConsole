@@ -451,15 +451,6 @@
   <data name="FormatRule" xml:space="preserve">
     <value>区切り線</value>
   </data>
-  <data name="TableColumns" xml:space="preserve">
-    <value>列</value>
-  </data>
-  <data name="TableRows" xml:space="preserve">
-    <value>行</value>
-  </data>
-  <data name="TableInsert" xml:space="preserve">
-    <value>表を挿入</value>
-  </data>
   <data name="TableHeading" xml:space="preserve">
     <value>列 {0}</value>
   </data>
@@ -474,5 +465,29 @@
   </data>
   <data name="EditHintBreaks" xml:space="preserve">
     <value>Ctrl+Enter で保存、Escape でキャンセル</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>行を追加</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>列を追加</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>表を削除</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>この行を削除</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>この列を削除</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>左揃え・中央揃え・右揃え</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>Tab で次のセルへ移動します。表計算ソフトでコピーしたセルを貼り付けられます。</value>
   </data>
 </root>

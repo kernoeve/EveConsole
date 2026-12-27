@@ -451,15 +451,6 @@
   <data name="FormatRule" xml:space="preserve">
     <value>Разделительная линия</value>
   </data>
-  <data name="TableColumns" xml:space="preserve">
-    <value>Столбцы</value>
-  </data>
-  <data name="TableRows" xml:space="preserve">
-    <value>Строки</value>
-  </data>
-  <data name="TableInsert" xml:space="preserve">
-    <value>Вставить таблицу</value>
-  </data>
   <data name="TableHeading" xml:space="preserve">
     <value>Столбец {0}</value>
   </data>
@@ -474,5 +465,29 @@
   </data>
   <data name="EditHintBreaks" xml:space="preserve">
     <value>Ctrl+Enter сохраняет, Escape отменяет</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>Добавить строку</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>Добавить столбец</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>Удалить таблицу</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>Удалить эту строку</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>Удалить этот столбец</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>По левому краю, по центру или по правому краю</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>Tab — к следующей ячейке. Можно вставить ячейки, скопированные из таблицы.</value>
   </data>
 </root>

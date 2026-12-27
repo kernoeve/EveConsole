@@ -451,15 +451,6 @@
   <data name="FormatRule" xml:space="preserve">
     <value>구분선</value>
   </data>
-  <data name="TableColumns" xml:space="preserve">
-    <value>열</value>
-  </data>
-  <data name="TableRows" xml:space="preserve">
-    <value>행</value>
-  </data>
-  <data name="TableInsert" xml:space="preserve">
-    <value>표 삽입</value>
-  </data>
   <data name="TableHeading" xml:space="preserve">
     <value>열 {0}</value>
   </data>
@@ -474,5 +465,29 @@
   </data>
   <data name="EditHintBreaks" xml:space="preserve">
     <value>Ctrl+Enter로 저장, Esc로 취소</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>행 추가</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>열 추가</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>표 삭제</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>완료</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>이 행 삭제</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>이 열 삭제</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>왼쪽, 가운데 또는 오른쪽 정렬</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>Tab으로 다음 셀로 이동합니다. 스프레드시트에서 복사한 셀을 붙여넣을 수 있습니다.</value>
   </data>
 </root>

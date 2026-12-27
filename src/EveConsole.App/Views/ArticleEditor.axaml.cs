@@ -17,6 +17,9 @@ public partial class ArticleEditor : UserControl
         Writing.Bind(ChatBox.ValueProperty, new Binding(nameof(Value)) { Source = this, Mode = BindingMode.TwoWay });
         Writing.PastingFromClipboard += OnPasting;
         Formatting.Box = Writing;
+        Table.Box      = Writing;
+        Table.Writing += cell => Formatting.Box = cell ?? Writing;
+        AddHandler(KeyDownEvent, (_, e) => Table.HandleKey(e), RoutingStrategies.Tunnel);
     }
 
     public string Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }

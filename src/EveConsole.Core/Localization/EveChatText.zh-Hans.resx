@@ -451,15 +451,6 @@
   <data name="FormatRule" xml:space="preserve">
     <value>分隔线</value>
   </data>
-  <data name="TableColumns" xml:space="preserve">
-    <value>列数</value>
-  </data>
-  <data name="TableRows" xml:space="preserve">
-    <value>行数</value>
-  </data>
-  <data name="TableInsert" xml:space="preserve">
-    <value>插入表格</value>
-  </data>
   <data name="TableHeading" xml:space="preserve">
     <value>列 {0}</value>
   </data>
@@ -474,5 +465,29 @@
   </data>
   <data name="EditHintBreaks" xml:space="preserve">
     <value>Ctrl+Enter 保存，Escape 取消</value>
+  </data>
+  <data name="TableAddRow" xml:space="preserve">
+    <value>添加行</value>
+  </data>
+  <data name="TableAddColumn" xml:space="preserve">
+    <value>添加列</value>
+  </data>
+  <data name="TableRemove" xml:space="preserve">
+    <value>删除表格</value>
+  </data>
+  <data name="TableDone" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="TableRemoveRow" xml:space="preserve">
+    <value>删除此行</value>
+  </data>
+  <data name="TableRemoveColumn" xml:space="preserve">
+    <value>删除此列</value>
+  </data>
+  <data name="TableAlign" xml:space="preserve">
+    <value>左对齐、居中或右对齐</value>
+  </data>
+  <data name="TableKeys" xml:space="preserve">
+    <value>按 Tab 转到下一个单元格。可粘贴从电子表格复制的单元格。</value>
   </data>
 </root>

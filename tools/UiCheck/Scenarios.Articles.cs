@@ -200,16 +200,11 @@ static partial class Scenarios
         Press(box, Key.Enter);
         Press(box, Key.Enter);
         await Ui.Click(Icon("RuleButton"), "a line across");
-        await Ui.Click(Icon("TableButton"), "a table");
-        Button? Insert() => Ui.OpenPopups().SelectMany(p => p.Child?.GetVisualDescendants().OfType<Button>() ?? []).FirstOrDefault(b => b.Name == "InsertTableButton");
-        if (await Ui.Expect(() => Insert() is not null, "the table's icon asks for no size")) await Ui.PointerClick(Insert(), "Insert Table");
-        await Letters(box, "Hull");
+        await FilledIn(Ui.Named<TableEditor>(editor, "Table")!, editor, window, "scenario-articles-table");
         await Ui.Settle();
         Ui.Shot(window, "scenario-articles-writing");
-        var (one, two, three) = (string.Format(CultureInfo.CurrentCulture, EveChatText.TableHeading, 1), string.Format(CultureInfo.CurrentCulture, EveChatText.TableHeading, 2), string.Format(CultureInfo.CurrentCulture, EveChatText.TableHeading, 3));
-        var gap = $"| {new string(' ', one.Length)} | {new string(' ', two.Length)} | {new string(' ', three.Length)} |";
-        Check.Equal($"# Forming up\nBe there, ==on time== at 10^th^\n\n## What to bring\n- [ ] Drones\n- [ ] Ammo 🎉\n\n---\n\n| Hull | {two} | {three} |\n| {new string('-', one.Length)} | {new string('-', two.Length)} | {new string('-', three.Length)} |\n{gap}\n{gap}\n{gap}",
-            pane.EditBody.Replace("th^\n##", "th^\n\n##", StringComparison.Ordinal), "the article as it is kept");
+        const string begins = "# Forming up\nBe there, ==on time== at 10^th^\n\n## What to bring\n- [ ] Drones\n- [ ] Ammo 🎉\n\n---\n\n| Hull 🎉    | Role    |  No |\n| ---------- | ------- | --: |\n| Drone boat | **DPS** |  12 |";
+        Check.That(pane.EditBody.Replace("th^\n##", "th^\n\n##", StringComparison.Ordinal).StartsWith(begins, StringComparison.Ordinal), $"the article as it is kept: {pane.EditBody}");
 
         pane.IsPreview = true;
         await Ui.Expect(() => Ui.All<MarkdownView>(view).FirstOrDefault(m => m.IsEffectivelyVisible) is { } read && string.Join("\n", Ui.All<TextBlock>(read).Select(t => t.Inlines is { Count: > 0 } words ? words.Text : t.Text)) is var seen && seen.Contains("Hull", StringComparison.Ordinal) && seen.Contains("☐", StringComparison.Ordinal) && !seen.Contains("==", StringComparison.Ordinal) && !seen.Contains("[ ]", StringComparison.Ordinal), "the article is not read as it was written");

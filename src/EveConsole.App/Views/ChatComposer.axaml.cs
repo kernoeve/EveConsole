@@ -53,6 +53,9 @@ public partial class ChatComposer : UserControl
         Writing.TextChanged  += (_, _) => Say("");
         Formatting.Anchor     = Frame;
         Formatting.Box        = Writing;
+        Table.Box             = Writing;
+        Table.Submitted      += Submit;
+        Table.Writing        += OnTable;
         Writing.PastingFromClipboard += OnPasting;
         AddHandler(KeyDownEvent, OnKeyFirst, RoutingStrategies.Tunnel);
         Lay();
@@ -168,8 +171,19 @@ public partial class ChatComposer : UserControl
     private void OnKeyFirst(object? sender, KeyEventArgs e)
     {
         // Choosing from a list comes first: Enter there picks one.
-        if (Suggestions.HandleKey(e) || EmoteOpener.HandleKey(e)) return;
+        if (Suggestions.HandleKey(e) || EmoteOpener.HandleKey(e) || Table.HandleKey(e)) return;
         KeyFirst?.Invoke(this, e);
+    }
+
+    /// <summary>The cell of a table that is written in, which everything around the box is for then, or the box again.</summary>
+    private void OnTable(ChatBox? cell)
+    {
+        var now = cell ?? Writing;
+        if (Suggestions.Target == now) return;
+        Formatting.Box     = Suggestions.Target = now;
+        EmoteOpener.Target = now;
+        // Where there is little room a table takes the place of the words around it.
+        Writing.IsVisible = cell is null;
     }
 
     private void OnSend(object? sender, RoutedEventArgs e) => Submit();
@@ -177,6 +191,7 @@ public partial class ChatComposer : UserControl
     private void Submit()
     {
         Say("");
+        if (Table.IsOpen) Table.Close();   // Without one nothing was written into.
         Submitted?.Invoke();
         if (Send is { } send && send.CanExecute(null)) send.Execute(null);
     }
@@ -207,7 +222,7 @@ public partial class ChatComposer : UserControl
         {
             _picker = new ReactionPicker();
             _emojis = new Flyout { Content = _picker, Placement = PlacementMode.TopEdgeAlignedLeft };
-            _picker.Picked += emoji => { _emojis.Hide(); Writing.Insert(emoji); };
+            _picker.Picked += emoji => { _emojis.Hide(); Suggestions.Target!.Insert(emoji); };
         }
         _picker!.Reset();
         _emojis.ShowAt(EmojiButton);
