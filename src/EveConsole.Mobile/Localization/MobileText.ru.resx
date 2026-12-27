@@ -157,6 +157,9 @@
   <data name="Search" xml:space="preserve">
     <value>Поиск</value>
   </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>Нажмите, чтобы выбрать</value>
+  </data>
   <data name="NothingFound" xml:space="preserve">
     <value>Ничего не найдено.</value>
   </data>

@@ -150,7 +150,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         Known(app, HttpMethods.Get, CompanionApi.Screens + "/{id}", async (http, _) =>
         {
             var q = http.Request.Query;
-            var ask = new ScreenAsk(Asked(q["show"]), Asked(q["find"]), Asked(q["page"]), q["fresh"] == "1");
+            var ask = new ScreenAsk(Asked(q["show"]), Asked(q["find"]), Asked(q["page"]), q["fresh"] == "1", Picked(q["pick"]));
             await SdeNames.EnsureLoadedAsync(http.RequestAborted).ConfigureAwait(false);
             await SayAsync(http, await Screen(http).ShowAsync(ask, http.RequestAborted).ConfigureAwait(false), CompanionJson.Default.ScreenReply).ConfigureAwait(false);
         });
@@ -194,6 +194,16 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
     private ICompanionScreen Screen(HttpContext http) => _screens.Find(s => s.Id == http.Request.RouteValues["id"] as string) ?? throw new GoneException();
 
     /// <summary>Something short, or nothing.</summary>
+    /// <summary>"from:60000001", as often as there is something to pick.</summary>
+    private static Dictionary<string, string> Picked(Microsoft.Extensions.Primitives.StringValues picks)
+    {
+        var all = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pick in picks.Take(MostPicks))
+            if (Asked(pick)?.Split(':', 2) is [{ Length: > 0 } what, { Length: > 0 } picked]) all[what] = picked;
+        return all;
+    }
+    private const int MostPicks = 10;
+
     private static string? Asked(Microsoft.Extensions.Primitives.StringValues text) => text.ToString().Trim() is { Length: > 0 and <= 200 } asked ? asked : null;
 
     // ── Who is asking ────────────────────────────────────────────────────────

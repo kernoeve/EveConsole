@@ -157,6 +157,9 @@
   <data name="Search" xml:space="preserve">
     <value>検索</value>
   </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>タップして選択</value>
+  </data>
   <data name="NothingFound" xml:space="preserve">
     <value>見つかりませんでした。</value>
   </data>

@@ -208,6 +208,10 @@
     <value>Search</value>
     <comment>Button and empty box: finds something in the list.</comment>
   </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>Tap to choose</value>
+    <comment>On a button that opens a list, while nothing is picked.</comment>
+  </data>
   <data name="NothingFound" xml:space="preserve">
     <value>Nothing found.</value>
     <comment>In place of the list when the search finds nothing.</comment>

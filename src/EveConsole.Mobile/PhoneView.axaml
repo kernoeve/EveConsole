@@ -415,7 +415,25 @@
         <ProgressBar Grid.Row="1" Height="2" MinHeight="2" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static m:PhoneView.Shown}}" />
         <TextBox Name="FindText" Grid.Row="2" Text="{Binding FindText}" PlaceholderText="{x:Static loc:MobileText.Search}" MinHeight="48" VerticalContentAlignment="Center" Margin="16 6 16 0"
                  IsVisible="{Binding IsFinding}" />
-        <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasChoices}">
+        <StackPanel Grid.Row="3">
+        <ItemsControl Name="Picks" ItemsSource="{Binding Picks}" Margin="16 6 16 0" IsVisible="{Binding HasPicks}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="m:PickVm">
+              <Border Classes="card" Margin="0 0 0 6">
+                <Button Name="Pick" Classes="row" Command="{Binding Open}">
+                  <Grid ColumnDefinitions="*,Auto" Margin="14 8">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding HasName}" />
+                      <TextBlock Text="{Binding Picked}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Path Grid.Column="1" Data="M4,8 L12,16 L20,8" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2" VerticalAlignment="Center" Margin="12 0 0 0" />
+                  </Grid>
+                </Button>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasChoices}">
           <ItemsControl Name="Choices" ItemsSource="{Binding Choices}" Margin="16 6">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
@@ -423,6 +441,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
+        </StackPanel>
 
         <RefreshContainer Grid.Row="4" RefreshRequested="PulledDown">
           <ScrollViewer Name="Scroll">

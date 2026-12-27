@@ -110,6 +110,7 @@ public sealed record DismissRequest(string Key);
 [JsonSerializable(typeof(PairedServer))]
 [JsonSerializable(typeof(MenuReply))]
 [JsonSerializable(typeof(ScreenReply))]
+[JsonSerializable(typeof(Dictionary<string, string>))]
 [JsonSerializable(typeof(ActRequest))]
 [JsonSerializable(typeof(ActReply))]
 [JsonSerializable(typeof(NewsReply))]

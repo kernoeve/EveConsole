@@ -275,7 +275,13 @@
     <value>Где покупать</value>
   </data>
   <data name="TradeTo" xml:space="preserve">
-    <value>Где продавать купленное: {0}</value>
+    <value>Где продавать</value>
+  </data>
+  <data name="TradeOwnMarkets" xml:space="preserve">
+    <value>Ваши рынки</value>
+  </data>
+  <data name="TradeOtherPlaces" xml:space="preserve">
+    <value>Другие станции</value>
   </data>
   <data name="TradeToBuyOrders" xml:space="preserve">
     <value>Заказам на покупку</value>

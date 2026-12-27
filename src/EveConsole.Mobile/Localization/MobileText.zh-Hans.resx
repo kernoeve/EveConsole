@@ -157,6 +157,9 @@
   <data name="Search" xml:space="preserve">
     <value>搜索</value>
   </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>点按选择</value>
+  </data>
   <data name="NothingFound" xml:space="preserve">
     <value>未找到任何内容。</value>
   </data>

@@ -157,6 +157,9 @@
   <data name="Search" xml:space="preserve">
     <value>검색</value>
   </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>눌러서 선택</value>
+  </data>
   <data name="NothingFound" xml:space="preserve">
     <value>찾은 항목이 없습니다.</value>
   </data>

@@ -61,7 +61,7 @@ internal static partial class ScreenChecks
         var settings = new CompanionSettings(errors);
         settings.SetPort(PhoneChecks.FreePort());
         settings.SetEnabled(true);
-        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Services.GetServices<ICompanionScreen>(), errors)
+        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Services.GetServices<ICompanionScreen>().Append(new ManyScreen()), errors)
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, QuestionsAMinute = 10_000, OnlyThisPc = true,
         };

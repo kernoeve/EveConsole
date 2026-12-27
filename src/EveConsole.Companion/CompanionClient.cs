@@ -118,6 +118,7 @@ public sealed class CompanionClient : IDisposable
         if (ask.Show is { Length: > 0 } show) query.Add("show=" + Uri.EscapeDataString(show));
         if (ask.Find is { Length: > 0 } find) query.Add("find=" + Uri.EscapeDataString(find));
         if (ask.Page is { Length: > 0 } page) query.Add("page=" + Uri.EscapeDataString(page));
+        foreach (var (what, picked) in ask.Picks ?? new Dictionary<string, string>()) query.Add("pick=" + Uri.EscapeDataString($"{what}:{picked}"));
         if (ask.Fresh) query.Add("fresh=1");
         return AskAsync<object, ScreenReply>(HttpMethod.Get, $"{CompanionApi.Screens}/{Uri.EscapeDataString(screen)}{(query.Count > 0 ? "?" + string.Join('&', query) : "")}",
             null, null, CompanionJson.Default.ScreenReply, ct);

@@ -20,7 +20,8 @@ public sealed record MenuEntry(string Id, string Name, string Icon, string? Shor
 /// <param name="Find">What was typed into its search box, where the PC does the looking.</param>
 /// <param name="Page">A page of it that a row opens, such as one item's.</param>
 /// <param name="Fresh">Asked for by hand: what the PC has ready is not good enough if it can do better.</param>
-public sealed record ScreenAsk(string? Show = null, string? Find = null, string? Page = null, bool Fresh = false);
+/// <param name="Picks">What was picked from its <see cref="ScreenReply.Picks"/>, by the id of each.</param>
+public sealed record ScreenAsk(string? Show = null, string? Find = null, string? Page = null, bool Fresh = false, IReadOnlyDictionary<string, string>? Picks = null);
 
 /// <param name="Title">Of a page; a screen has the name it goes by in the menu.</param>
 /// <param name="Show">Which of the choices this is.</param>
@@ -31,12 +32,17 @@ public sealed record ScreenAsk(string? Show = null, string? Find = null, string?
 /// <param name="Write">A line to write in, where something can be said.</param>
 /// <param name="FromEnd">A conversation: the last of it is what is shown first.</param>
 /// <param name="AskAgain">After how many seconds to ask for it anew while it is looked at; null for the phone's own idea of it.</param>
+/// <param name="Picks">What there is to pick first, each out of a list that may be long: the phone keeps what was picked and sends it along.</param>
 public sealed record ScreenReply(
     DateTimeOffset At, IReadOnlyList<ScreenSection> Sections, string? Title = null, string? Show = null, IReadOnlyList<ScreenChoice>? Choices = null,
     string? Note = null, string? Empty = null, bool MoreSoon = false, string? Find = null, ScreenWrite? Write = null,
-    bool FromEnd = false, int? AskAgain = null);
+    bool FromEnd = false, int? AskAgain = null, IReadOnlyList<ScreenPick>? Picks = null);
 
-public sealed record ScreenChoice(string Id, string Name);
+/// <param name="Group">What it stands under in a list to pick from; those of one group follow each other.</param>
+public sealed record ScreenChoice(string Id, string Name, string? Group = null);
+
+/// <param name="Picked">The id of the one in <paramref name="Options"/> that is picked, or null for none yet.</param>
+public sealed record ScreenPick(string Id, string Name, IReadOnlyList<ScreenChoice> Options, string? Picked = null);
 
 /// <param name="Hint">In the empty line.</param>
 /// <param name="Action">What sending it does: <see cref="ActRequest.Action"/>, with what was written as its text.</param>

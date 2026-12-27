@@ -40,6 +40,11 @@ public sealed class PhoneStore(string folder)
     public MenuReply? Menu() => Read("menu.json", CompanionJson.Default.MenuReply);
     public void Keep(MenuReply menu) => Write("menu.json", menu, CompanionJson.Default.MenuReply);
 
+    /// <summary>What was picked on a screen last: it is still so when the app is opened again.</summary>
+    public Dictionary<string, string> Picks(string screen, string? page) => Read(PicksFile(screen, page), CompanionJson.Default.DictionaryStringString) ?? [];
+    public void Keep(string screen, string? page, Dictionary<string, string> picks) => Write(PicksFile(screen, page), picks, CompanionJson.Default.DictionaryStringString);
+    private static string PicksFile(string screen, string? page) => "picks-" + ScreenFile(screen, null, page);
+
     /// <summary>So many pages are kept, those last looked at.</summary>
     private const int MostPages = 60;
 

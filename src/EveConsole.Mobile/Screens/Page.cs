@@ -60,7 +60,11 @@ public abstract class PageViewModel : Observable, IShown
 
     public ObservableCollection<IItem> Items { get; } = [];
     public ObservableCollection<ChoiceVm> Choices { get; } = [];
-    public bool HasChoices => Choices.Count > 0;
+    /// <summary>As buttons side by side. ⚠️ More than fit on a phone are picked from a list instead: see <see cref="Picks"/>.</summary>
+    public bool HasChoices => Choices.Count is > 0 and <= MostChoices;
+    protected const int MostChoices = 7;
+    public ObservableCollection<PickVm> Picks { get; } = [];
+    public bool HasPicks => Picks.Count > 0;
 
     /// <summary>How far down it was, for when it is come back to. The view's.</summary>
     internal double Offset { get; set; }
@@ -120,6 +124,50 @@ public abstract class PageViewModel : Observable, IShown
     {
         foreach (var item in Items) (item as RowVm)?.CountDown();
     }
+}
+
+/// <summary>What is picked, on a button that opens the list of what there is.</summary>
+/// <param name="name">What it is that is picked, or "" where that goes without saying.</param>
+public sealed class PickVm(string name, string? picked, Action open)
+{
+    public string Name    { get; } = name;
+    public bool   HasName => Name.Length > 0;
+    public string Picked  { get; } = picked ?? MobileText.PickOne;
+    public Tap    Open    { get; } = new(open);
+}
+
+/// <summary>A list to pick one from, with something to find it by.</summary>
+public sealed class PickViewModel : PageViewModel
+{
+    private const string Tick = "✓";
+    private readonly IReadOnlyList<ScreenSection> _all;
+    private readonly Action<ScreenChoice> _pick;
+
+    public PickViewModel(PhoneViewModel app, string title, IReadOnlyList<ScreenChoice> options, string? picked, Action<ScreenChoice> pick) : base(app)
+    {
+        (Title, HasBack, _pick) = (title, true, pick);
+        _all = [.. options.GroupBy(o => o.Group ?? "").Select(g => new ScreenSection(g.Key, [.. g.Select(o => new ScreenRow(o.Name, Value: o.Id == picked ? Tick : null, Id: o.Id, Opens: o.Id))]))];
+        IsFinding = options.Count > MostChoices;
+        List();
+    }
+
+    public override bool CanRefresh => false;
+    protected override void Found() => List();
+
+    private void List()
+    {
+        List<ScreenSection> found = [.. ItemMaker.With(_all, FindText)];
+        Show(found);
+        Empty = found.Count > 0 ? "" : MobileText.NothingFound;
+    }
+
+    internal override void Open(ScreenRow row)
+    {
+        _pick(new(row.Opens!, row.Title));
+        App.Back();
+    }
+
+    internal override Task<bool> ActAsync(string on, RowAction action) => Task.FromResult(false);
 }
 
 public sealed class ChoiceVm : Observable
