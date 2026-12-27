@@ -63,12 +63,24 @@ internal static partial class ScreenChecks
     private static async Task ItemsAsync(World w, PhoneViewModel app)
     {
         var items = await OnAsync(app, "items");
-        Check("before anything is looked for, the PC's quickbar", items.Items is [HeadingVm { Text: "Quickbar" }, RowVm { Title: "Tritanium" }, HeadingVm { Text: "Ships" }, RowVm { Title: "Rifter" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
+        Check("before anything is looked for, the market's groups", items.Rows() is [{ Title: "Blueprints" }, { Title: "Ships" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
+        Shot("items-browse");
+        await items.Choices[1].Choose.RunAsync();
+        await LoadedAsync(items);
+        Check("or the PC's quickbar, by name", items.Items is [RowVm { Title: "Tritanium" }, HeadingVm { Text: "Ships" }, RowVm { Title: "Rifter" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
+        Shot("items-quickbar");
+        await items.Choices[0].Choose.RunAsync();
+        await LoadedAsync(items);
         items.IsFinding = true;
         items.FindText = "rift";
         await UntilAsync(() => items.Rows() is [{ Title: "Rifter" }, ..]);
         Check("an item is found by part of its name", items.Rows() is [{ Title: "Rifter" }, { Title: "Rifter Blueprint" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
         Shot("items-found");
+
+        var ships = await OpenAsync(app, $"items/g{MadeUp.ShipMarket}");
+        Check("a group shows the groups in it", ships is { Title: "Ships" } && ships.Rows() is [{ Title: "Frigates" }], string.Join(" | ", ships.Rows().Select(r => r.Title)));
+        var frigates = await OpenAsync(app, $"items/g{MadeUp.FrigateMarket}");
+        Check("and then its items", frigates is { Title: "Frigates" } && frigates.Rows() is [{ Title: "Rifter" }], string.Join(" | ", frigates.Rows().Select(r => r.Title)));
 
         var rifter = await OpenAsync(app, "items/587");
         var rows   = rifter.Rows();

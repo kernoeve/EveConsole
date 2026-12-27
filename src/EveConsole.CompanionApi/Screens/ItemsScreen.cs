@@ -10,7 +10,9 @@ namespace EveConsole.Companion;
 public sealed class ItemsScreen(ItemDetailsService details, GameData game, MarketSources sources, AssetList assets, OnlineServers servers) : ICompanionScreen
 {
     private const int Found = 60, BestOrders = 5, MostPlaces = 12;
-    private const string Talk = "talk", Post = "post ";
+    private const string Talk = "talk", Post = "post ", Quickbar = "quickbar", Browse = "browse";
+    /// <summary>What a market group's page starts with, where an item's is its number.</summary>
+    private const char Group = 'g';
 
     public string Id   => "items";
     public string Name => ShellText.NavItemBrowser;
@@ -22,6 +24,8 @@ public sealed class ItemsScreen(ItemDetailsService details, GameData game, Marke
         await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
         if (ask.Page is { } page)
         {
+            if (page.StartsWith(Group))
+                return int.TryParse(page.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out var group) ? await GroupAsync(group, ct).ConfigureAwait(false) : throw new GoneException();
             var parts = page.Split('-');
             if (!int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var id)) throw new GoneException();
             return parts.Length > 1 && parts[1] == Talk ? await TalkAsync(id, ask.Show, ct).ConfigureAwait(false) : await ItemAsync(id, ct).ConfigureAwait(false);
@@ -29,25 +33,53 @@ public sealed class ItemsScreen(ItemDetailsService details, GameData game, Marke
         if (ask.Find is { Length: > 1 } find)
             return Say.Listed(new(AppClock.UtcNow, [], Find: "pc", Empty: PhoneText.ItemsNone), await game.FindItemsAsync(find, ItemsOffered.Any, Found, ct).ConfigureAwait(false), m => Row(m.TypeId, m.Shown));
 
-        // Nothing looked for yet: what is kept at hand on the PC.
-        var kept = await details.QuickbarAsync(ct).ConfigureAwait(false);
-        List<ScreenSection> sections = [new(AssetsText.TabQuickbar, Rows(kept)), .. Folders(kept, "")];
-        return new(AppClock.UtcNow, Say.Filled(sections), Find: "pc", Empty: PhoneText.ItemsHello);
+        // Nothing looked for yet: the market's groups, or what is kept at hand on the PC.
+        var show = ask.Show == Quickbar ? Quickbar : Browse;
+        List<ScreenSection> sections = [];
+        if (show == Quickbar)
+        {
+            // ⚠️ The quickbar keeps an item's number only: a name there is a folder's.
+            var kept  = await details.QuickbarAsync(ct).ConfigureAwait(false);
+            var names = await game.TypeNamesAsync(ItemQuickbar.TypeIds(kept), ct).ConfigureAwait(false);
+            sections = [new("", Rows(kept, names)), .. Folders(kept, names, "")];
+        }
+        else
+        {
+            sections.Add(new("", Within(await game.MarketGroupsAsync(ct).ConfigureAwait(false), null)));
+        }
+        return new(AppClock.UtcNow, Say.Filled(sections), Find: "pc", Show: show, Choices: [new(Browse, AssetsText.TabBrowse), new(Quickbar, AssetsText.TabQuickbar)], Empty: PhoneText.ItemsHello);
     }
+
+    /// <summary>One group of the market's tree: the groups in it, then its items.</summary>
+    private async Task<ScreenReply> GroupAsync(int id, CancellationToken ct)
+    {
+        var all = await game.MarketGroupsAsync(ct).ConfigureAwait(false);
+        if (!all.TryGetValue(id, out var group)) throw new GoneException();
+        var items = await game.ItemsInMarketGroupAsync(id, ct).ConfigureAwait(false);
+        return new(AppClock.UtcNow, Say.Filled([new("", Within(all, id)), new("", [.. items.Select(i => Row(i.TypeId, i.Shown))])]), Title: NameOf(group), Empty: PhoneText.ItemsNone);
+    }
+
+    private static List<ScreenRow> Within(Dictionary<int, SdeMarketGroup> all, int? parent) =>
+        [.. all.Values.Where(g => g.ParentGroupId == parent).Select(g => (Name: NameOf(g), g.MarketGroupId)).OrderBy(g => g.Name, StringComparer.CurrentCulture)
+            .Select(g => new ScreenRow(g.Name, Opens: string.Create(CultureInfo.InvariantCulture, $"items/{Group}{g.MarketGroupId}")))];
+
+    private static string NameOf(SdeMarketGroup g) =>
+        g.Name.Length > 0 ? SdeNames.MarketGroup(g.MarketGroupId, g.Name) : string.Format(AssetsText.FallbackGroupName, g.MarketGroupId);
 
     private static ScreenRow Row(int type, string name, string? about = null, string? value = null) =>
         new(name, about, value, Picture: Say.Type(type), Opens: string.Create(CultureInfo.InvariantCulture, $"items/{type}"));
 
-    private static List<ScreenRow> Rows(IEnumerable<QuickbarEntry> entries) =>
-        [.. entries.Where(e => e.TypeId is not null).Select(e => Row(e.TypeId!.Value, SdeNames.Type(e.TypeId.Value, e.Name ?? "")))];
+    private static List<ScreenRow> Rows(IEnumerable<QuickbarEntry> entries, Dictionary<int, string> names) =>
+        [.. entries.Where(e => e.TypeId is not null).Select(e => Row(e.TypeId!.Value, SdeNames.Type(e.TypeId.Value, names.GetValueOrDefault(e.TypeId.Value, $"#{e.TypeId}"))))
+            .OrderBy(r => r.Title, StringComparer.CurrentCultureIgnoreCase)];
 
-    private static IEnumerable<ScreenSection> Folders(IEnumerable<QuickbarEntry> entries, string inside)
+    private static IEnumerable<ScreenSection> Folders(IEnumerable<QuickbarEntry> entries, Dictionary<int, string> names, string inside)
     {
-        foreach (var folder in entries.Where(e => e.IsFolder))
+        foreach (var folder in entries.Where(e => e.IsFolder).OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase))
         {
             var name = inside + folder.Name;
-            yield return new(name, Rows(folder.Children ?? []));
-            foreach (var within in Folders(folder.Children ?? [], name + " › ")) yield return within;
+            yield return new(name, Rows(folder.Children ?? [], names));
+            foreach (var within in Folders(folder.Children ?? [], names, name + " › ")) yield return within;
         }
     }
 
@@ -77,7 +109,7 @@ public sealed class ItemsScreen(ItemDetailsService details, GameData game, Marke
             Orders(AssetsText.MarketSellOrders, orders.Where(o => !o.IsBuyOrder).OrderBy(o => o.Price), places),
             Orders(AssetsText.MarketBuyOrders, orders.Where(o => o.IsBuyOrder).OrderByDescending(o => o.Price), places),
             Mine(mine),
-            .. item.Industry.ProducedBy.Select(m => new ScreenSection(string.Format(PhoneText.ItemsMadeFrom, SdeNames.Type(m.BlueprintTypeId, m.Name ?? "")), [.. m.Materials.Select(x => Of(x))])),
+            .. item.Industry.ProducedBy.Select(m => new ScreenSection(string.Format(PhoneText.ItemsMadeFrom, SdeNames.Type(m.BlueprintTypeId, m.Name ?? $"#{m.BlueprintTypeId}")), [.. m.Materials.Select(x => Of(x))])),
             new(PhoneText.ItemsReprocessed, [.. item.Industry.ReprocessedTo.Select(x => Of(x))]),
             Say.Facts("", (AssetsText.ColItemVolume, Say.Volume(type.Volume)), (AssetsText.TitleGroup, SdeNames.Group(type.GroupId, item.Group))),
         ];

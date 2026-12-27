@@ -116,7 +116,9 @@ internal static class NewsChecks
         app.GoFromOutside(room);
         await ScreenChecks.LoadedAsync((ScreenViewModel)app.Screen!);
         w.Online.Say(hall.Id, ann, $"<@{me.Id}> hello again");
-        await Task.Delay(1500);
+        // Until the PC has it for the phones, however long that takes, and then as long as a phone would need to be told.
+        await ScreenChecks.UntilAsync(() => w.Get<CompanionNews>().Newest?.Text.EndsWith("hello again", StringComparison.Ordinal) == true);
+        await Task.Delay(500);
         Check("nobody is told of what they are looking at", phone.Told.IsEmpty, string.Join(" | ", phone.Told));
         app.ShowHome();
 
