@@ -1208,21 +1208,34 @@ public class IndyParksViewModel : ReactiveObject
         }
     }
 
+    /// <summary>
+    /// Offers the structures there now in every drop-down, each keeping its choice unless that structure is gone.
+    ///
+    /// <para>⚠️ Nothing is saved meanwhile. A drop-down empties itself when its list is replaced, and
+    /// that was saved as "not assigned" for every category and item in the park: one structure added or
+    /// removed could wipe what all the others did.</para>
+    /// </summary>
     private void RefreshAssignmentOptions()
     {
         IReadOnlyList<StructureVm?> options = [null, .. Structures.Cast<StructureVm?>()];
-        foreach (var a in Assignments)
+        var suppressed = _suppressSave;
+        _suppressSave = true;
+        try
         {
-            var current = a.Selected;
-            a.StructureOptions = options;
-            a.Selected = current is null ? null : Structures.FirstOrDefault(s => s.Id == current.Id);
+            foreach (var a in Assignments)
+            {
+                var current = a.Selected;
+                a.StructureOptions = options;
+                a.Selected = current is null ? null : Structures.FirstOrDefault(s => s.Id == current.Id);
+            }
+            foreach (var e in ItemExceptions)
+            {
+                var current = e.Selected;
+                e.StructureOptions = options;
+                e.Selected = current is null ? null : Structures.FirstOrDefault(s => s.Id == current.Id);
+            }
         }
-        foreach (var e in ItemExceptions)
-        {
-            var current = e.Selected;
-            e.StructureOptions = options;
-            e.Selected = current is null ? null : Structures.FirstOrDefault(s => s.Id == current.Id);
-        }
+        finally { _suppressSave = suppressed; }
     }
 
     // ── Park name save ────────────────────────────────────────────────────
@@ -1466,11 +1479,7 @@ public class IndyParksViewModel : ReactiveObject
         {
             Structures.Remove(vm);
             MarkPark(vm.ParkId);
-            foreach (var a in Assignments)
-                if (a.Selected?.Id == vm.Id) a.Selected = null;
-            foreach (var e in ItemExceptions)
-                if (e.Selected?.Id == vm.Id) e.Selected = null;
-            RefreshAssignmentOptions();
+            RefreshAssignmentOptions();   // what was sent to it shows none, as the store has left it
         });
 
         // Deleting the catch-all would leave the park without one, and every unclassified
@@ -1586,10 +1595,27 @@ public class IndyParksViewModel : ReactiveObject
 
     // ── Category assignment save ──────────────────────────────────────────
 
+    /// <summary>One choice is saved at a time, and each save writes what is chosen by then: two of the
+    /// same drop-down on their way together could otherwise finish in either order.</summary>
+    private Task _choiceSaves = Task.CompletedTask;
+
     private async Task SaveAssignmentAsync(CategoryAssignmentVm vm)
     {
         if (_suppressSave || _selectedPark is null) return;
-        await _store.AssignAsync(_selectedPark.Id, vm.CategoryKey, vm.Selected?.Id);
+        var parkId = _selectedPark.Id;   // another park may be on screen when its turn comes
+        await SaveChoiceAsync(() => _store.AssignAsync(parkId, vm.CategoryKey, vm.Selected?.Id));
+    }
+
+    /// <summary>Called on the UI thread, as every choice is made there. A save that failed is logged by whoever asked for it, and does not stop the next.</summary>
+    private Task SaveChoiceAsync(Func<Task> save)
+    {
+        return _choiceSaves = AfterAsync(_choiceSaves);
+
+        async Task AfterAsync(Task before)
+        {
+            await before.ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+            await save();
+        }
     }
 
     // ── Item exceptions ───────────────────────────────────────────────────
@@ -1654,7 +1680,7 @@ public class IndyParksViewModel : ReactiveObject
     private async Task SaveItemExceptionAsync(ItemExceptionVm vm)
     {
         if (_suppressSave) return;
-        await _store.AssignExceptionAsync(vm.Id, vm.Selected?.Id);
+        await SaveChoiceAsync(() => _store.AssignExceptionAsync(vm.Id, vm.Selected?.Id));
     }
 
     // ── Export / Import ───────────────────────────────────────────────────

@@ -536,6 +536,8 @@ static partial class Use
             await Ui.Expect(() => vm.ItemExceptions.Any(e => e.TypeId == FakeWorld.Part), "the item exception is not listed");
         }
 
+        await ParkAssignmentsKeptAsync(vm, park.Id);
+
         // Exported and imported back: a second park with the same structures, the link kept.
         using var exported = new MemoryStream();
         await vm.ExportCurrentParkAsync(exported);
@@ -563,6 +565,81 @@ static partial class Use
         await Ui.Expect(() => vm.Structures.Count > 0 && vm.Structures.All(s => s.ParkId == park.Id), "the park did not open again");
         var unfinished = await Ui.Services.GetRequiredService<IndyParkStore>().IncompleteAsync();
         Check.Equal(vm.Parks.First(p => p.Id == park.Id).HasGap, unfinished.Contains(park.Id), "the park's mark when the list is read");
+    }
+
+    // A structure added and removed takes with it only what was sent to it. ⚠️ The drop-downs empty
+    // themselves when their list is replaced, and that was saved over every other choice in the park. It
+    // depends on timing whether such a save outlives the one after it, so what is looked for is the save.
+    private static async Task ParkAssignmentsKeptAsync(IndyParksViewModel vm, int parkId)
+    {
+        if (vm.Structures.FirstOrDefault(s => s.RealStructureId == FakeWorld.Citadel) is not { } citadel || vm.ItemExceptions.Count == 0) return;
+        var going = vm.Assignments[0];
+        var exception = vm.ItemExceptions[0];
+        exception.Selected = citadel;
+        await Ui.Settle(300);
+
+        await SqlAsync("""CREATE TABLE "HarnessBlanked" ("What" TEXT)""");
+        await SqlAsync("""CREATE TRIGGER "HarnessCategory" AFTER UPDATE ON "IndyCategoryAssignments" WHEN NEW."StructureId" IS NULL AND OLD."StructureId" IS NOT NULL BEGIN INSERT INTO "HarnessBlanked" VALUES (NEW."CategoryKey"); END""");
+        await SqlAsync("""CREATE TRIGGER "HarnessException" AFTER UPDATE ON "IndyItemExceptions" WHEN NEW."StructureId" IS NULL AND OLD."StructureId" IS NOT NULL BEGIN INSERT INTO "HarnessBlanked" VALUES (NEW."TypeName"); END""");
+        try
+        {
+            var old = await AddAsync();
+            going.Selected = old;
+            await Ui.Settle(300);
+            await RemoveAsync(old);
+            Check.Equal(going.CategoryKey, await BlankedAsync(), "saved as not assigned when a structure one category used was removed");
+            Check.That(going.Selected is null && vm.Assignments.Skip(1).All(a => a.Selected == citadel) && exception.Selected == citadel,
+                "the park's other choices do not show the citadel any more");
+
+            old = await AddAsync();
+            exception.Selected = old;
+            await Ui.Settle(300);
+            await RemoveAsync(old);
+            Check.Equal(exception.TypeName, await BlankedAsync(), "saved as not assigned when a structure one item used was removed");
+            Check.That(exception.Selected is null, "the item still shows the structure removed");
+
+            // As a drop-down in quick hands: what is stored is the last choice.
+            going.Selected = citadel;
+            going.Selected = null;
+            going.Selected = citadel;
+            exception.Selected = citadel;
+            await Ui.Settle(300);
+            await using var db = await Ui.Db.CreateDbContextAsync();
+            Check.That(await db.IndyCategoryAssignments.Where(a => a.ParkId == parkId).AllAsync(a => a.StructureId == citadel.Id)
+                       && await db.IndyItemExceptions.Where(e => e.ParkId == parkId).AllAsync(e => e.StructureId == citadel.Id),
+                "what is stored is not what was chosen last");
+        }
+        finally
+        {
+            await SqlAsync("""DROP TRIGGER "HarnessCategory"; DROP TRIGGER "HarnessException"; DROP TABLE "HarnessBlanked" """);
+        }
+
+        async Task<StructureVm> AddAsync()
+        {
+            await Ui.Wait(vm.AddStructureCommand.Execute().ToTask(), "adding a structure to remove again");
+            await Ui.Settle(300);
+            return vm.Structures[^1];
+        }
+
+        async Task RemoveAsync(StructureVm structure)
+        {
+            await Ui.Wait(vm.RemoveStructureCommand.Execute(structure).ToTask(), "removing the structure again");
+            await Ui.Settle(300);
+        }
+
+        async Task SqlAsync(string sql)
+        {
+            await using var db = await Ui.Db.CreateDbContextAsync();
+            await db.Database.ExecuteSqlRawAsync(sql);
+        }
+
+        async Task<string> BlankedAsync()
+        {
+            await using var db = await Ui.Db.CreateDbContextAsync();
+            var blanked = await db.Database.SqlQueryRaw<string>("""SELECT DISTINCT "What" AS "Value" FROM "HarnessBlanked" ORDER BY 1""").ToListAsync();
+            await db.Database.ExecuteSqlRawAsync("""DELETE FROM "HarnessBlanked" """);
+            return string.Join(", ", blanked);
+        }
     }
 
     // ── Scheduler ────────────────────────────────────────────────────────────
