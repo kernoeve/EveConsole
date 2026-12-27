@@ -239,7 +239,7 @@
     <value>12개월간의 추세를 이미지로 그려 메시지 아래에 업로드합니다.</value>
   </data>
   <data name="ThisSectionWillNotNote" xml:space="preserve">
-    <value>이 섹션은 게시되지 않습니다. Slack 웹훅은 온라인에 호스팅된 이미지만 표시할 수 있습니다. 설정의 온라인 서비스에서 로그인하거나 위에서 워크스페이스 채널을 선택하세요. 그렇지 않으면 작업 실행 시 이 섹션을 건너뜁니다.</value>
+    <value>이 섹션은 게시되지 않습니다. Slack 웹후크와 ntfy 토픽은 온라인에 호스팅된 이미지만 표시할 수 있습니다. 설정의 온라인 서비스에서 로그인하거나 위에서 Slack 채널 또는 Discord 웹후크를 선택하십시오. 그렇지 않으면 작업 실행 시 이 섹션을 건너뜁니다.</value>
   </data>
   <data name="PostingLabel" xml:space="preserve">
     <value>게시물</value>
@@ -464,7 +464,7 @@
     <value>각 차트는 자체 범례와 함께 게시됩니다. 항성계 지수 도구의 목록은 읽지 않습니다.</value>
   </data>
   <data name="WebhookPicturesNote" xml:space="preserve">
-    <value>Slack 웹훅은 온라인에 호스팅된 이미지만 표시할 수 있습니다. 설정의 온라인 서비스에서 로그인할 때까지 이 섹션의 그림은 제외되고 표만 게시됩니다. Slack 채널이나 Discord 웹훅은 어느 경우든 그림을 전달합니다.</value>
+    <value>Slack 웹후크와 ntfy 토픽은 온라인에 호스팅된 이미지만 표시할 수 있습니다. 설정의 온라인 서비스에서 로그인할 때까지 이 섹션의 그림은 제외되고 표만 게시됩니다. Slack 채널이나 Discord 웹후크는 어느 경우든 그림을 전달합니다.</value>
   </data>
   <data name="SectionNeedsJob" xml:space="preserve">
     <value>섹션 {0}({1})에는 작업이 하나 이상 필요합니다.</value>
@@ -785,7 +785,7 @@
     <value>렌더링 중…</value>
   </data>
   <data name="PreviewChartSkipped" xml:space="preserve">
-    <value>[{0} — 건너뜀: Slack 웹훅은 설정의 온라인 서비스에서 로그인해야 합니다]</value>
+    <value>[{0} — 건너뜀: 그곳에 표시하려면 설정의 온라인 서비스에서 로그인해야 합니다]</value>
   </data>
   <data name="PreviewChartUploaded" xml:space="preserve">
     <value>[{0} — 이미지로 업로드됨]</value>
@@ -1607,7 +1607,7 @@
     <value>차트 {0}개 실패: {1}.</value>
   </data>
   <data name="RunChartsSkipped" xml:space="preserve">
-    <value>차트 섹션 {0}개를 건너뛰었습니다: Slack 웹훅으로 이미지를 표시하려면 설정의 온라인 서비스에서 로그인해야 합니다.</value>
+    <value>차트 섹션 {0}개를 건너뛰었습니다: 그곳에 이미지를 표시하려면 설정의 온라인 서비스에서 로그인하십시오.</value>
   </data>
   <data name="RunNoAlertText" xml:space="preserve">
     <value>발생시킬 경보 없음: 경보에 텍스트가 없습니다.</value>
@@ -1631,16 +1631,16 @@
     <value>{0:0.##}만 ISK</value>
   </data>
   <data name="TaskTypeSlackOrDiscordPost" xml:space="preserve">
-    <value>Slack 또는 Discord에 게시</value>
+    <value>Slack, Discord 또는 ntfy에 게시</value>
   </data>
   <data name="DiscordDestination" xml:space="preserve">
     <value>Discord: {0}</value>
   </data>
   <data name="ErrNoDestinationsAny" xml:space="preserve">
-    <value>아직 채널이나 웹후크가 없습니다 — 설정의 Slack 또는 Discord에서 추가하십시오.</value>
+    <value>아직 게시할 곳이 없습니다 — 설정의 Slack, Discord 또는 ntfy에서 채널, 웹후크 또는 토픽을 추가하십시오.</value>
   </data>
   <data name="SlackAndDiscordDestinationsNote" xml:space="preserve">
-    <value>설정에 지정된 Slack 채널과 웹후크, 이어서 Discord 웹후크가 하나의 목록에 표시됩니다.</value>
+    <value>설정에 지정된 Slack 채널과 웹후크, Discord 웹후크, ntfy 토픽이 하나의 목록에 표시됩니다.</value>
   </data>
   <data name="RunDiscordRefused" xml:space="preserve">
     <value>Discord가 거부했습니다: {0}</value>
@@ -1808,13 +1808,13 @@
     <value>앱이 열려 있는 동안 앞으로 실행될 항목을 EVE 시간으로 표시합니다. 꺼진 작업은 표시되지 않으며, 간격 작업의 다음 실행 이후 시간은 각 실행이 직전 실행부터 계산되므로 추정치입니다. 작업을 클릭하면 편집할 수 있습니다.</value>
   </data>
   <data name="WebhookHostedNote" xml:space="preserve">
-    <value>이 Slack 웹훅은 주소로 이미지를 표시하므로 이미지는 eveconsole.com에 업로드되어 12개월 동안 보관됩니다. 링크가 있으면 누구나 볼 수 있습니다.</value>
+    <value>그곳에서는 주소로 이미지를 표시하므로 이미지는 eveconsole.com에 업로드되어 12개월 동안 보관됩니다. 링크가 있으면 누구나 볼 수 있습니다.</value>
   </data>
   <data name="SlackRichOption" xml:space="preserve">
     <value>Slack에는 이미지와 정렬된 열로 게시</value>
   </data>
   <data name="SlackRichNote" xml:space="preserve">
-    <value>선택하지 않으면 이 섹션은 텍스트 표로 게시됩니다. Discord에는 항상 텍스트가 전송됩니다.</value>
+    <value>선택하지 않으면 이 섹션은 텍스트 표로 게시됩니다. Discord와 ntfy에는 항상 텍스트가 전송됩니다.</value>
   </data>
   <data name="IntroTextLabel" xml:space="preserve">
     <value>표 위 텍스트</value>
@@ -2661,5 +2661,20 @@
   </data>
   <data name="QueryNotAvailable" xml:space="preserve">
     <value>쿼리를 실행하지 않음 — 쿼리에서 사용할 수 없는 항목을 사용합니다.</value>
+  </data>
+  <data name="PostNtfyNote" xml:space="preserve">
+    <value>일반 텍스트로 보내며, 길면 여러 개로 나눕니다. 첫 번째 메시지만 소리가 납니다.</value>
+  </data>
+  <data name="PostMentionMe" xml:space="preserve">
+    <value>나를 멘션</value>
+  </data>
+  <data name="PostMentionNoId" xml:space="preserve">
+    <value>멘션을 받으려면 설정의 Slack 또는 Discord에서 이 웹후크에 자신의 ID를 추가하십시오.</value>
+  </data>
+  <data name="RunPostedPartNtfy" xml:space="preserve">
+    <value>메시지 {1}개 중 {0}개를 게시했지만({2:N0}자) ntfy가 다음 메시지를 거부했습니다: {3}.</value>
+  </data>
+  <data name="UrgencyCaps" xml:space="preserve">
+    <value>긴급도</value>
   </data>
 </root>

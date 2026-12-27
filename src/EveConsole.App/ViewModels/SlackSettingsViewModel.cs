@@ -350,9 +350,9 @@ public class SlackSettingsViewModel : ReactiveObject
             return;
         }
 
-        if (await _alarms.AlarmsUsingAsync(SlackDestination.KindWebhook, id) is { Count: > 0 } alarms)
+        if (await _alarms.UsedByAsync(SlackDestination.KindWebhook, id, hook.Name) is { } used)
         {
-            WebhookStatus = string.Format(SettingsText.DestinationUsedByAlarms, hook.Name, string.Join(", ", alarms));
+            WebhookStatus = used;
             return;
         }
 

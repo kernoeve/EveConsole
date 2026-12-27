@@ -19,8 +19,16 @@ static partial class Use
         var vm  = (MarketOrdersViewModel)t.Vm;
         var bid = W.Alpha.Orders.Single(o => o.TypeId == FakeWorld.MinA && o.IsBuyOrder == true && o.LocationId == FakeWorld.Hub);
         var ask = W.Alpha.Orders.First(o => o.TypeId == FakeWorld.Part && o.IsBuyOrder != true);
+        bool wasPersonal;
+        BuildCost? hadCost;
+        const decimal cost = 1_234.5m;
         await using (var db = await Ui.Db.CreateDbContextAsync())
         {
+            wasPersonal = await db.Corporations.Where(c => c.Id == FakeWorld.CorpId).Select(c => c.IsPersonal).SingleAsync();
+            await db.Corporations.Where(c => c.Id == FakeWorld.CorpId).ExecuteUpdateAsync(u => u.SetProperty(c => c.IsPersonal, false));
+            hadCost = await db.BuildCosts.AsNoTracking().FirstOrDefaultAsync(b => b.TypeId == FakeWorld.Part);
+            await db.BuildCosts.Where(b => b.TypeId == FakeWorld.Part).ExecuteDeleteAsync();
+            db.BuildCosts.Add(new BuildCost { TypeId = FakeWorld.Part, TotalCost = cost, UpdatedAt = DateTime.UtcNow });
             await db.MarketRawOrders.Where(o => o.ConfigId == OrdersConfig).ExecuteDeleteAsync();
             MarketRawOrder Theirs(long id, int type, bool buy, double price, long at) => new()
             {
@@ -37,6 +45,12 @@ static partial class Use
             List<OpenOrderRowVm> Open() => [.. vm.OpenView.Cast<OpenOrderRowVm>()];
             OpenOrderRowVm? Row(long id) => Open().FirstOrDefault(r => r.OrderId == id);
             var all = W.Alpha.Orders.Concat(W.Bravo.Orders).Concat(W.Corp.Orders).Select(o => o.OrderId).ToHashSet();
+            var corps = W.Corp.Orders.Select(o => o.OrderId).ToHashSet();
+            Check.That(vm.Owner.Label == MarketText.ScopeAllCharsCorps && Open().Count > 0 && Open().All(r => r.Holder.IsPersonal) && !Open().Any(r => corps.Contains(r.OrderId)),
+                $"opens on {vm.Owner.Label}, with a corporation's that isn't personal: {Open().Any(r => corps.Contains(r.OrderId))}");
+            var ownAttention = vm.Attention;
+            vm.Owner = vm.Owners[0];
+            Check.That(vm.Attention != ownAttention, $"the totals don't follow whose orders are shown: {vm.Attention}");
             Check.That(all.IsSubsetOf(Open().Select(r => r.OrderId)) && Open().DistinctBy(r => r.OrderId).Count() == Open().Count, $"{Open().Count} open orders shown, {all.Count} in the game");
 
             Check.That(Row(bid.OrderId) is { State: OrderState.Beaten } b && b.StateText == MarketText.OrderStateOutbid && b.PriceToSet == 98_770_000m && b.PriceToCopy == "98770000",
@@ -44,8 +58,16 @@ static partial class Use
             Check.That(Row(ask.OrderId) is { State: OrderState.Beaten } a && a.StateText == MarketText.OrderStateUndercut && a.PriceToCopy == "0.49",
                 $"the ask that was undercut: {Row(ask.OrderId)?.StateText}, {Row(ask.OrderId)?.PriceToCopy}");
             Check.That(vm.NeedsAttention && Open()[0].State == OrderState.Beaten, "what needs attention doesn't come first");
+            Check.That(Row(ask.OrderId) is { BuildCost: cost } made && made.BuildCostText == $"{cost:N2}", $"what the item costs to build: {Row(ask.OrderId)?.BuildCostText}");
             var corp = Row(W.Corp.Orders[0].OrderId);
             Check.That(corp is { Holder.IsCorporation: true, PlacedBy: "Pilot Alpha" }, $"the corporation's order is placed by {corp?.PlacedBy}");
+
+            // Marked personal, its orders come under the first choice too, on rows that were already there.
+            await using (var db = await Ui.Db.CreateDbContextAsync())
+                await db.Corporations.Where(c => c.Id == FakeWorld.CorpId).ExecuteUpdateAsync(u => u.SetProperty(c => c.IsPersonal, true));
+            vm.Owner = vm.Owners[1];
+            await Ui.Wait(vm.LoadAsync(), "reading the orders once the corporation is personal", 30);
+            Check.That(vm.Owner == vm.Owners[1] && all.IsSubsetOf(Open().Select(r => r.OrderId)), $"with the corporation personal, {Open().Count} orders shown");
             await Ui.Settle(300);
             Ui.Shot(Ui.Main, "market-orders-open");
 
@@ -93,6 +115,9 @@ static partial class Use
         {
             await using var db = await Ui.Db.CreateDbContextAsync();
             await db.MarketRawOrders.Where(o => o.ConfigId == OrdersConfig).ExecuteDeleteAsync();
+            await db.Corporations.Where(c => c.Id == FakeWorld.CorpId).ExecuteUpdateAsync(u => u.SetProperty(c => c.IsPersonal, wasPersonal));
+            await db.BuildCosts.Where(b => b.TypeId == FakeWorld.Part).ExecuteDeleteAsync();
+            if (hadCost is not null) { db.BuildCosts.Add(hadCost); await db.SaveChangesAsync(); }
         }
     }
 }

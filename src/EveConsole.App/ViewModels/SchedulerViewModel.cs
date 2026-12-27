@@ -1264,6 +1264,8 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
     private readonly OnlineServices                  _online;
     private readonly SlackService                    _slack;
     private readonly DiscordService                  _discord;
+    private readonly NtfyService                     _ntfy;
+    private readonly IDisposable                     _destinationsFollowed;
     private readonly CorpActivityService             _corp;
     private readonly SalePostingService              _sales;
     private readonly AppErrorLogger                  _errors;
@@ -1286,6 +1288,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         ScheduledBlockRenderer          renderer,
         SlackService                    slack,
         DiscordService                  discord,
+        NtfyService                     ntfy,
         CorpActivityService             corp,
         SalePostingService              sales,
         AppErrorLogger                  errors,
@@ -1306,6 +1309,8 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         _renderer  = renderer;
         _slack     = slack;
         _discord   = discord;
+        _ntfy      = ntfy;
+        _priority  = Priorities.Single(p => p.Value == AlarmPoster.DefaultPriority);
         _corp      = corp;
         _sales     = sales;
         _errors    = errors;
@@ -1359,6 +1364,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         scheduler.TasksChanged += OnTasksChanged;
 
         online.AccountChanged += OnAccountChanged;
+        _destinationsFollowed = DataChanges.Follow(DataArea.AlarmDestinations, () => _ = FollowDestinationsAsync());
     }
 
     private void OnTasksChanged() => OnUi.Post(() => _ = LoadAsync());
@@ -1369,10 +1375,18 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
     {
         _scheduler.TasksChanged -= OnTasksChanged;
         _online.AccountChanged  -= OnAccountChanged;
+        _destinationsFollowed.Dispose();
+    }
+
+    /// <summary>A webhook or topic was added, changed or removed in Settings.</summary>
+    private async Task FollowDestinationsAsync()
+    {
+        try { await LoadDestinationsAsync(); }
+        catch (Exception ex) { _errors.Log(nameof(SchedulerViewModel), nameof(FollowDestinationsAsync), ex); }
     }
 
     /// <summary>Whether this database has signed in to the online services, which is whether a
-    /// Slack webhook can show a picture. What the sections' warnings and notes are read from.</summary>
+    /// Slack webhook or an ntfy topic can show a picture. What the sections' warnings and notes are read from.</summary>
     private bool _onlineSignedIn;
 
     private async Task RefreshOnlineAsync()
@@ -1677,8 +1691,31 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
             // A chart section's warning depends on this, and a section cannot watch a property
             // that is not its own.
             foreach (var b in Blocks) b.DestinationChanged();
+            this.RaisePropertyChanged(nameof(OffersMention));
+            this.RaisePropertyChanged(nameof(CanMention));
+            this.RaisePropertyChanged(nameof(IsNtfy));
         }
     }
+
+    /// <summary>Only a webhook can mention the user: Slack tells nobody about what they post themself.</summary>
+    public bool OffersMention => Destination is { IsWebhook: true } or { IsDiscord: true };
+    /// <summary>The webhook has the user's ID in Settings.</summary>
+    public bool CanMention    => Destination?.CanMention == true;
+    public bool IsNtfy        => Destination?.IsNtfy == true;
+
+    private bool _mentionMe;
+    /// <summary>Posts to a webhook: mention the user, so they are notified.</summary>
+    public bool MentionMe { get => _mentionMe; set => this.RaiseAndSetIfChanged(ref _mentionMe, value); }
+
+    public IReadOnlyList<Choice<int>> Priorities { get; } = AlarmSendVm.PriorityChoices();
+    private Choice<int> _priority;
+    /// <summary>Posts to ntfy: how urgent.</summary>
+    public Choice<int> Priority
+    {
+        get => _priority;
+        set { if (value is not null) this.RaiseAndSetIfChanged(ref _priority, value); }
+    }
+    private void PickPriority(int? value) => Priority = Priorities.FirstOrDefault(p => p.Value == value) ?? Priorities.Single(p => p.Value == AlarmPoster.DefaultPriority);
 
     private string _statusText = "";
     public string StatusText { get => _statusText; private set => this.RaiseAndSetIfChanged(ref _statusText, value); }
@@ -1828,7 +1865,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
 
     /// <summary>
     /// The same list the Slack settings offer: workspace channels first, then webhooks under a
-    /// "Webhook: " prefix — and after them Discord's webhooks under "Discord: ". One list, because
+    /// "Webhook: " prefix — and after them Discord's webhooks under "Discord: " and ntfy's topics. One list, because
     /// from a task's point of view they are one choice.
     ///
     /// <para>⚠️ Discord's are their own kind with their own prefix. A Slack webhook and a Discord
@@ -1837,24 +1874,31 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
     /// </summary>
     private async Task LoadDestinationsAsync()
     {
-        var picked = Destination;
-        Destinations.Clear();
+        var found = new List<SlackDestination>();
 
         if (_slack.HasToken)
         {
             var (channels, _) = await _slack.ListChannelsAsync();
             foreach (var c in channels.OrderBy(c => c.Name))
-                Destinations.Add(new SlackDestination(SlackDestination.KindChannel, c.Id, "#" + c.Name));
+                found.Add(new SlackDestination(SlackDestination.KindChannel, c.Id, "#" + c.Name));
         }
 
         foreach (var w in await _slack.WebhooksAsync())
-            Destinations.Add(new SlackDestination(
-                SlackDestination.KindWebhook, w.Id.ToString(), string.Format(AlarmsText.WebhookDestination, w.Name), w.Url));
+            found.Add(new SlackDestination(
+                SlackDestination.KindWebhook, w.Id.ToString(), string.Format(AlarmsText.WebhookDestination, w.Name), w.Url, w.MentionId.Length > 0));
 
         // ⚠️ No URL carried: a Discord link is a secret, and the task keeps only the row's id.
         foreach (var w in await _discord.WebhooksAsync())
-            Destinations.Add(new SlackDestination(
-                SlackDestination.KindDiscord, w.Id.ToString(), string.Format(AlarmsText.DiscordDestination, w.Name)));
+            found.Add(new SlackDestination(
+                SlackDestination.KindDiscord, w.Id.ToString(), string.Format(AlarmsText.DiscordDestination, w.Name), CanMention: w.MentionId.Length > 0));
+
+        foreach (var t in await _ntfy.TopicsAsync())
+            found.Add(new SlackDestination(AlarmDestination.KindNtfy, t.Id.ToString(), string.Format(AlarmsText.NtfyDestination, t.Name)));
+
+        // All read before the list is touched: emptying it lets go of what is picked, and two loads at once would each add theirs.
+        var picked = Destination;
+        Destinations.Clear();
+        foreach (var d in found) Destinations.Add(d);
 
         if (picked is not null)
             Destination = Destinations.FirstOrDefault(d => d.Kind == picked.Kind && d.Id == picked.Id);
@@ -1901,6 +1945,8 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         var cfg = ScheduledTaskConfig.FromJson(task.Config);
 
         SkipIfNoDynamicContent = cfg.SkipIfNoDynamicContent;
+        MentionMe   = cfg.MentionMe;
+        PickPriority(cfg.Priority);
         AlertTitle  = cfg.AlertTitle;
         AlertText   = cfg.AlertText;
         Destination = Destinations.FirstOrDefault(
@@ -1933,6 +1979,8 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         PickKind(ScheduleKind.Weekly);
         PickTaskType(ScheduledTaskType.SlackPost);
         SkipIfNoDynamicContent = false;
+        MentionMe       = false;
+        PickPriority(null);
         AlertTitle      = "";
         AlertText       = "";
         IntervalValue   = 1;
@@ -1957,10 +2005,10 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
 
     private MessageBlockVm NewBlock(MessageBlock model, bool fresh) =>
         new(model, Corps, Postings, LoadStandingProjectsAsync, fresh,
-            () => Destination?.IsWebhook == true && !_onlineSignedIn, Markets,
+            () => Destination?.NeedsHostedPictures == true && !_onlineSignedIn, Markets,
             () => PickMarketGroup?.Invoke() ?? Task.FromResult<MarketGroupPickerResult?>(null),
             _parkCompare, _gameData,
-            () => Destination?.IsWebhook == true && _onlineSignedIn, _pictures);
+            () => Destination?.NeedsHostedPictures == true && _onlineSignedIn, _pictures);
 
     private void AddSection()
     {
@@ -2001,6 +2049,8 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
             DestinationKind        = Destination?.Kind ?? "",
             DestinationId          = Destination?.Id   ?? "",
             SkipIfNoDynamicContent = SkipIfNoDynamicContent,
+            MentionMe              = OffersMention && MentionMe,
+            Priority               = IsNtfy ? Priority.Value : null,
             AlertTitle             = AlertTitle.Trim(),
             AlertText              = AlertText.Trim(),
             Blocks                 = [.. Blocks.Select(b => b.ToModel())],
@@ -2218,8 +2268,8 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         try
         {
             // In the markup the destination will get, so a Discord task previews as Discord.
-            var format    = Destination?.IsDiscord == true ? "Discord" : "Slack";
-            var signedOut = Destination?.IsWebhook == true && !_onlineSignedIn;
+            var format    = IsNtfy ? SchedulerService.PlainText : Destination?.IsDiscord == true ? "Discord" : "Slack";
+            var signedOut = Destination?.NeedsHostedPictures == true && !_onlineSignedIn;
 
             // ⚠️ A section at a time, its pictures named under its own text, because that is the
             // order it posts in.
@@ -2240,12 +2290,13 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
 
                 var follow = pictures.Count > 0 && !b.IsChart && !signedOut ? new HashSet<MessageBlock> { model } : null;
                 var render = await _renderer.RenderAsync([model], AppClock.UtcDateTime, formatName: format, picturesFollow: follow);
+                var text   = IsNtfy ? SchedulerService.WithoutFences(render.Text) : render.Text;
 
                 anyDynamic |= render.AnyDynamicContent;
-                characters += render.Text.Length;
+                characters += text.Length;
 
                 var lines = new List<string>();
-                if (render.Text.Length > 0) lines.Add(render.Text);
+                if (text.Length > 0) lines.Add(text);
                 lines.AddRange(pictures.Select(title => string.Format(signedOut ? AlarmsText.PreviewChartSkipped : AlarmsText.PreviewChartUploaded, title)));
 
                 // The numbers are what a preview is for, so the text shows them, and says it is

@@ -3719,7 +3719,7 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
     <value>ntfy通知</value>
   </data>
   <data name="NtfyIntroNote" xml:space="preserve">
-    <value>ntfyは、スマートフォンやブラウザーに通知を送る無料のオープンソースサービスです。アプリをインストールし、ここでトピックを追加してアプリで購読し、「Slack、Discord、ntfyに送信」のアクションを持つアラームで選んでください。</value>
+    <value>ntfyは、スマートフォンやブラウザーに通知を送る無料のオープンソースサービスです。アプリをインストールし、ここでトピックを追加してアプリで購読し、「Slack、Discord、ntfyに送信」のアクションを持つアラームか、スケジュール投稿で選んでください。</value>
   </data>
   <data name="NtfySecretNote" xml:space="preserve">
     <value>⚠ トピックはパスワードと同じです。公開サーバーでは、知っている人なら誰でも送信内容を読めます。そのためアプリが長いランダムなトピックを作り、非表示にしています。誰にも教えないでください。</value>
@@ -4635,5 +4635,8 @@ iPhone: ntfyアプリでトピックを追加し、このトピックを入力�
   </data>
   <data name="LinkedErrTwoMains" xml:space="preserve">
     <value>アカウント{0}にメインが2人います：{1}と{2}</value>
+  </data>
+  <data name="DestinationUsedByTasks" xml:space="preserve">
+    <value>「{0}」は次のスケジュールタスクで使われています: {1}。先に送り先を変えてください。</value>
   </data>
 </root>

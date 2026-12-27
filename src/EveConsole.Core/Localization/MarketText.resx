@@ -722,7 +722,7 @@
   </data>
   <data name="TipBuildCost" xml:space="preserve">
     <value>What a unit costs to build, from the app's build cost pass (the figure Industry Ops and the Production Calculator use). Empty for an item that is not built.</value>
-    <comment>Standing Buy Orders: tooltip on the Build Cost column.</comment>
+    <comment>Standing Buy Orders and Market Orders: tooltip on the Build Cost column.</comment>
   </data>
   <data name="MenuAddToStandingBuyOrders" xml:space="preserve">
     <value>Add to Standing Buy Orders…</value>
@@ -1010,7 +1010,7 @@
   </data>
   <data name="ScopeAllCharsCorps" xml:space="preserve">
     <value>All characters and personal corps</value>
-    <comment>Whose contracts to show: the user's characters and the corporations marked personal.</comment>
+    <comment>Whose contracts or market orders to show: the user's characters and the corporations marked personal.</comment>
   </data>
   <data name="AllianceNumbered" xml:space="preserve">
     <value>Alliance {0}</value>
@@ -1867,5 +1867,9 @@
   <data name="ItemsNotFetched" xml:space="preserve">
     <value>Could not fetch the items</value>
     <comment>Contract detail, when asking for the items again failed. The reason comes after a colon.</comment>
+  </data>
+  <data name="TipBuildCostToday" xml:space="preserve">
+    <value>What a unit costs to build now, not what it cost when the order ran.</value>
+    <comment>Market Orders, past orders: tooltip on the Build Cost column.</comment>
   </data>
 </root>

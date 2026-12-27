@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace EveConsole.Services;
 
 [Flags]
@@ -25,12 +27,21 @@ public readonly record struct StyledSpan(string Text, TextStyle Style);
 /// space or after another opening mark, and not followed by a space; a closing one not after a space, on the same line.
 /// Nothing is styled inside code.</para>
 /// </summary>
-public static class MessageStyling
+public static partial class MessageStyling
 {
     private const string Marks = "*_~`";
 
     /// <summary>Whether there is anything to style at all, so plain text stays plain cheaply.</summary>
     public static bool MayHaveStyling(string text) => text.IndexOfAny(['*', '_', '~', '`', '>']) >= 0;
+
+    /// <summary>Slack's markup as plain text: without its marks, and a link as its words and its address.</summary>
+    public static string WithoutMarks(string text)
+    {
+        text = SlackLink.Replace(text, m => m.Groups[2].Length > 0 ? $"{m.Groups[2].Value} ({m.Groups[1].Value})" : m.Groups[1].Value);
+        return string.Concat(Parse(text).Where(s => !s.Style.HasFlag(TextStyle.Directive)).Select(s => s.Text));
+    }
+
+    [GeneratedRegex(@"<((?:https?|mailto):[^>|\s]+)(?:\|([^>]*))?>")] private static partial Regex SlackLink { get; }
 
     public static List<StyledSpan> Parse(string text)
     {

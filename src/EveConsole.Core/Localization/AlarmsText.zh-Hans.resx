@@ -239,7 +239,7 @@
     <value>十二个月的趋势，绘制成图片并上传到消息下方。</value>
   </data>
   <data name="ThisSectionWillNotNote" xml:space="preserve">
-    <value>此部分不会发布。Slack Webhook 只能显示在线托管的图片：请在“设置”的“在线服务”中登录，或在上方选择工作区频道。否则任务运行时将跳过此部分。</value>
+    <value>此部分不会发布。Slack Webhook 和 ntfy 主题只能显示在线托管的图片：请在“设置”的“在线服务”中登录，或在上方选择 Slack 频道或 Discord Webhook。否则任务运行时将跳过此部分。</value>
   </data>
   <data name="PostingLabel" xml:space="preserve">
     <value>销售发布</value>
@@ -464,7 +464,7 @@
     <value>每张图都附带自己的图例发布。不读取星系指数工具的列表。</value>
   </data>
   <data name="WebhookPicturesNote" xml:space="preserve">
-    <value>Slack Webhook 只能显示在线托管的图片。在你于“设置”的“在线服务”中登录之前，此部分的图片将被省略，只发布其表格。Slack 频道或 Discord Webhook 在任何情况下都能发送图片。</value>
+    <value>Slack Webhook 和 ntfy 主题只能显示在线托管的图片。在你于“设置”的“在线服务”中登录之前，此部分的图片将被省略，只发布其表格。Slack 频道或 Discord Webhook 在任何情况下都能发送图片。</value>
   </data>
   <data name="SectionNeedsJob" xml:space="preserve">
     <value>第 {0} 部分（{1}）至少需要一项作业。</value>
@@ -785,7 +785,7 @@
     <value>正在渲染…</value>
   </data>
   <data name="PreviewChartSkipped" xml:space="preserve">
-    <value>[{0} — 已跳过：Slack Webhook 需要在“设置”的“在线服务”中登录]</value>
+    <value>[{0} — 已跳过：要在该处显示，需要在“设置”的“在线服务”中登录]</value>
   </data>
   <data name="PreviewChartUploaded" xml:space="preserve">
     <value>[{0}——以图片形式上传]</value>
@@ -1607,7 +1607,7 @@
     <value>{0} 张图表失败：{1}。</value>
   </data>
   <data name="RunChartsSkipped" xml:space="preserve">
-    <value>已跳过 {0} 个图表部分：要显示图片，Slack Webhook 需要在“设置”的“在线服务”中登录。</value>
+    <value>已跳过 {0} 个图表部分：要在该处显示图片，请在“设置”的“在线服务”中登录。</value>
   </data>
   <data name="RunNoAlertText" xml:space="preserve">
     <value>没有可发出的提醒：提醒没有内容。</value>
@@ -1631,16 +1631,16 @@
     <value>{0:0.##} 万 ISK</value>
   </data>
   <data name="TaskTypeSlackOrDiscordPost" xml:space="preserve">
-    <value>发布到 Slack 或 Discord</value>
+    <value>发布到 Slack、Discord 或 ntfy</value>
   </data>
   <data name="DiscordDestination" xml:space="preserve">
     <value>Discord：{0}</value>
   </data>
   <data name="ErrNoDestinationsAny" xml:space="preserve">
-    <value>还没有频道或 Webhook——请在“设置 → Slack”或“设置 → Discord”中添加。</value>
+    <value>还没有可发布的位置——请在“设置”的 Slack、Discord 或 ntfy 中添加频道、Webhook 或主题。</value>
   </data>
   <data name="SlackAndDiscordDestinationsNote" xml:space="preserve">
-    <value>按“设置”中的配置，先列出 Slack 频道和 Webhook，再列出 Discord Webhook——合并在一个列表中。</value>
+    <value>按“设置”中的配置，依次列出 Slack 频道和 Webhook、Discord Webhook 和 ntfy 主题——合并在一个列表中。</value>
   </data>
   <data name="RunDiscordRefused" xml:space="preserve">
     <value>Discord 拒绝了发布：{0}</value>
@@ -1808,13 +1808,13 @@
     <value>显示从现在起应用打开期间将运行的内容，时间为 EVE 时间。已关闭的任务不显示。间隔任务下次运行之后的时间为估算值，因为每次运行都从上一次算起。点击任务即可编辑。</value>
   </data>
   <data name="WebhookHostedNote" xml:space="preserve">
-    <value>此 Slack Webhook 通过地址显示图片，因此图片会上传到 eveconsole.com 并保留 12 个月。任何拥有链接的人都可以查看。</value>
+    <value>该处通过地址显示图片，因此图片会上传到 eveconsole.com 并保留 12 个月。任何拥有链接的人都可以查看。</value>
   </data>
   <data name="SlackRichOption" xml:space="preserve">
     <value>在 Slack 上以图片和对齐的列发布</value>
   </data>
   <data name="SlackRichNote" xml:space="preserve">
-    <value>取消勾选时，此部分以文本表格发布。Discord 始终收到文本。</value>
+    <value>取消勾选时，此部分以文本表格发布。Discord 和 ntfy 始终收到文本。</value>
   </data>
   <data name="IntroTextLabel" xml:space="preserve">
     <value>表格上方的文字</value>
@@ -2661,5 +2661,20 @@
   </data>
   <data name="QueryNotAvailable" xml:space="preserve">
     <value>未执行查询——其中使用了查询不可用的内容。</value>
+  </data>
+  <data name="PostNtfyNote" xml:space="preserve">
+    <value>以纯文本发送，内容较长时会分段。只有第一段会发出声音。</value>
+  </data>
+  <data name="PostMentionMe" xml:space="preserve">
+    <value>提及我</value>
+  </data>
+  <data name="PostMentionNoId" xml:space="preserve">
+    <value>要收到提及，请在“设置 → Slack”或“设置 → Discord”中为此 Webhook 添加你的 ID。</value>
+  </data>
+  <data name="RunPostedPartNtfy" xml:space="preserve">
+    <value>已发布 {1} 条消息中的 {0} 条（{2:N0} 个字符）；ntfy 拒绝了下一条：{3}。</value>
+  </data>
+  <data name="UrgencyCaps" xml:space="preserve">
+    <value>紧急程度</value>
   </data>
 </root>

@@ -1390,4 +1390,7 @@
   <data name="ItemsNotFetched" xml:space="preserve">
     <value>アイテムを取得できませんでした</value>
   </data>
+  <data name="TipBuildCostToday" xml:space="preserve">
+    <value>現在の 1 個あたりの製造コストです。注文が有効だった当時のコストではありません。</value>
+  </data>
 </root>

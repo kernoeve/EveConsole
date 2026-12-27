@@ -3722,7 +3722,7 @@ La aplicación se reiniciará.</value>
     <value>Notificaciones con ntfy</value>
   </data>
   <data name="NtfyIntroNote" xml:space="preserve">
-    <value>ntfy es un servicio gratuito y de código abierto que envía notificaciones a un teléfono o un navegador. Instala su aplicación, añade aquí un tema, síguelo en la aplicación y elígelo en una alarma con la acción «Enviar a Slack, Discord o ntfy».</value>
+    <value>ntfy es un servicio gratuito y de código abierto que envía notificaciones a un teléfono o un navegador. Instala su aplicación, añade aquí un tema, síguelo en la aplicación y elígelo en una alarma con la acción «Enviar a Slack, Discord o ntfy» o en una publicación programada.</value>
   </data>
   <data name="NtfySecretNote" xml:space="preserve">
     <value>⚠ Un tema es como una contraseña. En un servidor público, quien lo conozca puede leer lo que se envía, por eso la aplicación crea uno largo al azar y lo mantiene oculto. No lo compartas con nadie.</value>
@@ -4638,5 +4638,8 @@ Según un personaje: calculado con sus habilidades y su implante, y con una inst
   </data>
   <data name="LinkedErrTwoMains" xml:space="preserve">
     <value>la cuenta {0} tiene dos personajes principales, {1} y {2}</value>
+  </data>
+  <data name="DestinationUsedByTasks" xml:space="preserve">
+    <value>«{0}» lo usan estas tareas programadas: {1}. Cámbialas primero.</value>
   </data>
 </root>

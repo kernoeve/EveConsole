@@ -159,12 +159,13 @@ public partial class DiscordService
 
     [GeneratedRegex("^[0-9]{17,20}$")] private static partial Regex UserIdPattern { get; }
 
-    /// <summary>Whom an alarm sent through a webhook mentions; empty for nobody.</summary>
+    /// <summary>Whom an alarm, or a scheduled post that asks for it, mentions through a webhook; empty for nobody.</summary>
     public async Task SetMentionAsync(int id, string userId, CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         await db.DiscordWebhooks.Where(w => w.Id == id).ExecuteUpdateAsync(s => s.SetProperty(w => w.MentionId, userId), ct).ConfigureAwait(false);
         InvalidateWebhooks();
+        DataChanges.Announce(DataArea.AlarmDestinations);
     }
 
     // Webhooks by id. Read whenever a post button decides whether to show, so it is cached; every
@@ -221,7 +222,7 @@ public partial class DiscordService
     {
         var hook = AreaHook(area);
         if (hook is null) return new DiscordPartsResult(0, 0, 0, SettingsText.DiscordErrNoWebhook);
-        return await PostAsync(hook.Url, text, hook.Name, ct).ConfigureAwait(false);
+        return await PostAsync(hook.Url, text, hook.Name, ct: ct).ConfigureAwait(false);
     }
 
     /// <summary>A named webhook by id — what a scheduled task stores. Read fresh rather than from
@@ -245,8 +246,9 @@ public partial class DiscordService
     /// as though nothing were missing.</para>
     /// </summary>
     /// <param name="name">What to call the webhook in the error log — its name, never its link.</param>
+    /// <param name="mention">A user's id to mention at the start of the first message; empty for nobody.</param>
     public async Task<DiscordPartsResult> PostAsync(
-        string url, string text, string? name = null, CancellationToken ct = default)
+        string url, string text, string? name = null, string mention = "", CancellationToken ct = default)
     {
         var parts = SlackMessageSplitter.Split(text ?? "", MaxPartLength);
         if (parts.Count == 0) return new DiscordPartsResult(0, 0, 0, SettingsText.DiscordErrNothingToPost);
@@ -255,14 +257,14 @@ public partial class DiscordService
 
         for (var i = 0; i < parts.Count; i++)
         {
-            var res = await SendMessageAsync(url, parts[i], name, ct).ConfigureAwait(false);
+            var res = await SendMessageAsync(url, parts[i], name, i == 0 ? mention : "", ct).ConfigureAwait(false);
 
             // ⚠️ A later part gets a second try, as on Slack: the parts before it are already in
             // the channel, and nobody can simply run the whole thing again without repeating them.
             if (!res.Ok && i > 0)
             {
                 await Task.Delay(RetryGap, ct).ConfigureAwait(false);
-                res = await SendMessageAsync(url, parts[i], name, ct).ConfigureAwait(false);
+                res = await SendMessageAsync(url, parts[i], name, "", ct).ConfigureAwait(false);
             }
 
             if (!res.Ok) return new DiscordPartsResult(i, parts.Count, characters, res.Error);
@@ -274,9 +276,9 @@ public partial class DiscordService
     }
 
     /// <summary>One message, which must already fit.</summary>
-    private Task<DiscordPostResult> SendMessageAsync(string url, string content, string? name, CancellationToken ct)
+    private Task<DiscordPostResult> SendMessageAsync(string url, string content, string? name, string mention, CancellationToken ct)
         => SendAsync(url, () => new StringContent(
-                JsonSerializer.Serialize(Payload(content)), Encoding.UTF8, "application/json"),
+                JsonSerializer.Serialize(Payload(content, mention)), Encoding.UTF8, "application/json"),
             name, ct);
 
     /// <summary>
@@ -288,7 +290,7 @@ public partial class DiscordService
     /// </summary>
     public Task<DiscordPostResult> UploadAsync(
         string url, byte[] png, string filename, string? text = null,
-        string? name = null, CancellationToken ct = default)
+        string? name = null, string mention = "", CancellationToken ct = default)
     {
         if (png.Length == 0) return Task.FromResult(new DiscordPostResult(false, SettingsText.DiscordErrNothingToPost));
 
@@ -299,7 +301,7 @@ public partial class DiscordService
 
         return SendAsync(url, () =>
         {
-            var payload = Payload(text);
+            var payload = Payload(text, mention);
             payload["attachments"] = new[] { new Dictionary<string, object> { ["id"] = 0, ["filename"] = file } };
 
             var form = new MultipartFormDataContent();
@@ -317,17 +319,12 @@ public partial class DiscordService
     {
         var hook = await FindAsync(id, ct).ConfigureAwait(false);
         if (hook is null) return new DiscordPostResult(false, SettingsText.DiscordErrWebhookRemoved);
-        return await SendMessageAsync(hook.Url, SettingsText.DiscordTestMessage, hook.Name, ct).ConfigureAwait(false);
+        return await SendMessageAsync(hook.Url, SettingsText.DiscordTestMessage, hook.Name, "", ct).ConfigureAwait(false);
     }
 
     /// <summary>One message, which must already fit, with the webhook's own mention before it when it has one.</summary>
-    public Task<DiscordPostResult> NotifyAsync(Models.DiscordWebhook hook, string content, CancellationToken ct = default)
-    {
-        var who = hook.MentionId;
-        return SendAsync(hook.Url, () => new StringContent(
-                JsonSerializer.Serialize(Payload(who.Length > 0 ? $"<@{who}> {content}" : content, who)), Encoding.UTF8, "application/json"),
-            hook.Name, ct);
-    }
+    public Task<DiscordPostResult> NotifyAsync(Models.DiscordWebhook hook, string content, CancellationToken ct = default) =>
+        SendMessageAsync(hook.Url, content, hook.Name, hook.MentionId, ct);
 
     /// <summary>
     /// The JSON every post carries.
@@ -336,8 +333,10 @@ public partial class DiscordService
     /// resolves @everyone, @here, roles and users in the content — and none of what this app posts
     /// is meant to ping anybody but the user, by the id they entered.</para>
     /// </summary>
-    private static Dictionary<string, object> Payload(string? content, string mention = "")
+    /// <param name="mention">The one user the message mentions, before what it says; empty for nobody.</param>
+    private static Dictionary<string, object> Payload(string? content, string mention)
     {
+        if (mention.Length > 0) content = $"<@{mention}> {content}";
         var allowed = new Dictionary<string, object> { ["parse"] = Array.Empty<string>() };
         if (mention.Length > 0) allowed["users"] = new[] { mention };
         var payload = new Dictionary<string, object>

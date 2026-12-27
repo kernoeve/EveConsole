@@ -267,6 +267,19 @@
                 <TextBlock Classes="hint"
                            Text="{x:Static loc:AlarmsText.SlackAndDiscordDestinationsNote}" />
 
+                <StackPanel IsVisible="{Binding IsNtfy}" Spacing="4">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.UrgencyCaps}" />
+                  <ComboBox ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" Width="240" HorizontalAlignment="Left" />
+                  <TextBlock Classes="hint" MaxWidth="560" HorizontalAlignment="Left" Text="{x:Static loc:AlarmsText.PostNtfyNote}" />
+                </StackPanel>
+
+                <StackPanel IsVisible="{Binding OffersMention}">
+                  <CheckBox IsChecked="{Binding MentionMe}" IsEnabled="{Binding CanMention}" Margin="0 4 0 0"
+                            Content="{x:Static loc:AlarmsText.PostMentionMe}" />
+                  <TextBlock Classes="hint" MaxWidth="560" HorizontalAlignment="Left" IsVisible="{Binding !CanMention}"
+                             Text="{x:Static loc:AlarmsText.PostMentionNoId}" />
+                </StackPanel>
+
                 <CheckBox IsChecked="{Binding SkipIfNoDynamicContent}" Margin="0 4 0 0"
                           Content="{x:Static loc:AlarmsText.DoNotPostIf}" />
                 <TextBlock Classes="hint" MaxWidth="560" HorizontalAlignment="Left"

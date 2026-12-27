@@ -574,6 +574,28 @@ static partial class Use
         await Ui.Wait(vm.NewCommand.Execute().ToTask(), "a new task");
         if (!await Ui.Expect(() => vm.HasEditor, "New opened no editor")) return;
         vm.Name = "Harness weekly report";
+
+        // A topic and a webhook added in Settings while the editor is open: each offers what it takes.
+        var ntfy    = Ui.Services.GetRequiredService<NtfyService>();
+        var discord = Ui.Services.GetRequiredService<DiscordService>();
+        var topic   = await ntfy.AddAsync("Harness phone", "https://ntfy.example.test", "made-up-topic", "");
+        var hook    = await discord.AddWebhookAsync("Harness server", "https://discord.com/api/webhooks/123456/made-up-token");
+        if (await Ui.Expect(() => vm.Destinations.Any(d => d.IsNtfy) && vm.Destinations.Any(d => d.IsDiscord), "the new destinations are not offered"))
+        {
+            vm.Destination = vm.Destinations.First(d => d.IsDiscord);
+            await Ui.Settle(150);
+            Check.That(vm is { OffersMention: true, CanMention: false, IsNtfy: false }, "a webhook without the user's ID does not say so");
+            Ui.Shot(t.Window, "use-scheduler-discord");
+            await discord.SetMentionAsync(hook.Id, "123456789012345678");
+            await Ui.Expect(() => vm.CanMention && vm.Destination?.IsDiscord == true, "the mention cannot be ticked once Settings has the ID");
+            vm.Destination = vm.Destinations.First(d => d.IsNtfy);
+            await Ui.Settle(150);
+            Check.That(vm is { OffersMention: false, IsNtfy: true }, "an ntfy topic does not offer its urgency");
+            Ui.Shot(t.Window, "use-scheduler-ntfy");
+        }
+        await ntfy.RemoveAsync(topic.Id);
+        await discord.RemoveWebhookAsync(hook.Id);
+        await Ui.Expect(() => vm.Destinations.Count == 0 && vm.Destination is null, "a removed destination is still offered");
         foreach (var type in vm.SectionTypes)
         {
             vm.SelectedSectionType = type;
