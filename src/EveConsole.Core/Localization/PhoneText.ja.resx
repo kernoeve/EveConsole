@@ -229,4 +229,136 @@
   <data name="ItemsYours" xml:space="preserve">
     <value>所持数 {0}</value>
   </data>
+  <data name="WorkingOut" xml:space="preserve">
+    <value>EVE Consoleが計算しています。30秒ほどかかることがあります。</value>
+  </data>
+  <data name="WorkingOutFailed" xml:space="preserve">
+    <value>EVE Consoleは計算できませんでした。理由はエラーログにあります。</value>
+  </data>
+  <data name="NoMarkets" xml:space="preserve">
+    <value>マーケットの注文がまだ読み込まれていません。EVE Consoleの「設定 → マーケット」でマーケットを設定してください。</value>
+  </data>
+  <data name="SkillPlansNone" xml:space="preserve">
+    <value>スキルプランはまだありません。EVE Consoleで作成します。</value>
+  </data>
+  <data name="SkillPlanEmpty" xml:space="preserve">
+    <value>このプランにはまだ何もありません。</value>
+  </data>
+  <data name="SkillPlanTrained" xml:space="preserve">
+    <value>{1:N0}レベル中{0:N0}レベル習得済み</value>
+  </data>
+  <data name="MarketLevelsNone" xml:space="preserve">
+    <value>出品レベルはまだありません。EVE Consoleで作成します。</value>
+  </data>
+  <data name="MarketLevelsThere" xml:space="preserve">
+    <value>そこでの販売数</value>
+  </data>
+  <data name="MarketLevelsCheapest" xml:space="preserve">
+    <value>そこでの最安値</value>
+  </data>
+  <data name="MarketLevelsAverage" xml:space="preserve">
+    <value>そこでの平均</value>
+  </data>
+  <data name="StandingAll" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="StandingWanting" xml:space="preserve">
+    <value>要対応</value>
+  </data>
+  <data name="OppsPricedAt" xml:space="preserve">
+    <value>{0}の価格。条件はEVE Consoleで最後に選んだものです。</value>
+  </data>
+  <data name="UnitsSold" xml:space="preserve">
+    <value>{0:N0}個販売</value>
+  </data>
+  <data name="TradeFrom" xml:space="preserve">
+    <value>購入する場所</value>
+  </data>
+  <data name="TradeTo" xml:space="preserve">
+    <value>{0}で買ったものを売る場所</value>
+  </data>
+  <data name="TradeToBuyOrders" xml:space="preserve">
+    <value>買い注文に売る</value>
+  </data>
+  <data name="TradeUndercut" xml:space="preserve">
+    <value>自分の売り注文</value>
+  </data>
+  <data name="TradeLimits" xml:space="preserve">
+    <value>カーゴ{0:N0} m³、各アイテムはそこで{1}日間に売れる量まで。</value>
+  </data>
+  <data name="TradePays" xml:space="preserve">
+    <value>平均購入価格</value>
+  </data>
+  <data name="TradePaysMost" xml:space="preserve">
+    <value>最後の1個の価格</value>
+  </data>
+  <data name="ProductionNone" xml:space="preserve">
+    <value>生産プランはまだありません。EVE Consoleの生産計算で保存します。</value>
+  </data>
+  <data name="ProductionOpen" xml:space="preserve">
+    <value>現在計算機にあるもの</value>
+  </data>
+  <data name="ProductionSaved" xml:space="preserve">
+    <value>保存したプラン</value>
+  </data>
+  <data name="ProductionSavedAt" xml:space="preserve">
+    <value>{0}に保存</value>
+  </data>
+  <data name="ProductionNoPark" xml:space="preserve">
+    <value>先にEVE Consoleでインディパークを設定してください。</value>
+  </data>
+  <data name="ProductionNothing" xml:space="preserve">
+    <value>何もありません。</value>
+  </data>
+  <data name="ProductionCash" xml:space="preserve">
+    <value>残りの購入額</value>
+  </data>
+  <data name="ProductionMakes" xml:space="preserve">
+    <value>生産されるもの</value>
+  </data>
+  <data name="ProductionMissing" xml:space="preserve">
+    <value>{0:N0}不足</value>
+  </data>
+  <data name="ProductionRuns" xml:space="preserve">
+    <value>× {0:N0}ラン</value>
+  </data>
+  <data name="FitsNone" xml:space="preserve">
+    <value>装備はまだありません。EVE Consoleかゲーム内で保存してください。</value>
+  </data>
+  <data name="FitDps" xml:space="preserve">
+    <value>毎秒ダメージ</value>
+  </data>
+  <data name="FitEhp" xml:space="preserve">
+    <value>有効HP</value>
+  </data>
+  <data name="FitDrones" xml:space="preserve">
+    <value>ドローンと艦載戦闘機</value>
+  </data>
+  <data name="FitCargo" xml:space="preserve">
+    <value>カーゴホールド</value>
+  </data>
+  <data name="FitImplants" xml:space="preserve">
+    <value>インプラントとブースター</value>
+  </data>
+  <data name="FitOffence" xml:space="preserve">
+    <value>攻撃</value>
+  </data>
+  <data name="FitDefence" xml:space="preserve">
+    <value>防衛</value>
+  </data>
+  <data name="FitFlight" xml:space="preserve">
+    <value>キャパシタ・速度・ターゲット</value>
+  </data>
+  <data name="FitCapacitor" xml:space="preserve">
+    <value>キャパシタ</value>
+  </data>
+  <data name="FitPower" xml:space="preserve">
+    <value>パワーグリッド</value>
+  </data>
+  <data name="FitCalibration" xml:space="preserve">
+    <value>キャリブレーション</value>
+  </data>
+  <data name="FitOver" xml:space="preserve">
+    <value>装備しきれません</value>
+  </data>
 </root>

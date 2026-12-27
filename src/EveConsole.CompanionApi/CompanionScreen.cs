@@ -41,13 +41,13 @@ internal static class Say
     private const int MostRows = 400;
 
     /// <summary>The screen with these under what it has, the first of them where there are too many, and saying so.</summary>
-    public static ScreenReply Listed<T>(ScreenReply screen, IEnumerable<T> all, Func<T, ScreenRow> row)
+    public static ScreenReply Listed<T>(ScreenReply screen, IEnumerable<T> all, Func<T, ScreenRow> row, string title = "")
     {
         var list = all as IReadOnlyCollection<T> ?? [.. all];
         if (list.Count == 0 && screen.Empty is not null) return screen with { Sections = [] };
         return screen with
         {
-            Sections = [.. screen.Sections, new("", [.. list.Take(MostRows).Select(row)])],
+            Sections = [.. screen.Sections, new(title, [.. list.Take(MostRows).Select(row)])],
             Note     = Lines(screen.Note, list.Count > MostRows ? string.Format(PhoneText.OnlyFirst, MostRows, list.Count) : null),
         };
     }

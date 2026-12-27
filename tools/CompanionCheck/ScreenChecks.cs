@@ -151,6 +151,7 @@ internal static partial class ScreenChecks
         }
         if (!Runs("screens")) { app.Dispose(); _window.Close(); return; }
         await TourAsync(w, app);
+        await PlansAsync(w, app);
 
         // ── Light, and another language ──
         look.RequestedThemeVariant = ThemeVariant.Light;

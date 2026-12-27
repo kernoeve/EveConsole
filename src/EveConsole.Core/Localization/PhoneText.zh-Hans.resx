@@ -229,4 +229,136 @@
   <data name="ItemsYours" xml:space="preserve">
     <value>你拥有 {0}</value>
   </data>
+  <data name="WorkingOut" xml:space="preserve">
+    <value>EVE Console 正在计算，可能需要半分钟。</value>
+  </data>
+  <data name="WorkingOutFailed" xml:space="preserve">
+    <value>EVE Console 未能算出结果，原因见其错误日志。</value>
+  </data>
+  <data name="NoMarkets" xml:space="preserve">
+    <value>尚未读取任何市场订单。请在 EVE Console 的“设置 → 市场”中设置市场。</value>
+  </data>
+  <data name="SkillPlansNone" xml:space="preserve">
+    <value>还没有技能计划。请在 EVE Console 中创建。</value>
+  </data>
+  <data name="SkillPlanEmpty" xml:space="preserve">
+    <value>此计划还是空的。</value>
+  </data>
+  <data name="SkillPlanTrained" xml:space="preserve">
+    <value>已训练 {0:N0} / {1:N0} 级</value>
+  </data>
+  <data name="MarketLevelsNone" xml:space="preserve">
+    <value>还没有市场存量。请在 EVE Console 中创建。</value>
+  </data>
+  <data name="MarketLevelsThere" xml:space="preserve">
+    <value>当地在售</value>
+  </data>
+  <data name="MarketLevelsCheapest" xml:space="preserve">
+    <value>当地最低价</value>
+  </data>
+  <data name="MarketLevelsAverage" xml:space="preserve">
+    <value>当地均价</value>
+  </data>
+  <data name="StandingAll" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="StandingWanting" xml:space="preserve">
+    <value>需要处理</value>
+  </data>
+  <data name="OppsPricedAt" xml:space="preserve">
+    <value>按 {0} 定价，条件为 EVE Console 中最后的选择。</value>
+  </data>
+  <data name="UnitsSold" xml:space="preserve">
+    <value>售出 {0:N0}</value>
+  </data>
+  <data name="TradeFrom" xml:space="preserve">
+    <value>在哪里买</value>
+  </data>
+  <data name="TradeTo" xml:space="preserve">
+    <value>在 {0} 买的东西在哪里卖</value>
+  </data>
+  <data name="TradeToBuyOrders" xml:space="preserve">
+    <value>卖给买单</value>
+  </data>
+  <data name="TradeUndercut" xml:space="preserve">
+    <value>自己挂卖单</value>
+  </data>
+  <data name="TradeLimits" xml:space="preserve">
+    <value>按 {0:N0} m³ 货舱计算，每种物品不超过当地 {1} 天的销量。</value>
+  </data>
+  <data name="TradePays" xml:space="preserve">
+    <value>平均买入价</value>
+  </data>
+  <data name="TradePaysMost" xml:space="preserve">
+    <value>最后一件价格</value>
+  </data>
+  <data name="ProductionNone" xml:space="preserve">
+    <value>还没有生产计划。请在 EVE Console 的生产计算器中保存。</value>
+  </data>
+  <data name="ProductionOpen" xml:space="preserve">
+    <value>计算器中的当前内容</value>
+  </data>
+  <data name="ProductionSaved" xml:space="preserve">
+    <value>已保存的计划</value>
+  </data>
+  <data name="ProductionSavedAt" xml:space="preserve">
+    <value>保存于 {0}</value>
+  </data>
+  <data name="ProductionNoPark" xml:space="preserve">
+    <value>请先在 EVE Console 中设置工业园区。</value>
+  </data>
+  <data name="ProductionNothing" xml:space="preserve">
+    <value>这里没有内容。</value>
+  </data>
+  <data name="ProductionCash" xml:space="preserve">
+    <value>尚需购买</value>
+  </data>
+  <data name="ProductionMakes" xml:space="preserve">
+    <value>产出</value>
+  </data>
+  <data name="ProductionMissing" xml:space="preserve">
+    <value>缺 {0:N0}</value>
+  </data>
+  <data name="ProductionRuns" xml:space="preserve">
+    <value>× {0:N0} 流程</value>
+  </data>
+  <data name="FitsNone" xml:space="preserve">
+    <value>还没有装配方案。请在 EVE Console 或游戏中保存一个。</value>
+  </data>
+  <data name="FitDps" xml:space="preserve">
+    <value>每秒伤害</value>
+  </data>
+  <data name="FitEhp" xml:space="preserve">
+    <value>有效生命值</value>
+  </data>
+  <data name="FitDrones" xml:space="preserve">
+    <value>无人机和铁骑舰载机</value>
+  </data>
+  <data name="FitCargo" xml:space="preserve">
+    <value>货舱</value>
+  </data>
+  <data name="FitImplants" xml:space="preserve">
+    <value>植入体和增效剂</value>
+  </data>
+  <data name="FitOffence" xml:space="preserve">
+    <value>攻击</value>
+  </data>
+  <data name="FitDefence" xml:space="preserve">
+    <value>防御</value>
+  </data>
+  <data name="FitFlight" xml:space="preserve">
+    <value>电容、速度和锁定</value>
+  </data>
+  <data name="FitCapacitor" xml:space="preserve">
+    <value>电容</value>
+  </data>
+  <data name="FitPower" xml:space="preserve">
+    <value>能量栅格</value>
+  </data>
+  <data name="FitCalibration" xml:space="preserve">
+    <value>校准值</value>
+  </data>
+  <data name="FitOver" xml:space="preserve">
+    <value>无法装配</value>
+  </data>
 </root>

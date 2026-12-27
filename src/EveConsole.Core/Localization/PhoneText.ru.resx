@@ -229,4 +229,136 @@
   <data name="ItemsYours" xml:space="preserve">
     <value>У вас {0}</value>
   </data>
+  <data name="WorkingOut" xml:space="preserve">
+    <value>EVE Console считает. Это может занять полминуты.</value>
+  </data>
+  <data name="WorkingOutFailed" xml:space="preserve">
+    <value>EVE Console не удалось это посчитать. Причина — в журнале ошибок.</value>
+  </data>
+  <data name="NoMarkets" xml:space="preserve">
+    <value>Рыночные заказы ещё не читались. Настройте рынок в EVE Console: Настройки → Рынок.</value>
+  </data>
+  <data name="SkillPlansNone" xml:space="preserve">
+    <value>Планов обучения пока нет. Они создаются в EVE Console.</value>
+  </data>
+  <data name="SkillPlanEmpty" xml:space="preserve">
+    <value>В этом плане пока ничего нет.</value>
+  </data>
+  <data name="SkillPlanTrained" xml:space="preserve">
+    <value>Изучено уровней: {0:N0} из {1:N0}</value>
+  </data>
+  <data name="MarketLevelsNone" xml:space="preserve">
+    <value>Запасов на рынке пока нет. Они задаются в EVE Console.</value>
+  </data>
+  <data name="MarketLevelsThere" xml:space="preserve">
+    <value>Продаётся там</value>
+  </data>
+  <data name="MarketLevelsCheapest" xml:space="preserve">
+    <value>Дешевле всего там</value>
+  </data>
+  <data name="MarketLevelsAverage" xml:space="preserve">
+    <value>В среднем там</value>
+  </data>
+  <data name="StandingAll" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="StandingWanting" xml:space="preserve">
+    <value>Требуют внимания</value>
+  </data>
+  <data name="OppsPricedAt" xml:space="preserve">
+    <value>Цены: {0}; условия — последние выбранные в EVE Console.</value>
+  </data>
+  <data name="UnitsSold" xml:space="preserve">
+    <value>продано {0:N0}</value>
+  </data>
+  <data name="TradeFrom" xml:space="preserve">
+    <value>Где покупать</value>
+  </data>
+  <data name="TradeTo" xml:space="preserve">
+    <value>Где продавать купленное: {0}</value>
+  </data>
+  <data name="TradeToBuyOrders" xml:space="preserve">
+    <value>Заказам на покупку</value>
+  </data>
+  <data name="TradeUndercut" xml:space="preserve">
+    <value>Свой заказ на продажу</value>
+  </data>
+  <data name="TradeLimits" xml:space="preserve">
+    <value>Для трюма {0:N0} м³ и не больше, чем там продаётся за {1} дн.</value>
+  </data>
+  <data name="TradePays" xml:space="preserve">
+    <value>Средняя цена покупки</value>
+  </data>
+  <data name="TradePaysMost" xml:space="preserve">
+    <value>Последняя единица по</value>
+  </data>
+  <data name="ProductionNone" xml:space="preserve">
+    <value>Планов производства пока нет. Они сохраняются в калькуляторе производства EVE Console.</value>
+  </data>
+  <data name="ProductionOpen" xml:space="preserve">
+    <value>Сейчас в калькуляторе</value>
+  </data>
+  <data name="ProductionSaved" xml:space="preserve">
+    <value>Сохранённые планы</value>
+  </data>
+  <data name="ProductionSavedAt" xml:space="preserve">
+    <value>Сохранено: {0}</value>
+  </data>
+  <data name="ProductionNoPark" xml:space="preserve">
+    <value>Сначала настройте промпарк в EVE Console.</value>
+  </data>
+  <data name="ProductionNothing" xml:space="preserve">
+    <value>Здесь пусто.</value>
+  </data>
+  <data name="ProductionCash" xml:space="preserve">
+    <value>Осталось купить</value>
+  </data>
+  <data name="ProductionMakes" xml:space="preserve">
+    <value>Что производится</value>
+  </data>
+  <data name="ProductionMissing" xml:space="preserve">
+    <value>не хватает {0:N0}</value>
+  </data>
+  <data name="ProductionRuns" xml:space="preserve">
+    <value>× {0:N0} прогонов</value>
+  </data>
+  <data name="FitsNone" xml:space="preserve">
+    <value>Оснасток пока нет. Сохраните оснастку в EVE Console или в игре.</value>
+  </data>
+  <data name="FitDps" xml:space="preserve">
+    <value>Урон в секунду</value>
+  </data>
+  <data name="FitEhp" xml:space="preserve">
+    <value>Эффективные очки прочности</value>
+  </data>
+  <data name="FitDrones" xml:space="preserve">
+    <value>Дроны и истребители</value>
+  </data>
+  <data name="FitCargo" xml:space="preserve">
+    <value>Грузовой отсек</value>
+  </data>
+  <data name="FitImplants" xml:space="preserve">
+    <value>Имплантаты и стимуляторы</value>
+  </data>
+  <data name="FitOffence" xml:space="preserve">
+    <value>Огневая мощь</value>
+  </data>
+  <data name="FitDefence" xml:space="preserve">
+    <value>Оборона</value>
+  </data>
+  <data name="FitFlight" xml:space="preserve">
+    <value>Накопитель, скорость и захват целей</value>
+  </data>
+  <data name="FitCapacitor" xml:space="preserve">
+    <value>Накопитель</value>
+  </data>
+  <data name="FitPower" xml:space="preserve">
+    <value>Энергосеть</value>
+  </data>
+  <data name="FitCalibration" xml:space="preserve">
+    <value>Калибровка</value>
+  </data>
+  <data name="FitOver" xml:space="preserve">
+    <value>Не помещается</value>
+  </data>
 </root>

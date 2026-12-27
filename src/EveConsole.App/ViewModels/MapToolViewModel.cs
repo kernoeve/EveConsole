@@ -1314,21 +1314,9 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     private static string EveTime(DateTimeOffset at) =>
         at.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
-    /// <summary>"12 min ago", "3 h 5 min ago" past the hour, or "2 d 4 h ago" past a day.</summary>
-    internal static string Ago(DateTimeOffset at, DateTimeOffset now)
-    {
-        var hours = (int)Math.Max(0, (now - at).TotalHours);
-        if (hours >= 24) return string.Format(MapText.LiveDaysAgo, hours / 24, hours % 24);
-        return AgoShort(at, now);
-    }
+    internal static string Ago(DateTimeOffset at, DateTimeOffset now) => PriceAges.Ago(at, now);
 
-    private static string AgoShort(DateTimeOffset at, DateTimeOffset now)
-    {
-        var minutes = (int)Math.Max(0, (now - at).TotalMinutes);
-        return minutes == 0  ? MapText.LiveJustNow
-             : minutes < 60  ? string.Format(MapText.LiveMinutesAgo, minutes)
-             : string.Format(MapText.LiveHoursAgo, minutes / 60, minutes % 60);
-    }
+    private static string AgoShort(DateTimeOffset at, DateTimeOffset now) => PriceAges.AgoShort(at, now);
 
     /// <summary>A hover's lines for one system's hostiles, each carrying the pilot and ship so
     /// the map can put the portrait and the ship's icon in front of it.</summary>

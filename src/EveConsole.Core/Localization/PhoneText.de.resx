@@ -229,4 +229,136 @@
   <data name="ItemsYours" xml:space="preserve">
     <value>Du hast {0}</value>
   </data>
+  <data name="WorkingOut" xml:space="preserve">
+    <value>EVE Console berechnet das gerade. Das kann eine halbe Minute dauern.</value>
+  </data>
+  <data name="WorkingOutFailed" xml:space="preserve">
+    <value>EVE Console konnte das nicht berechnen. Warum, steht im Fehlerprotokoll.</value>
+  </data>
+  <data name="NoMarkets" xml:space="preserve">
+    <value>Es wurden noch keine Marktaufträge gelesen. Richte in EVE Console unter Einstellungen → Markt einen Markt ein.</value>
+  </data>
+  <data name="SkillPlansNone" xml:space="preserve">
+    <value>Noch keine Skillpläne. Sie werden in EVE Console angelegt.</value>
+  </data>
+  <data name="SkillPlanEmpty" xml:space="preserve">
+    <value>In diesem Plan ist noch nichts.</value>
+  </data>
+  <data name="SkillPlanTrained" xml:space="preserve">
+    <value>{0:N0} von {1:N0} Stufen trainiert</value>
+  </data>
+  <data name="MarketLevelsNone" xml:space="preserve">
+    <value>Noch keine Marktbestände. Sie werden in EVE Console angelegt.</value>
+  </data>
+  <data name="MarketLevelsThere" xml:space="preserve">
+    <value>Dort im Angebot</value>
+  </data>
+  <data name="MarketLevelsCheapest" xml:space="preserve">
+    <value>Dort am günstigsten</value>
+  </data>
+  <data name="MarketLevelsAverage" xml:space="preserve">
+    <value>Dort im Schnitt</value>
+  </data>
+  <data name="StandingAll" xml:space="preserve">
+    <value>Alle</value>
+  </data>
+  <data name="StandingWanting" xml:space="preserve">
+    <value>Brauchen Aufmerksamkeit</value>
+  </data>
+  <data name="OppsPricedAt" xml:space="preserve">
+    <value>Preise von {0}, mit den zuletzt in EVE Console getroffenen Einstellungen.</value>
+  </data>
+  <data name="UnitsSold" xml:space="preserve">
+    <value>{0:N0} verkauft</value>
+  </data>
+  <data name="TradeFrom" xml:space="preserve">
+    <value>Wo einkaufen</value>
+  </data>
+  <data name="TradeTo" xml:space="preserve">
+    <value>Wo verkaufen, was in {0} gekauft wird</value>
+  </data>
+  <data name="TradeToBuyOrders" xml:space="preserve">
+    <value>An Kaufaufträge</value>
+  </data>
+  <data name="TradeUndercut" xml:space="preserve">
+    <value>Eigener Verkaufsauftrag</value>
+  </data>
+  <data name="TradeLimits" xml:space="preserve">
+    <value>Für einen Laderaum von {0:N0} m³ und nicht mehr von einem Gegenstand, als dort in {1} Tagen verkauft wird.</value>
+  </data>
+  <data name="TradePays" xml:space="preserve">
+    <value>Kaufpreis im Schnitt</value>
+  </data>
+  <data name="TradePaysMost" xml:space="preserve">
+    <value>Letzte Einheit zu</value>
+  </data>
+  <data name="ProductionNone" xml:space="preserve">
+    <value>Noch keine Produktionspläne. Sie werden in EVE Console im Produktionsrechner gespeichert.</value>
+  </data>
+  <data name="ProductionOpen" xml:space="preserve">
+    <value>Jetzt im Rechner</value>
+  </data>
+  <data name="ProductionSaved" xml:space="preserve">
+    <value>Gespeicherte Pläne</value>
+  </data>
+  <data name="ProductionSavedAt" xml:space="preserve">
+    <value>Stand: {0}</value>
+  </data>
+  <data name="ProductionNoPark" xml:space="preserve">
+    <value>Richte zuerst in EVE Console unter Indy-Parks einen Park ein.</value>
+  </data>
+  <data name="ProductionNothing" xml:space="preserve">
+    <value>Hier ist nichts.</value>
+  </data>
+  <data name="ProductionCash" xml:space="preserve">
+    <value>Noch zu kaufen</value>
+  </data>
+  <data name="ProductionMakes" xml:space="preserve">
+    <value>Was entsteht</value>
+  </data>
+  <data name="ProductionMissing" xml:space="preserve">
+    <value>{0:N0} fehlen</value>
+  </data>
+  <data name="ProductionRuns" xml:space="preserve">
+    <value>× {0:N0} Durchläufe</value>
+  </data>
+  <data name="FitsNone" xml:space="preserve">
+    <value>Noch keine Ausrüstungen. Speichere eine in EVE Console oder im Spiel.</value>
+  </data>
+  <data name="FitDps" xml:space="preserve">
+    <value>Schaden pro Sekunde</value>
+  </data>
+  <data name="FitEhp" xml:space="preserve">
+    <value>Effektive Trefferpunkte</value>
+  </data>
+  <data name="FitDrones" xml:space="preserve">
+    <value>Drohnen und Jäger</value>
+  </data>
+  <data name="FitCargo" xml:space="preserve">
+    <value>Frachtraum</value>
+  </data>
+  <data name="FitImplants" xml:space="preserve">
+    <value>Implantate und Booster</value>
+  </data>
+  <data name="FitOffence" xml:space="preserve">
+    <value>Angriff</value>
+  </data>
+  <data name="FitDefence" xml:space="preserve">
+    <value>Verteidigung</value>
+  </data>
+  <data name="FitFlight" xml:space="preserve">
+    <value>Energiespeicher, Tempo und Zielerfassung</value>
+  </data>
+  <data name="FitCapacitor" xml:space="preserve">
+    <value>Energiespeicher</value>
+  </data>
+  <data name="FitPower" xml:space="preserve">
+    <value>Energienetz</value>
+  </data>
+  <data name="FitCalibration" xml:space="preserve">
+    <value>Kalibrierung</value>
+  </data>
+  <data name="FitOver" xml:space="preserve">
+    <value>Passt nicht</value>
+  </data>
 </root>
