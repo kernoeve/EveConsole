@@ -198,7 +198,7 @@ public static class AppKnowledge
         Highest Total Profit first until re-sorted; double-click opens the Item Browser.
 
         ### Market Orders
-        Every open market order of your characters and corporations against everyone else's there:
+        Your characters' and personal corps' (or all) open orders against everyone else's there:
         Undercut, Outbid, Expiring, Low, Best price, or Not known (station not in Settings >
         Market). Price to set beats the best other order; click to copy. Right-click opens the
         item in the game's market. Past lists the ended ones.
