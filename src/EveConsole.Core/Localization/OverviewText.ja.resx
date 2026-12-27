@@ -478,9 +478,6 @@
   <data name="AlertAssetSafetyDeadline" xml:space="preserve">
     <value>{0}：{1}にアイテムがアセットセーフティに移されました — {2:M月d日 HH:mm}（残り{3}日）までに移動先を選択してください。選択しない場合はゲームが選びます。</value>
   </data>
-  <data name="AlertAssetSafety" xml:space="preserve">
-    <value>{0}：{1}にアイテムがアセットセーフティに移されました。</value>
-  </data>
   <data name="StatusPanelsFailed" xml:space="preserve">
     <value>{0}の読み込みに失敗しました（詳細はエラーログを参照）</value>
   </data>

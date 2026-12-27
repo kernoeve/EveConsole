@@ -211,41 +211,43 @@ public class AlertSettingsViewModel : ReactiveObject
         DenNewMto                  = s.DenNewMto;
     }
 
+    /// <summary>The rules as the tab has them, each within its limits.</summary>
+    public AlertSettings ToSettings() => new AlertSettings
+    {
+        SkillQueueEmptyDays        = (int)Math.Clamp(SkillQueueEmptyDays, 1, 365),
+        SkillQueueEmpty            = SkillQueueEmpty,
+        SkillQueuePaused           = SkillQueuePaused,
+        SkillQueueEmptyInDays      = SkillQueueEmptyInDays,
+        AssetSafety                = AssetSafety,
+        InactiveStandingProjects   = InactiveStandingProjects,
+        StandingBuyOrdersAttention = StandingBuyOrdersAttention,
+        UnriggedIndustryJobs       = UnriggedIndustryJobs,
+        IndustryJobsReady          = IndustryJobsReady,
+        OutstandingContracts       = OutstandingContracts,
+        ExpiringContracts          = ExpiringContracts,
+        PiExtractors               = PiExtractors,
+        PiStorage                  = PiStorage,
+        PiInputs                   = PiInputs,
+        PiFreeSlots                = PiFreeSlots,
+        UnreadMail                 = UnreadMail,
+        StructureFuel              = StructureFuel,
+        StructureFuelDays          = (int)Math.Clamp(StructureFuelDays, 1, 60),
+        StructureAttacked          = StructureAttacked,
+        StructureFitMissing        = StructureFitMissing,
+        StructureFitWrong          = StructureFitWrong,
+        StructureAmmoLow           = StructureAmmoLow,
+        StructureAmmoPct           = (int)Math.Clamp(StructureAmmoPct, 1, 100),
+        StructureFightersLow       = StructureFightersLow,
+        StructureFightersPct       = (int)Math.Clamp(StructureFightersPct, 1, 100),
+        DenAnarchy                 = DenAnarchy,
+        DenAnarchyLevel            = (int)Math.Clamp(DenAnarchyLevel, 0, 4),
+        DenAttacked                = DenAttacked,
+        DenNewMto                  = DenNewMto,
+    };
+
     private async Task SaveAsync()
     {
-        // Read here, on the UI thread; written off it.
-        var settings = new AlertSettings
-        {
-            SkillQueueEmptyDays        = (int)Math.Clamp(SkillQueueEmptyDays, 1, 365),
-            SkillQueueEmpty            = SkillQueueEmpty,
-            SkillQueuePaused           = SkillQueuePaused,
-            SkillQueueEmptyInDays      = SkillQueueEmptyInDays,
-            AssetSafety                = AssetSafety,
-            InactiveStandingProjects   = InactiveStandingProjects,
-            StandingBuyOrdersAttention = StandingBuyOrdersAttention,
-            UnriggedIndustryJobs       = UnriggedIndustryJobs,
-            IndustryJobsReady          = IndustryJobsReady,
-            OutstandingContracts       = OutstandingContracts,
-            ExpiringContracts          = ExpiringContracts,
-            PiExtractors               = PiExtractors,
-            PiStorage                  = PiStorage,
-            PiInputs                   = PiInputs,
-            PiFreeSlots                = PiFreeSlots,
-            UnreadMail                 = UnreadMail,
-            StructureFuel              = StructureFuel,
-            StructureFuelDays          = (int)Math.Clamp(StructureFuelDays, 1, 60),
-            StructureAttacked          = StructureAttacked,
-            StructureFitMissing        = StructureFitMissing,
-            StructureFitWrong          = StructureFitWrong,
-            StructureAmmoLow           = StructureAmmoLow,
-            StructureAmmoPct           = (int)Math.Clamp(StructureAmmoPct, 1, 100),
-            StructureFightersLow       = StructureFightersLow,
-            StructureFightersPct       = (int)Math.Clamp(StructureFightersPct, 1, 100),
-            DenAnarchy                 = DenAnarchy,
-            DenAnarchyLevel            = (int)Math.Clamp(DenAnarchyLevel, 0, 4),
-            DenAttacked                = DenAttacked,
-            DenNewMto                  = DenNewMto,
-        };
+        var settings = ToSettings();   // read here, on the UI thread; written off it
         await Task.Run(() => _store.SaveAsync(settings));
 
         _ = _autoSave.FlashAsync(s => Status = s, SettingsText.Saved);

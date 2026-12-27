@@ -394,7 +394,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     // Local: the period this screen is showing is a view choice, not a shared setting.
     private readonly CorpActivityService      _corpActivity;
     private readonly StandingBuyOrderService   _standingBuyOrders;
-    private readonly IndyFacilityCheckService  _indyFacilityCheck;
+    private readonly OverviewAlerts            _alerts;
 
     // Wired by MainWindowViewModel after construction — lets alert rows jump to the
     // relevant UI (character skills tab, corp activity standing projects tab).
@@ -419,9 +419,6 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     /// <summary>Opens Mercenary Dens, on the den given.</summary>
     public Action<long?>? NavigateToMercenaryDens                   { get; set; }
 
-    /// <summary>Planetary Industry colonies, for the PI alerts. Set by MainWindowViewModel; null
-    /// leaves them out.</summary>
-    public PiService?       Pi                                      { get; set; }
     public Action?          OpenAlertSettingsRequested              { get; set; }  // Settings ▸ Alerts
 
     /// <summary>
@@ -446,7 +443,6 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         NavigateToPiCharacters      = main.NavigateToPiCharacters;
         NavigateToCorpStructures    = main.NavigateToCorpStructures;
         NavigateToMercenaryDens     = main.NavigateToMercenaryDens;
-        Pi                          = main.Pi;
         OpenAlertSettingsRequested  = main.OpenAlertSettingsRequested;
         Embedded                    = main.Embedded;
     }
@@ -674,7 +670,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                              ContractNameResolver names,
                              CorpActivityService corpActivity,
                              StandingBuyOrderService standingBuyOrders,
-                             IndyFacilityCheckService indyFacilityCheck,
+                             OverviewAlerts alerts,
                              AppPreferencesService? prefs = null,
                              OverviewLayoutStore? layouts = null,
                              bool isMain = true,
@@ -682,7 +678,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     {
         _layouts = layouts ?? OverviewLayoutStore.Shared;
         _isMain = isMain;
-        _indyFacilityCheck = indyFacilityCheck;
+        _alerts         = alerts;
         _data           = data;
         _notifications  = notifications;
         _names          = names;
@@ -1020,70 +1016,20 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             List<(string, long)> pieOwners =
                 Shown("IncomePie") || Shown("ExpensePie") ? owners : [];
 
-            // ── Market transactions ────────────────────────────────────────────
-            Step(OverviewText.StepMarketTransactions);
-            // Aggregate in SQL with date filter — avoids loading all rows and the
-            // DateTimeOffset LINQ translation bug. UnitPrice stored as TEXT so CAST
-            // to REAL for arithmetic; result arrives as double, converted to decimal.
-            //
-            // ⚠️ Every transaction, with nothing filtered out. This panel and the income pie
-            // both print a figure called "Market Sales", and two different numbers under one
-            // name is a defect however well each is justified on its own. The pie reads the
-            // wallet journal, which records what the wallet received and knows nothing about
-            // any marking done elsewhere in the app; this reads the transaction log, which is
-            // the same events from the other side. Left alone they agree to the ISK — measured
-            // per owner across 7, 30, 90 and 180 day windows.
-            //
-            // Sales the Sales Tracker has marked "not for profit" used to be subtracted here.
-            // That is a profit question and this is not a profit figure: it is a summary of
-            // what happened in the period. The mark still does its job everywhere profit is
-            // actually reckoned — the Sales Tracker's own totals and the Sale Posting tool.
-            decimal mktSellTotal = 0m, mktBuyTotal = 0m;
-            int     mktSellCnt   = 0,  mktBuyCnt   = 0;
-            if (activityOwners.Count > 0)
-                (mktSellTotal, mktSellCnt, mktBuyTotal, mktBuyCnt) = await Off(() => _data.TradingAsync(activityOwners, cutoff));
-            MktSellCount = mktSellCnt.ToString("N0");
-            MktSellIsk   = IskText.Short(mktSellTotal);
-            MktBuyCount  = mktBuyCnt.ToString("N0");
-            MktBuyIsk    = IskText.Short(mktBuyTotal);
-
-            // ── Active market orders ───────────────────────────────────────────
-            Step(OverviewText.StepMarketOrders);
-            var orders = activityOwners.Count == 0 ? [] : await Off(() => _data.OpenOrdersAsync(activityOwners));
-
-            decimal sellOrderIsk = 0m, buyOrderIsk = 0m;
-            int     sellOrderCnt = 0,  buyOrderCnt  = 0;
-            foreach (var (isBuy, vol, price) in orders)
-            {
-                if (isBuy) { buyOrderCnt++;  buyOrderIsk  += price * vol; }
-                else       { sellOrderCnt++; sellOrderIsk += price * vol; }
-            }
-            SellOrderCount = sellOrderCnt.ToString("N0");
-            SellOrderIsk   = IskText.Short(sellOrderIsk);
-            BuyOrderCount  = buyOrderCnt.ToString("N0");
-            BuyOrderIsk    = IskText.Short(buyOrderIsk);
-
-            // ── Contracts ─────────────────────────────────────────────────────
-            Step(OverviewText.StepContracts);
-            CtrActiveCount = (await Off(() => _data.OutstandingContractsAsync(activityOwners))).ToString("N0");
-
-            // ── Industry jobs ──────────────────────────────────────────────────
-            Step(OverviewText.StepIndustryJobs);
-            var jobs = activityOwners.Count == 0 ? [] : await Off(() => _data.JobsAsync(activityOwners));
-
-            ActiveJobCount    = jobs.Count(j => j.Status == "active").ToString("N0");
-            CompletedJobCount = jobs.Count(j => j.Status == "delivered" &&
-                                               j.Completed.HasValue && j.Completed.Value >= cutoff)
-                                    .ToString("N0");
-
-            // ── Kill mails ─────────────────────────────────────────────────────
-            Step(OverviewText.StepKillsLosses);
-            var (totalKills, totalLosses) = activityOwners.Count > 0 && charIds.Count > 0
-                ? await Off(() => _data.KillsAsync(charIds, cutoff))
-                : (0, 0);
-
-            ShipKillCount = totalKills.ToString("N0");
-            ShipLossCount = totalLosses.ToString("N0");
+            var activity = await Off(() => _data.ActivityAsync(activityOwners, cutoff, name => OnUi.Post(() => Step(name))));
+            MktSellCount      = activity.Sales.ToString("N0");
+            MktSellIsk        = IskText.Short(activity.Sold);
+            MktBuyCount       = activity.Purchases.ToString("N0");
+            MktBuyIsk         = IskText.Short(activity.Bought);
+            SellOrderCount    = activity.SellOrders.ToString("N0");
+            SellOrderIsk      = IskText.Short(activity.SellOrdersIsk);
+            BuyOrderCount     = activity.BuyOrders.ToString("N0");
+            BuyOrderIsk       = IskText.Short(activity.BuyOrdersIsk);
+            CtrActiveCount    = activity.Contracts.ToString("N0");
+            ActiveJobCount    = activity.JobsRunning.ToString("N0");
+            CompletedJobCount = activity.JobsDelivered.ToString("N0");
+            ShipKillCount     = activity.Kills.ToString("N0");
+            ShipLossCount     = activity.Losses.ToString("N0");
 
             // ── Personal killmails section (bound to the same period) ───────────
             Step(OverviewText.StepPersonalKillmails);
@@ -1480,568 +1426,63 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
     private async Task EvaluateAlertsAsync(List<long> charIds)
     {
-        var newAlerts = new List<AlertRowVm>();
-
-        bool checkEmpty    = _alertSettings.SkillQueueEmpty;
-        bool checkPaused   = _alertSettings.SkillQueuePaused;
-        bool checkDays     = _alertSettings.SkillQueueEmptyInDays;
-        bool checkSafety   = _alertSettings.AssetSafety;
-        bool checkInactive = _alertSettings.InactiveStandingProjects;
-
-        var characters = await Off(() => _data.CharactersAsync(charIds));
-
-        int warnDays   = (int)Math.Max(1, _alertSettings.SkillQueueEmptyDays);
-        var warnCutoff = AppClock.UtcNow.AddDays(warnDays);
-        var now        = AppClock.UtcNow;
-
-        if (checkEmpty || checkPaused || checkDays)
-        {
-            // ⚠️ Same rule as the worklist's skill-queue tasks, and it has to stay the same:
-            // two places disagreeing about whether a queue is a problem is worse than either
-            // alone. Only an existing row saying false silences a character; no row means the
-            // character has never been configured, not that it should be ignored.
-            var muted = await Off(() => _data.SkillQueueMutedAsync());
-
-            // Every character's queue in one query, grouped here. It was one query per
-            // character, run sequentially, each with its own hop back to the UI thread — at 18
-            // authenticated characters that was 18 round trips for what the database can answer
-            // once. Ordering moves in-memory for the same reason.
-            var queuesByChar = (await Off(() => _data.SkillQueuesAsync(charIds)))
-                .GroupBy(q => q.CharacterId)
-                .ToDictionary(g => g.Key,
-                              g => g.OrderByDescending(q => q.QueuePosition).ToList());
-
-            foreach (var ch in characters)
-            {
-                if (muted.Contains(ch.Id)) continue;
-                if (!queuesByChar.TryGetValue(ch.Id, out var queue)) queue = [];
-
-                var skillsNavCommand = NavigateToCharacterSkills is not null
-                    ? ReactiveCommand.Create(() => NavigateToCharacterSkills!(ch.Name))
-                    : null;
-
-                if (checkEmpty && queue.Count == 0)
-                {
-                    newAlerts.Add(new AlertRowVm
-                    {
-                        Message = string.Format(OverviewText.AlertSkillQueueEmpty, ch.Name),
-                        NavigateCommand = skillsNavCommand,
-                        Icon = await GetPortraitAsync(ch.Id)
-                    });
-                    continue;
-                }
-
-                if (checkPaused && queue.Count > 0)
-                {
-                    bool anyActive = queue.Any(q => q.FinishDate.HasValue && q.FinishDate.Value > now);
-                    if (!anyActive)
-                        newAlerts.Add(new AlertRowVm
-                        {
-                            Message = string.Format(OverviewText.AlertSkillQueuePaused, ch.Name),
-                            NavigateCommand = skillsNavCommand,
-                            Icon = await GetPortraitAsync(ch.Id)
-                        });
-                }
-
-                if (checkDays && queue.Count > 0)
-                {
-                    var lastFinish = queue
-                        .Where(q => q.FinishDate.HasValue)
-                        .Select(q => q.FinishDate!.Value)
-                        .DefaultIfEmpty()
-                        .Max();
-
-                    if (lastFinish != default && lastFinish <= warnCutoff)
-                    {
-                        var remaining = lastFinish - now;
-                        string when = remaining.TotalDays >= 1
-                            ? string.Format(OverviewText.DurationDaysHours, (int)remaining.TotalDays, remaining.Hours)
-                            : string.Format(OverviewText.DurationHoursMinutes, remaining.Hours, remaining.Minutes);
-                        newAlerts.Add(new AlertRowVm
-                        {
-                            Message = string.Format(OverviewText.AlertSkillQueueEnds, ch.Name, when, warnDays),
-                            NavigateCommand = skillsNavCommand,
-                            Icon = await GetPortraitAsync(ch.Id)
-                        });
-                    }
-                }
-            }
-        }
-
-        if (checkSafety)
-        {
-            var safetyNotifs = (await Off(() => _data.OpenAssetSafetyAsync(charIds)))
-                // Only while the items are still in safety. The delivery deadline is in the
-                // notification body, and once it has passed the game has already moved them —
-                // there is nothing left to decide, so it is history rather than an alert. Without
-                // this the corrected type string surfaced every event since 2022 in one go.
-                .Where(n => AssetSafetyGenerator.WindowEnd(n.Text) is { } end && end > now)
-                .OrderBy(n => n.Timestamp)
-                .ToList();
-
-            var charMap = characters.ToDictionary(c => c.Id, c => c.Name);
-
-            foreach (var notif in safetyNotifs)
-            {
-                var charName   = charMap.TryGetValue(notif.CharacterId, out var cn) ? cn : notif.CharacterId.ToString();
-                var dateText   = notif.Timestamp.UtcDateTime.ToString("yyyy-MM-dd");
-                var notifId    = notif.NotificationId;
-                var charId     = notif.CharacterId;
-
-                AlertRowVm? row = null;
-                row = new AlertRowVm
-                {
-                    Message       = AssetSafetyGenerator.WindowEnd(notif.Text) is { } deadline
-                        ? string.Format(OverviewText.AlertAssetSafetyDeadline, charName, dateText, deadline.ToLocalTime(), (int)(deadline - now).TotalDays)
-                        : string.Format(OverviewText.AlertAssetSafety, charName, dateText),
-                    IsDismissible = true,
-                    DismissKey    = $"notif:{charId}:{notifId}",
-                    DismissCommand = ReactiveCommand.CreateFromTask(async () =>
-                    {
-                        _dismissedDuringLoad.Add($"notif:{charId}:{notifId}");
-                        await _data.DismissNotificationAsync(charId, notifId);
-
-                        var toRemove = Alerts.FirstOrDefault(a => ReferenceEquals(a, row));
-                        if (toRemove is not null)
-                        {
-                            Alerts.Remove(toRemove);
-                            HasAlerts = Alerts.Count > 0;
-                            this.RaisePropertyChanged(nameof(NoAlerts));
-                        }
-                    }),
-                };
-                newAlerts.Add(row);
-            }
-        }
-
-        if (checkInactive)
-        {
-            // Scope to corps that actually have standing projects configured, not just
-            // "personal" ones — the corp running standing projects may not be flagged personal.
-            var standingCorpIds = await Off(() => _data.StandingProjectCorporationsAsync());
-
-            int inactiveCount = 0;
-            foreach (var corpId in standingCorpIds)
-                inactiveCount += await _corpActivity.CountInactiveStandingProjectsAsync(corpId);
-
-            if (inactiveCount > 0)
-                newAlerts.Add(new AlertRowVm
-                {
-                    Message = Counted(nameof(OverviewText.AlertInactiveProjectsOther), inactiveCount),
-                    NavigateCommand = NavigateToStandingProjects is not null
-                        ? ReactiveCommand.Create(NavigateToStandingProjects)
-                        : null
-                });
-        }
-
-        // Standing buy orders that are missing, nearly exhausted or nearly expired.
-        if (_alertSettings.StandingBuyOrdersAttention)
-        {
-            try
-            {
-                var sboRows = await _standingBuyOrders.BuildGridRowsAsync();
-
-                var missing  = sboRows.Count(r => r.MatchStatus != "matched");
-                var outbid   = sboRows.Count(r => r.MatchStatus == "matched" && r.IsOutbid);
-                // Each order is reported once, under its most urgent reason, so the
-                // numbers add up to the number of orders rather than double-counting.
-                var low      = sboRows.Count(r => r.MatchStatus == "matched" && !r.IsOutbid && r.IsLow);
-                var expiring = sboRows.Count(r => r.MatchStatus == "matched" && !r.IsOutbid && !r.IsLow && r.IsExpiringSoon);
-
-                // Broken out rather than a single total: "3 need attention" doesn't say
-                // whether to place an order, raise a price, top one up or renew one, and
-                // those are different jobs.
-                var reasons = new List<string>();
-                if (missing > 0)  reasons.Add(Counted(nameof(OverviewText.SboMissingOther),          missing));
-                if (outbid > 0)   reasons.Add(Counted(nameof(OverviewText.SboOutbidOther),           outbid));
-                if (low > 0)      reasons.Add(Counted(nameof(OverviewText.SboNearlyBoughtOutOther),  low));
-                if (expiring > 0) reasons.Add(Counted(nameof(OverviewText.SboCloseToExpiryOther),    expiring));
-
-                if (reasons.Count > 0)
-                    newAlerts.Add(new AlertRowVm
-                    {
-                        Message = string.Format(OverviewText.AlertStandingBuyOrders, string.Join(CommonText.ListSeparator, reasons)),
-                        NavigateCommand = NavigateToStandingBuyOrders is not null
-                            ? ReactiveCommand.Create(NavigateToStandingBuyOrders)
-                            : null
-                    });
-            }
-            catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "StandingBuyOrderAlert", ex); }
-        }
-
-        // Running jobs in a facility with no rig bonus for them. Active only — a
-        // finished job cannot be moved, so flagging it is noise rather than a task.
-        if (_alertSettings.UnriggedIndustryJobs)
-        {
-            try
-            {
-                var unrigged = await _indyFacilityCheck.CountUnriggedRunningAsync();
-                if (unrigged > 0)
-                    newAlerts.Add(new AlertRowVm
-                    {
-                        Message = Counted(nameof(OverviewText.AlertUnriggedJobsOther), unrigged),
-                        NavigateCommand = NavigateToIndustryJobs is not null
-                            ? ReactiveCommand.Create(NavigateToIndustryJobs)
-                            : null
-                    });
-            }
-            catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "UnriggedJobAlert", ex); }
-        }
-
-        // Jobs finished and waiting to be delivered — the output is sitting there and the slot
-        // is held until someone collects.
-        if (_alertSettings.IndustryJobsReady)
-        {
-            try
-            {
-                var ready = await Off(() => _data.JobsReadyAsync());
-
-                if (ready > 0)
-                    newAlerts.Add(new AlertRowVm
-                    {
-                        Message = Counted(nameof(OverviewText.AlertJobsReadyOther), ready),
-                        NavigateCommand = NavigateToIndustryJobs is not null
-                            ? ReactiveCommand.Create(NavigateToIndustryJobs)
-                            : null
-                    });
-            }
-            catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "IndustryJobsReadyAlert", ex); }
-        }
-
-        // Contracts on the user's side of the table: the active ones assigned to a character or
-        // personal corporation, which are waiting on them; and, of those and the ones they
-        // issued, any in the last 15% of its life.
-        if (_alertSettings.OutstandingContracts || _alertSettings.ExpiringContracts)
-        {
-            try
-            {
-                var utcNow = AppClock.UtcNow;
-                var (mine, active) = await Off(() => _data.LiveContractsAsync(utcNow));
-
-                if (_alertSettings.OutstandingContracts)
-                {
-                    var toMe = active.Count(c => c.AssigneeId is { } a && mine.Contains(a));
-                    if (toMe > 0)
-                        newAlerts.Add(new AlertRowVm
-                        {
-                            Message = Counted(nameof(OverviewText.AlertContractsToYouOther), toMe),
-                            NavigateCommand = NavigateToActiveContracts is not null ? ReactiveCommand.Create(NavigateToActiveContracts) : null,
-                        });
-                }
-
-                if (_alertSettings.ExpiringContracts)
-                {
-                    var expiring = active.Count(c =>
-                    {
-                        if (c.DateExpired is not { } exp) return false;
-                        var from = c.ForCorporation ? c.IssuerCorporationId : c.IssuerId;
-                        var ours = mine.Contains(from) || (c.AssigneeId is { } a && mine.Contains(a));
-                        if (!ours) return false;
-                        var life = exp - c.DateIssued;
-                        return life > TimeSpan.Zero && utcNow >= exp - TimeSpan.FromTicks((long)(life.Ticks * 0.15));
-                    });
-                    if (expiring > 0)
-                        newAlerts.Add(new AlertRowVm
-                        {
-                            Message = Counted(nameof(OverviewText.AlertContractsExpiringOther), expiring),
-                            NavigateCommand = NavigateToActiveContracts is not null ? ReactiveCommand.Create(NavigateToActiveContracts) : null,
-                        });
-                }
-            }
-            catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "ContractAlerts", ex); }
-        }
-
-        // Unread EVE mail, each MAIL once: a corp or alliance mail reaches every one of the
-        // user's characters in it under one mail id, and counting each copy put twenty in the
-        // alert for one message. The Eve Mail tool lists it once and marks it read everywhere
-        // when opened. Only characters still here: a removed character's headers may linger
-        // until the next cleanup.
-        if (_alertSettings.UnreadMail)
-        {
-            try
-            {
-                var unread = await Off(() => _data.UnreadMailAsync());
-                if (unread > 0)
-                    newAlerts.Add(new AlertRowVm
-                    {
-                        Message = Counted(nameof(OverviewText.AlertUnreadMailOther), unread),
-                        NavigateCommand = NavigateToEveMail is not null ? ReactiveCommand.Create(NavigateToEveMail) : null,
-                    });
-            }
-            catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "UnreadMailAlert", ex); }
-        }
-
-        // Direct messages waiting to be read, from every service. Opening the conversation is what clears this.
-        try
-        {
-            var direct = await Off(() => _data.UnreadDirectMessagesAsync());
-            if (direct > 0)
-                newAlerts.Add(new AlertRowVm
-                {
-                    Message = Counted(nameof(OverviewText.AlertUnreadDirectOther), direct),
-                    NavigateCommand = NavigateToMessages is not null ? ReactiveCommand.Create(NavigateToMessages) : null,
-                });
-        }
-        catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "UnreadDirectAlert", ex); }
-
-        // Jabber rooms that named this person. Opening the room is what clears this.
-        try
-        {
-            var waiting = await Off(() => _data.UnreadRoomMentionsAsync());
-            if (waiting > 0)
-                newAlerts.Add(new AlertRowVm
-                {
-                    Message = Counted(nameof(OverviewText.AlertUnreadJabberOther), waiting),
-                    NavigateCommand = NavigateToGroupChat is not null ? ReactiveCommand.Create(NavigateToGroupChat) : null,
-                });
-        }
-        catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "UnreadJabberAlert", ex); }
-
-        // Structures — fuel, attacks and fit — for the corporations with structure alerts on.
-        // An attack is dismissed like an asset safety alert: every copy of it, for good.
-        if ((_alertSettings.StructureFuel || _alertSettings.StructureAttacked || _alertSettings.StructureFitMissing
-                || _alertSettings.StructureFitWrong || _alertSettings.StructureAmmoLow || _alertSettings.StructureFightersLow))
-        {
-            try
-            {
-                var settings = new AlertSettings
-                {
-                    StructureFuel        = _alertSettings.StructureFuel,
-                    StructureFuelDays    = (int)Math.Max(1, _alertSettings.StructureFuelDays),
-                    StructureAttacked    = _alertSettings.StructureAttacked,
-                    StructureFitMissing  = _alertSettings.StructureFitMissing,
-                    StructureFitWrong    = _alertSettings.StructureFitWrong,
-                    StructureAmmoLow     = _alertSettings.StructureAmmoLow,
-                    StructureAmmoPct     = (int)_alertSettings.StructureAmmoPct,
-                    StructureFightersLow = _alertSettings.StructureFightersLow,
-                    StructureFightersPct = (int)_alertSettings.StructureFightersPct,
-                };
-                foreach (var a in await Off(() => _data.StructureAlertsAsync(settings)))
-                    newAlerts.Add(StructureAlertRow(a));
-            }
-            catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "StructureAlerts", ex); }
-        }
-
-        // Mercenary dens — anarchy, attacks and new operations — on the user's characters' own dens.
-        if ((_alertSettings.DenAnarchy || _alertSettings.DenAttacked || _alertSettings.DenNewMto))
-        {
-            try
-            {
-                var settings = new AlertSettings
-                {
-                    DenAnarchy      = _alertSettings.DenAnarchy,
-                    DenAnarchyLevel = (int)Math.Clamp(_alertSettings.DenAnarchyLevel, 0, 4),
-                    DenAttacked     = _alertSettings.DenAttacked,
-                    DenNewMto       = _alertSettings.DenNewMto,
-                };
-                foreach (var a in await Off(() => _data.DenAlertsAsync(settings)))
-                    newAlerts.Add(DenAlertRow(a));
-            }
-            catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "DenAlerts", ex); }
-        }
-
-        // Planetary Industry: only the characters that do PI (PiService returns no one else).
-        // One row per kind of trouble: named and opening the colony when it is one colony, counted
-        // and opening the tool's list when there are several — twenty-two colonies left alone for
-        // a month should be one line, not forty-four.
-        if (Pi is { } pi && (_alertSettings.PiExtractors || _alertSettings.PiStorage || _alertSettings.PiInputs
-                             || _alertSettings.PiFreeSlots))
-        {
-            try
-            {
-                var wantSlots = _alertSettings.PiFreeSlots;
-                var t         = pi.Settings.Thresholds;
-                var colonies  = await Off(() => pi.ColoniesAsync(AppClock.UtcNow));
-                var piChars   = wantSlots ? await Off(() => pi.CharactersAsync()) : [];
-                var judged    = colonies
-                    .Select(c => (C: c, A: PiColonyAttention.For(c.Forecast, t)))
-                    .OrderBy(x => x.A.NextActionAt ?? DateTimeOffset.MaxValue)
-                    .ToList();
-
-                async Task Add(List<(PiColonyStatus C, PiColonyAttention A)> hits,
-                               Func<PiColonyStatus, PiColonyAttention, string> one, string manyFamily)
-                {
-                    if (hits.Count == 0) return;
-                    if (hits.Count == 1)
-                    {
-                        var (c, a) = hits[0];
-                        newAlerts.Add(new AlertRowVm
-                        {
-                            Message         = one(c, a),
-                            NavigateCommand = NavigateToPi is not null
-                                ? ReactiveCommand.Create(() => NavigateToPi!(c.CharacterId, c.PlanetId)) : null,
-                            Icon            = await GetPortraitAsync(c.CharacterId),
-                        });
-                        return;
-                    }
-                    newAlerts.Add(new AlertRowVm
-                    {
-                        Message         = Counted(manyFamily, hits.Count),
-                        NavigateCommand = NavigateToPi is not null
-                            ? ReactiveCommand.Create(() => NavigateToPi!(null, null)) : null,
-                    });
-                }
-
-                if (_alertSettings.PiExtractors)
-                    await Add(judged.Where(x => x.A.ExtractorsStopped || x.A.ExtractorsStopping).ToList(),
-                        (c, a) => a.ExtractorsStopped
-                            ? string.Format(OverviewText.AlertPiExtractorsStopped, c.CharacterName, PiNames.Planet(c))
-                            : string.Format(OverviewText.AlertPiExtractorsStopping, c.CharacterName, PiNames.Planet(c),
-                                            PiFormat.Duration(a.ExtractorsStopAt!.Value - a.Now)),
-                        nameof(OverviewText.AlertPiExtractorsManyOther));
-
-                if (_alertSettings.PiStorage)
-                    await Add(judged.Where(x => x.A.StorageFull || x.A.StorageFilling).ToList(),
-                        (c, a) => a.StorageFull
-                            ? string.Format(OverviewText.AlertPiStorageFull, c.CharacterName, PiNames.Planet(c))
-                            : string.Format(OverviewText.AlertPiStorageFilling, c.CharacterName, PiNames.Planet(c),
-                                            PiFormat.Duration(a.StorageFullAt!.Value - a.Now)),
-                        nameof(OverviewText.AlertPiStorageManyOther));
-
-                if (_alertSettings.PiInputs)
-                    await Add(judged.Where(x => x.C.Forecast.Kind == PiColonyKind.Factory && (x.A.InputsOut || x.A.InputsLow)).ToList(),
-                        (c, a) => a.InputsOut
-                            ? string.Format(OverviewText.AlertPiInputsOut, c.CharacterName, PiNames.Planet(c))
-                            : string.Format(OverviewText.AlertPiInputsLow, c.CharacterName, PiNames.Planet(c),
-                                            PiFormat.Duration(a.InputsRunOutAt!.Value - a.Now)),
-                        nameof(OverviewText.AlertPiInputsManyOther));
-
-                if (wantSlots)
-                {
-                    var free = piChars.Where(c => c.ColoniesFree > 0).ToList();
-                    if (free.Count == 1)
-                        newAlerts.Add(new AlertRowVm
-                        {
-                            Message = Plurals.Format(OverviewText.ResourceManager, nameof(OverviewText.AlertPiFreeSlotsOther),
-                                                     free[0].ColoniesFree, free[0].Name),
-                            NavigateCommand = NavigateToPiCharacters is not null ? ReactiveCommand.Create(NavigateToPiCharacters) : null,
-                            Icon = await GetPortraitAsync(free[0].CharacterId),
-                        });
-                    else if (free.Count > 1)
-                        newAlerts.Add(new AlertRowVm
-                        {
-                            Message = Counted(nameof(OverviewText.AlertPiFreeSlotsCharsOther), free.Count),
-                            NavigateCommand = NavigateToPiCharacters is not null ? ReactiveCommand.Create(NavigateToPiCharacters) : null,
-                        });
-                }
-            }
-            catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "PiAlerts", ex); }
-        }
-
-        // Alerts raised by the user's own alarms. Listed first and unconditionally: unlike the
-        // checks above there is nothing to enable, because the user asked for each of these
-        // explicitly when they built the alarm.
-        var alarmAlerts = await Off(() => _data.AlarmAlertsAsync());
-
-        var alarmRows = new List<AlertRowVm>();
-        foreach (var alert in alarmAlerts)
-        {
-            var alertId = alert.Id;
-            var text    = string.IsNullOrWhiteSpace(alert.Body)
-                ? alert.Title
-                : $"{alert.Title} — {alert.Body}";
-
-            AlertRowVm? row = null;
-            row = new AlertRowVm
-            {
-                Message       = text,
-                IsDismissible = true,
-                DismissKey    = $"alarm:{alertId}",
-                DismissCommand = ReactiveCommand.CreateFromTask(async () =>
-                {
-                    _dismissedDuringLoad.Add($"alarm:{alertId}");
-                    await _data.DismissAlarmAlertAsync(alertId);
-
-                    var toRemove = Alerts.FirstOrDefault(a => ReferenceEquals(a, row));
-                    if (toRemove is not null)
-                    {
-                        Alerts.Remove(toRemove);
-                        HasAlerts = Alerts.Count > 0;
-                        this.RaisePropertyChanged(nameof(NoAlerts));
-                    }
-                }),
-            };
-            alarmRows.Add(row);
-        }
-
-        // Inserted as a block so the newest alarm alert stays at the top of the box.
-        newAlerts.InsertRange(0, alarmRows);
+        var settings = _alertSettings.ToSettings();
+        var rows = new List<AlertRowVm>();
+        foreach (var alert in await Off(() => _alerts.EvaluateAsync(charIds, settings))) rows.Add(await AlertRowAsync(alert));
 
         // ⚠️ Anything dismissed while this load was under way is left out, even though its row was
         // read as open before the click: a refresh that began before a dismissal must not bring
         // the alert back for the minute until the next one.
         Alerts.Clear();
-        foreach (var a in newAlerts)
+        foreach (var a in rows)
             if (a.DismissKey is null || !_dismissedDuringLoad.Contains(a.DismissKey)) Alerts.Add(a);
+        AlertsChanged();
+    }
+
+    private async Task<AlertRowVm> AlertRowAsync(OverviewAlert alert)
+    {
+        var open = AlertOpens(alert);
+        AlertRowVm? row = null;
+        row = new AlertRowVm
+        {
+            Message         = alert.Message,
+            NavigateCommand = open is null ? null : ReactiveCommand.Create(open),
+            Icon            = alert.CharacterId is { } who ? await GetPortraitAsync(who) : null,
+            IsDismissible   = alert.DismissKey is not null,
+            DismissKey      = alert.DismissKey,
+            DismissCommand  = alert.DismissKey is not { } key ? null : ReactiveCommand.CreateFromTask(async () =>
+            {
+                _dismissedDuringLoad.Add(key);
+                await _alerts.DismissAsync(key);
+                if (Alerts.Remove(row!)) AlertsChanged();
+            }),
+        };
+        return row;
+    }
+
+    private void AlertsChanged()
+    {
         HasAlerts = Alerts.Count > 0;
         this.RaisePropertyChanged(nameof(NoAlerts));
     }
 
-
-    /// <summary>A structure alert's row: opening Corp Structures on its corporation (and the
-    /// structure, when it names one), and dismissible when it is an attack.</summary>
-    private AlertRowVm StructureAlertRow(CorpStructureAlert a)
+    /// <summary>What a click on it does, or null for one that leads nowhere.</summary>
+    private Action? AlertOpens(OverviewAlert a) => a.Place switch
     {
-        var open = NavigateToCorpStructures is { } nav
-            ? ReactiveCommand.Create(() => nav(a.CorporationId, a.StructureId)) : null;
-        if (a.Notifications.Count == 0)
-            return new AlertRowVm { Message = a.Message, NavigateCommand = open };
-
-        var key = $"structure:{string.Join(",", a.Notifications.Select(n => $"{n.CharacterId}:{n.NotificationId}"))}";
-        AlertRowVm? row = null;
-        row = new AlertRowVm
-        {
-            Message         = a.Message,
-            NavigateCommand = open,
-            IsDismissible   = true,
-            DismissKey      = key,
-            DismissCommand  = ReactiveCommand.CreateFromTask(async () =>
-            {
-                _dismissedDuringLoad.Add(key);
-                foreach (var (charId, notifId) in a.Notifications)
-                    await _data.DismissNotificationAsync(charId, notifId);
-                if (Alerts.FirstOrDefault(x => ReferenceEquals(x, row)) is { } toRemove)
-                {
-                    Alerts.Remove(toRemove);
-                    HasAlerts = Alerts.Count > 0;
-                    this.RaisePropertyChanged(nameof(NoAlerts));
-                }
-            }),
-        };
-        return row;
-    }
-
-    /// <summary>A mercenary den alert's row: opening Mercenary Dens on the den, and dismissible
-    /// when it stands for notifications (an attack, a new operation).</summary>
-    private AlertRowVm DenAlertRow(MercenaryDenAlert a)
-    {
-        var open = NavigateToMercenaryDens is { } nav ? ReactiveCommand.Create(() => nav(a.DenId)) : null;
-        if (a.Notifications.Count == 0)
-            return new AlertRowVm { Message = a.Message, NavigateCommand = open };
-
-        var key = $"den:{string.Join(",", a.Notifications.Select(n => $"{n.CharacterId}:{n.NotificationId}"))}";
-        AlertRowVm? row = null;
-        row = new AlertRowVm
-        {
-            Message         = a.Message,
-            NavigateCommand = open,
-            IsDismissible   = true,
-            DismissKey      = key,
-            DismissCommand  = ReactiveCommand.CreateFromTask(async () =>
-            {
-                _dismissedDuringLoad.Add(key);
-                foreach (var (charId, notifId) in a.Notifications)
-                    await _data.DismissNotificationAsync(charId, notifId);
-                if (Alerts.FirstOrDefault(x => ReferenceEquals(x, row)) is { } toRemove)
-                {
-                    Alerts.Remove(toRemove);
-                    HasAlerts = Alerts.Count > 0;
-                    this.RaisePropertyChanged(nameof(NoAlerts));
-                }
-            }),
-        };
-        return row;
-    }
+        OverviewAlertPlace.Skills            when NavigateToCharacterSkills is { } to => () => to(a.CharacterName),
+        OverviewAlertPlace.StandingProjects  => NavigateToStandingProjects,
+        OverviewAlertPlace.StandingBuyOrders => NavigateToStandingBuyOrders,
+        OverviewAlertPlace.IndustryJobs      => NavigateToIndustryJobs,
+        OverviewAlertPlace.Contracts         => NavigateToActiveContracts,
+        OverviewAlertPlace.Mail              => NavigateToEveMail,
+        OverviewAlertPlace.Messages          => NavigateToMessages,
+        OverviewAlertPlace.GroupChat         => NavigateToGroupChat,
+        OverviewAlertPlace.CorpStructures    when NavigateToCorpStructures is { } to => () => to(a.CorporationId, a.StructureId),
+        OverviewAlertPlace.MercenaryDens     when NavigateToMercenaryDens is { } to => () => to(a.DenId),
+        OverviewAlertPlace.Pi                when NavigateToPi is { } to => () => to(a.CharacterId, a.PlanetId),
+        OverviewAlertPlace.PiCharacters      => NavigateToPiCharacters,
+        _                                    => null,
+    };
 
     private void ResetAllMetrics()
     {
@@ -2057,8 +1498,4 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         NewsItems.Clear(); HasNews = false;
         this.RaisePropertyChanged(nameof(NoNews));
     }
-
-    /// <summary>A counted phrase, in the form <paramref name="n"/> needs. The family is named by
-    /// its Other entry, as <see cref="Plurals"/> names them.</summary>
-    private static string Counted(string family, long n) => Plurals.Format(OverviewText.ResourceManager, family, n);
 }

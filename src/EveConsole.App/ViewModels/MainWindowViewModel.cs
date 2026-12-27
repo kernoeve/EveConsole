@@ -1747,7 +1747,6 @@ public partial class MainWindowViewModel : ReactiveObject
         killMailService.Stored += () =>
             OnUi.Post(() => { foreach (var kills in AllOf<KillmailBrowserViewModel>()) kills.Polls.Polled(IsOpen(kills)); });
         // The Overview's PI alerts open the colony they are about, or the list for several.
-        OverviewVm.Pi                     = piService;
         OverviewVm.NavigateToPi           = (character, planet) => { OpenTool("planetary_industry"); PlanetaryIndustryVm.ShowColony(character, planet); };
         OverviewVm.NavigateToPiCharacters = () => { OpenTool("planetary_industry"); PlanetaryIndustryVm.ShowCharacters(); };
         // The structure alerts open Corp Structures on the corporation, and the structure they name.

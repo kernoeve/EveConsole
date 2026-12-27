@@ -484,9 +484,6 @@
   <data name="AlertAssetSafetyDeadline" xml:space="preserve">
     <value>{0}: objetos trasladados a la seguridad de los bienes el {1} — elige un destino antes del {2:d MMM HH:mm} (quedan {3} d) o el juego elegirá uno.</value>
   </data>
-  <data name="AlertAssetSafety" xml:space="preserve">
-    <value>{0}: objetos trasladados a la seguridad de los bienes el {1}.</value>
-  </data>
   <data name="StatusPanelsFailed" xml:space="preserve">
     <value>Error en {0}; consulta el Registro de errores</value>
   </data>

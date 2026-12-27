@@ -484,9 +484,6 @@
   <data name="AlertAssetSafetyDeadline" xml:space="preserve">
     <value>{0}: Gegenstände wurden am {1} in die Besitzsicherheit verschoben – wählen Sie bis {2:d. MMM HH:mm} ein Ziel (noch {3} Tg.), sonst wählt das Spiel eines.</value>
   </data>
-  <data name="AlertAssetSafety" xml:space="preserve">
-    <value>{0}: Gegenstände wurden am {1} in die Besitzsicherheit verschoben.</value>
-  </data>
   <data name="StatusPanelsFailed" xml:space="preserve">
     <value>{0} fehlgeschlagen, siehe Fehlerprotokoll</value>
   </data>

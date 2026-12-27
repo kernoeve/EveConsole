@@ -1,4 +1,5 @@
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services.Worklist;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,11 @@ namespace EveConsole.Services;
 /// <summary>An open contract, once however many of the user's characters and corporations see it.</summary>
 public sealed record LiveContract(
     int ContractId, long IssuerId, long IssuerCorporationId, bool ForCorporation, long? AssigneeId, DateTimeOffset DateIssued, DateTimeOffset? DateExpired);
+
+/// <summary>The Overview's activity: what was traded and done since a moment, and what is open now.</summary>
+public sealed record OverviewActivity(
+    decimal Sold, int Sales, decimal Bought, int Purchases, int SellOrders, decimal SellOrdersIsk, int BuyOrders, decimal BuyOrdersIsk,
+    int Contracts, int JobsRunning, int JobsDelivered, int Kills, int Losses);
 
 /// <summary>The figures and the alerts of the Overview.</summary>
 /// <remarks>
@@ -52,6 +58,42 @@ public sealed class OverviewData(IDbContextFactory<AppDbContext> dbFactory)
     }
 
     // ── Activity ──────────────────────────────────────────────────────────────
+
+    /// <summary>All of the activity, for these owners. For none, every figure is zero and nothing is read.</summary>
+    /// <remarks>
+    /// ⚠️ Every transaction, with nothing filtered out. This and the income pie both print a figure called "Market Sales",
+    /// and two different numbers under one name is a defect however well each is justified on its own. The pie reads the
+    /// wallet journal, which records what the wallet received and knows nothing about any marking done elsewhere in the
+    /// app; this reads the transaction log, which is the same events from the other side. Left alone they agree to the
+    /// ISK — measured per owner across 7, 30, 90 and 180 day windows. Sales the Sales Tracker has marked "not for profit"
+    /// used to be subtracted here: that is a profit question, and this is not a profit figure.
+    /// </remarks>
+    /// <param name="step">Told what is being read, as it comes to it.</param>
+    public async Task<OverviewActivity> ActivityAsync(
+        List<(string Type, long Id)> owners, DateTimeOffset since, Action<string>? step = null, CancellationToken ct = default)
+    {
+        if (owners.Count == 0) return new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+
+        step?.Invoke(OverviewText.StepMarketTransactions);
+        var (sold, sales, bought, purchases) = await TradingAsync(owners, since, ct).ConfigureAwait(false);
+
+        step?.Invoke(OverviewText.StepMarketOrders);
+        var orders = (await OpenOrdersAsync(owners, ct).ConfigureAwait(false)).ToLookup(o => o.IsBuy);
+
+        step?.Invoke(OverviewText.StepContracts);
+        var contracts = await OutstandingContractsAsync(owners, ct).ConfigureAwait(false);
+
+        step?.Invoke(OverviewText.StepIndustryJobs);
+        var jobs = await JobsAsync(owners, ct).ConfigureAwait(false);
+
+        step?.Invoke(OverviewText.StepKillsLosses);
+        var characters = OwnerIds(owners).Characters;
+        var (kills, losses) = characters.Count > 0 ? await KillsAsync(characters, since, ct).ConfigureAwait(false) : (0, 0);
+
+        return new(sold, sales, bought, purchases,
+            orders[false].Count(), orders[false].Sum(o => o.Price * o.VolRemain), orders[true].Count(), orders[true].Sum(o => o.Price * o.VolRemain),
+            contracts, jobs.Count(j => j.Status == "active"), jobs.Count(j => j.Status == "delivered" && j.Completed >= since), kills, losses);
+    }
 
     private sealed class TradingTotals
     {

@@ -642,10 +642,6 @@
     <value>{0}: Items moved to Asset Safety on {1} — choose a destination by {2:d MMM HH:mm} ({3}d left) or the game picks one.</value>
     <comment>Overview alert. {0} is a character, {1} the date the items were moved, {2} the deadline, {3} whole days left before it.</comment>
   </data>
-  <data name="AlertAssetSafety" xml:space="preserve">
-    <value>{0}: Items moved to Asset Safety on {1}.</value>
-    <comment>Overview alert. {0} is a character, {1} the date the items were moved.</comment>
-  </data>
   <data name="StatusPanelsFailed" xml:space="preserve">
     <value>{0} failed, see the Error Log</value>
     <comment>Added to the Overview's status line when sections failed to load. {0} is a list of the sections' internal names, as the Error Log records them.</comment>
