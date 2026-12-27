@@ -334,18 +334,21 @@ public sealed partial class IndyParkStore(IDbContextFactory<AppDbContext> dbFact
         await db.SaveChangesAsync().ConfigureAwait(false);
     }
 
+    /// <summary>Deletes a structure. What was sent to it is left with none; everything else in the park stays as it is.</summary>
     public async Task DeleteStructureAsync(int structureId)
     {
         await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
-        var asgn = await db.IndyCategoryAssignments
-            .Where(a => a.StructureId == structureId).ToListAsync().ConfigureAwait(false);
-        foreach (var a in asgn) a.StructureId = null;
+        await using var tx = await db.Database.BeginTransactionAsync().ConfigureAwait(false);
+        await db.IndyCategoryAssignments.Where(a => a.StructureId == structureId)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.StructureId, (int?)null)).ConfigureAwait(false);
+        await db.IndyItemExceptions.Where(e => e.StructureId == structureId)
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.StructureId, (int?)null)).ConfigureAwait(false);
         await db.IndyStructureRigs.Where(r => r.StructureId == structureId).ExecuteDeleteAsync().ConfigureAwait(false);
         // Service modules were never deleted here, so every structure removed since they existed
         // left its service rows behind against an id nothing uses — as the park delete once did.
         await db.IndyStructureServices.Where(s => s.StructureId == structureId).ExecuteDeleteAsync().ConfigureAwait(false);
         await db.IndyStructures.Where(s => s.Id == structureId).ExecuteDeleteAsync().ConfigureAwait(false);
-        await db.SaveChangesAsync().ConfigureAwait(false);
+        await tx.CommitAsync().ConfigureAwait(false);
     }
 
     /// <summary>Saves everything of a structure but the park it belongs to.</summary>
@@ -408,17 +411,17 @@ public sealed partial class IndyParkStore(IDbContextFactory<AppDbContext> dbFact
 
     // ── What each does ────────────────────────────────────────────────────
 
+    // ⚠️ Written without reading first. A row read while another save is under way still holds the
+    // old structure, and EF writes nothing when that is the one being saved: the other save, a blank
+    // from a drop-down whose list was replaced, was then the one that stayed.
     public async Task AssignAsync(int parkId, string categoryKey, int? structureId)
     {
         await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
-        var entity = await db.IndyCategoryAssignments.FirstOrDefaultAsync(a =>
-            a.ParkId == parkId && a.CategoryKey == categoryKey).ConfigureAwait(false);
-        if (entity is null)
-        {
-            entity = new IndyCategoryAssignment { ParkId = parkId, CategoryKey = categoryKey };
-            db.IndyCategoryAssignments.Add(entity);
-        }
-        entity.StructureId = structureId;
+        if (await db.IndyCategoryAssignments.Where(a => a.ParkId == parkId && a.CategoryKey == categoryKey)
+                .ExecuteUpdateAsync(s => s.SetProperty(a => a.StructureId, structureId)).ConfigureAwait(false) > 0) return;
+
+        // A park made before the category was.
+        db.IndyCategoryAssignments.Add(new IndyCategoryAssignment { ParkId = parkId, CategoryKey = categoryKey, StructureId = structureId });
         await db.SaveChangesAsync().ConfigureAwait(false);
     }
 
@@ -435,10 +438,8 @@ public sealed partial class IndyParkStore(IDbContextFactory<AppDbContext> dbFact
     public async Task AssignExceptionAsync(int exceptionId, int? structureId)
     {
         await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
-        var entity = await db.IndyItemExceptions.FindAsync(exceptionId).ConfigureAwait(false);
-        if (entity is null) return;
-        entity.StructureId = structureId;
-        await db.SaveChangesAsync().ConfigureAwait(false);
+        await db.IndyItemExceptions.Where(e => e.Id == exceptionId)
+            .ExecuteUpdateAsync(s => s.SetProperty(e => e.StructureId, structureId)).ConfigureAwait(false);
     }
 
     public async Task DeleteExceptionAsync(int exceptionId)
