@@ -218,4 +218,10 @@ public static class JabberDeleted
     public const int No          = 0;
     public const int BySender    = 1;
     public const int ByModerator = 2;
+
+    /// <summary>What stands in its place.</summary>
+    public static string Text(int deleted, string reason) =>
+        deleted != JabberDeleted.ByModerator ? EveConsole.Localization.JabberText.MessageDeleted
+        : reason.Length > 0 ? string.Format(System.Globalization.CultureInfo.CurrentCulture, EveConsole.Localization.JabberText.MessageRemovedReason, reason)
+        : EveConsole.Localization.JabberText.MessageRemoved;
 }

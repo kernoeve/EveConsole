@@ -178,4 +178,55 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>quedan {0}</value>
   </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>El agente de IA no está configurado. Actívalo en EVE Console, en Ajustes → Agente de IA.</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>Pregunta por tus personajes, bienes, órdenes, trabajos o dinero. Puede consultar datos, pero no cambia nada.</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>Todavía está respondiendo la última pregunta.</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>Nueva conversación</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>¿Empezar de nuevo? Se olvidará lo dicho aquí.</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>Aún no hay chats. Añade un servidor en EVE Console, en Chat de grupo.</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>Aún no se ha dicho nada aquí.</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>Mensaje</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>Busca un objeto. Aquí aparecen los de tu barra rápida de EVE Console.</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>Ningún objeto coincide.</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>por ciclo</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>Lo que dicen otros</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>Para leer y escribir comentarios, inicia sesión en los servicios en línea en EVE Console, en Ajustes.</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>Se fabrica con ({0})</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>Se reprocesa en (al 100 %)</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>Tienes {0}</value>
+  </data>
 </root>

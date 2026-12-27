@@ -14,7 +14,7 @@ public sealed class EveChatThreadRowVm(ChatThread thread, string channel)
 {
     public ChatMessage Root { get; } = thread.Root;
     public string Text  { get; } = ChatWords.Line(thread.Root, EveChatText.Picture);
-    public string Where { get; } = $"#{channel} · {thread.Root.Author.Name} · {GroupChatViewModel.RepliesText(thread.Root.Replies)}";
+    public string Where { get; } = $"#{channel} · {thread.Root.Author.Name} · {ChatWords.Replies(thread.Root.Replies)}";
     public string When  { get; } = ChatTime.Of(thread.Root.LastReplyAt ?? thread.Root.CreatedAt);
     public string NewText { get; } = thread.Unread > 0 ? string.Format(CultureInfo.CurrentCulture, EveChatText.NewReplies, thread.Unread) : "";
     public bool HasNew => NewText.Length > 0;

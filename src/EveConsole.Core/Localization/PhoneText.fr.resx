@@ -178,4 +178,55 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>reste {0}</value>
   </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>L’agent IA n’est pas configuré. Activez-le dans EVE Console, sous Paramètres → Agent IA.</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>Posez une question sur vos personnages, biens, ordres, travaux ou finances. Il peut chercher, mais ne change rien.</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>Il répond encore à la dernière question.</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>Nouvelle conversation</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>Recommencer ? Ce qui a été dit ici sera oublié.</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Discussion</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>Pas encore de discussion. Ajoutez un serveur dans EVE Console, sous Discussion de groupe.</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>Rien n’a encore été dit ici.</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>Cherchez un objet. Ceux de votre barre rapide d’EVE Console s’affichent ici.</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>Aucun objet ne correspond.</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>par cycle</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>Ce qu’en disent les autres</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>Pour lire et écrire des commentaires, connectez-vous aux services en ligne dans EVE Console, sous Paramètres.</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>Fabriqué à partir de ({0})</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>Se retraite en (à 100 %)</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>Vous en avez {0}</value>
+  </data>
 </root>

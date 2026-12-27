@@ -518,7 +518,7 @@ jobs:
         if: matrix.part == 'build'
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
-        run: dotnet run --project tools/CompanionCheck/CompanionCheck.csproj -c Release -- --require-pg
+        run: dotnet run --project tools/CompanionCheck/CompanionCheck.csproj -c Release -- --require-pg --only-pg
 
       # The worker has just built the whole schema in an empty database, and that database is
       # still running — the one place in CI with every table PostgreSQL will see. So PgSqlCheck

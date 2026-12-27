@@ -7,8 +7,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>EveConsole.Tools.CompanionCheck</RootNamespace>
     <AssemblyName>CompanionCheck</AssemblyName>
-    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <NoWarn>$(NoWarn);CA1416;CS0649</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The made-up online services and language models of the other checks: the few files, not their projects, which bring the whole app. -->
+    <Compile Include="..\FakeEsi\FakeWeb.cs;..\FakeEsi\FakeSso.cs;..\FakeEsi\FakeOnline.cs;..\FakeEsi\FakeOnline.Chat.cs;..\AgentCheck\FakeLlm.cs" LinkBase="Fakes" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\EveConsole.Worker\EveConsole.Worker.csproj" />

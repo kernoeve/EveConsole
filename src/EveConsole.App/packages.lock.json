@@ -1097,6 +1097,7 @@
       "eveconsole.companionapi": {
         "type": "Project",
         "dependencies": {
+          "EveConsole.Agent": "[0.9.20, )",
           "EveConsole.Companion": "[0.9.20, )",
           "EveConsole.Core": "[0.9.20, )"
         }

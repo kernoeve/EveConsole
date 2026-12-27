@@ -8,7 +8,7 @@ namespace EveConsole.Mobile;
 /// <summary>A screen as the PC describes it, or one of its pages.</summary>
 public sealed class ScreenViewModel : PageViewModel
 {
-    private static readonly TimeSpan AskEvery = TimeSpan.FromMinutes(1), AskSoon = TimeSpan.FromSeconds(3), StillGood = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan AskEvery = TimeSpan.FromMinutes(1), AskSoon = TimeSpan.FromSeconds(2), StillGood = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan TypingStops = TimeSpan.FromMilliseconds(500);
 
     private readonly DispatcherTimer _clock;
@@ -17,6 +17,8 @@ public sealed class ScreenViewModel : PageViewModel
     private string? _show;
     private string _found = "";
     private int _asked;
+    /// <summary>⚠️ Not <see cref="PageViewModel.IsLoading"/>: that stays on while the PC is at it, which is just when to ask again.</summary>
+    private bool _isAsking;
     private DateTimeOffset _due = DateTimeOffset.MinValue, _typed = DateTimeOffset.MaxValue;
 
     public ScreenViewModel(PhoneViewModel app, string screen, string name, string? page = null) : base(app)
@@ -46,7 +48,7 @@ public sealed class ScreenViewModel : PageViewModel
         CountDown();
         var now = AppClock.UtcNow;
         if (now >= _typed) { _typed = DateTimeOffset.MaxValue; _found = FindText.Trim(); _ = RefreshAsync(); }
-        else if (now >= _due && !IsLoading && !IsRemoved) _ = RefreshAsync();
+        else if (now >= _due && !_isAsking && !IsRemoved) _ = RefreshAsync();
     }
 
     public override async Task RefreshAsync(bool fresh = false)
@@ -54,7 +56,7 @@ public sealed class ScreenViewModel : PageViewModel
         if (App.Client is not { } client || IsRemoved) return;
         var mine = ++_asked;
         var ask  = new ScreenAsk(_show, _found, _page, fresh);
-        IsLoading = true;
+        IsLoading = _isAsking = true;
         try
         {
             var reply = await Task.Run(() => client.ScreenAsync(Screen, ask));
@@ -72,7 +74,7 @@ public sealed class ScreenViewModel : PageViewModel
             Fail(ex);
         }
         catch (ObjectDisposedException) { /* NOSONAR - the phone was disconnected while it was asking */ }
-        finally { if (mine == _asked) IsLoading = _shown?.MoreSoon == true && Warning.Length == 0; }
+        finally { if (mine == _asked) (_isAsking, IsLoading) = (false, _shown?.MoreSoon == true && Warning.Length == 0); }
     }
 
     private void Show(ScreenReply reply)
@@ -150,6 +152,7 @@ public sealed class ScreenViewModel : PageViewModel
         {
             var done = await Task.Run(() => client.ActAsync(Screen, what));
             if (done.Say is { Length: > 0 } say) await App.TellAsync(say);
+            if (done.Failed) return false;
         }
         catch (CompanionException ex)
         {

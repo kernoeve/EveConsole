@@ -21,7 +21,7 @@ internal static class MadeUp
 
         db.SdeGroups.Add(new SdeGroup { GroupId = 255, CategoryId = 16, Name = "Gunnery", Published = true });
         foreach (var (id, group, name) in new[] { (34, 18, "Tritanium"), (35, 18, "Pyerite"), (587, 25, "Rifter"), (691, 105, "Rifter Blueprint"), (3300, 255, "Gunnery"), (3301, 255, "Small Hybrid Turret"), (11399, 1034, "Morphite") })
-            db.SdeTypes.Add(new SdeType { TypeId = id, GroupId = group, Name = name, Volume = 0.01, PortionSize = 1 });
+            db.SdeTypes.Add(new SdeType { TypeId = id, GroupId = group, Name = name, Volume = 0.01, PortionSize = 1, Published = true, Description = id == 587 ? "A small ship.<br><br>It is <b>made up</b>, as everything here is." : "" });
         db.SdeStations.Add(new SdeStation { StationId = Station, Name = StationName, SolarSystemId = 30_000_001, RegionId = 10_000_001, Security = 0.9 });
         db.SdeStations.Add(new SdeStation { StationId = OtherStation, Name = OtherName, SolarSystemId = 30_000_002, RegionId = 10_000_001, Security = 0.5 });
 
@@ -73,6 +73,7 @@ internal static class MadeUp
         Trade(db, now);
         Belongings(db, now);
         Post(db, now);
+        Rooms(db, now);
     }
 
     /// <summary>Contracts, what buyers ordered, and the shop they ordered it in.</summary>
@@ -110,6 +111,21 @@ internal static class MadeUp
         Order(3, 587, 1, "completed", 520_000, 20, o => { o.LinkedContractId = 503; o.LinkedContracts = "503:1"; o.UnitsDelivered = 1; o.CompletedOn = now.AddDays(-19).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture); });
         Order(4, 587, 2, "canceled", 1_040_000, 30);
         db.BuildCosts.Add(new BuildCost { TypeId = 587, TotalCost = 400_000m });
+
+        // ── The item browser: what it is made from, its market, and a quickbar with a folder ──
+        db.SdeGroups.Add(new SdeGroup { GroupId = 25, CategoryId = 6, Name = "Frigate", Published = true });
+        db.SdeBlueprintProducts.Add(new SdeBlueprintProduct { TypeId = 691, Activity = "manufacturing", ProductTypeId = 587, Quantity = 1, Probability = 1 });
+        foreach (var (material, many) in new[] { (34, 32_000), (35, 6_000) })
+        {
+            db.SdeBlueprintMaterials.Add(new SdeBlueprintMaterial { TypeId = 691, Activity = "manufacturing", MaterialTypeId = material, Quantity = many });
+            db.SdeTypeMaterials.Add(new SdeTypeMaterial { TypeId = 587, MaterialTypeId = material, Quantity = many });
+        }
+        db.ReprocessingItemValues.Add(new ReprocessingItemValue { TypeId = 587, Value = 210_000 });
+        db.MarketPricingConfigs.Add(new MarketPricingConfig { Id = 90, Method = MarketMethod.PlayerStructure, LocationName = "Example market", LocationId = Station });
+        foreach (var (id, buys, price, at) in new[] { (1L, false, 560_000d, Station), (2L, false, 549_000d, OtherStation), (3L, true, 480_000d, Station), (4L, true, 450_000d, 1_045_000_000_001L) })
+            db.MarketRawOrders.Add(new MarketRawOrder { ConfigId = 90, OrderId = id, TypeId = 587, IsBuyOrder = buys, Price = price, VolumeRemain = 12, VolumeTotal = 20, LocationId = at, SystemId = 30_000_001, Range = "region", Issued = now.AddDays(-1), Duration = 90, FetchedAt = now });
+        db.AppPreferences.Add(new AppPreference { Key = ItemQuickbar.PreferenceKey, Value = ItemQuickbar.Serialize([
+            new QuickbarEntry { TypeId = 34, Name = "Tritanium" }, new QuickbarEntry { Id = "a", Name = "Ships", Children = [new QuickbarEntry { TypeId = 587, Name = "Rifter" }] }]) });
     }
 
     private static void Belongings(AppDbContext db, DateTimeOffset now)
@@ -155,6 +171,27 @@ internal static class MadeUp
         Mail(3, World.Pilot, "Example Pilot", "Re: Those ships", "Tomorrow.", 50, "2", (World.Pilot, true));
         db.EsiMailRecipients.Add(new EveMailRecipientEntry { MailId = 1, RecipientId = World.Pilot, RecipientType = "character", RecipientName = "Example Pilot" });
         db.EsiMailRecipients.Add(new EveMailRecipientEntry { MailId = 2, RecipientId = Corp, RecipientType = "corporation", RecipientName = "Example Corporation" });
+    }
+
+    /// <summary>A Jabber room and an IRC channel, on servers nobody connects to, and somebody written to.</summary>
+    private static void Rooms(AppDbContext db, DateTimeOffset now)
+    {
+        const string room = "hall@rooms.example.invalid", friend = "friend@example.invalid";
+        db.JabberAccounts.Add(new JabberAccount { Id = 1, Name = "Example Jabber", Address = "pilot@example.invalid" });
+        db.JabberRooms.Add(new JabberRoom { Id = 1, AccountId = 1, RoomJid = room, Name = "Great hall" });
+        db.IrcServers.Add(new IrcServer { Id = 1, Name = "Example IRC", Host = "irc.example.invalid", Nickname = "pilot" });
+        db.IrcChannels.Add(new IrcChannel { Id = 1, ServerId = 1, Name = "#Trade" });
+        string At(double minutes) => Services.Irc.IrcService.Stamp(now.AddMinutes(-minutes));
+        void Jabber(string where, bool isRoom, string who, string text, double ago, bool mine = false, bool read = false, bool named = false, int gone = 0) => db.JabberMessages.Add(new JabberStoredMessage
+        {
+            AccountId = 1, Conversation = where, IsRoom = isRoom, Sender = who, Body = text, SentAt = At(ago), IsOutgoing = mine, IsRead = read, IsMention = named, IsAlert = named, DedupeKey = $"{where}-{ago}", Deleted = gone,
+        });
+        Jabber(room, true, "Somebody", "good evening", 90, read: true);
+        Jabber(room, true, "Somebody", "pilot, are you about?", 80, named: true);
+        Jabber(room, true, "Another", "a slip of the tongue", 70, gone: JabberDeleted.BySender);
+        Jabber(friend, false, "friend", "have you a minute?", 30);
+        db.IrcMessages.Add(new IrcStoredMessage { ServerId = 1, Conversation = "#trade", IsChannel = true, Sender = "seller", Body = "ten Rifters, five million", SentAt = At(20), DedupeKey = "a" });
+        db.IrcMessages.Add(new IrcStoredMessage { ServerId = 1, Conversation = "#trade", IsChannel = true, Sender = "seller", Body = "waves", Kind = IrcMessageKind.Action, SentAt = At(19), DedupeKey = "b", IsRead = true });
     }
 
     private static void Money(AppDbContext db, DateTimeOffset now)

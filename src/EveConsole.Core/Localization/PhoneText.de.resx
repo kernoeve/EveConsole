@@ -178,4 +178,55 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>noch {0}</value>
   </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>Der KI-Agent ist nicht eingerichtet. Schalte ihn in EVE Console unter Einstellungen → KI-Agent ein.</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>Frag nach deinen Charakteren, Gegenständen, Aufträgen, Jobs oder deinem Geld. Er kann nachsehen, ändert aber nichts.</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>Er beantwortet noch die letzte Frage.</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>Neues Gespräch</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>Neu anfangen? Das bisher Gesagte wird vergessen.</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>Hier ist noch kein Chat. Füge in EVE Console unter Gruppenchat einen Server hinzu.</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>Hier wurde noch nichts gesagt.</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>Nachricht</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>Such nach einem Gegenstand. Hier erscheint, was in EVE Console in deiner Schnellleiste ist.</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>Kein Gegenstand passt dazu.</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>pro Durchlauf</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>Was andere dazu sagen</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>Melde dich in EVE Console unter Einstellungen bei den Online-Diensten an, um Kommentare zu lesen und zu schreiben.</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>Hergestellt aus ({0})</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>Ergibt bei Wiederaufbereitung (100 %)</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>Du hast {0}</value>
+  </data>
 </root>

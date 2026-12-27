@@ -44,6 +44,28 @@ public static partial class ChatWords
     /// <summary>One line of it, for a list or a notification. Of a picture alone, <paramref name="picture"/>.</summary>
     public static string Line(ChatMessage message, string picture) => Plain(Shown(message)) is { Length: > 0 } text ? text : message.Images.Count > 0 ? picture : "";
 
+    /// <summary>How many answers a message has; nothing for none.</summary>
+    public static string Replies(int replies) => replies switch
+    {
+        0 => "",
+        1 => Localization.EveChatText.OneReply,
+        _ => string.Format(CultureInfo.CurrentCulture, Localization.EveChatText.Replies, replies),
+    };
+
+    /// <summary>A text already with names as plain lines: without the signs its formatting is written with, its lists still lists.</summary>
+    public static string PlainLines(string shown)
+    {
+        var lines = shown.ReplaceLineEndings("\n").Split('\n').Where(l => !l.TrimStart().StartsWith("```", StringComparison.Ordinal))
+            .Select(l => Bullet().Match(l) is { Success: true } b ? $"{(b.Groups[1].Value.Trim() is "x" or "X" ? "☑" : b.Groups[1].Success ? "☐" : "•")} {Plain(l)}" : Plain(l));
+        return Gaps().Replace(string.Join('\n', lines), "\n\n").Trim();
+    }
+
+    [GeneratedRegex(@"^\s*[-*+] (?:\[([ xX])\] )?(?=\S)")]
+    private static partial Regex Bullet();
+
+    [GeneratedRegex(@"\n{3,}")]
+    private static partial Regex Gaps();
+
     /// <summary>One line of a text already with names, without the signs its formatting is written with.</summary>
     public static string Plain(string shown)
     {

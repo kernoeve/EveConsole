@@ -178,4 +178,55 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>剩余 {0}</value>
   </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>AI 助手尚未设置。请在 EVE Console 的“设置”→“AI 助手”中开启。</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>可以询问你的角色、资产、订单、作业或资金。它只能查询，不会更改任何内容。</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>它仍在回答上一个问题。</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>新对话</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>重新开始？此处的对话将被清除。</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>聊天</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>还没有聊天。请在 EVE Console 的群聊中添加服务器。</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>这里还没有人发言。</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>消息</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>搜索物品。EVE Console 快捷栏中的物品会显示在这里。</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>没有匹配的物品。</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>每流程</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>其他人的评论</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>要查看和发表评论，请在 EVE Console 的设置中登录在线服务。</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>制造材料（{0}）</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>再处理产出（按 100%）</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>你拥有 {0}</value>
+  </data>
 </root>

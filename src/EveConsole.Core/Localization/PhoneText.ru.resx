@@ -178,4 +178,55 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>осталось {0}</value>
   </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>ИИ-агент не настроен. Включите его в EVE Console: Настройки → ИИ-агент.</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>Спросите о своих персонажах, имуществе, заявках, работах или деньгах. Он только ищет и ничего не меняет.</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>Он ещё отвечает на прошлый вопрос.</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>Новый разговор</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>Начать заново? Сказанное здесь будет забыто.</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Чат</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>Чатов пока нет. Добавьте сервер в EVE Console, в групповом чате.</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>Здесь пока ничего не сказано.</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>Сообщение</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>Найдите предмет. Здесь показаны предметы с вашей быстрой панели в EVE Console.</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>Подходящих предметов нет.</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>за прогон</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>Что говорят другие</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>Чтобы читать и писать комментарии, войдите в онлайн-службы в настройках EVE Console.</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>Изготавливается из ({0})</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>При переработке даёт (при 100 %)</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>У вас {0}</value>
+  </data>
 </root>

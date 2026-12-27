@@ -1,8 +1,12 @@
+using System.Reflection;
+using EveConsole.Agent;
+using EveConsole.Agent.Providers;
 using EveConsole.Data;
 using EveConsole.Hosting;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
+using EveConsole.Tools.FakeEsi;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,6 +18,8 @@ internal sealed class World : IAsyncDisposable
     public const long Pilot = 90_000_001;
 
     public required ServiceProvider Services { get; init; }
+    public required FakeOnline Online { get; init; }
+    public required FakeLlm Models { get; init; }
     public T Get<T>() where T : notnull => Services.GetRequiredService<T>();
 
     public static async Task<World> StartAsync()
@@ -21,7 +27,15 @@ internal sealed class World : IAsyncDisposable
         var services = new ServiceCollection();
         services.AddEveConsole();
         services.AddSingleton<IWorklistGenerator, MadeUpTasks>();
-        var world = new World { Services = services.BuildServiceProvider() };
+
+        // The online services and a language model, made up; whatever else is asked for goes nowhere.
+        var web    = new FakeWeb(new FakeSso());
+        var online = new FakeOnline { HasChat = true };
+        online.Install(web);
+        web.Install(services);
+        var world = new World { Services = services.BuildServiceProvider(), Online = online, Models = new FakeLlm(web) };
+        foreach (var type in new[] { typeof(ClaudeProvider), typeof(OpenAiCompatibleProvider) })
+            type.GetField("_http", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, new HttpClient(new FakeLlm.Latency { InnerHandler = web.CreateHandler() }));
 
         await using var db = await world.OpenAsync();
         DatabaseUpgrade.Run(db);

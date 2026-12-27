@@ -2445,33 +2445,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             string configStructureName = config.Method == MarketMethod.PlayerStructure
                 ? config.LocationName : "";
 
-            // Falls through name → the config's own name (only right when the source *is* that
-            // structure) → a label naming the system and saying why there is no name.
-            string UnnamedStructure(OrderPlace place)
-            {
-                if (configStructureName.Length > 0) return configStructureName;
-
-                // A structure we have no docking rights to (403) cannot be named — ESI only tells
-                // you what a structure is called if you can dock there. That is permanent, not a
-                // gap waiting to fill, so say so rather than leaving a generic label that reads
-                // like a bug.
-                var reason = place.Known?.Status switch
-                {
-                    StructureStatus.NoAccess => AssetsText.LocPrivateStructure,
-                    StructureStatus.NotFound => AssetsText.LocUnanchoredStructure,
-                    _                        => AssetsText.LocPlayerStructure,
-                };
-                return place.System is { Name.Length: > 0 } system ? $"{system.Shown} - {reason}" : reason;
-            }
-
-            // An NPC station in the interface language (the grid only shows it); a structure as named.
-            string GetLocation(MarketRawOrder o)
-            {
-                var place = places[o.LocationId];
-                return !string.IsNullOrWhiteSpace(place.Known?.Name) ? place.Known.Shown
-                     : o.LocationId < GameData.FirstStructureId ? string.Format(AssetsText.FallbackStationName, o.LocationId)
-                     : UnnamedStructure(place);
-            }
+            string GetLocation(MarketRawOrder o) => places[o.LocationId].Shown(o.LocationId, configStructureName);
 
             await OnUi.InvokeAsync(() =>
             {

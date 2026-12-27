@@ -236,4 +236,72 @@
     <value>{0} left</value>
     <comment>Beside a contract. {0} is how long it can still be accepted, such as 3d 4h.</comment>
   </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>The AI agent isn’t set up. Turn it on in EVE Console, under Settings → AI Agent.</value>
+    <comment>Where the AI agent cannot be asked. Settings and AI Agent are names of places in the desktop app.</comment>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>Ask about your characters, assets, orders, jobs or money. It can look things up, but it changes nothing.</value>
+    <comment>An empty conversation with the AI agent: what it is for.</comment>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>It is still answering the last question.</value>
+    <comment>Said when something is asked while the last question is still being answered.</comment>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>New conversation</value>
+    <comment>Button: starts the conversation with the AI agent anew.</comment>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>Start over? What was said here is forgotten.</value>
+    <comment>Asked before the conversation with the AI agent is started anew.</comment>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Chat</value>
+    <comment>Name of the screen with every chat room and direct message.</comment>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>No chat here yet. Add a server in EVE Console, under Group Chat.</value>
+    <comment>An empty list of chat rooms.</comment>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>Nothing has been said here yet.</value>
+    <comment>An empty chat room.</comment>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>Message</value>
+    <comment>In the empty line a chat message is written in.</comment>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>Search for an item. Items on your quickbar in EVE Console show here.</value>
+    <comment>The item browser before anything is looked for. The quickbar is the list of items kept at hand on the PC.</comment>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>No item matches that.</value>
+    <comment>Nothing matches what was looked for in the item browser.</comment>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>per run</value>
+    <comment>Under a blueprint copy’s cost: it is what one run of it costs.</comment>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>What others say about it</value>
+    <comment>Under “Community” on an item: what opens.</comment>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>To read and write comments, sign in to the online services in EVE Console, under Settings.</value>
+    <comment>Where comments on an item would be, when no online service is signed in to.</comment>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>Made from ({0})</value>
+    <comment>Heading over the materials of an item. {0} is the blueprint’s name.</comment>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>Reprocesses to (at 100%)</value>
+    <comment>Heading over what an item gives when it is reprocessed, before any loss.</comment>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>You have {0}</value>
+    <comment>Heading over the places the user has an item in. {0} is how many in all.</comment>
+  </data>
 </root>

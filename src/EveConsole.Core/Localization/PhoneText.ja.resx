@@ -178,4 +178,55 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>残り {0}</value>
   </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>AIエージェントが設定されていません。EVE Consoleの「設定」→「AIエージェント」でオンにしてください。</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>キャラクター、資産、注文、ジョブ、お金について質問できます。調べるだけで、何も変更しません。</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>まだ前の質問に回答中です。</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>新しい会話</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>最初からやり直しますか？ここでの会話は消去されます。</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>チャットはまだありません。EVE Consoleのグループチャットでサーバーを追加してください。</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>まだ発言がありません。</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>メッセージ</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>アイテムを検索してください。EVE Consoleのクイックバーにあるアイテムがここに表示されます。</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>一致するアイテムはありません。</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>1ランあたり</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>他の人のコメント</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>コメントを読み書きするには、EVE Consoleの「設定」でオンラインサービスにサインインしてください。</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>材料（{0}）</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>再処理で得られるもの（100%時）</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>所持数 {0}</value>
+  </data>
 </root>

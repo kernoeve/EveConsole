@@ -40,9 +40,10 @@ public sealed class ButtonsVm(string signature, IReadOnlyList<ButtonVm> all) : I
 /// <summary>Something said in a conversation.</summary>
 public sealed class TalkVm : Observable, IItem
 {
-    public TalkVm(string signature, ScreenRow row)
+    public TalkVm(string signature, ScreenRow row, PageViewModel page)
     {
         (Signature, _row) = (signature, row);
+        Open = new(() => page.Open(row));
         if (row.Picture is { } path) _ = LoadAsync(path);
     }
 
@@ -51,9 +52,16 @@ public sealed class TalkVm : Observable, IItem
     public string Who    => _row.Title;
     public string Text   => _row.Text ?? "";
     public string When   => _row.Under ?? "";
+    /// <summary>What goes with it: its reactions, how many answered.</summary>
+    public string After  => _row.Value ?? "";
+    /// <summary>Said, and not the way to what it opens.</summary>
+    public bool   HasPlainAfter => After.Length > 0 && !CanOpen;
     public bool   IsMine => _row.Tone == "mine";
+    public bool   IsWarn => _row.Tone == "warn";
     public bool   IsBad  => _row.Tone == "bad";
     public bool   HasWho => Who.Length > 0;
+    public bool   CanOpen => _row.Opens is not null;
+    public Tap    Open { get; }
 
     private Bitmap? _picture;
     public Bitmap? Picture { get => _picture; private set { if (Set(ref _picture, value)) Changed(nameof(HasPicture)); } }
@@ -160,7 +168,7 @@ internal static class ItemMaker
                     foreach (var r in s.Rows)
                     {
                         var sign = Written([r]);
-                        if (s.Look == "talk") made.Add(("s" + sign, () => new TalkVm("s" + sign, r)));
+                        if (s.Look == "talk") made.Add(("s" + sign, () => new TalkVm("s" + sign, r, page)));
                         else made.Add(("r" + sign, () => new RowVm("r" + sign, r, page)));
                     }
                     break;

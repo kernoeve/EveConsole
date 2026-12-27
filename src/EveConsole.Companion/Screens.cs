@@ -74,4 +74,5 @@ public sealed record ChartLine(string Name, IReadOnlyList<double?> Values);
 public sealed record ActRequest(string Row, string Action, string? Text = null);
 
 /// <param name="Say">What came of it, where that is not plain from the screen.</param>
-public sealed record ActReply(string? Say = null);
+/// <param name="Failed">It was not done, and <paramref name="Say"/> is why: what was written stays in its line.</param>
+public sealed record ActReply(string? Say = null, bool Failed = false);

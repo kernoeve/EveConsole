@@ -118,10 +118,21 @@ internal static partial class ScreenChecks
         Check("a week's when asked for", overview.InPeriod[0] is { Value: "20.0K", Count: "2" } && overview.Periods[1].IsChosen && !overview.Periods[0].IsChosen, overview.InPeriod[0].Value);
 
         var alerts = overview.Alerts.Count;
+        var kept   = (await w.Get<OverviewData>().AlarmAlertsAsync()).Count;
         await overview.Alerts[0].Dismiss.RunAsync();
-        await SettleAsync();
-        Check("an alert put away", overview.Alerts.Count == alerts - 1 && (await w.Get<OverviewData>().AlarmAlertsAsync()).Count == 0, $"{overview.Alerts.Count}");
+        await UntilAsync(() => overview.Alerts.Count == alerts - 1);
+        Check("an alert put away", overview.Alerts.Count == alerts - 1 && (await w.Get<OverviewData>().AlarmAlertsAsync()).Count == kept - 1, $"{overview.Alerts.Count}");
 
+        await UntilAsync(() => app.Tabs.Count > 0);
+        await StartTalkingAsync(w);
+        if (Runs("talk"))
+        {
+            await ItemsAsync(w, app);
+            await ChatAsync(w, app);
+            await AgentAsync(w, app);
+            app.ShowHome();
+        }
+        if (!Runs("screens")) { app.Dispose(); _window.Close(); return; }
         await TourAsync(w, app);
 
         // ── Light, and another language ──

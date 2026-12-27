@@ -72,4 +72,23 @@ public static partial class ToolUseSummary
         }
         catch { return Describe([]); }
     }
+
+    /// <summary>
+    /// What a tool is doing, in the capsuleer's terms rather than the tool's name. "query_database"
+    /// tells them nothing; "Reading the database…" tells them it is still working.
+    /// </summary>
+    public static string Doing(string tool) => tool switch
+    {
+        "query_database"        => AgentText.ToolStatusQueryDatabase,
+        "describe_tables"       => AgentText.ToolStatusDescribeTables,
+        "get_assets"            => AgentText.ToolStatusGetAssets,
+        "get_industry_jobs"     => AgentText.ToolStatusGetIndustryJobs,
+        "get_character_info"    => AgentText.ToolStatusGetCharacterInfo,
+        "get_pilot_status"      => AgentText.ToolStatusGetPilotStatus,
+        "get_market_prices"     => AgentText.ToolStatusGetMarketPrices,
+        "search_items"          => AgentText.ToolStatusSearchItems,
+        "capture_tab"           => AgentText.ToolStatusCaptureTab,
+        "manage_alarms"         => AgentText.ToolStatusManageAlarms,
+        _                       => AgentText.ToolStatusWorking,
+    };
 }

@@ -282,6 +282,10 @@ public static class ServiceRegistration
         services.AddSingleton<ICompanionScreen, DensScreen>();
         services.AddSingleton<ICompanionScreen, KillmailsScreen>();
         services.AddSingleton<ICompanionScreen, MailScreen>();
+        services.AddSingleton<ICompanionScreen, ItemsScreen>();
+        services.AddSingleton<ICompanionScreen, ChatScreen>();
+        services.AddSingleton<LookUpConversation>();
+        services.AddSingleton<ICompanionScreen, AgentScreen>();
         services.AddSingleton<CompanionServer>();
 
         services.AddSingleton<AgentService>(sp =>

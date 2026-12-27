@@ -26,8 +26,11 @@ using Npgsql;
 //  --serve [address:port ...] checks nothing: it is that server, on this PC only, with a new code printed every few
 //  minutes, and drawn in code.png beside its other files, for a phone app being worked on. An emulated Android phone reaches it at 10.0.2.2:21599.
 //
+//  --part phone|screens|talk runs only that much of it, for running them side by side: the server, the phone app's
+//  screens, or what is said and asked on them. --loud says each check as it is made.
+//
 //  SQLite always. PostgreSQL when EVECONSOLE_PG names a server, in a database of its own that is dropped after;
-//  --require-pg makes its absence a failure.
+//  --require-pg makes its absence a failure, and --only-pg leaves SQLite out.
 // ─────────────────────────────────────────────────────────────────────────────
 
 CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
@@ -49,7 +52,9 @@ Environment.SetEnvironmentVariable("EVECONSOLE_DB_CONNECTION", null);
 try
 {
     if (args.FirstOrDefault() == "--serve") { await ServeAsync(args[1..]); return 0; }
-    await RunAsync(DbBackend.Sqlite);
+    if (Array.IndexOf(args, "--part") is >= 0 and var at && at + 1 < args.Length) Checks.Part = args[at + 1];
+    Checks.Loud = args.Contains("--loud");
+    if (!args.Contains("--only-pg")) await RunAsync(DbBackend.Sqlite);
     if (!string.IsNullOrEmpty(server)) await PostgresAsync(server);
     else Console.WriteLine("No EVECONSOLE_PG, so nothing was tried on PostgreSQL.");
 }
@@ -73,9 +78,8 @@ static async Task RunAsync(DbBackend engine)
     try
     {
         await using var world = await World.StartAsync();
-        await PhoneChecks.RunAsync(world);
-        // The screens are the same whichever database the PC keeps.
-        if (engine == DbBackend.Sqlite) await ScreenChecks.RunAsync(world);
+        if (Checks.Runs("phone")) await PhoneChecks.RunAsync(world);
+        if (Checks.Runs("screens") || Checks.Runs("talk")) await ScreenChecks.RunAsync(world);
     }
     catch (Exception ex) { Checks.Check("the check itself", false, ex.ToString()); }
 }
@@ -152,11 +156,16 @@ namespace EveConsole.Tools.CompanionCheck
     {
         public static string Engine = "";
         public static int Count;
+        /// <summary>The one part asked for, or null for all of it.</summary>
+        public static string? Part;
+        public static bool Loud;
+        public static bool Runs(string part) => Part is null || Part == part;
         public static readonly List<string> Failures = [];
 
         public static void Check(string name, bool ok, string detail = "")
         {
             Count++;
+            if (Loud) Console.WriteLine($"{Environment.TickCount64 / 1000 % 1000,4}s {(ok ? "ok  " : "FAIL")} {name}");
             if (!ok) Failures.Add($"  FAIL  [{Engine}] {name}{(detail.Length > 0 ? "  — " + detail : "")}");
         }
     }

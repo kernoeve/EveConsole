@@ -67,7 +67,7 @@ public sealed class ContractsScreen(ContractsStore store, ContractNameResolver r
         var left = c.Status == "outstanding" && c.DateExpired > now ? c.DateExpired - now : (TimeSpan?)null;
         return new(contents, Say.Lines(Say.Dots(ContractWords.TypeLabel(c.Type), ContractWords.EffectiveStatusLabel(c.Status, c.DateExpired)),
                 c.AssigneeId is > 0 and { } to ? $"{from} → {ContractWords.Party(to, known.Parties)}" : from),
-            isk > 0 ? IskText.Short(isk) : null, left is { } l ? string.Format(PhoneText.TimeLeft, l.TotalDays >= 1 ? $"{(int)l.TotalDays}d {l.Hours}h" : $"{l.Hours}h {l.Minutes}m") : Say.When(c.DateIssued),
+            isk > 0 ? IskText.Short(isk) : null, left is { } l ? string.Format(PhoneText.TimeLeft, EveConsole.Services.Pi.PiFormat.Duration(l)) : Say.When(c.DateIssued),
             Tone(c), type > 0 ? Say.Type(type) : null,
             Opens: string.Create(CultureInfo.InvariantCulture, $"contracts/{c.ContractId}"));
     }

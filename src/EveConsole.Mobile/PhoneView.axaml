@@ -88,6 +88,19 @@
       <Setter Property="Background" Value="{DynamicResource ChartOneBrush}" />
     </Style>
     <Style Selector="Border.line.second"><Setter Property="Background" Value="{DynamicResource ChartTwoBrush}" /></Style>
+    <Style Selector="Border.card.mine"><Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" /></Style>
+    <Style Selector="Border.card.named"><Setter Property="BorderBrush" Value="{DynamicResource WarnBrush}" /></Style>
+    <Style Selector="Button.answers">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Margin" Value="0 -4 0 -8" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
     <Style Selector="Border.edge"><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="Border.edge.good"><Setter Property="Background" Value="{DynamicResource GoodBrush}" /></Style>
     <Style Selector="Border.edge.warn"><Setter Property="Background" Value="{DynamicResource WarnBrush}" /></Style>
@@ -315,13 +328,15 @@
     <DataTemplate x:DataType="m:TalkVm">
       <Grid ColumnDefinitions="Auto,*" Margin="0 0 0 10">
         <Border Width="36" Height="36" CornerRadius="18" ClipToBounds="True" VerticalAlignment="Top" Margin="0 0 10 0" IsVisible="{Binding HasPicture}"><Image Source="{Binding Picture}" /></Border>
-        <Border Grid.Column="1" Classes="card" Padding="12 8" Classes.mine="{Binding IsMine}">
+        <Border Grid.Column="1" Classes="card" Padding="12 8" Classes.mine="{Binding IsMine}" Classes.named="{Binding IsWarn}">
           <StackPanel Spacing="4">
             <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasWho}">
               <TextBlock Text="{Binding Who}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" />
               <TextBlock Grid.Column="1" Text="{Binding When}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
             </Grid>
             <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="15" />
+            <TextBlock Text="{Binding After}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" IsVisible="{Binding HasPlainAfter}" />
+            <Button Name="Answers" Classes="answers" Command="{Binding Open}" Content="{Binding After}" IsVisible="{Binding CanOpen}" />
           </StackPanel>
         </Border>
       </Grid>

@@ -19,7 +19,6 @@ internal static partial class ScreenChecks
 {
     private static async Task TourAsync(World w, PhoneViewModel app)
     {
-        await UntilAsync(() => app.Tabs.Count > 0);
         Check("the first screens are at the bottom, with the way to the rest", app.HasTabs && app.Tabs.Count == 5 && app.Tabs[0].IsChosen, string.Join(", ", app.Tabs.Select(t => t.Name)));
         var overview = app.Screen;
         var ids = w.Services.GetServices<ICompanionScreen>().Select(s => s.Id).ToList();
@@ -43,7 +42,7 @@ internal static partial class ScreenChecks
             await row.Open.RunAsync();
             if (app.Screen is ScreenViewModel page) await LoadedAsync(page);
             await SettleAsync();
-            Check($"{id}: a row opens", app.Screen is PageViewModel { HasBack: true, Warning: "", Items.Count: > 1 } and not null && app.Screen != screen, $"{app.Screen} {(app.Screen as PageViewModel)?.Warning}");
+            Check($"{id}: a row opens", app.Screen is PageViewModel { HasBack: true, Warning: "", Items.Count: > 0 } and not null && app.Screen != screen, $"{app.Screen} {(app.Screen as PageViewModel)?.Warning}");
             Shot($"{id}-row");
             Check($"{id}: and back", app.Back() && app.Screen == screen);
         }
@@ -139,6 +138,7 @@ internal static partial class ScreenChecks
 
         var contracts = await OnAsync(app, "contracts", "active");
         Check("the contracts are the user's own", contracts.Rows().Count == 2, string.Join(" | ", contracts.Rows().Select(r => r.Title)));
+
 
         app.ShowHome();
         Check("and the Overview is where the back button ends", app.Screen == overview && !app.Back());

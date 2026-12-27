@@ -178,4 +178,55 @@
   <data name="TimeLeft" xml:space="preserve">
     <value>{0} 남음</value>
   </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>AI 에이전트가 설정되지 않았습니다. EVE Console의 설정 → AI 에이전트에서 켜세요.</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>캐릭터, 자산, 주문, 작업, 자금에 대해 물어보세요. 조회만 하며 아무것도 바꾸지 않습니다.</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>아직 이전 질문에 답하는 중입니다.</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>새 대화</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>처음부터 시작할까요? 지금까지의 대화는 지워집니다.</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>채팅</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>아직 채팅이 없습니다. EVE Console의 그룹 채팅에서 서버를 추가하세요.</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>아직 대화가 없습니다.</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>메시지</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>아이템을 검색하세요. EVE Console 퀵바에 있는 아이템이 여기에 표시됩니다.</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>일치하는 아이템이 없습니다.</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>런당</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>다른 사람들의 의견</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>댓글을 읽고 쓰려면 EVE Console 설정에서 온라인 서비스에 로그인하세요.</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>재료({0})</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>재처리 결과(100% 기준)</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>보유 {0}</value>
+  </data>
 </root>

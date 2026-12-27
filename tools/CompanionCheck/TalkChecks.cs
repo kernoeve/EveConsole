@@ -1,0 +1,228 @@
+extern alias phone;
+using EveConsole.Agent;
+using EveConsole.Companion;
+using EveConsole.Localization;
+using EveConsole.Services;
+using EveConsole.Services.Irc;
+using EveConsole.Services.Jabber;
+using EveConsole.Services.Online;
+using phone::EveConsole.Mobile;
+using static EveConsole.Tools.CompanionCheck.Checks;
+
+namespace EveConsole.Tools.CompanionCheck;
+
+/// <summary>An item and what is said of it, the chat rooms, and the agent.</summary>
+internal static partial class ScreenChecks
+{
+    private static readonly OnlineCharacter Ann = new(95_000_011, "Example Ann");
+    private static ChatChannel _hall = null!;
+    private static ChatMessage _asked = null!;
+
+    private static async Task StartTalkingAsync(World w)
+    {
+        var (online, now) = (w.Online, AppClock.UtcNow);
+        online.Others.Add(Ann);
+        online.AddComment(new(OnlineSubject.Type, 587), Ann, "Sells best on Fridays.", now.AddHours(-3));
+        _hall = online.AddChannel("hall", "Anything at all, politely");
+        online.AddChannel("announcements", mayPost: false);
+        _asked = online.Say(_hall.Id, Ann, "**Tonight** at 19:00, who is coming?\n- bring a *ship*\n- and friends", at: now.AddMinutes(-50));
+        online.Say(_hall.Id, Ann, "I am, for one", thread: _asked.Id, at: now.AddMinutes(-40));
+        online.Say(_hall.Id, Ann, $"<@{online.Me.Id}> and you?", at: now.AddMinutes(-30));
+        online.Say(online.AddDirect(Ann), Ann, "a word, when you have time", at: now.AddMinutes(-10));
+
+        await online.SignInAsync(w.Get<AppPreferencesService>());
+        await w.Get<JabberService>().StartAsync();
+        await w.Get<IrcService>().StartAsync();
+        var chat = w.Get<EveChatService>();
+        chat.Start();
+        await UntilAsync(() => chat.Sessions is [{ Link: EveChatLink.Live, State: not null }]);
+        Check("the made-up chat is connected to", chat.Sessions is [{ Link: EveChatLink.Live }]);
+    }
+
+    private static List<TalkVm> Said(PhoneViewModel app) => [.. ((PageViewModel)app.Screen!).Items.OfType<TalkVm>()];
+    private static string Words(PhoneViewModel app) => string.Join(" | ", Said(app).Select(t => $"{t.Who}: {t.Text} [{t.After}]"));
+
+    private static async Task<ScreenViewModel> OpenAsync(PhoneViewModel app, string path)
+    {
+        app.ShowHome();
+        app.Go(path);
+        var screen = (ScreenViewModel)app.Screen!;
+        await LoadedAsync(screen);
+        return screen;
+    }
+
+    private static async Task SayAsync(ScreenViewModel screen, string text)
+    {
+        screen.Written = text;
+        await screen.Send.RunAsync();
+        await LoadedAsync(screen);
+    }
+
+    // ── Items ────────────────────────────────────────────────────────────────
+
+    private static async Task ItemsAsync(World w, PhoneViewModel app)
+    {
+        var items = await OnAsync(app, "items");
+        Check("before anything is looked for, the PC's quickbar", items.Items is [HeadingVm { Text: "Quickbar" }, RowVm { Title: "Tritanium" }, HeadingVm { Text: "Ships" }, RowVm { Title: "Rifter" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
+        items.IsFinding = true;
+        items.FindText = "rift";
+        await UntilAsync(() => items.Rows() is [{ Title: "Rifter" }, ..]);
+        Check("an item is found by part of its name", items.Rows() is [{ Title: "Rifter" }, { Title: "Rifter Blueprint" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
+        Shot("items-found");
+
+        var rifter = await OpenAsync(app, "items/587");
+        var rows   = rifter.Rows();
+        Check("it says how many of it there are, and that something is said of it", rows.Any(r => r is { Title: "Community", Value: "1" }) && rifter.Items.OfType<HeadingVm>().Any(h => h.Text.StartsWith("You have ", StringComparison.Ordinal)),
+            string.Join(" | ", rifter.Items.OfType<HeadingVm>().Select(h => h.Text)) + " / " + string.Join(" | ", rows.Select(r => $"{r.Title} {r.Value}")));
+        Shot("items-rifter");
+
+        await rows.First(r => r.Title == "Community").Open.RunAsync();
+        await LoadedAsync((ScreenViewModel)app.Screen!);
+        Check("what others say of it is read", Said(app) is [{ Who: "Example Ann", Text: "Sells best on Fridays.", IsMine: false }], Words(app));
+        await SayAsync((ScreenViewModel)app.Screen!, "And on Sundays.");
+        await UntilAsync(() => Said(app).Count == 2);
+        Check("and answered, once", w.Online.Comments.Count(c => c is { Body: "And on Sundays.", Subject: { Kind: "type", Id: 587 } }) == 1 && Said(app)[0] is { IsMine: true }, Words(app));
+        Shot("items-talk");
+
+        w.Online.Refuse = (429, "too_fast");
+        var talk = (ScreenViewModel)app.Screen!;
+        var saying = SayAsync(talk, "Too much?");
+        await UntilAsync(() => app.Question is not null);
+        await app.Yes.RunAsync();
+        await saying;
+        Check("what was refused stays to be sent again", talk.Written == "Too much?", talk.Written);
+        w.Online.Refuse = null;
+        app.Back();
+    }
+
+    // ── Chat ─────────────────────────────────────────────────────────────────
+
+    private static async Task ChatAsync(World w, PhoneViewModel app)
+    {
+        var chat = await OnAsync(app, "chat");
+        var rows = chat.Rows();
+        RowVm Of(string name) => rows.First(r => r.Title == name);
+        Check("every room and everybody written to is there", new[] { "Example Ann", "#hall", "#announcements", "Great hall", "#Trade" }.All(n => rows.Any(r => r.Title == n)), string.Join(" | ", rows.Select(r => $"{r.Title} {r.Value}")));
+        Check("with what is unread, and being named stands out", Of("#hall") is { IsWarn: true } && Of("Great hall") is { Value: "2", IsWarn: true } && Of("#Trade") is { Value: "1", IsGood: true } && Of("#announcements").Value is null, string.Join(" | ", rows.Select(r => $"{r.Title} {r.Value} {r.IsWarn}")));
+        Shot("chat-list");
+
+        await Of("Great hall").Open.RunAsync();
+        await LoadedAsync((ScreenViewModel)app.Screen!);
+        Check("a Jabber room is read, what was deleted as such", Said(app) is [{ Text: "good evening" }, { IsWarn: true }, { Text: not "a slip of the tongue" }], Words(app));
+        Check("not connected, nothing can be written", !((ScreenViewModel)app.Screen!).CanWrite);
+        Check("and it is read on the PC too", (await w.Get<JabberService>().UnreadAsync()).All(u => u.Conversation.StartsWith("friend", StringComparison.Ordinal)));
+        app.Back();
+
+        await OpenAsync(app, "chat/irc-room|1|#trade");
+        Check("so is an IRC channel", Said(app) is [{ Who: "seller" }, { Who: "* seller" }], Words(app));
+        Shot("chat-irc");
+
+        // ── EVEChat ──
+        var hall = await OpenAsync(app, $"chat/eve-room|{EveChatService.IdOf(OnlineServer.EveConsole.Address)}|{_hall.Id}");
+        Check("an EVEChat channel is read without its signs", Said(app) is [{ Who: "Example Ann", Text: "Tonight at 19:00, who is coming?\n• bring a ship\n• and friends", After: "1 reply" }, { IsWarn: true, Text: "@Harness Writer and you?" }], Words(app));
+        await UntilAsync(() => w.Online.ReadUpTo(_hall.Id) > 0);
+        Check("and the server is told so", w.Online.ReadUpTo(_hall.Id) > 0);
+        await SayAsync(hall, "I will be there");
+        await UntilAsync(() => Said(app).Any(t => t is { IsMine: true, Text: "I will be there" }));
+        Check("something is said in it", w.Online.Said.Count(m => m.Body == "I will be there") == 1 && Said(app)[^1].IsMine, Words(app));
+        Shot("chat-hall");
+        w.Online.Say(_hall.Id, Ann, "good");
+        await UntilAsync(() => Said(app).Any(t => t.Text == "good"));
+        Check("and what comes in meanwhile shows by itself", Said(app)[^1].Text == "good", Words(app));
+
+        await Said(app)[0].Open.RunAsync();
+        var thread = (ScreenViewModel)app.Screen!;
+        await LoadedAsync(thread);
+        Check("a message opens its thread", Said(app).Count == 2 && Said(app)[1].Text == "I am, for one", Words(app));
+        await SayAsync(thread, "me too");
+        await UntilAsync(() => Said(app).Count == 3);
+        Check("which is answered in it", w.Online.Said.Single(m => m.Body == "me too").ThreadId == _asked.Id, Words(app));
+        Shot("chat-thread");
+
+        var closed = await OpenAsync(app, $"chat/eve-room|{EveChatService.IdOf(OnlineServer.EveConsole.Address)}|{w.Online.Channels.Single(c => c.Name == "announcements").Id}");
+        Check("where the user may not post, there is no line for it", !closed.CanWrite && closed.Empty.Length > 0);
+
+        var list = await OnAsync(app, "chat");
+        await list.Rows().First(r => r.Title == "Example Ann").Open.RunAsync();
+        var direct = (ScreenViewModel)app.Screen!;
+        await LoadedAsync(direct);
+        await SayAsync(direct, "now is good");
+        await UntilAsync(() => Said(app).Count == 2);
+        Check("somebody is written to", Said(app) is [{ Text: "a word, when you have time" }, { IsMine: true, Text: "now is good" }], Words(app));
+        app.ShowHome();
+    }
+
+    // ── The agent ────────────────────────────────────────────────────────────
+
+    /// <summary>Not waiting for the answer, which has the screen loading until it is there.</summary>
+    private static async Task AskItAsync(PhoneViewModel app, ScreenViewModel agent, string text)
+    {
+        var before = Said(app).Count;
+        agent.Written = text;
+        await agent.Send.RunAsync();
+        await UntilAsync(() => Said(app).Count > before);
+    }
+
+    private static async Task AgentAsync(World w, PhoneViewModel app)
+    {
+        var off = await OnAsync(app, "agent");
+        Check("with no agent set up, it says how to", off is { CanWrite: false, Items.Count: 0 } && off.Empty.Contains("Settings", StringComparison.Ordinal), off.Empty);
+
+        var settings = new AgentSettings { Enabled = true, AgentName = "Example", ClaudeApiKey = FakeLlm.Key };
+        settings.Models.Add(new ModelProfile { Id = "one", Name = "One", Provider = AgentProviderType.Claude, Model = FakeLlm.ClaudeLarge });
+        settings.ConversationRole.ModelId = "one";
+        w.Get<AgentService>().Configure(settings);
+
+        var agent = await OnAsync(app, "agent");
+        await agent.RefreshAsync();   // what it said a moment ago would do otherwise
+        Check("set up, it can be asked", agent.CanWrite && agent.Items.Count == 0, $"{w.Get<LookUpConversation>().IsSetUp} {agent.Empty}");
+        Shot("agent-hello");
+        w.Models.Script(FakeLlm.AnthropicHost, Claude.Tool(Claude.NextId(), "query_database", """{"sql":"SELECT 6*7 AS answer"}"""), Claude.Text("You have 42 of them."));
+        await AskItAsync(app, agent, "How many Rifters do I have?");
+        await UntilAsync(() => Said(app) is [_, { Text: "You have 42 of them." }]);
+        Check("it looks something up and answers", Said(app) is [{ IsMine: true, Text: "How many Rifters do I have?" }, { Who: "Example", Text: "You have 42 of them." }], Words(app));
+        Shot("agent-answer");
+
+        var sent = w.Models.Requests;
+        Check("⚠️ with nothing but what looks things up", sent.All(r => r.ToolNames.Order(StringComparer.Ordinal).SequenceEqual(["describe_tables", "esi_call", "get_pilot_status", "query_database"])), string.Join(", ", sent[0].ToolNames));
+        Check("knowing where it is read", sent.All(r => r.System.Contains("on the capsuleer's phone", StringComparison.Ordinal)));
+        Check("the answer came from the PC's database", sent[^1].ToolResults is [{ Text: var found }] && found.Contains("42", StringComparison.Ordinal), string.Join(" ", sent[^1].ToolResults.Select(t => t.Text)));
+
+        w.Models.Script(FakeLlm.AnthropicHost, Claude.Http(401, "authentication_error", "invalid x-api-key"));
+        await AskItAsync(app, agent, "And Merlins?");
+        await UntilAsync(() => Said(app) is [_, _, _, { } last] && last.Text != AgentText.StatusThinking);
+        Check("a model that fails says so", Said(app)[^1].Text.Contains("invalid x-api-key", StringComparison.Ordinal), Words(app));
+        Check("what was said before goes with the next question", w.Models.Requests[^1].Messages.Count == 3, $"{w.Models.Requests[^1].Messages.Count}");
+
+        // ── Stopped, and started over ──
+        using var hold = new ManualResetEventSlim();
+        w.Models.Script(FakeLlm.AnthropicHost, r => { hold.Wait(TimeSpan.FromSeconds(20)); return Claude.Text("Too late.")(r); });
+        var asked = w.Models.Count;
+        await AskItAsync(app, agent, "Take your time.");
+        await UntilAsync(() => w.Models.Count > asked);
+        var talk = w.Get<LookUpConversation>();
+        Check("while it answers, it says what it does", talk.Now.IsAnswering && Said(app).Count == 6 && Said(app)[^1].Text.Length > 0, Words(app));
+        Check("and takes no second question", !talk.Ask("Another?"));
+        await agent.Items.OfType<ButtonsVm>().Single().All[0].Do.RunAsync();
+        hold.Set();   // the made-up model hears nothing of being stopped, as a real one's connection does
+        await UntilAsync(() => !talk.Now.IsAnswering);
+        Check("stopped, it says no more", !talk.Now.IsAnswering && talk.Now.Said.Count == 5, string.Join(" | ", talk.Now.Said.Select(m => m.Content)));
+        talk.StartAgain();
+        Check("started over, nothing is left of it", talk.Now is { Said.Count: 0, IsAnswering: false });
+
+        // ── Its model down, the other one answers ──
+        settings = settings.Clone();
+        settings.OpenAiApiKey = FakeLlm.Key;
+        settings.Models.Add(new ModelProfile { Id = "two", Name = "Two", Provider = AgentProviderType.OpenAI, Model = FakeLlm.OpenAiModel });
+        settings.ConversationRole.FallbackId = "two";
+        w.Get<AgentService>().Configure(settings);
+        w.Models.Script(FakeLlm.AnthropicHost, Claude.Http(529, "overloaded_error", "Overloaded"));
+        w.Models.Script(FakeLlm.OpenAiHost, OpenAi.Text("The other one here."));
+        talk.Ask("Who is there?");
+        await UntilAsync(() => !talk.Now.IsAnswering);
+        Check("with its model down the other one answers, and says so first", talk.Now.Said is [_, { ToolsUsed: "model change" }, { Content: "The other one here." }], string.Join(" | ", talk.Now.Said.Select(m => m.Content)));
+        talk.StartAgain();
+        w.Models.Unused();
+        app.ShowHome();
+    }
+}
