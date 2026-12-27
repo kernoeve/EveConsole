@@ -49,6 +49,8 @@ public static partial class ChatWords
     {
         // ⚠️ A sign with a slash before it was typed as itself: put aside until the others are gone.
         var text = Escapes().Replace(shown.Replace("\u200B", "", StringComparison.Ordinal), m => ((char)(Aside + m.Groups[1].Value[0])).ToString());
+        text = TableLines().Replace(Rules().Replace(text, ""), m => string.Join(" · ", m.Value.Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)));
+        text = Underlined().Replace(text, "$1");
         text = Links().Replace(LineSigns().Replace(text, ""), "$1");
         text = Emphasis().Replace(DoubleSigns().Replace(text, ""), "");
         text = PutAside().Replace(text, m => ((char)(m.Value[0] - Aside)).ToString()).Replace("&lt;", "<", StringComparison.Ordinal);
@@ -63,8 +65,18 @@ public static partial class ChatWords
     [GeneratedRegex(@"[\uE121-\uE17E]")]
     private static partial Regex PutAside();
 
-    [GeneratedRegex(@"^\s*(?:>+ ?|[-*+] |#{1,6} |```\w*)+", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^\s*(?:>+ ?|[-*+] (?:\[[ xX]\] )?|#{1,6} |```\w*)+", RegexOptions.Multiline)]
     private static partial Regex LineSigns();
+
+    /// <summary>A line across, or a row of a table with nothing in it but what sets it apart.</summary>
+    [GeneratedRegex(@"^ {0,3}(?:-{3,}|\*{3,}|_{3,}|\|[ |:-]*)[ \t\r]*$", RegexOptions.Multiline)]
+    private static partial Regex Rules();
+
+    [GeneratedRegex(@"^\|[^\n]*\|[ \t\r]*$", RegexOptions.Multiline)]
+    private static partial Regex TableLines();
+
+    [GeneratedRegex(@"\+\+(?=\S)([^\n]+?)(?<=\S)\+\+")]
+    private static partial Regex Underlined();
 
     [GeneratedRegex(@"!?\[([^\]\n]*)\]\([^)\s]*\)")]
     private static partial Regex Links();

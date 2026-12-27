@@ -7,7 +7,7 @@ using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
 
-/// <summary>What can be made of the words in a <see cref="ChatBox"/>, as icons over it. Over an article there are more, as it has all that Markdown can say.</summary>
+/// <summary>What can be made of the words in a <see cref="ChatBox"/>, as icons over it. Over an article there are a few more.</summary>
 public partial class FormatBar : UserControl
 {
     private static readonly double[] SizesShown = [12, 21, 16, 13, 12];   // Of words and of the four headings: see MarkdownStyles.

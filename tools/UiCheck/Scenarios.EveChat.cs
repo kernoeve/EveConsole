@@ -54,6 +54,7 @@ static partial class Scenarios
                 await NameTyped(fake, view, bo);
                 await EmojisPicked(view);
                 await EnterChosen(fake, view);
+                await Announced(fake, view, window, vm, bo);
                 await Written(fake, view, window, vm);
                 await ThreadBeside(fake, vm, view, window, hall, plan, ann);
                 await ChatOnAPanel(fake, vm, hall, bo);
@@ -182,6 +183,41 @@ static partial class Scenarios
         await Letters(box, "Three");
         Press(box, Key.Enter);
         await Ui.Expect(() => fake.Said.Count == before + 2 && fake.Said[^1].Body == "Three" && UiState.Get(UiState.ChatEnterBreaks) != "1", "Enter does not send again");
+    }
+
+    // An announcement: a heading, a checklist, a line across and a table, by the icons and as it is then read.
+    private static async Task Announced(FakeOnline fake, Control view, Window window, GroupChatViewModel vm, OnlineCharacter bo)
+    {
+        var writing = Ui.Named<ChatComposer>(view, "DraftBox")!;
+        var box     = writing.Box;
+        Button Icon(string name) => Ui.Named<Button>(writing, name)!;
+        Check.That(!Icon("HighlightButton").IsVisible && !Icon("RaisedButton").IsVisible && !Icon("ArticleEmojiButton").IsVisible, "a message is offered what only an article has");
+        box.Focus();
+        Ui.Named<ComboBox>(writing, "Sizes")!.SelectedIndex = 1;
+        await Letters(box, "Fleet tonight\nBring:\n");
+        await Ui.Click(Icon("ChecksButton"), "a checklist");
+        await Letters(box, "ammo\ndrones :tada:\n\n");
+        await Ui.Click(Icon("RuleButton"), "a line across");
+        await Ui.Click(Icon("TableButton"), "a table");
+        Button? Insert() => Ui.OpenPopups().SelectMany(p => p.Child?.GetVisualDescendants().OfType<Button>() ?? []).FirstOrDefault(b => b.Name == "InsertTableButton");
+        if (await Ui.Expect(() => Insert() is not null, "the table's icon asks for no size")) await Ui.PointerClick(Insert(), "Insert Table");
+        await Letters(box, "Hull :tada:");
+        await Ui.Settle();
+        Ui.Shot(window, "scenario-evechat-announcing");
+        var before = fake.Said.Count;
+        Press(box, Key.Enter);
+        await Ui.Expect(() => fake.Said.Count == before + 1 && fake.Said[^1].Body is var body && body.StartsWith("# Fleet tonight\nBring:\n- [ ] ammo\n- [ ] drones 🎉\n\n---\n\n| Hull 🎉 | ", StringComparison.Ordinal), $"the announcement as it is sent: {fake.Said[^1].Body}");
+
+        fake.Say(vm.Lines[^1].Said!.Message.ChannelId, bo, $"# Seen, <@{fake.Me.Id}>\n| Pilot | Ship |\n|---|--:|\n| <@{bo.Id}> | 3 |");
+        await Ui.Expect(() => Ui.All<ChatTextView>(view).Any(t => t.Said is { } said && said.Message.Id == fake.Said[^1].Id), "what was answered is not shown");
+        await Ui.Settle();
+        var texts = Ui.All<ChatTextView>(view).SelectMany(t => t.GetVisualDescendants().OfType<SelectableTextBlock>()).ToList();
+        string? Class(string words) => texts.FirstOrDefault(t => (t.Inlines is { Count: > 0 } parts ? parts.Text : t.Text) == words)?.Classes.FirstOrDefault(c => c.StartsWith("md-", StringComparison.Ordinal));
+        Check.Equal("md-h1", Class("Fleet tonight"), "how the heading is shown");
+        Check.Equal("md-marker", Class("☐"), "how a checklist's box is shown");
+        Check.Equal("md-h1", Class($"Seen, @{fake.Me.Name}"), "how a heading that names somebody is shown");
+        Check.That(texts.Any(t => t.Inlines?.Text == "@" + bo.Name && t.FindAncestorOfType<Border>() is { } cell && cell.Classes.Contains("md-td")), "somebody named in a table is not shown by name");
+        Ui.Shot(window, "scenario-evechat-announcement");
     }
 
     private static void Press(Control at, Key key, RawInputModifiers with = RawInputModifiers.None)

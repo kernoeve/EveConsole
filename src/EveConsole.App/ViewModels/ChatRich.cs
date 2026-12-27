@@ -11,7 +11,7 @@ using Markdig.Syntax.Inlines;
 
 namespace EveConsole.ViewModels;
 
-/// <summary>How a piece of a message is written. From <see cref="Highlight"/> on, only an article has it.</summary>
+/// <summary>How a piece of a message is written. <see cref="Highlight"/>, <see cref="Raised"/> and <see cref="Lowered"/> only an article has.</summary>
 [Flags]
 public enum ChatStyle
 {
@@ -36,10 +36,9 @@ public readonly record struct ChatMark(ChatStyle Style, string? Url = null)
 /// so that nobody types or sees the signs of Markdown, which is only how it is sent and kept.
 ///
 /// <para>A list or a quote is in the words themselves, as its line begins with a bullet, a number or a bar.
-/// A block of code is every line whose characters say so, its line break included.</para>
+/// A block of code is every line whose characters say so, its line break included; a table is too, as it is in Markdown.</para>
 ///
-/// <para>An article is written the same way, and has more: headings, checklists, lines across and tables, the last
-/// as they are in Markdown. ⚠️ Not all that Markdown can say has a place here: <see cref="Keeps"/> tells.</para>
+/// <para>An article is written the same way, and has a few more styles. ⚠️ Not all that Markdown can say has a place here: <see cref="Keeps"/> tells.</para>
 /// </summary>
 /// <param name="Marks">One for each character of the text.</param>
 public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks)
@@ -58,17 +57,17 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
     public static ChatRich Plain(string text) => new(text, new ChatMark[text.Length]);
 
     /// <summary>
-    /// What is formatted in a chat message: emphasis, code, quotes, lists and links, with a line break
-    /// where one was typed. ⚠️ Not headings, rules or HTML, and an indent is only an indent: a "#" or a
-    /// "---" in what somebody says is nearly always just that. Markdown has no underline: <c>++</c> is the usual sign for it.
+    /// What is formatted in a chat message: emphasis, code, quotes, lists, links, headings, lines across and tables,
+    /// with a line break where one was typed. ⚠️ Not HTML, an indent is only an indent, and dashes right under words
+    /// are only that. Markdown has no underline: <c>++</c> is the usual sign for it.
     /// </summary>
     public static MarkdownPipeline Pipeline { get; } = BuildPipeline();
 
     private static MarkdownPipeline BuildPipeline()
     {
         var chat = new MarkdownPipelineBuilder().UseEmphasisExtras(EmphasisExtraOptions.Strikethrough | EmphasisExtraOptions.Inserted)
-            .UseAutoLinks().UseSoftlineBreakAsHardlineBreak().DisableHtml().DisableHeadings();
-        chat.BlockParsers.TryRemove<ThematicBreakParser>();
+            .UsePipeTables().UseTaskLists().UseAutoLinks().UseSoftlineBreakAsHardlineBreak().DisableHtml();
+        chat.BlockParsers.Find<ParagraphBlockParser>()!.ParseSetexHeadings = false;
         chat.BlockParsers.TryRemove<IndentedCodeBlockParser>();
         return chat.Build();
     }
@@ -133,15 +132,9 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
 
     // ── The lines of it ───────────────────────────────────────────────────────
 
-    /// <summary>A line that is an item of a list: how far in, its bullet or number, and what it says.</summary>
-    [GeneratedRegex(@"^( *)(•|\d{1,9}\.) ")]
-    internal static partial Regex ItemStart();
-
+    /// <summary>A line that is an item of a list: how far in, its bullet, box or number, and what it says.</summary>
     [GeneratedRegex(@"^( *)([•☐☑]|\d{1,9}\.) ")]
-    private static partial Regex ArticleItemStart();
-
-    /// <summary>The same where there are checklists too.</summary>
-    internal static Regex ItemStart(bool article) => article ? ArticleItemStart() : ItemStart();
+    internal static partial Regex ItemStart();
 
     [GeneratedRegex(@"(?:https?://|www\.)[^\s<]+", RegexOptions.IgnoreCase)]
     private static partial Regex Address();
@@ -159,9 +152,9 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
         public bool IsRaw   => Whole.HasFlag(ChatStyle.Raw);
         public bool IsBlank => Whole == ChatStyle.None && string.IsNullOrWhiteSpace(Text);
         public bool IsQuote => !IsRaw && (Text.StartsWith(Quote, StringComparison.Ordinal) || Text == Quote.TrimEnd());
-        public bool IsRule  => IsArticle && Whole == ChatStyle.None && Text == Rule;
-        public Match Item   => Whole == ChatStyle.None && Heading == 0 ? ItemStart(IsArticle).Match(Text) : Match.Empty;
-        public int Heading  => IsArticle && Whole == ChatStyle.None && Marks.Length > 0 ? Level(Marks[0].Style) : 0;
+        public bool IsRule  => Whole == ChatStyle.None && Text == Rule;
+        public Match Item   => Whole == ChatStyle.None && Heading == 0 ? ItemStart().Match(Text) : Match.Empty;
+        public int Heading  => Whole == ChatStyle.None && Marks.Length > 0 ? Level(Marks[0].Style) : 0;
 
         /// <summary>Whether it is words only, and so can be one paragraph with those before it.</summary>
         public bool IsWords => !IsBlank && Whole == ChatStyle.None && !IsQuote && !IsRule && Heading == 0;
@@ -206,8 +199,8 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
         void Begin(Part part)
         {
             // ⚠️ After a list or a quote one more: without it, a line that follows would be read as more of the same.
-            var gap = blanks + (before is Part.List or Part.Quote ? 1 : 0);
-            if (Part.Raw == part || Part.Raw == before) gap = Math.Max(1, gap);   // Or a table would be read as more of the words before it.
+            // So too before and after a table, which would be read as more of the words before it, or take what follows for a row.
+            var gap = blanks + (before is Part.List or Part.Quote || (part == Part.Raw) != (before == Part.Raw) ? 1 : 0);
             if (before != Part.None) for (var i = 0; i < gap; i++) written.Add("");
             (before, blanks) = (part, 0);
         }
@@ -502,8 +495,9 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
             switch (c)
             {
                 case '\\' or '`' or '*' or '[' or ']': md.Append('\\').Append(c); break;
-                case '|' or '^' or '~' or '=' when article: md.Append('\\').Append(c); break;
-                case '#' when article && Before() is ' ' or '#': md.Append("\\#"); break;   // One begins a heading, or ends it.
+                case '|':
+                case '^' or '~' or '=' when article: md.Append('\\').Append(c); break;
+                case '#' when Before() is ' ' or '#': md.Append("\\#"); break;   // One begins a heading, or ends it.
                 case '_' when !(IsWordy(Before()) && IsWordy(After())): md.Append("\\_"); break;
                 case '~' or '+' when styled || Before() == c || After() == c || (md.Length > 0 && md[^1] == c): md.Append('\\').Append(c); break;
                 // ⚠️ Not with a slash: how somebody named is kept would still be found in it.
@@ -537,13 +531,13 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
 
         // ⚠️ A list says it goes on over the empty lines behind it.
         private static int Last(Block block) =>
-            block is ContainerBlock { Count: > 0 } container ? Last(container[^1]) : Math.Max(block.Span.Start, block.Span.End);
+            block is ContainerBlock { Count: > 0 } container and not Table ? Last(container[^1]) : Math.Max(block.Span.Start, block.Span.End);
 
         public int Between(Block before, Block after)
         {
             var empty = Math.Max(0, LineAt(after.Span.Start) - LineAt(Last(before)) - 1);
-            // ⚠️ One after a list or a quote only ends it.
-            return before is ListBlock or QuoteBlock ? Math.Max(0, empty - 1) : empty;
+            // ⚠️ One after a list or a quote only ends it, and a table always has one on either side.
+            return before is ListBlock or QuoteBlock || (before is Table or HtmlBlock) != (after is Table or HtmlBlock) ? Math.Max(0, empty - 1) : empty;
         }
     }
 

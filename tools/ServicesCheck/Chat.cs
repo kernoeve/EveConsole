@@ -83,6 +83,7 @@ internal static class ChatChecks
         Equal("words: marked and back", ChatWords.Shown(kept, [Ann, Annie]), ChatWords.Unmarked(ChatWords.Marked(kept, start, end), start, end, [Ann, Annie]));
         Equal("words: a sign with no end is left as it is", "a\u0001b", ChatWords.Unmarked("a\u0001b", start, end, []));
         Equal("words: plain, for a list", "Tonight at 19:00, not earlier. See this and /fleet. one two as said before 2*3*4 some_name_here", ChatWords.Plain("**Tonight** at 19:00, *not* earlier. See [this](https://example.invalid/a) and `/fleet`.\n\n- one\n- two\n> as said before\n2*3*4 some_name_here"));
+        Equal("words: an announcement, for a list", "Fleet tonight bring this: ammo drones Hull · Role A|B · tackle C++ and c++", ChatWords.Plain("# Fleet tonight\n++bring++ this:\n- [ ] ammo\n- [x] drones\n\n---\n\n| Hull | Role |\n| ---- | ---- |\n| A\\|B | tackle |\n|      |      |\n\nC++ and c++"));
         Check("words: a name being typed", ChatWords.NameTyped("Hello @Harn", 11) is (6, "Harn"));
         Check("words: not in an address, nor on another line", ChatWords.NameTyped("me@there", 8) is null && ChatWords.NameTyped("@a\nb", 4) is null && ChatWords.NameTyped("", 0) is null);
     }

@@ -6,10 +6,9 @@
   <UserControl.Styles>
     <!-- What only an article has. -->
     <Style Selector="views|FormatBar:not(.full) Button.full"><Setter Property="IsVisible" Value="False" /></Style>
-    <Style Selector="views|FormatBar:not(.full) ComboBox.full"><Setter Property="IsVisible" Value="False" /></Style>
   </UserControl.Styles>
   <WrapPanel>
-    <ComboBox x:Name="Sizes" Classes="full" MinWidth="120" MinHeight="0" Padding="8 3" Margin="0 0 6 0" FontSize="12" VerticalAlignment="Center" SelectionChanged="OnSize"
+    <ComboBox x:Name="Sizes" MinWidth="120" MinHeight="0" Padding="8 3" Margin="0 0 6 0" FontSize="12" VerticalAlignment="Center" SelectionChanged="OnSize"
               ToolTip.Tip="{x:Static loc:EveChatText.FormatSize}" AutomationProperties.Name="{x:Static loc:EveChatText.FormatSize}" />
     <Button x:Name="BoldButton" Classes="icon" Click="OnBold" ToolTip.Tip="{x:Static loc:EveChatText.FormatBold}"><TextBlock Text="B" FontWeight="Bold" Width="15" TextAlignment="Center" /></Button>
     <Button x:Name="ItalicButton" Classes="icon" Click="OnItalic" ToolTip.Tip="{x:Static loc:EveChatText.FormatItalic}"><TextBlock Text="I" FontStyle="Italic" FontWeight="SemiBold" Width="15" TextAlignment="Center" /></Button>
@@ -30,7 +29,7 @@
     <Button x:Name="BulletsButton" Classes="icon" Click="OnBullets" ToolTip.Tip="{x:Static loc:EveChatText.FormatBullets}">
       <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M8 5 H18 M8 10 H18 M8 15 H18 M3 5 H3.2 M3 10 H3.2 M3 15 H3.2" /></Viewbox>
     </Button>
-    <Button x:Name="ChecksButton" Classes="icon full" Click="OnChecks" ToolTip.Tip="{x:Static loc:EveChatText.FormatChecks}">
+    <Button x:Name="ChecksButton" Classes="icon" Click="OnChecks" ToolTip.Tip="{x:Static loc:EveChatText.FormatChecks}">
       <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M2 3 H7 V8 H2 Z M10 5.5 H18 M2 12 H7 V17 H2 Z M10 14.5 H18 M3.2 14.3 L4.4 15.6 L7.8 11.4" /></Viewbox>
     </Button>
     <Button x:Name="QuoteButton" Classes="icon" Click="OnQuote" ToolTip.Tip="{x:Static loc:EveChatText.FormatQuote}">
@@ -43,10 +42,10 @@
     <Button x:Name="BlockButton" Classes="icon" Click="OnBlock" ToolTip.Tip="{x:Static loc:EveChatText.FormatCodeBlock}">
       <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M2 3 H18 V17 H2 Z M8 7.5 L5.5 10 L8 12.5 M12 7.5 L14.5 10 L12 12.5" /></Viewbox>
     </Button>
-    <Button x:Name="TableButton" Classes="icon full" Click="OnTable" ToolTip.Tip="{x:Static loc:EveChatText.FormatTable}">
+    <Button x:Name="TableButton" Classes="icon" Click="OnTable" ToolTip.Tip="{x:Static loc:EveChatText.FormatTable}">
       <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M2 3 H18 V17 H2 Z M2 8 H18 M2 12.5 H18 M9 3 V17" /></Viewbox>
     </Button>
-    <Button x:Name="RuleButton" Classes="icon full" Click="OnRule" ToolTip.Tip="{x:Static loc:EveChatText.FormatRule}">
+    <Button x:Name="RuleButton" Classes="icon" Click="OnRule" ToolTip.Tip="{x:Static loc:EveChatText.FormatRule}">
       <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M2 10 H18 M6 4 H14 M6 16 H14" /></Viewbox>
     </Button>
     <Button x:Name="ArticleEmojiButton" Classes="icon full" Click="OnEmoji" ToolTip.Tip="{x:Static loc:EveChatText.EmojiTip}">

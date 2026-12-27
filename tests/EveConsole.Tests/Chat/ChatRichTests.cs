@@ -109,6 +109,24 @@ public class ChatRichTests
         Assert.True(failed.Count == 0, $"{failed.Count} do not:\n" + string.Join("\n", failed.OrderBy(f => f.Length).Take(12)));
     }
 
+    [Fact]
+    public void An_announcement_has_headings_lines_checklists_and_tables()
+    {
+        const string table = "| Hull | Role |\n| ---- | ---- |\n| A \\| B | @Bo |\n|      |      |";
+        var text = $"Fleet #1 tonight\nWho comes:\nand how\n{table}\n{ChatRich.Rule}\n☐ ships\n☑ ammo\nThen go | now\n\n{table}\n\n{table}";
+        var rich = Styled(text, ("Fleet #1 tonight", ChatStyle.Heading1, null), ("tonight", ChatStyle.Italic, null));
+        var marks = rich.Marks.ToArray();
+        for (var at = text.IndexOf(table, StringComparison.Ordinal); at >= 0; at = text.IndexOf(table, at + 1, StringComparison.Ordinal)) Array.Fill(marks, new ChatMark(ChatStyle.Raw), at, table.Length);
+        rich = new ChatRich(text, marks);
+        var sent = rich.ToMarkdown();
+        Assert.Equal($"# Fleet \\#1 _tonight_\nWho comes:\nand how\n\n{table}\n\n---\n- [ ] ships\n- [x] ammo\n\nThen go \\| now\n\n\n{table}\n\n{table}", sent);
+        Assert.Equal(Seen(rich), Seen(ChatRich.FromMarkdown(sent)));
+    }
+
+    [Fact]
+    public void Dashes_right_under_words_are_only_that_and_a_message_has_no_highlight() =>
+        Assert.Equal("Title\n---\n==x== H~2~O", ChatRich.FromMarkdown("Title\n---\n==x== H~2~O").Text);
+
     // ── Articles ──────────────────────────────────────────────────────────────
 
     private static ChatRich Article(string text, params (string Piece, ChatStyle Style, string? Url)[] pieces) => Styled(text, pieces);
@@ -120,9 +138,8 @@ public class ChatRichTests
         var text = $"Fleets #1\nWho comes:\nand how\n\nParts\n☐ ships\n☑ ammo\n  ☐ drones\n{ChatRich.Rule}\n{table}\n\nE = mc2, H2O | done";
         var rich = Article(text, ("Fleets #1", ChatStyle.Heading1, null), ("Parts", ChatStyle.Heading3, null), (table, ChatStyle.Raw, null), ("mc", ChatStyle.Highlight, null), ("2,", ChatStyle.Raised, null), ("2O", ChatStyle.Lowered, null));
         var sent = rich.ToMarkdown(article: true);
-        Assert.Equal($"# Fleets \\#1\nWho comes:\\\nand how\n\n### Parts\n- [ ] ships\n- [x] ammo\n  - [ ] drones\n\n---\n\n{table}\n\nE \\= ==mc==^2,^ H~2O~ \\| done", sent);
-        Assert.Equal(Seen(Article($"{text.Replace($"{ChatRich.Rule}\n", $"{ChatRich.Rule}\n\n", StringComparison.Ordinal)}", ("Fleets #1", ChatStyle.Heading1, null), ("Parts", ChatStyle.Heading3, null), (table, ChatStyle.Raw, null), ("mc", ChatStyle.Highlight, null), ("2,", ChatStyle.Raised, null), ("2O", ChatStyle.Lowered, null))),
-            Seen(ChatRich.FromMarkdown(sent, article: true)));
+        Assert.Equal($"# Fleets \\#1\nWho comes:\\\nand how\n\n### Parts\n- [ ] ships\n- [x] ammo\n  - [ ] drones\n\n---\n\n{table}\n\n\nE \\= ==mc==^2,^ H~2O~ \\| done", sent);
+        Assert.Equal(Seen(rich), Seen(ChatRich.FromMarkdown(sent, article: true)));
         Assert.True(ChatRich.Keeps(sent));
     }
 
@@ -141,11 +158,13 @@ public class ChatRichTests
     [InlineData("some <b>HTML</b>", false)]
     public void What_the_box_has_no_place_for_is_known_before_it_is_lost(string markdown, bool keeps) => Assert.Equal(keeps, ChatRich.Keeps(markdown));
 
-    [Fact]
-    public void Anything_written_in_an_article_comes_back_the_same()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Anything_written_in_lines_comes_back_the_same(bool article)
     {
         string[] words = ["a", "bc", " ", " ", "*", "_", "~", "~~", "+", "++", "=", "==", "^", "|", "`", "\\", "[", "]", "[ ] ", "](", "<", ">", "&", "#", "# ", "## ", "-", "--", "- ", "1. ", "• ", "☐ ", "☑ ", "▎ ", "\n", "\n", "\n\n", "https://example.com/a^b|c", "é", ChatRich.Rule];
-        ChatStyle[] styles = [ChatStyle.Bold, ChatStyle.Italic, ChatStyle.Underline, ChatStyle.Strike, ChatStyle.Code, ChatStyle.Highlight, ChatStyle.Raised, ChatStyle.Lowered];
+        ChatStyle[] styles = [ChatStyle.Bold, ChatStyle.Italic, ChatStyle.Underline, ChatStyle.Strike, ChatStyle.Code, .. article ? [ChatStyle.Highlight, ChatStyle.Raised, ChatStyle.Lowered] : Array.Empty<ChatStyle>()];
         var random = new Random(20261227);
         var failed = new List<string>();
         for (var run = 0; run < 40_000; run++)
@@ -169,8 +188,8 @@ public class ChatRichTests
             for (var i = 0; i < text.Length; i++) if (IsLead(text, i) || text[i] == ChatRich.Rule[0]) marks[i] = default;
             for (var i = 0; i < text.Length; i++) if (marks[i].Has(ChatStyle.Raised) && marks[i].Has(ChatStyle.Lowered)) marks[i] = new ChatMark(marks[i].Style & ~ChatStyle.Lowered);
             var rich = new ChatRich(text, marks);
-            var sent = rich.ToMarkdown(article: true);
-            var back = ChatRich.FromMarkdown(sent, article: true);
+            var sent = rich.ToMarkdown(article);
+            var back = ChatRich.FromMarkdown(sent, article);
             if (Seen(back) != Seen(rich)) failed.Add($"{Seen(rich)}\n  sent {sent}\n  back {Seen(back)}".Replace("\n", "\\n", StringComparison.Ordinal));
         }
         Assert.True(failed.Count == 0, $"{failed.Count} do not:\n" + string.Join("\n", failed.OrderBy(f => f.Length).Take(14)));
