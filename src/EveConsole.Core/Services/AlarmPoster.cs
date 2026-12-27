@@ -77,13 +77,19 @@ public sealed partial class AlarmPoster(
 
     private static string Id(int id) => id.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>The alarms that send to a destination, by name.</summary>
-    public async Task<List<string>> AlarmsUsingAsync(string kind, int id, CancellationToken ct = default)
+    /// <summary>Why a destination can't be removed: the alarms, or the scheduled tasks, that send to it. Null when nothing does.</summary>
+    public async Task<string?> UsedByAsync(string kind, int id, string name, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var sends = await db.AlarmActions.AsNoTracking().Where(a => a.Kind == AlarmActionKind.Send).ToListAsync(ct).ConfigureAwait(false);
         var ids   = sends.Where(a => ReadConfig(a.ConfigJson) is var c && c.Kind == kind && c.Id == Id(id)).Select(a => a.AlarmId).ToHashSet();
-        return ids.Count == 0 ? [] : await db.Alarms.AsNoTracking().Where(a => ids.Contains(a.Id)).OrderBy(a => a.Name).Select(a => a.Name).ToListAsync(ct).ConfigureAwait(false);
+        if (ids.Count > 0 && await db.Alarms.AsNoTracking().Where(a => ids.Contains(a.Id)).OrderBy(a => a.Name).Select(a => a.Name).ToListAsync(ct).ConfigureAwait(false) is { Count: > 0 } alarms)
+            return string.Format(SettingsText.DestinationUsedByAlarms, name, string.Join(", ", alarms));
+
+        var posts = await db.ScheduledTasks.AsNoTracking().Where(t => t.TaskType == ScheduledTaskType.SlackPost).OrderBy(t => t.Name).ToListAsync(ct).ConfigureAwait(false);
+        var tasks = posts.Where(t => ScheduledTaskConfig.FromJson(t.Config) is var c && c.DestinationKind == kind && c.DestinationId == Id(id))
+            .Select(t => t.Name.Length > 0 ? t.Name : AlarmsText.UnnamedTask).ToList();
+        return tasks.Count == 0 ? null : string.Format(SettingsText.DestinationUsedByTasks, name, string.Join(", ", tasks));
     }
 
     // ── What an action stores ────────────────────────────────────────────────
@@ -184,7 +190,7 @@ public sealed partial class AlarmPoster(
         switch (kind)
         {
             case AlarmDestination.KindNtfy when await ntfy.FindAsync(row, ct).ConfigureAwait(false) is { } topic:
-                return (topic.Name, await ntfy.SendAsync(topic, title, body.Length > 0 ? body : title, priority, ct).ConfigureAwait(false));
+                return (topic.Name, await ntfy.SendAsync(topic, title, body.Length > 0 ? body : title, priority, ct: ct).ConfigureAwait(false));
 
             case SlackDestination.KindWebhook when await slack.FindWebhookAsync(row, ct).ConfigureAwait(false) is { } hook:
                 var text = Cut($"*{SlackColumns.Escape(title)}*\n{SlackColumns.Escape(body)}".TrimEnd());

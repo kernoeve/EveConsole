@@ -270,6 +270,14 @@ internal static class SendChecks
         Check("ntfy: hidden again", ntfy.Shown is null);
         await ntfy.ShowCommand.Execute(1).ToTask();
         Check("ntfy: another shown", ntfy.Shown?.Topic == Topic);
+        await _w.WithAsync(db => db.ScheduledTasks.Add(new ScheduledTask
+        {
+            Name = "Evening post", TaskType = ScheduledTaskType.SlackPost,
+            Config = new ScheduledTaskConfig { DestinationKind = AlarmDestination.KindNtfy, DestinationId = $"{tablet.Id}" }.ToJson(),
+        }));
+        await ntfy.RemoveCommand.Execute(tablet.Id).ToTask();
+        Check("ntfy: one a scheduled task posts to is kept", ntfy.Topics.Count == 2 && ntfy.Status == string.Format(SettingsText.DestinationUsedByTasks, "Tablet", "Evening post"), ntfy.Status);
+        await _w.ClearAsync("ScheduledTasks");
         await ntfy.RemoveCommand.Execute(tablet.Id).ToTask();
         Check("ntfy: one nothing uses removed", ntfy.Topics.Count == 1 && ntfy.Status == string.Format(SettingsText.SlackWebhookRemoved, "Tablet"), ntfy.Status);
 

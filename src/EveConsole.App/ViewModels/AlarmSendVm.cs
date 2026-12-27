@@ -84,7 +84,10 @@ public sealed class AlarmSendVm : ReactiveObject
         this.RaisePropertyChanged(nameof(HasPriority));
     }
 
-    public IReadOnlyList<Choice<int>> Priorities { get; } =
+    public IReadOnlyList<Choice<int>> Priorities { get; } = PriorityChoices();
+
+    /// <summary>How urgent an ntfy message can be, the most first.</summary>
+    public static IReadOnlyList<Choice<int>> PriorityChoices() =>
     [
         new(5, AlarmsText.PriorityMax), new(4, AlarmsText.PriorityHigh), new(3, AlarmsText.PriorityNormal),
         new(2, AlarmsText.PriorityLow), new(1, AlarmsText.PriorityMin),

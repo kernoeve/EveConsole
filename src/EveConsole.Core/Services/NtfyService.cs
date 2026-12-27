@@ -94,7 +94,8 @@ public sealed partial class NtfyService(IHttpClientFactory http, AppErrorLogger 
 
     /// <summary>Sends one message, cut to what a message may hold. Null when it went, otherwise why it didn't.</summary>
     /// <param name="priority">1, no sound, to 5, which keeps on vibrating.</param>
-    public async Task<string?> SendAsync(NtfyTopic topic, string title, string message, int priority, CancellationToken ct = default)
+    /// <param name="picture">The address of a picture to show with it.</param>
+    public async Task<string?> SendAsync(NtfyTopic topic, string title, string message, int priority, string? picture = null, CancellationToken ct = default)
     {
         var server = topic.Server + "\n" + topic.Token;
         for (var attempt = 1; ; attempt++)
@@ -110,13 +111,15 @@ public sealed partial class NtfyService(IHttpClientFactory http, AppErrorLogger 
                 using var client  = http.CreateClient(HttpClientName);
                 using var request = new HttpRequestMessage(HttpMethod.Post, topic.Server + "/");
                 if (topic.Token.Length > 0) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", topic.Token);
-                request.Content = JsonContent.Create(new Dictionary<string, object>
+                var body = new Dictionary<string, object>
                 {
                     ["topic"]    = topic.Topic,
                     ["title"]    = title.Length > MaxTitle ? title[..MaxTitle] : title,
                     ["message"]  = Fit(message),
                     ["priority"] = Math.Clamp(priority, 1, 5),
-                });
+                };
+                if (picture is not null) body["attach"] = picture;
+                request.Content = JsonContent.Create(body);
                 using var answer = await client.SendAsync(request, ct).ConfigureAwait(false);
                 if (answer.IsSuccessStatusCode) return null;
                 status = answer.StatusCode;

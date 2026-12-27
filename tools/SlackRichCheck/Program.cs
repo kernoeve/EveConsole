@@ -1175,7 +1175,7 @@ try
     var slack  = new SlackService(fake, prefs, errors, null!, factory);
     var online = new OnlineServices(fake, factory, prefs, null!, errors);
     var discord = new DiscordService(fake, prefs, errors, factory);
-    var runner = new SchedulerService(factory, renderer, slack, discord, online, errors);
+    var runner = new SchedulerService(factory, renderer, slack, discord, new NtfyService(fake, errors, factory), online, errors);
 
     // The serializer writes a backtick as an escape, so that is what a fence looks like in a post.
     bool Fenced(string post) => post.Contains(@"\u0060\u0060\u0060");
@@ -1311,6 +1311,78 @@ try
     var (okPart, saidPart) = await Run(many, answer: "rate_limited", failFrom: 1);
     Check("run: part sent is a run that counts, so a retry does not repeat it", okPart && saidPart.Contains("rate_limited") && saidPart.Contains('1'), saidPart);
     Check("run: the refused message was tried twice", fake.Posts.Count == 3, fake.Posts.Count.ToString());
+
+    // ── Mentioned: once, by the first message that goes, and only when the task asks ──
+
+    const string SlackMe = "U0MADEUP1", DiscordMe = "123456789012345678";
+    await slack.SetMentionAsync(1, SlackMe);
+    await discord.SetMentionAsync(1, DiscordMe);
+    await using (var db = factory.CreateDbContext())
+    {
+        db.NtfyTopics.Add(new NtfyTopic { Id = 1, Name = "Phone", Server = "https://ntfy.example.test", Topic = "made-up-topic", Token = "" });
+        await db.SaveChangesAsync();
+    }
+
+    async Task<(bool Ok, string Message, List<JsonElement> Posts)> Send(string kind, List<MessageBlock> blocks, bool mention = false, int? priority = null, string? answer = null, int failFrom = int.MaxValue, string id = "1")
+    {
+        fake.Reset(answer, failFrom);
+        var cfg = new ScheduledTaskConfig { DestinationKind = kind, DestinationId = id, Blocks = blocks, MentionMe = mention, Priority = priority };
+        var (ok, said) = await runner.RunOneAsync(new ScheduledTask { Id = 1, Name = "Daily", TaskType = ScheduledTaskType.SlackPost, Config = cfg.ToJson() }, now);
+        return (ok, said, [.. fake.Posts.Select(p => p.StartsWith('{') ? JsonElement.Parse(p) : JsonSerializer.SerializeToElement(p))]);   // a picture goes to Discord as a form
+    }
+    string Field(JsonElement post, string name) => post.ValueKind == JsonValueKind.Object && post.TryGetProperty(name, out var v) ? v.ToString() : "";
+    bool Pings(JsonElement post, string who) => post.GetRawText().Contains("@" + who, StringComparison.Ordinal);
+
+    var quiet = await Send(SlackDestination.KindWebhook, [Words("first")]);
+    Check("mention: nobody unless the task asks", quiet.Ok && !Pings(quiet.Posts.Single(), SlackMe));
+    var pinged = await Send(SlackDestination.KindWebhook, [Words("first")], mention: true);
+    Check("mention: at the start of a Slack text", pinged.Ok && Field(pinged.Posts.Single(), "text").StartsWith($"<@{SlackMe}> first", StringComparison.Ordinal), pinged.Posts[0].GetRawText());
+    var pingedRich = await Send(SlackDestination.KindWebhook, many, mention: true);
+    Check("mention: a section before the blocks of the first message, and in no other", pingedRich.Posts.Count == 2 && !Pings(pingedRich.Posts[1], SlackMe)
+        && pingedRich.Posts[0].GetProperty("blocks")[0].GetProperty("text").GetProperty("text").GetString() == $"<@{SlackMe}>"
+        && pingedRich.Posts[0].GetProperty("blocks").GetArrayLength() <= 50, pingedRich.Message);
+    var pingedText = await Send(SlackDestination.KindWebhook, [Top10("kills")], mention: true, answer: "invalid_blocks");
+    Check("mention: still there when the format was refused and text went", pingedText.Ok && pingedText.Posts.Count == 2 && Field(pingedText.Posts[1], "text").StartsWith($"<@{SlackMe}>", StringComparison.Ordinal));
+
+    var onServer = await Send(SlackDestination.KindDiscord, [Words("first"), Index("Head", SystemIndexOutputs.Combined), Words("second")], mention: true);
+    Check("mention: on Discord too, once", onServer.Ok && Field(onServer.Posts[0], "content").StartsWith($"<@{DiscordMe}> first", StringComparison.Ordinal)
+        && onServer.Posts[0].GetProperty("allowed_mentions").GetProperty("users")[0].GetString() == DiscordMe && fake.Posts.Count(p => p.Contains(DiscordMe)) == 1, string.Join(" || ", onServer.Posts.Select(p => p.GetRawText())));
+
+    // ── ntfy: plain text, in parts that fit, a picture by its address ──
+
+    var phone = await Send(AlarmDestination.KindNtfy, [Words("*first*"), Index("Head", SystemIndexOutputs.Table, SystemIndexOutputs.Combined), Words("second")], priority: 5);
+    Check("ntfy: words, then the picture, then the next section", phone.Ok && phone.Posts.Count == 3 && Field(phone.Posts[0], "message").StartsWith("first", StringComparison.Ordinal)
+        && Field(phone.Posts[1], "attach") == "https://img.hosted.invalid/abc.png" && Field(phone.Posts[2], "message") == "second", phone.Message + " | " + string.Join(" || ", phone.Posts.Select(p => p.GetRawText())));
+    Check("ntfy: no markup, and no fence round the table", !Field(phone.Posts[0], "message").Contains('*') && !Field(phone.Posts[0], "message").Contains('`') && Field(phone.Posts[0], "message").Contains("Alpha"), Field(phone.Posts[0], "message"));
+    Check("ntfy: titled by the task, numbered when there are several", Field(phone.Posts[0], "title") == "Daily (1/2)" && Field(phone.Posts[1], "title") == "Daily" && Field(phone.Posts[2], "title") == "Daily (2/2)");
+    Check("ntfy: only the first as urgent as asked, the rest without a sound", phone.Posts.Select(p => Field(p, "priority")).SequenceEqual(["5", "2", "2"]));
+    var usual = await Send(AlarmDestination.KindNtfy, [Words("first")]);
+    Check("ntfy: one message, the usual urgency, to its topic", usual.Ok && Field(usual.Posts.Single(), "title") == "Daily" && Field(usual.Posts[0], "priority") == "3" && Field(usual.Posts[0], "topic") == "made-up-topic", usual.Message);
+
+    var wide = await Send(AlarmDestination.KindNtfy, [Words(string.Join("\n", Enumerable.Repeat(new string('あ', 60), 40)))]);
+    Check("ntfy: long text in parts, by bytes and not letters", wide.Ok && wide.Posts.Count > 1 && wide.Posts.All(p => System.Text.Encoding.UTF8.GetByteCount(Field(p, "message")) <= NtfyService.MaxBytes)
+        && wide.Posts.Sum(p => Field(p, "message").Count(c => c == 'あ')) == 2400, string.Join(",", wide.Posts.Select(p => Field(p, "message").Length)));
+
+    var marked = await Send(AlarmDestination.KindNtfy, [Words("*Fuel* is _low_: <https://example.test/a_b_c|the list>, <https://example.test/x>, 2 * 3 * 4")]);
+    Check("ntfy: Slack's marks are left out, and a link keeps its address", Field(marked.Posts.Single(), "message") == "Fuel is low: the list (https://example.test/a_b_c), https://example.test/x, 2 * 3 * 4", Field(marked.Posts[0], "message"));
+
+    var goneTopic = await Send(AlarmDestination.KindNtfy, [Words("first")], id: "9");
+    Check("ntfy: a topic removed since is a failed run", !goneTopic.Ok && goneTopic.Message == EveConsole.Localization.AlarmsText.SendRemoved && goneTopic.Posts.Count == 0);
+    var refusedPhone = await Send(AlarmDestination.KindNtfy, [Words("first")], answer: "no");
+    Check("ntfy: refused with nothing sent is a failed run, that names the topic as the user does", !refusedPhone.Ok && refusedPhone.Message.Contains("Phone") && !refusedPhone.Message.Contains("made-up-topic"), refusedPhone.Message);
+    var halfPhone = await Send(AlarmDestination.KindNtfy, [Words("first"), Index("Head", SystemIndexOutputs.Combined), Words("second")], answer: "no", failFrom: 2);
+    Check("ntfy: part sent is a run that counts", halfPhone.Ok && halfPhone.Message.Contains("1 of 2", StringComparison.Ordinal), halfPhone.Message);
+
+    await using (var db = factory.CreateDbContext())
+    {
+        db.AppPreferences.RemoveRange(db.AppPreferences.Where(p => p.Key == "online.key"));
+        await db.SaveChangesAsync();
+    }
+    var signedOut = new SchedulerService(factory, renderer, slack, discord, new NtfyService(fake, errors, factory), new OnlineServices(fake, factory, prefs, null!, errors), errors);
+    fake.Reset(null, int.MaxValue);
+    var (okOut, saidOut) = await signedOut.RunOneAsync(new ScheduledTask { Id = 1, Name = "Daily", TaskType = ScheduledTaskType.SlackPost,
+        Config = new ScheduledTaskConfig { DestinationKind = AlarmDestination.KindNtfy, DestinationId = "1", Blocks = [Words("first"), Index("Head", SystemIndexOutputs.Combined)] }.ToJson() }, now);
+    Check("ntfy: not signed in, the words go and the picture is said to be left out", okOut && fake.Posts.Count == 1 && saidOut.Contains(string.Format(EveConsole.Localization.AlarmsText.RunChartsSkipped, 1), StringComparison.Ordinal), saidOut);
 }
 finally
 {

@@ -4928,7 +4928,7 @@ The application will restart.</value>
     <comment>Heading of the ntfy tab in Settings.</comment>
   </data>
   <data name="NtfyIntroNote" xml:space="preserve">
-    <value>ntfy is a free, open source service that sends notifications to a phone or a browser. Install its app, add a topic here, follow it in the app, and pick it in an alarm that has the action "Send to Slack, Discord or ntfy".</value>
+    <value>ntfy is a free, open source service that sends notifications to a phone or a browser. Install its app, add a topic here, follow it in the app, and pick it in an alarm that has the action "Send to Slack, Discord or ntfy", or in a scheduled post.</value>
     <comment>Settings, ntfy tab: what it is.</comment>
   </data>
   <data name="NtfySecretNote" xml:space="preserve">
@@ -5022,7 +5022,7 @@ iPhone: add a topic in the ntfy app and enter this one. If the server isn't ntfy
   </data>
   <data name="ColMentionMe" xml:space="preserve">
     <value>Mention me (ID)</value>
-    <comment>Settings, Slack and Discord webhooks: column with the user's own member id, put in alarms so they are notified.</comment>
+    <comment>Settings, Slack and Discord webhooks: column with the user's own member id, put in alarms, and in scheduled posts that ask for it, so they are notified.</comment>
   </data>
   <data name="SlackMentionNote" xml:space="preserve">
     <value>Mention me: alarms sent here start with your own mention, so Slack notifies you even in a busy channel. Enter your member ID (it starts with U): in Slack, your profile, the ⋮ menu, Copy member ID. Leave it empty for none.</value>
@@ -6107,5 +6107,9 @@ From a character: worked out from their skills and implant and from a facility.<
   <data name="LinkedErrTwoMains" xml:space="preserve">
     <value>account {0} has two mains, {1} and {2}</value>
     <comment>Why a server's answer was refused: an account has one main character. {0} is the account's id, {1} and {2} the characters'.</comment>
+  </data>
+  <data name="DestinationUsedByTasks" xml:space="preserve">
+    <value>"{0}" is used by these scheduled tasks: {1}. Point them somewhere else first.</value>
+    <comment>Removing a webhook or an ntfy topic that scheduled tasks post to. {0} its name, {1} the tasks' names</comment>
   </data>
 </root>

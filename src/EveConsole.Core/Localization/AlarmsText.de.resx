@@ -242,7 +242,7 @@
     <value>Zwölf Monate Verlauf, als Bild gezeichnet und unter der Nachricht hochgeladen.</value>
   </data>
   <data name="ThisSectionWillNotNote" xml:space="preserve">
-    <value>Dieser Abschnitt wird nicht gepostet. Ein Slack-Webhook kann nur online gehostete Bilder anzeigen: Melde dich unter Einstellungen, Onlinedienste an oder wähle oben einen Workspace-Kanal. Sonst wird dieser Abschnitt beim Ausführen der Aufgabe übersprungen.</value>
+    <value>Dieser Abschnitt wird nicht gepostet. Ein Slack-Webhook oder ein ntfy-Thema kann nur online gehostete Bilder anzeigen: Melden Sie sich unter Einstellungen, Onlinedienste an oder wählen Sie oben einen Slack-Kanal oder einen Discord-Webhook. Sonst wird dieser Abschnitt beim Ausführen der Aufgabe übersprungen.</value>
   </data>
   <data name="PostingLabel" xml:space="preserve">
     <value>Verkaufsanzeige</value>
@@ -467,7 +467,7 @@
     <value>Jedes Diagramm wird mit eigener Legende gepostet. Die Liste des Systemindex-Werkzeugs wird nicht übernommen.</value>
   </data>
   <data name="WebhookPicturesNote" xml:space="preserve">
-    <value>Ein Slack-Webhook kann nur online gehostete Bilder anzeigen. Bis du dich unter Einstellungen, Onlinedienste anmeldest, werden die Bilder dieses Abschnitts weggelassen und nur seine Tabellen gepostet. Ein Slack-Kanal oder ein Discord-Webhook überträgt sie in jedem Fall.</value>
+    <value>Ein Slack-Webhook oder ein ntfy-Thema kann nur online gehostete Bilder anzeigen. Bis Sie sich unter Einstellungen, Onlinedienste anmelden, werden die Bilder dieses Abschnitts weggelassen und nur seine Tabellen gepostet. Ein Slack-Kanal oder ein Discord-Webhook überträgt sie in jedem Fall.</value>
   </data>
   <data name="SectionNeedsJob" xml:space="preserve">
     <value>Abschnitt {0} ({1}) braucht mindestens einen Job.</value>
@@ -788,7 +788,7 @@
     <value>Wird dargestellt…</value>
   </data>
   <data name="PreviewChartSkipped" xml:space="preserve">
-    <value>[{0} — übersprungen: Ein Slack-Webhook braucht eine Anmeldung unter Einstellungen, Onlinedienste]</value>
+    <value>[{0} — übersprungen: Um es dort zu zeigen, ist eine Anmeldung unter Einstellungen, Onlinedienste nötig]</value>
   </data>
   <data name="PreviewChartUploaded" xml:space="preserve">
     <value>[{0} – als Bild hochgeladen]</value>
@@ -1637,7 +1637,7 @@
     <value>{0} Diagramm(e) fehlgeschlagen: {1}.</value>
   </data>
   <data name="RunChartsSkipped" xml:space="preserve">
-    <value>{0} Diagrammabschnitt(e) übersprungen: Um Bilder anzuzeigen, braucht ein Slack-Webhook eine Anmeldung unter Einstellungen, Onlinedienste.</value>
+    <value>{0} Diagrammabschnitt(e) übersprungen: Um dort Bilder zu zeigen, melden Sie sich unter Einstellungen, Onlinedienste an.</value>
   </data>
   <data name="RunNoAlertText" xml:space="preserve">
     <value>Nichts auszulösen: Die Warnung hat keinen Text.</value>
@@ -1661,16 +1661,16 @@
     <value>{0:0.##} zehntausend ISK</value>
   </data>
   <data name="TaskTypeSlackOrDiscordPost" xml:space="preserve">
-    <value>In Slack oder Discord posten</value>
+    <value>In Slack, Discord oder ntfy posten</value>
   </data>
   <data name="DiscordDestination" xml:space="preserve">
     <value>Discord: {0}</value>
   </data>
   <data name="ErrNoDestinationsAny" xml:space="preserve">
-    <value>Noch keine Kanäle oder Webhooks – fügen Sie unter Einstellungen → Slack oder Discord einen hinzu.</value>
+    <value>Noch kein Ziel – fügen Sie unter Einstellungen → Slack, Discord oder ntfy einen Kanal, einen Webhook oder ein Thema hinzu.</value>
   </data>
   <data name="SlackAndDiscordDestinationsNote" xml:space="preserve">
-    <value>Slack-Kanäle und -Webhooks, dann Discord-Webhooks, wie in den Einstellungen festgelegt – in einer Liste.</value>
+    <value>Slack-Kanäle und -Webhooks, Discord-Webhooks, dann ntfy-Themen, wie in den Einstellungen festgelegt – in einer Liste.</value>
   </data>
   <data name="RunDiscordRefused" xml:space="preserve">
     <value>Von Discord abgelehnt: {0}</value>
@@ -1844,13 +1844,13 @@
     <value>Zeigt, was ab jetzt läuft, in EVE-Zeit, solange die App geöffnet ist. Ausgeschaltete Aufgaben werden nicht angezeigt. Zeiten nach dem nächsten Lauf einer Intervallaufgabe sind Schätzungen, da jeder Lauf vom letzten aus zählt. Klicke auf eine Aufgabe, um sie zu bearbeiten.</value>
   </data>
   <data name="WebhookHostedNote" xml:space="preserve">
-    <value>Dieser Slack-Webhook zeigt Bilder über ihre Adresse an. Sie werden daher auf eveconsole.com hochgeladen und 12 Monate aufbewahrt. Jeder mit dem Link kann sie sehen.</value>
+    <value>Bilder werden dort über ihre Adresse angezeigt. Sie werden daher auf eveconsole.com hochgeladen und 12 Monate aufbewahrt. Jeder mit dem Link kann sie sehen.</value>
   </data>
   <data name="SlackRichOption" xml:space="preserve">
     <value>Auf Slack mit Bildern und ausgerichteten Spalten posten</value>
   </data>
   <data name="SlackRichNote" xml:space="preserve">
-    <value>Ohne Haken wird dieser Abschnitt als Texttabelle gepostet. Discord bekommt immer den Text.</value>
+    <value>Ohne Haken wird dieser Abschnitt als Texttabelle gepostet. Discord und ntfy bekommen immer den Text.</value>
   </data>
   <data name="IntroTextLabel" xml:space="preserve">
     <value>TEXT ÜBER DER TABELLE</value>
@@ -2730,5 +2730,20 @@
   </data>
   <data name="QueryNotAvailable" xml:space="preserve">
     <value>Abfrage nicht ausgeführt – sie verwendet etwas, das Abfragen nicht zur Verfügung steht.</value>
+  </data>
+  <data name="PostNtfyNote" xml:space="preserve">
+    <value>Wird als reiner Text gesendet, bei langen Texten in Teilen. Nur der erste Teil macht einen Ton.</value>
+  </data>
+  <data name="PostMentionMe" xml:space="preserve">
+    <value>Mich erwähnen</value>
+  </data>
+  <data name="PostMentionNoId" xml:space="preserve">
+    <value>Um erwähnt zu werden, tragen Sie Ihre ID bei diesem Webhook unter Einstellungen → Slack oder Discord ein.</value>
+  </data>
+  <data name="RunPostedPartNtfy" xml:space="preserve">
+    <value>{0} von {1} Nachrichten gepostet ({2:N0} Zeichen); ntfy hat die nächste abgelehnt: {3}.</value>
+  </data>
+  <data name="UrgencyCaps" xml:space="preserve">
+    <value>DRINGLICHKEIT</value>
   </data>
 </root>

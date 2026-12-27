@@ -248,7 +248,7 @@
     <value>Динамика за двенадцать месяцев в виде изображения, которое загружается под сообщением.</value>
   </data>
   <data name="ThisSectionWillNotNote" xml:space="preserve">
-    <value>Этот раздел не будет опубликован. Вебхук Slack может показывать только изображения, размещённые в сети: войдите в разделе «Настройки», «Онлайн-сервисы» или выберите выше канал рабочего пространства. Иначе этот раздел будет пропущен при запуске задачи.</value>
+    <value>Этот раздел не будет опубликован. Веб-хук Slack и тема ntfy могут показывать только изображения, размещённые в сети: войдите в разделе «Настройки», «Онлайн-сервисы» или выберите выше канал Slack либо веб-хук Discord. Иначе этот раздел будет пропущен при запуске задачи.</value>
   </data>
   <data name="PostingLabel" xml:space="preserve">
     <value>Объявление</value>
@@ -473,7 +473,7 @@
     <value>Каждый график публикуется со своей легендой. Список инструмента «Индексы систем» не используется.</value>
   </data>
   <data name="WebhookPicturesNote" xml:space="preserve">
-    <value>Вебхук Slack может показывать только изображения, размещённые в сети. Пока вы не войдёте в разделе «Настройки», «Онлайн-сервисы», изображения этого раздела будут пропущены и опубликуются только его таблицы. Канал Slack или вебхук Discord передают их в любом случае.</value>
+    <value>Веб-хук Slack и тема ntfy могут показывать только изображения, размещённые в сети. Пока вы не войдёте в разделе «Настройки», «Онлайн-сервисы», изображения этого раздела будут пропущены и опубликуются только его таблицы. Канал Slack или веб-хук Discord передают их в любом случае.</value>
   </data>
   <data name="SectionNeedsJob" xml:space="preserve">
     <value>Разделу {0} ({1}) нужна хотя бы одна работа.</value>
@@ -794,7 +794,7 @@
     <value>Формирование…</value>
   </data>
   <data name="PreviewChartSkipped" xml:space="preserve">
-    <value>[{0} — пропущено: вебхуку Slack нужен вход в разделе «Настройки», «Онлайн-сервисы»]</value>
+    <value>[{0} — пропущено: чтобы показать это там, нужен вход в разделе «Настройки», «Онлайн-сервисы»]</value>
   </data>
   <data name="PreviewChartUploaded" xml:space="preserve">
     <value>[{0} — загружается как изображение]</value>
@@ -1697,7 +1697,7 @@
     <value>Ошибки графиков ({0}): {1}.</value>
   </data>
   <data name="RunChartsSkipped" xml:space="preserve">
-    <value>Пропущено разделов с графиками: {0}. Чтобы показывать изображения, вебхуку Slack нужен вход в разделе «Настройки», «Онлайн-сервисы».</value>
+    <value>Пропущено разделов с графиками: {0}. Чтобы показывать там изображения, войдите в разделе «Настройки», «Онлайн-сервисы».</value>
   </data>
   <data name="RunNoAlertText" xml:space="preserve">
     <value>Нечего создавать: у оповещения нет текста.</value>
@@ -1721,16 +1721,16 @@
     <value>{0:0.##} × 10 тыс. ISK</value>
   </data>
   <data name="TaskTypeSlackOrDiscordPost" xml:space="preserve">
-    <value>Опубликовать в Slack или Discord</value>
+    <value>Опубликовать в Slack, Discord или ntfy</value>
   </data>
   <data name="DiscordDestination" xml:space="preserve">
     <value>Discord: {0}</value>
   </data>
   <data name="ErrNoDestinationsAny" xml:space="preserve">
-    <value>Каналов и веб-хуков пока нет — добавьте их в разделе «Настройки → Slack» или «Настройки → Discord».</value>
+    <value>Публиковать пока некуда — добавьте канал, веб-хук или тему в «Настройки → Slack», «Discord» или «ntfy».</value>
   </data>
   <data name="SlackAndDiscordDestinationsNote" xml:space="preserve">
-    <value>Каналы и веб-хуки Slack, затем веб-хуки Discord — как они настроены в разделе «Настройки», в одном списке.</value>
+    <value>Каналы и веб-хуки Slack, веб-хуки Discord, затем темы ntfy — как они настроены в разделе «Настройки», в одном списке.</value>
   </data>
   <data name="RunDiscordRefused" xml:space="preserve">
     <value>Discord отклонил публикацию: {0}</value>
@@ -1916,13 +1916,13 @@
     <value>Показывает, что будет запущено с этого момента, по времени EVE, пока приложение открыто. Выключенные задачи не показаны, а время после следующего запуска интервальной задачи приблизительно, так как каждый запуск отсчитывается от предыдущего. Нажмите на задачу, чтобы изменить её.</value>
   </data>
   <data name="WebhookHostedNote" xml:space="preserve">
-    <value>Этот вебхук Slack показывает изображения по их адресу, поэтому они загружаются на eveconsole.com и хранятся 12 месяцев. Их может увидеть любой, у кого есть ссылка.</value>
+    <value>Изображения показываются там по их адресу, поэтому они загружаются на eveconsole.com и хранятся 12 месяцев. Их может увидеть любой, у кого есть ссылка.</value>
   </data>
   <data name="SlackRichOption" xml:space="preserve">
     <value>В Slack публиковать с изображениями и выровненными столбцами</value>
   </data>
   <data name="SlackRichNote" xml:space="preserve">
-    <value>Если не отмечено, раздел публикуется текстовой таблицей. В Discord всегда отправляется текст.</value>
+    <value>Если не отмечено, раздел публикуется текстовой таблицей. В Discord и ntfy всегда отправляется текст.</value>
   </data>
   <data name="IntroTextLabel" xml:space="preserve">
     <value>ТЕКСТ НАД ТАБЛИЦЕЙ</value>
@@ -2850,5 +2850,20 @@
   </data>
   <data name="QueryNotAvailable" xml:space="preserve">
     <value>Запрос не выполнен — он использует то, что запросам недоступно.</value>
+  </data>
+  <data name="PostNtfyNote" xml:space="preserve">
+    <value>Отправляется обычным текстом, длинный — по частям. Звук издаёт только первая часть.</value>
+  </data>
+  <data name="PostMentionMe" xml:space="preserve">
+    <value>Упоминать меня</value>
+  </data>
+  <data name="PostMentionNoId" xml:space="preserve">
+    <value>Чтобы получать упоминания, добавьте свой ID к этому веб-хуку в «Настройки → Slack» или «Discord».</value>
+  </data>
+  <data name="RunPostedPartNtfy" xml:space="preserve">
+    <value>Опубликовано сообщений: {0} из {1} (символов: {2:N0}); следующее ntfy отклонил: {3}.</value>
+  </data>
+  <data name="UrgencyCaps" xml:space="preserve">
+    <value>СРОЧНОСТЬ</value>
   </data>
 </root>
