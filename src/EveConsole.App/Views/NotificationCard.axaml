@@ -2,6 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:svc="using:EveConsole.Services"
+             xmlns:v="using:EveConsole.Views"
              x:Class="EveConsole.Views.NotificationCard"
              x:DataType="vm:NotificationBoxVm">
 
@@ -57,19 +59,19 @@
 
         <ItemsControl ItemsSource="{Binding Lines}">
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:NotifBriefLineVm">
+            <DataTemplate x:DataType="svc:NotifBriefLine">
               <ItemsControl ItemsSource="{Binding Parts}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:NotifValueVm">
+                  <DataTemplate x:DataType="svc:NotifValue">
                     <!-- A DockPanel, not a StackPanel: the text gets the width that is left, so a
                          long structure name wraps inside the card instead of running out of it. -->
                     <DockPanel Margin="0 1 5 1">
                       <Border DockPanel.Dock="Left" IsVisible="{Binding HasPicture}" Width="16" Height="16"
                               CornerRadius="2" ClipToBounds="True" VerticalAlignment="Center" Margin="0 0 4 0">
-                        <Image Source="{Binding Icon}" Width="16" Height="16" Stretch="UniformToFill" />
+                        <Image v:WebImage.Path="{Binding IconUrl}" Width="16" Height="16" Stretch="UniformToFill" />
                       </Border>
                       <TextBlock Classes="seg" Classes.dim="{Binding IsDim}"
                                  Classes.good="{Binding IsGood}" Classes.bad="{Binding IsBad}"

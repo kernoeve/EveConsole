@@ -885,8 +885,8 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 var sys      = systems.GetValueOrDefault(place?.SystemId ?? 0);
                 var regionId = c.RegionId > 0 ? c.RegionId : sys?.RegionId ?? 0;
 
-                var active      = ContractFmt.IsActive(c, now);
-                var statusLabel = ContractFmt.EffectiveStatusLabel(c.Status, c.DateExpired);
+                var active      = ContractWords.IsActive(c, now);
+                var statusLabel = ContractWords.EffectiveStatusLabel(c.Status, c.DateExpired);
                 // Completed where it says, else its expiry if that has passed.
                 var endedAt     = c.DateCompleted ?? (c.DateExpired is { } exp && exp <= now ? exp : null);
 

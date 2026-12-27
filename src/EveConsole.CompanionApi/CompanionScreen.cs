@@ -52,6 +52,13 @@ internal static class Say
         };
     }
 
+    // ── How far back ─────────────────────────────────────────────────────────
+
+    public const string MonthId = "30";
+    /// <summary>For a screen whose choices are how far back it looks. A month where nothing is asked for.</summary>
+    public static IReadOnlyList<ScreenChoice> Periods => [new("7", FinanceText.Last7Days), new(MonthId, FinanceText.Last30Days), new("90", FinanceText.Last90Days), new("365", FinanceText.Last365Days)];
+    public static int Days(string? show) => show switch { "7" => 7, "90" => 90, "365" => 365, _ => 30 };
+
     public static string? Volume(double m3) => m3 switch { <= 0 => null, < 10 => $"{m3:N1} m³", _ => $"{m3:N0} m³" };
 
     /// <summary>Names and values, the ones with nothing to say left out.</summary>
@@ -70,4 +77,26 @@ internal static class Say
     public static string Portrait(long id)    => $"characters/{id}/portrait";
     public static string Corporation(long id) => $"corporations/{id}/logo";
     public static string Owner(long id, bool corporation) => corporation ? Corporation(id) : Portrait(id);
+}
+
+/// <summary>Something that takes the PC a while to put together: made once for everybody who looks within its time.</summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "Lives as long as the screen it belongs to, which is until the process exits.")]
+internal sealed class Kept<T>(TimeSpan life) where T : class
+{
+    private readonly SemaphoreSlim _one = new(1, 1);
+    private (T Value, DateTimeOffset At)? _last;
+
+    /// <param name="fresh">Asked for by hand; one made only just now will do all the same.</param>
+    public async Task<(T Value, DateTimeOffset At)> GetAsync(Func<CancellationToken, Task<T>> make, bool fresh, CancellationToken ct)
+    {
+        await _one.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            if (_last is { } last && AppClock.UtcNow - last.At < (fresh ? TimeSpan.FromSeconds(5) : life)) return last;
+            var made = (await make(ct).ConfigureAwait(false), AppClock.UtcNow);
+            _last = made;
+            return made;
+        }
+        finally { _one.Release(); }
+    }
 }

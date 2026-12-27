@@ -85,4 +85,97 @@
   <data name="OrdersPriceToSet" xml:space="preserve">
     <value>应设价格</value>
   </data>
+  <data name="SalesNone" xml:space="preserve">
+    <value>这段时间内没有销售。</value>
+  </data>
+  <data name="WalletNone" xml:space="preserve">
+    <value>这段时间内没有内容。</value>
+  </data>
+  <data name="WorthNone" xml:space="preserve">
+    <value>还没有数据。EVE Console 读取您的资产和钱包后会进行计算。</value>
+  </data>
+  <data name="WorthSince" xml:space="preserve">
+    <value>自 {0} 以来的变化</value>
+  </data>
+  <data name="NoCorporations" xml:space="preserve">
+    <value>还没有军团。请在 EVE Console 中添加。</value>
+  </data>
+  <data name="CorpNothing" xml:space="preserve">
+    <value>这里还没有内容。</value>
+  </data>
+  <data name="CorpMonths" xml:space="preserve">
+    <value>按月</value>
+  </data>
+  <data name="CorpTop" xml:space="preserve">
+    <value>前十名</value>
+  </data>
+  <data name="StructuresLow" xml:space="preserve">
+    <value>燃料不足</value>
+  </data>
+  <data name="StructuresNone" xml:space="preserve">
+    <value>还没有建筑。EVE Console 通过拥有相应军团职权的角色读取。</value>
+  </data>
+  <data name="NewestOnly" xml:space="preserve">
+    <value>最新的 {0:N0} 条</value>
+  </data>
+  <data name="FinalBlow" xml:space="preserve">
+    <value>最后一击</value>
+  </data>
+  <data name="TrackerNone" xml:space="preserve">
+    <value>这里没有订单。</value>
+  </data>
+  <data name="MailNone" xml:space="preserve">
+    <value>这里没有邮件。</value>
+  </data>
+  <data name="KillmailsNone" xml:space="preserve">
+    <value>这里没有击毁邮件。</value>
+  </data>
+  <data name="AssetsNone" xml:space="preserve">
+    <value>未找到任何内容。</value>
+  </data>
+  <data name="AssetsAsOf" xml:space="preserve">
+    <value>截至 {0}</value>
+  </data>
+  <data name="LevelsNone" xml:space="preserve">
+    <value>还没有库存水平。请在 EVE Console 中创建。</value>
+  </data>
+  <data name="LevelsShort" xml:space="preserve">
+    <value>{1:N0} 种中有 {0:N0} 种不足</value>
+  </data>
+  <data name="LevelsTarget" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="LevelsHave" xml:space="preserve">
+    <value>可用</value>
+  </data>
+  <data name="LevelsMissing" xml:space="preserve">
+    <value>缺少</value>
+  </data>
+  <data name="LevelsMissingWorth" xml:space="preserve">
+    <value>缺少部分的市价</value>
+  </data>
+  <data name="LevelsBuying" xml:space="preserve">
+    <value>买单</value>
+  </data>
+  <data name="LevelsSelling" xml:space="preserve">
+    <value>卖单</value>
+  </data>
+  <data name="LevelsContracts" xml:space="preserve">
+    <value>合同</value>
+  </data>
+  <data name="StoresNone" xml:space="preserve">
+    <value>还没有商店。请在 EVE Console 中设置。</value>
+  </data>
+  <data name="StoreQuiet" xml:space="preserve">
+    <value>暂时没有内容。</value>
+  </data>
+  <data name="StoreLately" xml:space="preserve">
+    <value>48 小时内 {0:N0}</value>
+  </data>
+  <data name="KillDropped" xml:space="preserve">
+    <value>掉落</value>
+  </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>剩余 {0}</value>
+  </data>
 </root>

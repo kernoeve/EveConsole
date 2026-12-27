@@ -224,7 +224,7 @@ internal static class ScreenChecks
             string.Join(" | ", vm.SkyhookFields.Select(f => $"{f.Label}: {f.Value}")));
         Check("skyhook: its reagents", vm.HasReagents && vm.Reagents.Single() is { Name: "Test Isotopes" } r && r.Units == 500.ToString("N0", CultureInfo.CurrentCulture));
         Check("skyhook: the pilot's den on it, anarchy at the alert level", vm.SkyhookDens.Single() is { Label: "Pilot Alpha", Urgency: FuelUrgency.Critical } d
-                                                                           && d.Value == CorpStructuresViewModel.DenLine("Running", 3, 72, 2, 40, 1250));
+                                                                           && d.Value == CorpStructureWords.DenLine("Running", 3, 72, 2, 40, 1250));
         Check("skyhook: on its planet", Field(vm.LocationFields, CorpText.DenColPlanet) == "Ns-Three II");
 
         // The Config tab: the refinery given a fit, then none again.
@@ -271,12 +271,12 @@ internal static class ScreenChecks
         Check("refresh: the choice kept", vm.Selected?.Info.Id == U1 && vm.Status.Length > 0);
 
         // The words the list and panel use.
-        Check("labels: states", CorpStructuresViewModel.StateLabel("hull_reinforce") == CorpText.CsStateHullReinforce && CorpStructuresViewModel.StateLabel("unanchoring") == CorpText.CsStateUnanchoring
-                                && CorpStructuresViewModel.StateLabel("made_up") == "made_up");
-        Check("labels: dens", CorpStructuresViewModel.DenStateLabel("Paused") == CorpText.CsDenPaused && CorpStructuresViewModel.DenStateLabel("") == CorpText.CsSkyNotRead
-                              && CorpStructuresViewModel.DenStateLabel("Odd") == "Odd" && CorpStructuresViewModel.Level(-1) == "?");
+        Check("labels: states", CorpStructureWords.StateLabel("hull_reinforce") == CorpText.CsStateHullReinforce && CorpStructureWords.StateLabel("unanchoring") == CorpText.CsStateUnanchoring
+                                && CorpStructureWords.StateLabel("made_up") == "made_up");
+        Check("labels: dens", CorpStructureWords.DenStateLabel("Paused") == CorpText.CsDenPaused && CorpStructureWords.DenStateLabel("") == CorpText.CsSkyNotRead
+                              && CorpStructureWords.DenStateLabel("Odd") == "Odd" && CorpStructureWords.Level(-1) == "?");
         Check("labels: ISK abbreviated", EveConsole.Services.IskText.Short(1.5e12) == $"{1.5:N2}T" && EveConsole.Services.IskText.Short(2.5e9) == $"{2.5:N2}B" && EveConsole.Services.IskText.Short(840d) == "840");
-        Check("labels: the fit column, nothing checked", CorpStructuresViewModel.FitSummary(null) == ("", FuelUrgency.None));
+        Check("labels: the fit column, nothing checked", CorpStructureWords.FitSummary(null) == ("", FuelUrgency.None));
     }
 
     // ── The Structure Browser ────────────────────────────────────────────────

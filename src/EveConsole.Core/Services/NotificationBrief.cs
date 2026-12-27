@@ -2,12 +2,12 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using EveConsole.Localization;
 
-namespace EveConsole.ViewModels;
+namespace EveConsole.Services;
 
 /// <summary>One line of an Overview card: values, and the words between them.</summary>
-public sealed class NotifBriefLineVm
+public sealed class NotifBriefLine
 {
-    public IReadOnlyList<NotifValueVm> Parts { get; init; } = [];
+    public IReadOnlyList<NotifValue> Parts { get; init; } = [];
 }
 
 /// <summary>
@@ -19,7 +19,7 @@ public sealed class NotifBriefLineVm
 /// </summary>
 public static partial class NotificationBrief
 {
-    // Per type, the lines a card shows. {key} is one of the body's facts (NotificationBodyVm.Facts:
+    // Per type, the lines a card shows. {key} is one of the body's facts (NotificationLayout.Facts:
     // a YAML key, or bill/amount/location/alliance/due, with/change/now/others, summary,
     // key.count, ore.total); {recipient} is the character it came to, when there is just one;
     // {key?} may be missing. Words between are drawn dim. A line shows only when every fact in it
@@ -154,7 +154,7 @@ public static partial class NotificationBrief
     /// formatted with the number: the number stays a fact, drawn as a value rather than as one of
     /// the dim joining words.</para>
     /// </summary>
-    private static string? Template(string alternative, NotificationBodyVm body)
+    private static string? Template(string alternative, NotificationLayout body)
     {
         if (!alternative.StartsWith('#')) return alternative;
 
@@ -172,11 +172,11 @@ public static partial class NotificationBrief
 
     /// <summary>The lines for one notification. <paramref name="recipient"/> is the character it
     /// came to, or null when it came to several.</summary>
-    public static IReadOnlyList<NotifBriefLineVm> For(string type, NotificationBodyVm body, NotifValueVm? recipient)
+    public static IReadOnlyList<NotifBriefLine> For(string type, NotificationLayout body, NotifValue? recipient)
     {
         if (!Lines.TryGetValue(type, out var spec)) return Fallback(body);
 
-        var lines = new List<NotifBriefLineVm>(spec.Length);
+        var lines = new List<NotifBriefLine>(spec.Length);
         foreach (var line in spec)
             foreach (var alternative in line.Split(" | "))
                 if (Template(alternative, body) is { } template
@@ -184,9 +184,9 @@ public static partial class NotificationBrief
         return lines.Count > 0 ? lines : Fallback(body);
     }
 
-    private static NotifBriefLineVm? Compose(string template, NotificationBodyVm body, NotifValueVm? recipient)
+    private static NotifBriefLine? Compose(string template, NotificationLayout body, NotifValue? recipient)
     {
-        var parts = new List<NotifValueVm>();
+        var parts = new List<NotifValue>();
         var facts = 0;
         var at    = 0;
         foreach (Match m in Fact.Matches(template))
@@ -195,7 +195,7 @@ public static partial class NotificationBrief
             at = m.Index + m.Length;
 
             var key = m.Groups[1].Value;
-            IReadOnlyList<NotifValueVm>? values = key == "recipient"
+            IReadOnlyList<NotifValue>? values = key == "recipient"
                 ? recipient is null ? null : [recipient]
                 : body.Facts.GetValueOrDefault(key);
             if (values is not { Count: > 0 })
@@ -207,22 +207,22 @@ public static partial class NotificationBrief
             facts++;
         }
         Words(template[at..], parts);
-        return facts > 0 ? new NotifBriefLineVm { Parts = parts } : null;
+        return facts > 0 ? new NotifBriefLine { Parts = parts } : null;
     }
 
-    private static void Words(string text, List<NotifValueVm> parts)
+    private static void Words(string text, List<NotifValue> parts)
     {
         var t = text.Trim();
-        if (t.Length > 0) parts.Add(new NotifValueVm { Text = t, IsDim = true });
+        if (t.Length > 0) parts.Add(new NotifValue { Text = t, IsDim = true });
     }
 
     /// <summary>A type with no card of its own: its sentence if it has one, else its first two
     /// fields, each after its label.</summary>
-    private static IReadOnlyList<NotifBriefLineVm> Fallback(NotificationBodyVm body)
+    private static IReadOnlyList<NotifBriefLine> Fallback(NotificationLayout body)
     {
         if (body.Summary.Length > 0)
-            return [new NotifBriefLineVm { Parts = [new NotifValueVm { Text = body.Summary }] }];
-        return [.. body.Fields.Take(2).Select(f => new NotifBriefLineVm
-            { Parts = [new NotifValueVm { Text = f.Label, IsDim = true }, .. f.Values] })];
+            return [new NotifBriefLine { Parts = [new NotifValue { Text = body.Summary }] }];
+        return [.. body.Fields.Take(2).Select(f => new NotifBriefLine
+            { Parts = [new NotifValue { Text = f.Label, IsDim = true }, .. f.Values] })];
     }
 }

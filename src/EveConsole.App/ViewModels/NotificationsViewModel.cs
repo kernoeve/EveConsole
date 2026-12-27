@@ -106,17 +106,17 @@ public class NotificationDetailVm
 {
     public string       Title      { get; }
     public string       DateText   { get; }
-    public NotifValueVm Sender     { get; }
+    public NotifValue Sender     { get; }
     public string       SenderType { get; }
     public string       ReadText   { get; }
 
     /// <summary>The characters it came to, as links; their portraits sit at the right.</summary>
-    public IReadOnlyList<NotifValueVm> Recipients { get; }
-    public IReadOnlyList<NotifValueVm> Portraits  { get; }
+    public IReadOnlyList<NotifValue> Recipients { get; }
+    public IReadOnlyList<NotifValue> Portraits  { get; }
     public string MoreRecipients    { get; }
     public bool   HasMoreRecipients => MoreRecipients.Length > 0;
 
-    public NotificationBodyVm Body { get; }
+    public NotificationLayout Body { get; }
     public bool   NoBody     => Body.IsEmpty;
     public string RawText    { get; }
     public bool   HasRawText => RawText.Length > 0;
@@ -131,11 +131,11 @@ public class NotificationDetailVm
     /// <summary>A crowd of portraits stops saying anything; past this many the rest are a count.</summary>
     private const int MaxPortraits = 6;
 
-    public NotificationDetailVm(NotificationRowVm row, NotificationBodyVm body, Bitmap? icon, string glyph)
+    public NotificationDetailVm(NotificationRowVm row, NotificationLayout body, Bitmap? icon, string glyph)
     {
         Title      = row.TypeLabel;
         DateText   = row.Record.Timestamp.ToLocalTime().ToString(CommonText.DateWeekdayTime);
-        Sender     = new NotifValueVm
+        Sender     = new NotifValue
         {
             Text = row.Sender,
             Tip  = row.HasSenderLink ? CommsText.NotifTipEntity : null,
@@ -145,17 +145,16 @@ public class NotificationDetailVm
         ReadText   = row.ReadText;
 
         Recipients = row.Recipients.Count > 0
-            ? [.. row.Recipients.Select(c => new NotifValueVm
+            ? [.. row.Recipients.Select(c => new NotifValue
                 {
                     Text    = c.Name,
                     Tip     = CommsText.NotifTipEntity,
                     IconUrl = $"characters/{c.Id}/portrait?size=64",
                     Open    = () => EntityNavigator.Instance.Entity(EntityKind.Pilot, c.Id),
                 })]
-            : [new NotifValueVm { Text = row.Character }];
+            : [new NotifValue { Text = row.Character }];
         Portraits      = [.. Recipients.Where(r => r.HasIconSlot).Take(MaxPortraits)];
         MoreRecipients = Recipients.Count > MaxPortraits ? $"+{Recipients.Count - MaxPortraits}" : "";
-        foreach (var p in Portraits) _ = p.LoadIconAsync();
 
         Body          = body;
         RawText       = row.Record.Text?.Trim() ?? "";
@@ -517,12 +516,12 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         {
             _errorLogger.Log("NotificationsViewModel", "BuildDetail", ex);
             if (ReferenceEquals(row, SelectedRow))
-                Detail = new NotificationDetailVm(row, new NotificationBodyVm
+                Detail = new NotificationDetailVm(row, new NotificationLayout
                 {
-                    Notes = [new NotifFieldVm
+                    Notes = [new NotifField
                     {
                         Label  = AppErrorLogger.Line(CommsText.NotifNotShown, ex),
-                        Values = [new NotifValueVm { Text = row.Record.Text?.Trim() ?? "" }],
+                        Values = [new NotifValue { Text = row.Record.Text?.Trim() ?? "" }],
                     }],
                 }, null, "✉");
         }

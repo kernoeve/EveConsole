@@ -85,4 +85,97 @@
   <data name="OrdersPriceToSet" xml:space="preserve">
     <value>Какую цену поставить</value>
   </data>
+  <data name="SalesNone" xml:space="preserve">
+    <value>За это время продаж не было.</value>
+  </data>
+  <data name="WalletNone" xml:space="preserve">
+    <value>За это время ничего не было.</value>
+  </data>
+  <data name="WorthNone" xml:space="preserve">
+    <value>Данных пока нет. EVE Console рассчитает их, когда прочитает имущество и кошельки.</value>
+  </data>
+  <data name="WorthSince" xml:space="preserve">
+    <value>Изменения с {0}</value>
+  </data>
+  <data name="NoCorporations" xml:space="preserve">
+    <value>Корпораций пока нет. Добавьте их в EVE Console.</value>
+  </data>
+  <data name="CorpNothing" xml:space="preserve">
+    <value>Здесь пока ничего нет.</value>
+  </data>
+  <data name="CorpMonths" xml:space="preserve">
+    <value>Месяцы</value>
+  </data>
+  <data name="CorpTop" xml:space="preserve">
+    <value>Топ-10</value>
+  </data>
+  <data name="StructuresLow" xml:space="preserve">
+    <value>Мало топлива</value>
+  </data>
+  <data name="StructuresNone" xml:space="preserve">
+    <value>Сооружений пока нет. EVE Console читает их через персонажа с нужной ролью в корпорации.</value>
+  </data>
+  <data name="NewestOnly" xml:space="preserve">
+    <value>Последние: {0:N0}</value>
+  </data>
+  <data name="FinalBlow" xml:space="preserve">
+    <value>Последний выстрел</value>
+  </data>
+  <data name="TrackerNone" xml:space="preserve">
+    <value>Заказов нет.</value>
+  </data>
+  <data name="MailNone" xml:space="preserve">
+    <value>Писем нет.</value>
+  </data>
+  <data name="KillmailsNone" xml:space="preserve">
+    <value>Киллмейлов нет.</value>
+  </data>
+  <data name="AssetsNone" xml:space="preserve">
+    <value>Ничего не найдено.</value>
+  </data>
+  <data name="AssetsAsOf" xml:space="preserve">
+    <value>По состоянию на {0}</value>
+  </data>
+  <data name="LevelsNone" xml:space="preserve">
+    <value>Уровней запасов пока нет. Они создаются в EVE Console.</value>
+  </data>
+  <data name="LevelsShort" xml:space="preserve">
+    <value>Не хватает: {0:N0} из {1:N0}</value>
+  </data>
+  <data name="LevelsTarget" xml:space="preserve">
+    <value>Цель</value>
+  </data>
+  <data name="LevelsHave" xml:space="preserve">
+    <value>В наличии</value>
+  </data>
+  <data name="LevelsMissing" xml:space="preserve">
+    <value>Не хватает</value>
+  </data>
+  <data name="LevelsMissingWorth" xml:space="preserve">
+    <value>Не хватает, по цене рынка</value>
+  </data>
+  <data name="LevelsBuying" xml:space="preserve">
+    <value>Заявки на покупку</value>
+  </data>
+  <data name="LevelsSelling" xml:space="preserve">
+    <value>Заявки на продажу</value>
+  </data>
+  <data name="LevelsContracts" xml:space="preserve">
+    <value>Контракты</value>
+  </data>
+  <data name="StoresNone" xml:space="preserve">
+    <value>Магазинов пока нет. Они настраиваются в EVE Console.</value>
+  </data>
+  <data name="StoreQuiet" xml:space="preserve">
+    <value>Пока ничего.</value>
+  </data>
+  <data name="StoreLately" xml:space="preserve">
+    <value>{0:N0} за 48 ч</value>
+  </data>
+  <data name="KillDropped" xml:space="preserve">
+    <value>Выпало</value>
+  </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>осталось {0}</value>
+  </data>
 </root>

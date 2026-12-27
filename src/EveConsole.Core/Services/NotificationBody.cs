@@ -1,19 +1,16 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Avalonia.Media.Imaging;
 using EveConsole.Data;
-using EveConsole.Services;
-using ReactiveUI;
 using YamlDotNet.Serialization;
 using EveConsole.Localization;
 
-namespace EveConsole.ViewModels;
+namespace EveConsole.Services;
 
 // ═══ What a notification body is drawn from ═════════════════════════════════════
 
 /// <summary>One value in a notification: text, or a named thing with an icon and somewhere to
 /// open it — a character, a corporation, an item, a structure.</summary>
-public sealed class NotifValueVm : ReactiveObject
+public sealed class NotifValue
 {
     public string  Text       { get; init; } = "";
     public string? Tip        { get; init; }
@@ -38,45 +35,20 @@ public sealed class NotifValueVm : ReactiveObject
     /// system needs no gap in front of it.</summary>
     public bool HasPicture  => !string.IsNullOrEmpty(IconUrl);
 
-    /// <summary>
-    /// Fetched the first time something asks for it: the binding of a card scrolled into view,
-    /// or of the detail pane. The Overview holds up to a thousand notifications in a virtualised
-    /// list, and only the pictures somebody looks at are worth the request.
-    /// </summary>
-    public Bitmap? Icon
-    {
-        get
-        {
-            if (!_iconRequested && !string.IsNullOrEmpty(IconUrl)) _ = LoadIconAsync();
-            return _icon;
-        }
-        private set => this.RaiseAndSetIfChanged(ref _icon, value);
-    }
-    private Bitmap? _icon;
-    private bool    _iconRequested;
-
     public void OpenIt() => Open?.Invoke();
-
-    public async Task LoadIconAsync()
-    {
-        _iconRequested = true;
-        if (string.IsNullOrEmpty(IconUrl)) return;
-        var bmp = await EveImageCache.GetAsync($"https://images.evetech.net/{IconUrl}");
-        await OnUi.InvokeAsync(() => Icon = bmp);
-    }
 }
 
 /// <summary>One labelled field.</summary>
-public sealed class NotifFieldVm
+public sealed class NotifField
 {
     public string Label { get; init; } = "";
-    public IReadOnlyList<NotifValueVm> Values { get; init; } = [];
+    public IReadOnlyList<NotifValue> Values { get; init; } = [];
     public string Text => Values.Count > 0 ? Values[0].Text : "";
 }
 
 /// <summary>A list the notification carries — ore by volume, fuel, implants, standings. With no
 /// second column it is a plain list, laid out to flow across the pane.</summary>
-public sealed class NotifTableVm
+public sealed class NotifTable
 {
     public string Title   { get; init; } = "";
     public string Header1 { get; init; } = "";
@@ -85,24 +57,24 @@ public sealed class NotifTableVm
     public bool HasCol2 => Header2.Length > 0;
     public bool HasCol3 => Header3.Length > 0;
     public bool IsList  => !HasCol2 && !HasCol3;
-    public IReadOnlyList<NotifRowVm> Rows { get; init; } = [];
+    public IReadOnlyList<NotifRow> Rows { get; init; } = [];
 }
 
-public sealed class NotifRowVm
+public sealed class NotifRow
 {
-    public NotifValueVm  Cell1 { get; init; } = new();
-    public NotifValueVm? Cell2 { get; init; }
-    public NotifValueVm? Cell3 { get; init; }
+    public NotifValue  Cell1 { get; init; } = new();
+    public NotifValue? Cell2 { get; init; }
+    public NotifValue? Cell3 { get; init; }
 }
 
 /// <summary>A notification's contents, laid out: a sentence where one helps, labelled fields,
 /// lists, and any long text (an application) on its own.</summary>
-public sealed class NotificationBodyVm
+public sealed class NotificationLayout
 {
     public string Summary { get; init; } = "";
-    public IReadOnlyList<NotifFieldVm> Fields { get; init; } = [];
-    public IReadOnlyList<NotifTableVm> Tables { get; init; } = [];
-    public IReadOnlyList<NotifFieldVm> Notes  { get; init; } = [];
+    public IReadOnlyList<NotifField> Fields { get; init; } = [];
+    public IReadOnlyList<NotifTable> Tables { get; init; } = [];
+    public IReadOnlyList<NotifField> Notes  { get; init; } = [];
 
     /// <summary>
     /// The same values by name, for the Overview's cards, which show a few per type. A YAML key
@@ -110,8 +82,8 @@ public sealed class NotificationBodyVm
     /// due; with, change, now, others for standings; summary; "key.count" for a list's length,
     /// "ore.total". A list's own key holds its first row. Case does not matter.
     /// </summary>
-    public IReadOnlyDictionary<string, IReadOnlyList<NotifValueVm>> Facts { get; init; } =
-        new Dictionary<string, IReadOnlyList<NotifValueVm>>();
+    public IReadOnlyDictionary<string, IReadOnlyList<NotifValue>> Facts { get; init; } =
+        new Dictionary<string, IReadOnlyList<NotifValue>>();
 
     public bool HasSummary => Summary.Length > 0;
     public bool HasFields  => Fields.Count > 0;
@@ -120,8 +92,8 @@ public sealed class NotificationBodyVm
     /// <summary>Two columns once there is enough to fill them, split down the middle so each reads
     /// top to bottom. A short notification stays in one, where it reads as a list.</summary>
     private bool TwoColumns => Fields.Count > 5;
-    public IReadOnlyList<NotifFieldVm> FieldsLeft  => TwoColumns ? [.. Fields.Take((Fields.Count + 1) / 2)] : Fields;
-    public IReadOnlyList<NotifFieldVm> FieldsRight => TwoColumns ? [.. Fields.Skip((Fields.Count + 1) / 2)] : [];
+    public IReadOnlyList<NotifField> FieldsLeft  => TwoColumns ? [.. Fields.Take((Fields.Count + 1) / 2)] : Fields;
+    public IReadOnlyList<NotifField> FieldsRight => TwoColumns ? [.. Fields.Skip((Fields.Count + 1) / 2)] : [];
 }
 
 // ═══ Building one ═══════════════════════════════════════════════════════════════
@@ -382,7 +354,7 @@ public static partial class NotificationBody
 
     /// <summary>Lays out one notification. Text it cannot read comes back whole, as a note,
     /// rather than as an empty pane. Icons are fetched when first shown.</summary>
-    public static async Task<NotificationBodyVm> BuildAsync(
+    public static async Task<NotificationLayout> BuildAsync(
         string type, string? text, ContractNameResolver names, NotificationLog log) =>
         (await BuildManyAsync([(type, text)], names, log))[0];
 
@@ -391,7 +363,7 @@ public static partial class NotificationBody
     /// station and structure among them looked up in one pass rather than a pass each. In the
     /// order given.
     /// </summary>
-    public static async Task<IReadOnlyList<NotificationBodyVm>> BuildManyAsync(
+    public static async Task<IReadOnlyList<NotificationLayout>> BuildManyAsync(
         IReadOnlyList<(string Type, string? Text)> notifications,
         ContractNameResolver names, NotificationLog log)
     {
@@ -409,7 +381,7 @@ public static partial class NotificationBody
     /// sentence to write once names are known, or the raw text it could not be read as.</summary>
     private sealed class Prepared(string type, Parts parts, Func<Resolution, string>? summary, string? raw)
     {
-        public NotificationBodyVm Finish(Resolution r)
+        public NotificationLayout Finish(Resolution r)
         {
             if (raw is not null) return Raw(raw);
 
@@ -418,18 +390,18 @@ public static partial class NotificationBody
                 said = description;
 
             var facts = parts.Facts.ToDictionary(
-                f => f.Key, f => (IReadOnlyList<NotifValueVm>)[.. f.Value.Select(p => p.Build(r))],
+                f => f.Key, f => (IReadOnlyList<NotifValue>)[.. f.Value.Select(p => p.Build(r))],
                 StringComparer.OrdinalIgnoreCase);
-            if (said.Length > 0) facts["summary"] = [new NotifValueVm { Text = said }];
+            if (said.Length > 0) facts["summary"] = [new NotifValue { Text = said }];
 
-            return new NotificationBodyVm
+            return new NotificationLayout
             {
                 Summary = said,
-                Fields  = [.. parts.Fields.OrderBy(f => f.Rank).Select(f => new NotifFieldVm
+                Fields  = [.. parts.Fields.OrderBy(f => f.Rank).Select(f => new NotifField
                               { Label = f.Label, Values = [.. f.Values.Select(p => p.Build(r))] })],
                 Tables  = [.. parts.Tables.Select(t => t.Build(r))],
-                Notes   = [.. parts.Notes.Select(n => new NotifFieldVm
-                              { Label = n.Label, Values = [new NotifValueVm { Text = n.Text }] })],
+                Notes   = [.. parts.Notes.Select(n => new NotifField
+                              { Label = n.Label, Values = [new NotifValue { Text = n.Text }] })],
                 Facts   = facts,
             };
         }
@@ -472,8 +444,8 @@ public static partial class NotificationBody
         }
     }
 
-    private static NotificationBodyVm Raw(string text) =>
-        new() { Notes = [new NotifFieldVm { Label = CommsText.NotifDetails, Values = [new NotifValueVm { Text = text.Trim() }] }] };
+    private static NotificationLayout Raw(string text) =>
+        new() { Notes = [new NotifField { Label = CommsText.NotifDetails, Values = [new NotifValue { Text = text.Trim() }] }] };
 
     /// <summary>
     /// Names the notification itself carries, for things our own tables may not know: a structure
@@ -502,7 +474,7 @@ public static partial class NotificationBody
         public readonly List<PendingTable> Tables = [];
         public readonly List<(string Label, string Text)> Notes = [];
 
-        /// <summary>The same values by name — see <see cref="NotificationBodyVm.Facts"/>.</summary>
+        /// <summary>The same values by name — see <see cref="NotificationLayout.Facts"/>.</summary>
         public readonly Dictionary<string, List<Pending>> Facts = new(StringComparer.OrdinalIgnoreCase);
 
         public bool IsEmpty => Fields.Count == 0 && Tables.Count == 0 && Notes.Count == 0;
@@ -790,7 +762,7 @@ public static partial class NotificationBody
         var what     = BillTypes.GetValueOrDefault(billType, string.Format(CommsText.NotifBillType, billType));
 
         // All one rank: a bill reads in the order it is written here. The keys are the names a
-        // card asks for (NotificationBodyVm.Facts).
+        // card asks for (NotificationLayout.Facts).
         parts.Field("bill", CommsText.NotifLabelBill, Pending.Plain(what), 0);
         parts.Field("amount", CommsText.NotifLabelAmount, Pending.Plain(Isk(amount)), 0);
         if (Long(Get(map, "debtorID")) is var debtor and > 0)     parts.Field("debtor", CommsText.NotifLabelBilledTo,  r.Entity(debtor, K.Entity), 0);
@@ -842,19 +814,19 @@ public static partial class NotificationBody
         public static Pending Number(long n)                             => new(n.ToString("N0", CultureInfo.CurrentCulture), null, Flush: true);
         public static Pending Link(string text, string tip, Action open) => new(text, null, Open: open, Tip: tip);
 
-        public NotifValueVm Build(Resolution r) =>
+        public NotifValue Build(Resolution r) =>
             Ref is null
-                ? new NotifValueVm { Text = Text ?? "", AlignRight = Flush, IsGood = Good, IsBad = Bad, Open = Open, Tip = Tip, IsDim = Dim }
+                ? new NotifValue { Text = Text ?? "", AlignRight = Flush, IsGood = Good, IsBad = Bad, Open = Open, Tip = Tip, IsDim = Dim }
                 : r.Build(Ref);
     }
 
     private sealed record PendingTable(string Title, string H1, string H2, string H3,
                                        List<(Pending C1, Pending? C2, Pending? C3)> Rows)
     {
-        public NotifTableVm Build(Resolution r) => new()
+        public NotifTable Build(Resolution r) => new()
         {
             Title = Title, Header1 = H1, Header2 = H2, Header3 = H3,
-            Rows  = [.. Rows.Select(x => new NotifRowVm { Cell1 = x.C1.Build(r), Cell2 = x.C2?.Build(r), Cell3 = x.C3?.Build(r) })],
+            Rows  = [.. Rows.Select(x => new NotifRow { Cell1 = x.C1.Build(r), Cell2 = x.C2?.Build(r), Cell3 = x.C3?.Build(r) })],
         };
     }
 
@@ -953,25 +925,25 @@ public static partial class NotificationBody
             _structureInfo = facts.Structures;
         }
 
-        public NotifValueVm Build(Ref x)
+        public NotifValue Build(Ref x)
         {
             switch (x.Kind)
             {
                 case K.OreValue:
                     return _orePerM3.TryGetValue((int)x.Id, out var perM3)
-                        ? new NotifValueVm { Text = Isk(Math.Round(perM3 * _oreVolumes[(int)x.Id])), AlignRight = true }
-                        : new NotifValueVm { Text = "—", AlignRight = true, IsDim = true, Tip = CommsText.NotifTipNoReprocessValue };
+                        ? new NotifValue { Text = Isk(Math.Round(perM3 * _oreVolumes[(int)x.Id])), AlignRight = true }
+                        : new NotifValue { Text = "—", AlignRight = true, IsDim = true, Tip = CommsText.NotifTipNoReprocessValue };
                 case K.OreValueTotal:
                 {
                     var known = _oreVolumes.Where(o => _orePerM3.ContainsKey(o.Key)).ToList();
                     return known.Count == 0
-                        ? new NotifValueVm { Text = "—", AlignRight = true, IsDim = true, Tip = CommsText.NotifTipNoReprocessValue }
-                        : new NotifValueVm { Text = Isk(Math.Round(known.Sum(o => _orePerM3[o.Key] * o.Value))), AlignRight = true };
+                        ? new NotifValue { Text = "—", AlignRight = true, IsDim = true, Tip = CommsText.NotifTipNoReprocessValue }
+                        : new NotifValue { Text = Isk(Math.Round(known.Sum(o => _orePerM3[o.Key] * o.Value))), AlignRight = true };
                 }
                 case K.Type:
                 {
                     var id = (int)x.Id;
-                    return new NotifValueVm
+                    return new NotifValue
                     {
                         Text    = _typeNames.TryGetValue(id, out var n) ? SdeNames.Type(id, n) : string.Format(CommsText.NotifTypeNumbered, id),
                         IconUrl = $"types/{id}/icon?size=32",
@@ -983,7 +955,7 @@ public static partial class NotificationBody
                 {
                     var id = (int)x.Id;
                     var known = _systemInfo.TryGetValue(id, out var s);
-                    return new NotifValueVm
+                    return new NotifValue
                     {
                         Text    = known ? $"{SdeNames.SolarSystem(id, s.Name)} ({SecurityLevel.Text(s.Sec)})" : string.Format(CommsText.NotifSystemNumbered, id),
                         IconUrl = "",
@@ -992,7 +964,7 @@ public static partial class NotificationBody
                     };
                 }
                 case K.Moon:
-                    return new NotifValueVm
+                    return new NotifValue
                     {
                         Text    = _moonNames.TryGetValue((int)x.Id, out var mn) && mn.Length > 0 ? mn : string.Format(CommsText.NotifMoonNumbered, x.Id),
                         IconUrl = "",
@@ -1001,7 +973,7 @@ public static partial class NotificationBody
                 {
                     var id = x.Id;
                     var known = _stationInfo.TryGetValue(id, out var st);
-                    return new NotifValueVm
+                    return new NotifValue
                     {
                         // In the interface language, as the game client names it (SdeNames.Station).
                         Text    = known ? SdeNames.Station(id, st.Name) : string.Format(CommsText.NotifStationNumbered, id),
@@ -1020,7 +992,7 @@ public static partial class NotificationBody
                     // A structure nobody has named to us: its type says more than its id would.
                     var unknown = typeId > 0 && _typeNames.TryGetValue(typeId, out var tn) ? string.Format(CommsText.NotifNameUnknown, SdeNames.Type(typeId, tn))
                                                                                            : CommsText.NotifStructureNameUnknown;
-                    return new NotifValueVm
+                    return new NotifValue
                     {
                         Text    = name ?? unknown,
                         IconUrl = typeId > 0 ? $"types/{typeId}/icon?size=32" : null,
@@ -1032,7 +1004,7 @@ public static partial class NotificationBody
                 {
                     var id   = x.Id;
                     var kind = EntityKindOf(id, x.Kind);
-                    return new NotifValueVm
+                    return new NotifValue
                     {
                         Text    = ShownName(id, kind),
                         IconUrl = kind switch

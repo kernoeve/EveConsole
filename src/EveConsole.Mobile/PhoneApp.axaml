@@ -8,6 +8,11 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://EveConsole.Mobile/Shared/Palette.axaml" />
       </ResourceDictionary.MergedDictionaries>
+      <!-- A chart's lines: yellow and blue, which everybody can tell apart; darker ones on a light screen. -->
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default"><SolidColorBrush x:Key="ChartOneBrush" Color="#C8A84B" /><SolidColorBrush x:Key="ChartTwoBrush" Color="#5B9BD5" /></ResourceDictionary>
+        <ResourceDictionary x:Key="Light"><SolidColorBrush x:Key="ChartOneBrush" Color="#8F6B10" /><SolidColorBrush x:Key="ChartTwoBrush" Color="#2467A8" /></ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>

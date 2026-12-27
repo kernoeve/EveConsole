@@ -50,13 +50,19 @@ internal static partial class ScreenChecks
         settings.SetEnabled(true);
         using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Services.GetServices<ICompanionScreen>(), errors)
         {
-            Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true,
+            Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, QuestionsAMinute = 10_000, OnlyThisPc = true,
         };
         server.Start();
         await PhoneChecks.UntilAsync(() => server.State == LocalServerState.Running);
 
         using var session = HeadlessUnitTestSession.StartNew(typeof(Entry));
-        await session.Dispatch(async () => { await ScreensAsync(w, server, settings); return true; }, CancellationToken.None);
+        await session.Dispatch(async () =>
+        {
+            // ⚠️ Caught in here: one that got out would leave the session waiting for ever instead of failing.
+            try { await ScreensAsync(w, server, settings); }
+            catch (Exception ex) { Check("the screens", false, ex.ToString()); }
+            return true;
+        }, CancellationToken.None);
         await server.StopAsync();
         Console.WriteLine($"Pictures of the phone app: {Shots}");
     }

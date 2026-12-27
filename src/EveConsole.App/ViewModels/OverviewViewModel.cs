@@ -177,7 +177,7 @@ public class NotificationBoxVm : ReactiveObject
     public string AgeText        { get; init; } = "";
     public bool   IsUnread       { get; init; }
     public string UnreadDot      => IsUnread ? "●" : "";
-    public IReadOnlyList<NotifBriefLineVm> Lines { get; init; } = [];
+    public IReadOnlyList<NotifBriefLine> Lines { get; init; } = [];
 
     /// <summary>The leading icon's images.evetech.net path — the structure, the character a
     /// membership notice is about, the sender — or null for the glyph.</summary>
@@ -1164,9 +1164,9 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                 var (iconPath, glyph) = NotificationSummary.Icon(
                     r.Type, r.SenderId, r.SenderType, NotificationSummary.Parse(r.Text));
 
-                NotifValueVm? recipient = null;
+                NotifValue? recipient = null;
                 if (recipientsByNotif.TryGetValue(r.NotificationId, out var cids) && cids.Count == 1)
-                    recipient = new NotifValueVm
+                    recipient = new NotifValue
                     {
                         Text    = characterNames.TryGetValue(cids[0], out var cn) && cn.Length > 0 ? cn : string.Format(OverviewText.CharacterIdNumbered, cids[0]),
                         IconUrl = $"characters/{cids[0]}/portrait?size=32",

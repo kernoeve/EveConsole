@@ -2,9 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using SkiaSharp;
 using EveConsole.Localization;
-using EveConsole.Services;
 
-namespace EveConsole.ViewModels;
+namespace EveConsole.Services;
 
 public sealed record WalletCategory(string Name, decimal Amount, bool IsIncome, SKColor Color);
 
@@ -75,9 +74,9 @@ public static class WalletCategorizer
         var (named, otherIn, otherOut) = Split(byRefType);
         var cats = NamedCategories(named);
         foreach (var (rt, amt) in otherIn.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value))
-            cats.Add(new WalletCategory(CorpActivityViewModel.FormatRefType(rt), amt, true, OtherIncomeColor));
+            cats.Add(new WalletCategory(RefTypes.Label(rt), amt, true, OtherIncomeColor));
         foreach (var (rt, amt) in otherOut.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value))
-            cats.Add(new WalletCategory(CorpActivityViewModel.FormatRefType(rt), amt, false, OtherExpenseColor));
+            cats.Add(new WalletCategory(RefTypes.Label(rt), amt, false, OtherExpenseColor));
         return cats;
     }
 

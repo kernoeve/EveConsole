@@ -225,14 +225,7 @@ public class TrackedOrderRowVm : ReactiveObject
         StatusRaw   = o.Status;
         IsPriority  = o.IsPriority;
         PriorityMark = o.IsPriority ? "★" : "";
-        Status      = o.Status switch
-        {
-            "pending"   => SalesText.OrderStatusPending,
-            "completed" => SalesText.OrderStatusCompleted,
-            "canceled"  => SalesText.OrderStatusCanceled,
-            { Length: > 0 } other => char.ToUpper(other[0]) + other[1..],
-            _ => "",
-        };
+        Status      = TrackedOrderWords.Status(o.Status);
 
         LinkedJobId      = o.LinkedJobId;
         LinkedContractId = o.LinkedContractId;
@@ -253,22 +246,22 @@ public class TrackedOrderRowVm : ReactiveObject
         // nobody needs to answer, and on a contracted row it contradicts the contract beside it.
         // ⚠️ Nothing at all on a buy order: its goods are coming in, and "0/5" with a red
         // shortfall would read as stock we owe somebody.
-        var toSupply = OrderContractLinks.StillToSupply(o);
-        var open     = !o.IsBuy && toSupply > 0;
+        var (toSupply, onHand, inBuild, shortBy) = TrackedOrderWords.Supply(o);
+        var open     = toSupply > 0;
 
         // ⚠️ In build too, and the sort values with the text. "2 in build" stayed on an order
         // whose contract carried both hulls, telling the user it still waited on jobs that were
         // by then building for the orders behind it — and a row settled before the pass cleared
         // these still carries whatever it last forecast.
-        StockOnHand  = open ? o.StockOnHand  : 0;
-        UnitsInBuild = open ? o.UnitsInBuild : 0;
+        StockOnHand  = onHand;
+        UnitsInBuild = inBuild;
 
-        StockText = open ? $"{o.StockOnHand:N0}/{toSupply:N0}" : "";
+        StockText = open ? $"{onHand:N0}/{toSupply:N0}" : "";
         IndyJob   = UnitsInBuild > 0 ? string.Format(SalesText.UnitsInBuild, UnitsInBuild) : "";
 
         // Never below zero: a job that overshoots the order is not a negative shortfall, it is
         // simply covered, and "-6" in a column headed Short reads as a fault.
-        Shortfall     = open ? Math.Max(0, toSupply - o.StockOnHand - o.UnitsInBuild) : 0;
+        Shortfall     = shortBy;
         ShortfallText = Shortfall > 0 ? Shortfall.ToString("N0") : "";
 
         BuildRaw = buildCost ?? 0;
@@ -278,13 +271,9 @@ public class TrackedOrderRowVm : ReactiveObject
         BuildBasis = buildAsOf.Length > 0
             ? string.Format(SalesText.TipBuildCostAsOf, buildAsOf)
             : SalesText.TipBuildCostCurrent;
-        // A buy order the other way round: what the goods are worth to build, less what we pay.
-        var profit = buildCost is double bc ? (o.IsBuy ? bc - o.PurchasePrice : o.PurchasePrice - bc) : (double?)null;
+        var (profit, pct) = TrackedOrderWords.Profit(o, buildCost);
         ProfitRaw = profit ?? double.MinValue;
         Profit    = profit is double p ? MarketFmt.Isk(p) : "—";
-        var pct = buildCost is double bc2 && bc2 != 0
-            ? (o.IsBuy ? bc2 - o.PurchasePrice : o.PurchasePrice - bc2) / (o.IsBuy ? Math.Max(1, o.PurchasePrice) : bc2) * 100
-            : (double?)null;
         ProfitPctRaw = pct ?? double.MinValue;
         ProfitPct    = pct is double pp ? $"{pp:N1}%" : "—";
 
@@ -442,18 +431,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
             // The rows name their items in the interface language, and this first runs at start.
             await SdeNames.EnsureLoadedAsync();
 
-            string Named(int id) =>
-                contractInfo.TryGetValue(id, out var c) && c.Title.Length > 0 ? $"{c.Title} ({id})" : string.Format(SalesText.ContractNumbered, id);
-
-            string Where(int id) => contractInfo.TryGetValue(id, out var c)
-                ? c.Status switch
-                {
-                    "finished"                  => c.Accepted is { } at ? string.Format(SalesText.ContractAcceptedOn, at.UtcDateTime) : SalesText.ContractAccepted,
-                    "outstanding" or "in_progress" => SalesText.ContractWaiting,
-                    "rejected"                  => SalesText.ContractDeclined,
-                    var other                   => other,
-                }
-                : SalesText.ContractNotPolled;
+            string Named(int id) => TrackedOrderWords.Contract(id, contractInfo);
 
             _all.Clear();
             foreach (var (o, typeName, storeName, unit, settled) in orders)
@@ -469,10 +447,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
                     1 => Named(links[0].ContractId),
                     _ => string.Format(SalesText.ContractsListed, links.Count, string.Join(", ", links.Select(l => l.ContractId))),
                 };
-                var tip = links.Count == 0 ? "" : string.Join("\n", links.Select(l =>
-                        string.Format(SalesText.TipContractLine, Named(l.ContractId),
-                            l.Units is int u ? Plurals.Format(SalesText.ResourceManager, nameof(SalesText.ContractUnitsOther), u) : SalesText.ContractUnitsUncounted,
-                            Where(l.ContractId))))
+                var tip = links.Count == 0 ? "" : TrackedOrderWords.Contracts(links, contractInfo)
                     + (o.LinkedContractId is { } open ? string.Format(SalesText.TipClickToOpenContract, open) : "");
 
                 // ⚠️ Named, not positional. storeName, contractLabel and buildAsOf are three

@@ -11,16 +11,6 @@ using ReactiveUI;
 
 namespace EveConsole.ViewModels;
 
-/// <summary>How soon something runs out: drawn in the status colours.</summary>
-public enum FuelUrgency { None, Fine, Soon, Critical, Out }
-
-/// <summary>A label and its value in one of the detail panel's sections.</summary>
-public sealed record CorpStructureField(string Label, string Value, FuelUrgency Urgency = FuelUrgency.None)
-{
-    public bool IsCritical => Urgency is FuelUrgency.Critical or FuelUrgency.Out;
-    public bool IsSoon     => Urgency == FuelUrgency.Soon;
-}
-
 /// <summary>One fuel in the detail panel's fuel table.</summary>
 public sealed class CorpFuelRowVm : ReactiveObject
 {
@@ -133,49 +123,15 @@ public sealed class CorpFitConfigRowVm : ReactiveObject
 public sealed class CorpStructureRowVm : ReactiveObject
 {
     public CorpStructureInfo Info { get; }
+    /// <summary>What there is to say of it.</summary>
+    public CorpStructureSheet Sheet { get; }
 
     /// <param name="read">How current the list this row came from is: see <see cref="CorpListRead"/>.</param>
     public CorpStructureRowVm(CorpStructureInfo info, DateTimeOffset now, CorpListRead? read = null)
     {
         Info = info;
         _ = ItemIcons.LoadAsync(info.TypeId, b => Icon = b);
-        var left = info.RunsOut is { } r ? r - now : (TimeSpan?)null;
-        StaleRead = read is { Stale: true } ? read : null;
-
-        // ⚠️ A list no longer read: an expiry that has passed since says nothing about the
-        // structure now — refuelled or not, it cannot be told — so it is a dash, not "out of fuel".
-        var urgency = CorpStructuresViewModel.UrgencyOf(left, info);
-        FuelUnknown  = StaleRead is not null && urgency == FuelUrgency.Out;
-        if (FuelUnknown)
-            FuelTip = StaleRead!.ReadAt is { } readAt
-                ? string.Format(CorpText.CsFuelUnknownTip, PiFormat.When(readAt))
-                : CorpText.CsFuelUnknownNeverTip;
-
-        FuelLeft     = FuelUnknown ? "—"
-                     : !info.IsPowered && info.Kind == CorpStructureKind.Tower ? "—"
-                     : left is { } l ? (l > TimeSpan.Zero ? PiFormat.Duration(l) : CorpText.CsOutOfFuel)
-                     : info.Kind == CorpStructureKind.Upwell && !info.IsPowered
-                         ? (info.NeedsFuel ? CorpText.CsLowPower : CorpText.CsNoServices)
-                         : "—";
-        RunsOutText  = FuelUnknown ? "—" : info.RunsOut is { } at ? PiFormat.When(at) : "";
-        RunsOutSort  = info.RunsOut ?? DateTimeOffset.MaxValue;
-        // Out of fuel first, then what cannot be told, then the least left; nothing to burn last.
-        FuelSort     = FuelUnknown ? -1e9
-                     : urgency == FuelUrgency.Out ? -2e9 + Math.Max(-1e9, left?.TotalHours ?? 0)
-                     : left is { } hoursLeft ? hoursLeft.TotalHours
-                     : double.MaxValue;
-        Urgency      = FuelUnknown ? FuelUrgency.None : urgency;
-
-        // When the state it is in ends: a reinforcement, anchoring or onlining timer, or the
-        // unanchoring — which for an Upwell structure runs alongside its state rather than as one.
-        var unanchoring = info.UnanchorsAt is not null && info.Kind == CorpStructureKind.Upwell;
-        DateTimeOffset? ends = info.Kind == CorpStructureKind.Tower
-            ? (info.State == "reinforced" ? info.ReinforcedUntil : null) ?? info.UnanchorsAt
-            : info.StateTimerEnd ?? info.UnanchorsAt;
-        StateEnds     = ends is { } e
-            ? (e > now ? string.Format(CorpText.CsWhenIn, PiFormat.When(e), PiFormat.Duration(e - now)) : PiFormat.When(e))
-            : "";
-        StateEndsSort = ends ?? DateTimeOffset.MaxValue;
+        Sheet = new(info, now, read);
         PerDay       = info.BlocksPerHour is { } h ? (h * 24).ToString("N0", CultureInfo.CurrentCulture) : "";
         PerDaySort   = info.BlocksPerHour ?? -1;
         IskPerDay    = info.FuelIskPerDay is { } isk ? IskText.Short(isk) : "";
@@ -187,15 +143,8 @@ public sealed class CorpStructureRowVm : ReactiveObject
             PickupValue      = IskText.Short(PickupValueSort);
             PickupVolume     = PickupVolumeSort.ToString("N0", CultureInfo.CurrentCulture);
         }
-        if (info.FitCheck is { Known: true, HasProblems: true } fc)
-            FitTip = CorpStructuresViewModel.FitCheckAgainst(fc) + Environment.NewLine + string.Join(Environment.NewLine,
-                CorpStructuresViewModel.FitCheckFields(fc).Select(f => $"{f.Label}: {f.Value}"));
-        var online   = info.Services.Count(s => s.IsOnline);
-        ServicesText = info.Services.Count > 0 ? $"{online} / {info.Services.Count}" : "";
-        StateText    = unanchoring
-            ? string.Format(CorpText.CsStateAndUnanchoring, CorpStructuresViewModel.StateLabel(info.State))
-            : CorpStructuresViewModel.StateLabel(info.State);
-        (FitText, FitUrgency) = CorpStructuresViewModel.FitSummary(info.FitCheck);
+        FitTip       = Sheet.FitTip;
+        (FitText, FitUrgency) = CorpStructureWords.FitSummary(info.FitCheck);
         Location     = info.Security is { } sec
             ? $"{info.SystemName} {SecurityLevel.Text(sec)}"
             : info.SystemName;
@@ -207,22 +156,22 @@ public sealed class CorpStructureRowVm : ReactiveObject
     public string Region       => Info.RegionName;
     public string Location     { get; }
     public double SecuritySort { get; }
-    public string StateText    { get; }
-    public string ServicesText { get; }
-    public string FuelLeft     { get; }
-    public string RunsOutText  { get; }
-    public DateTimeOffset RunsOutSort { get; }
+    public string StateText    => Sheet.StateText;
+    public string ServicesText => Sheet.ServicesText;
+    public string FuelLeft     => Sheet.FuelLeft;
+    public string RunsOutText  => Sheet.RunsOutText;
+    public DateTimeOffset RunsOutSort => Info.RunsOut ?? DateTimeOffset.MaxValue;
     /// <summary>What the fuel columns sort on: out of fuel first, then what cannot be told, then
     /// hours left; nothing to burn last.</summary>
-    public double FuelSort     { get; }
+    public double FuelSort     => Sheet.FuelSort;
     /// <summary>The list was not read lately and the expiry it held has passed: see the constructor.</summary>
-    public bool   FuelUnknown  { get; }
-    public string? FuelTip     { get; }
+    public bool   FuelUnknown  => Sheet.FuelUnknown;
+    public string? FuelTip     => Sheet.FuelTip;
     /// <summary>The list's last read, when it is no longer being read; null while it is current.</summary>
-    public CorpListRead? StaleRead { get; }
+    public CorpListRead? StaleRead => Sheet.StaleRead;
     /// <summary>When the state the structure is in ends — "Jan 3, 2027 01:08 (in 2d 4h)" — or empty.</summary>
-    public string StateEnds    { get; }
-    public DateTimeOffset StateEndsSort { get; }
+    public string StateEnds    => Sheet.StateEnds;
+    public DateTimeOffset StateEndsSort => Sheet.Ends ?? DateTimeOffset.MaxValue;
 
     // The cells that open something: the structure (a tower or skyhook opens its system), its
     // type, system and region.
@@ -248,7 +197,7 @@ public sealed class CorpStructureRowVm : ReactiveObject
     /// no icon, when nothing is.</summary>
     public string FitTip       { get; } = "";
     public bool   HasFitIssue  => FitTip.Length > 0;
-    public FuelUrgency Urgency { get; }
+    public FuelUrgency Urgency => Sheet.Urgency;
     public bool IsCritical     => Urgency is FuelUrgency.Critical or FuelUrgency.Out;
     public bool IsSoon         => Urgency == FuelUrgency.Soon;
     public bool IsTower        => Info.Kind == CorpStructureKind.Tower;
@@ -288,10 +237,6 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
     }
     private bool _opened;
 
-    /// <summary>Under this many days left, a structure's fuel shows as running low.</summary>
-    public const double SoonDays     = 7;
-    /// <summary>Under this many days left, as critical.</summary>
-    public const double CriticalDays = 3;
 
     private readonly CorpStructureStore _store;
     private readonly GameData _gameData;
@@ -570,8 +515,8 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
 
             StaleNote = string.Join(" ", new[]
                 {
-                    StaleText(structuresRead, infos.Any(i => i.Kind == CorpStructureKind.Upwell), CorpText.CsStaleStructures),
-                    StaleText(towersRead,     infos.Any(i => i.Kind == CorpStructureKind.Tower),  CorpText.CsStaleTowers),
+                    CorpStructureWords.StaleText(structuresRead, infos.Any(i => i.Kind == CorpStructureKind.Upwell), CorpText.CsStaleStructures),
+                    CorpStructureWords.StaleText(towersRead,     infos.Any(i => i.Kind == CorpStructureKind.Tower),  CorpText.CsStaleTowers),
                 }.Where(s => s.Length > 0));
 
             var upwell = _all.Count(r => r.Info.Kind == CorpStructureKind.Upwell);
@@ -605,21 +550,8 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         }
     }
 
-    /// <summary>
-    /// The banner over a list that is no longer being read: when it was, why it stopped, and that
-    /// what it shows is as it was then. Empty while the list is current, or has nothing in it.
-    /// </summary>
-    private static string StaleText(CorpListRead read, bool any, string format)
-    {
-        if (!any || !read.Stale) return "";
-        var when = read.ReadAt is { } at ? PiFormat.When(at) : CorpText.CsStaleNever;
-        return string.Format(format, when) + " "
-             + (read.Denied ? CorpText.CsStaleDenied : CorpText.CsStaleNotRead) + " "
-             + CorpText.CsStaleAsThen;
-    }
-
     private string _staleNote = "";
-    /// <summary>Shown over the list while it is a snapshot: see <see cref="StaleText"/>.</summary>
+    /// <summary>Shown over the list while it is a snapshot: see <see cref="CorpStructureWords.StaleText"/>.</summary>
     public string StaleNote
     {
         get => _staleNote;
@@ -708,31 +640,6 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
 
     // ── Detail panel ─────────────────────────────────────────────────────────
 
-    internal static string FitCheckAgainst(CorpFitCheck fc) => fc.FromCopy
-        ? string.Format(CorpText.CsCheckAgainstCopy, fc.FitName, fc.FitSource, PiFormat.When(fc.CopiedAt))
-        : string.Format(CorpText.CsCheckAgainst, fc.FitName, fc.FitSource);
-
-    /// <summary>A structure against its type's fit, line by line — the detail panel's Fit check
-    /// section, and the list's info icon tooltip.</summary>
-    internal static List<CorpStructureField> FitCheckFields(CorpFitCheck fc)
-    {
-        string Line(CorpFitShortfall m) =>
-            $"{(m.Count > 1 ? string.Format(CorpText.CsCountOf, m.Count, m.Name) : m.Name)} ({BandTitle(m.Band)})";
-        string Stock(CorpStockShortfall x) => string.Format(CorpText.CsCheckStock, x.Name,
-            x.Have.ToString("N0", CultureInfo.CurrentCulture), x.Want.ToString("N0", CultureInfo.CurrentCulture),
-            x.Want > 0 ? (100 * x.Have / x.Want).ToString(CultureInfo.CurrentCulture) : "0");
-
-        var lines = new List<CorpStructureField>();
-        if (!fc.Known) lines.Add(new(CorpText.CsCheckLabel, CorpText.CsCheckUnknownLong));
-        else if (!fc.HasProblems) lines.Add(new(CorpText.CsCheckLabel, CorpText.CsCheckMatches));
-        foreach (var m in fc.Missing)     lines.Add(new(CorpText.CsCheckMissingLabel, Line(m), FuelUrgency.Critical));
-        foreach (var m in fc.Wrong)       lines.Add(new(CorpText.CsCheckWrongLabel,   Line(m), FuelUrgency.Critical));
-        foreach (var m in fc.Instead)     lines.Add(new(CorpText.CsCheckInsteadLabel, Line(m)));
-        foreach (var low in fc.AmmoLow)     lines.Add(new(CorpText.CsCheckAmmoLabel,     Stock(low), FuelUrgency.Soon));
-        foreach (var low in fc.FightersLow) lines.Add(new(CorpText.CsCheckFightersLabel, Stock(low), FuelUrgency.Soon));
-        return lines;
-    }
-
     private void BuildDetail()
     {
         StatusFields.Clear(); LocationFields.Clear(); FuelRows.Clear(); Services.Clear();
@@ -744,208 +651,48 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
             return;
         }
 
-        // The fit check: what the structure lacks against its type's fit, or has in its place.
-        if (i.FitCheck is { } fc)
-        {
-            FitCheckNote = FitCheckAgainst(fc);
-            foreach (var line in FitCheckFields(fc)) FitCheckLines.Add(line);
-        }
+        var sheet = row.Sheet;
+        FitCheckNote = i.FitCheck is { } fc ? CorpStructureWords.FitCheckAgainst(fc) : FitCheckNote;
+        foreach (var line in sheet.FitCheck) FitCheckLines.Add(line);
         HasFitCheck = i.FitCheck is not null;
 
-        var now = AppClock.UtcNow;
         DetailTitle    = i.Name;
         DetailSubtitle = i.GroupName.Length > 0 ? $"{i.TypeName} · {i.GroupName}" : i.TypeName;
         DetailRender   = null;
         _ = LoadRenderAsync(i.TypeId);
 
-        // Location.
-        LocationFields.Add(new(CorpText.CsSystem, i.Security is { } sec ? $"{i.SystemName} ({SecurityLevel.Text(sec)})" : i.SystemName));
-        if (i.RegionName.Length > 0) LocationFields.Add(new(CorpText.CsRegion, i.RegionName));
-        if (i.Place.Length > 0)
-            LocationFields.Add(new(i.Kind switch
-            {
-                CorpStructureKind.Tower   => CorpText.CsMoon,
-                CorpStructureKind.Skyhook => CorpText.DenColPlanet,
-                _                         => CorpText.CsNearest,
-            }, i.Place));
+        foreach (var f in sheet.Location) LocationFields.Add(f);
+        foreach (var f in sheet.Status)   StatusFields.Add(f);
 
-        // Status.
-        StatusFields.Add(new(CorpText.CsState, row.StateText));
-        if (row.StaleRead is { } stale)
-            StatusFields.Add(new(CorpText.CsListRead,
-                stale.ReadAt is { } readAt ? $"{PiFormat.When(readAt)} ({PiFormat.Relative(readAt, now)})" : CorpText.CsStaleNever,
-                FuelUrgency.Soon));
-        var left = i.RunsOut is { } ro ? ro - now : (TimeSpan?)null;
-        var urgency = UrgencyOf(left, i);
-        if (row.FuelUnknown)
-            StatusFields.Add(new(CorpText.CsFuelRunsOut, row.FuelTip ?? "—"));
-        else if (i.RunsOut is { } runsOut)
-            StatusFields.Add(new(CorpText.CsFuelRunsOut,
-                left > TimeSpan.Zero
-                    ? string.Format(CorpText.CsWhenIn, PiFormat.When(runsOut), PiFormat.Duration(left!.Value))
-                    : PiFormat.When(runsOut),
-                urgency));
-        else if (i.Kind == CorpStructureKind.Upwell && !i.IsPowered && i.NeedsFuel)
-            StatusFields.Add(new(CorpText.CsFuelRunsOut, CorpText.CsLowPowerLong, FuelUrgency.Out));
-        if (i.BlocksPerHour is { } bph)
-            StatusFields.Add(new(CorpText.CsBlocksPerDay,
-                string.Format(i.BurnFromTypeFit ? CorpText.CsPerDayPerHourTypeFit : CorpText.CsPerDayPerHour,
-                              (bph * 24).ToString("N0"), bph.ToString("0.#"))));
-        if (i.FuelIskPerDay is { } isk)
-            StatusFields.Add(new(CorpText.CsFuelIskPerDay,
-                string.Format(CorpText.CsFuelIskValue, IskText.Short(isk))));
-        if (i.StateTimerEnd is { } te)
-            StatusFields.Add(new(CorpText.CsStateTimer,
-                i.StateTimerStart is { } ts
-                    ? $"{PiFormat.When(ts)} → {PiFormat.When(te)} ({PiFormat.Relative(te, now)})"
-                    : $"{PiFormat.When(te)} ({PiFormat.Relative(te, now)})"));
-        if (i.ReinforceHour is { } rh)
-            StatusFields.Add(new(CorpText.CsReinforceHour, string.Format(CorpText.CsHourUtc, rh)));
-        if (i.NextReinforceHour is { } nrh && i.NextReinforceApply is { } apply)
-            StatusFields.Add(new(CorpText.CsNextReinforce,
-                string.Format(CorpText.CsNextReinforceValue, nrh, PiFormat.When(apply))));
-        if (i.UnanchorsAt is { } ua)
-            StatusFields.Add(new(CorpText.CsUnanchors, $"{PiFormat.When(ua)} ({PiFormat.Relative(ua, now)})", FuelUrgency.Soon));
-        if (i.OnlinedSince is { } os)
-            StatusFields.Add(new(CorpText.CsOnlineSince, PiFormat.When(os)));
-        if (i.ReinforcedUntil is { } ru)
-            StatusFields.Add(new(CorpText.CsReinforcedUntil, $"{PiFormat.When(ru)} ({PiFormat.Relative(ru, now)})", FuelUrgency.Critical));
-        if (i.StrontiumHours is { } sh)
-            StatusFields.Add(new(CorpText.CsStrontium, string.Format(CorpText.CsStrontiumHours, sh.ToString("0.#"))));
-        if (i.ProfileId is { } pid)
-            StatusFields.Add(new(CorpText.CsProfile, pid.ToString(CultureInfo.CurrentCulture)));
-
-        // Fuel.
-        foreach (var f in i.Fuel)
-        {
-            var perHour = f.PerHour;
-            var fuelLeft = f.RunsOut is { } fro ? fro - now : (TimeSpan?)null;
-            string source;
-            if (f.ExpectedPerHour is not null && f.MeasuredPerHour is { } m)
-            {
-                source = string.Format(CorpText.CsSourceBoth, (m * 24).ToString("N0"), PiFormat.Duration(f.MeasuredOver));
-            }
-            else if (f.ExpectedPerHour is not null) source = CorpText.CsSourceExpected;
-            else if (f.MeasuredPerHour is not null)
-            {
-                source = string.Format(CorpText.CsSourceMeasured, PiFormat.Duration(f.MeasuredOver));
-            }
-            else source = CorpText.CsSourceMeasuring;
-
-            // Expected and the game's fuel expiry disagreeing by more than an hour's rounding:
-            // say so, rather than show a burn the run-out date contradicts.
-            if (f.ExpectedPerHour is { } ex && f.ImpliedPerHour is { } im && Math.Abs(ex - im) > Math.Max(0.6, ex * 0.05))
-                source = string.Format(CorpText.CsSourceImplied, source, (im * 24).ToString("N0"));
-
-            FuelRows.Add(new CorpFuelRowVm(
-                f.Name,
-                f.OnHandNow(now).ToString("N0", CultureInfo.CurrentCulture),
-                perHour is { } p ? (p * 24).ToString("N0", CultureInfo.CurrentCulture) : "—",
-                fuelLeft is { } fl ? (fl > TimeSpan.Zero ? PiFormat.Duration(fl) : CorpText.CsOutOfFuel)
-                                   : perHour is 0 ? CorpText.CsNotBurning : "—",
-                f.RunsOut is { } at ? PiFormat.When(at) : "",
-                source,
-                perHour is > 0 ? UrgencyOf(fuelLeft, i) : FuelUrgency.None,
-                f.TypeId));
-        }
+        foreach (var f in sheet.Fuel) FuelRows.Add(new CorpFuelRowVm(f.Name, f.OnHand, f.PerDay, f.Lasts, f.RunsOut, f.Source, f.Urgency, f.TypeId));
         HasFuel  = FuelRows.Count > 0;
-        FuelNote = !HasFuel
-            ? (i.Kind == CorpStructureKind.Tower ? CorpText.CsNoFuelTower : CorpText.CsNoFuelUpwell)
-            : i.Kind == CorpStructureKind.Tower ? CorpText.CsFuelNoteTower : CorpText.CsFuelNoteUpwell;
+        FuelNote = sheet.FuelNote;
 
-        // Services.
-        foreach (var s in i.Services)
-            Services.Add(new CorpServiceVm(s.Name, ServiceStateLabel(s.State), s.IsOnline));
+        foreach (var s in sheet.Services) Services.Add(new CorpServiceVm(s.Name, s.StateText, s.IsOnline));
         HasServices = Services.Count > 0;
 
-        // Fit.
-        foreach (var g in i.Fit.GroupBy(f => f.Band))
-            FitGroups.Add(new CorpFitGroupVm(BandTitle(g.Key),
-                [.. g.Select(f => new CorpFitItemVm(f.Name,
-                    f.Quantity > 1 ? f.Quantity.ToString("N0", CultureInfo.CurrentCulture) : "",
-                    f.ByHand, f.TypeId))]));
+        foreach (var g in sheet.Fit)
+            FitGroups.Add(new CorpFitGroupVm(g.Title, [.. g.Items.Select(f => new CorpFitItemVm(f.Name, f.Quantity, f.ByHand, f.TypeId))]));
         HasFit  = FitGroups.Count > 0;
-        FitNote = HasFit
-            ? (i.Fit.Any(f => f.ByHand) ? CorpText.CsFitByHandNote : "")
-            : i.Kind == CorpStructureKind.Tower
-                ? (i.FitKnown ? CorpText.CsTowerNoModules : CorpText.CsTowerModulesUnknown)
-                : (i.FitKnown ? CorpText.CsNothingFitted : CorpText.CsFitUnknown);
+        FitNote = sheet.FitNote;
         this.RaisePropertyChanged(nameof(HasFitNote));
 
-        // Moon drilling.
-        if (i.Extraction is { } x)
-        {
-            MoonFields.Add(new(CorpText.CsExtractionStarted, PiFormat.When(x.ExtractionStartTime)));
-            MoonFields.Add(new(CorpText.CsChunkArrives, $"{PiFormat.When(x.ChunkArrivalTime)} ({PiFormat.Relative(x.ChunkArrivalTime, now)})"));
-            MoonFields.Add(new(CorpText.CsNaturalDecay, $"{PiFormat.When(x.NaturalDecayTime)} ({PiFormat.Relative(x.NaturalDecayTime, now)})"));
-        }
-        var c = CultureInfo.CurrentCulture;
-        static string M3(double v) => v.ToString(v < 100 ? "N1" : "N0", CultureInfo.CurrentCulture);
-        foreach (var m in i.MoonBay)
-            MoonBay.Add(new CorpBayRowVm(m.Name, m.Quantity.ToString("N0", c), M3(m.Volume),
-                m.Value is { } v ? IskText.Short(v) : "—", m.TypeId));
-        var bayVolume = i.MoonBay.Sum(m => m.Volume);
-        if (i.MoonBay.Count > 1)
-            MoonBay.Add(new CorpBayRowVm(CorpText.CsBayTotal, "", M3(bayVolume),
-                IskText.Short(i.MoonBay.Sum(m => m.Value ?? 0)), 0, isTotal: true));
-        HasMoonBay = MoonBay.Count > 0;
-        // Only where the corporation's assets are read: otherwise an empty list is not an empty bay.
-        if (i.MoonBayCapacity is > 0 and var cap && i.FitKnown)
-        {
-            MoonBayPct  = Math.Min(100, 100 * bayVolume / cap);
-            MoonBayFill = string.Format(CorpText.CsBayFill, M3(bayVolume), cap.ToString("N0", c), MoonBayPct.ToString("0.#", c));
-        }
-        else MoonBayFill = "";
+        foreach (var f in sheet.Moon)    MoonFields.Add(f);
+        foreach (var m in sheet.MoonBay) MoonBay.Add(new CorpBayRowVm(m.Name, m.Units, m.Volume, m.Value, m.TypeId, m.IsTotal));
+        HasMoonBay  = MoonBay.Count > 0;
+        MoonBayPct  = sheet.MoonBayPct;
+        MoonBayFill = sheet.MoonBayFill;
         this.RaisePropertyChanged(nameof(HasMoonBayFill));
         HasMoon = MoonFields.Count > 0 || MoonBay.Count > 0 || HasMoonBayFill;
 
-        // Skyhook: producing or not, workforce, theft window, reagents, and the user's own dens on it.
         SkyhookFields.Clear(); Reagents.Clear(); SkyhookDens.Clear();
-        if (i.Kind == CorpStructureKind.Skyhook)
-        {
-            SkyhookFields.Add(new(CorpText.CsSkyActive, i.ReadAt is null ? CorpText.CsSkyNotRead : YesNo(i.SkyhookActive),
-                i.ReadAt is not null && !i.SkyhookActive ? FuelUrgency.Soon : FuelUrgency.None));
-            if (i.Workforce is { } wf) SkyhookFields.Add(new(CorpText.CsSkyWorkforce, wf.ToString("N0", c)));
-            if (i.TheftStart is { } ts && i.TheftEnd is { } tend)
-            {
-                var open = ts <= now && now < tend;
-                SkyhookFields.Add(new(CorpText.CsSkyTheft,
-                    open ? string.Format(CorpText.CsSkyTheftOpen, PiFormat.When(tend), PiFormat.Relative(tend, now))
-                         : string.Format(CorpText.CsSkyTheftWindow, PiFormat.When(ts), PiFormat.When(tend), PiFormat.Relative(ts, now)),
-                    open ? FuelUrgency.Critical : FuelUrgency.None));
-            }
-            if (i.ReadAt is { } ra) SkyhookFields.Add(new(CorpText.CsSkyRead, PiFormat.When(ra)));
-            foreach (var r in i.Reagents)
-                Reagents.Add(new CorpBayRowVm(r.Name, r.Secured.ToString("N0", c), r.Unsecured.ToString("N0", c),
-                    PiFormat.When(r.LastCycle), r.TypeId));
-            foreach (var den in i.Dens)
-                SkyhookDens.Add(new(den.Owner, DenLine(den.State, den.AnarchyLevel, den.AnarchyAmount,
-                        den.DevelopmentLevel, den.DevelopmentAmount, den.Infomorphs),
-                    den.AnarchyLevel >= i.AnarchyAlertLevel ? FuelUrgency.Critical : FuelUrgency.None));
-        }
+        foreach (var f in sheet.Skyhook)  SkyhookFields.Add(f);
+        foreach (var r in sheet.Reagents) Reagents.Add(new CorpBayRowVm(r.Name, r.Units, r.Volume, r.Value, r.TypeId));
+        foreach (var d in sheet.Dens)     SkyhookDens.Add(d);
         IsSkyhookDetail = i.Kind == CorpStructureKind.Skyhook;
         HasReagents     = Reagents.Count > 0;
 
-        // Tower settings.
-        if (i.Settings is { } d)
-        {
-            TowerFields.Add(new(CorpText.CsTowerCorpAccess,     YesNo(d.AllowCorporationMembers)));
-            TowerFields.Add(new(CorpText.CsTowerAllianceAccess, YesNo(d.AllowAllianceMembers)));
-            TowerFields.Add(new(CorpText.CsTowerUseAllianceStandings, YesNo(d.UseAllianceStandings)));
-            if (d.AttackStandingThreshold is { } st)
-                TowerFields.Add(new(CorpText.CsTowerAttackStanding, st.ToString("0.0#", CultureInfo.CurrentCulture)));
-            if (d.AttackSecurityThreshold is { } ss)
-                TowerFields.Add(new(CorpText.CsTowerAttackSecurity, ss.ToString("0.0#", CultureInfo.CurrentCulture)));
-            TowerFields.Add(new(CorpText.CsTowerAttackAtWar,     YesNo(d.AttackIfAtWar)));
-            TowerFields.Add(new(CorpText.CsTowerAttackDropping,  YesNo(d.AttackIfSecurityDropping)));
-            TowerFields.Add(new(CorpText.CsTowerRoleAnchor,      RoleLabel(d.Anchor)));
-            TowerFields.Add(new(CorpText.CsTowerRoleUnanchor,    RoleLabel(d.Unanchor)));
-            TowerFields.Add(new(CorpText.CsTowerRoleOnline,      RoleLabel(d.Online)));
-            TowerFields.Add(new(CorpText.CsTowerRoleOffline,     RoleLabel(d.Offline)));
-            TowerFields.Add(new(CorpText.CsTowerRoleFuelView,    RoleLabel(d.FuelBayView)));
-            TowerFields.Add(new(CorpText.CsTowerRoleFuelTake,    RoleLabel(d.FuelBayTake)));
-            TowerFields.Add(new(CorpText.CsTowerSettingsRead,    PiFormat.When(d.PulledAt)));
-        }
+        foreach (var f in sheet.Tower) TowerFields.Add(f);
         HasTower  = i.Kind == CorpStructureKind.Tower;
         HasTowerSettings = TowerFields.Count > 0;
         HasDetail = true;
@@ -956,106 +703,4 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         var bmp = await EveImageCache.GetAsync($"https://images.evetech.net/types/{typeId}/render?size=128");
         OnUi.Post(() => { if (Selected?.Info.TypeId == typeId) DetailRender = bmp; });
     }
-
-    // ── Labels ───────────────────────────────────────────────────────────────
-
-    /// <summary>The list's fit column: what is wrong in a few words, and how bad. A module
-    /// missing or wrong is a fault; ammo or fighters below the share is running low.</summary>
-    public static (string Text, FuelUrgency Urgency) FitSummary(CorpFitCheck? c)
-    {
-        if (c is null)   return ("", FuelUrgency.None);
-        if (!c.Known)    return (CorpText.CsCheckUnknown, FuelUrgency.None);
-        if (!c.HasProblems) return (CorpText.CsCheckOk, FuelUrgency.Fine);
-        var parts = new List<string>();
-        if (c.Missing.Count > 0) parts.Add(string.Format(CorpText.CsCheckMissing, c.Missing.Sum(m => m.Count)));
-        if (c.Wrong.Count > 0)   parts.Add(string.Format(CorpText.CsCheckWrong, c.Wrong.Sum(m => m.Count)));
-        if (c.AmmoLow.Count > 0)     parts.Add(CorpText.CsCheckAmmo);
-        if (c.FightersLow.Count > 0) parts.Add(CorpText.CsCheckFighters);
-        return (string.Join(" · ", parts),
-                c.Missing.Count + c.Wrong.Count > 0 ? FuelUrgency.Critical : FuelUrgency.Soon);
-    }
-
-    internal static FuelUrgency UrgencyOf(TimeSpan? left, CorpStructureInfo i)
-    {
-        if (left is null)
-            return i.Kind == CorpStructureKind.Upwell && !i.IsPowered && i.NeedsFuel ? FuelUrgency.Out : FuelUrgency.None;
-        if (left <= TimeSpan.Zero)                       return FuelUrgency.Out;
-        if (left.Value.TotalDays < CriticalDays)         return FuelUrgency.Critical;
-        if (left.Value.TotalDays < SoonDays)             return FuelUrgency.Soon;
-        return FuelUrgency.Fine;
-    }
-
-    /// <summary>ESI's state words, for Upwell structures and towers alike.</summary>
-    internal static string StateLabel(string state) => state switch
-    {
-        "shield_vulnerable"    => CorpText.CsStateShieldVulnerable,
-        "armor_vulnerable"     => CorpText.CsStateArmorVulnerable,
-        "hull_vulnerable"      => CorpText.CsStateHullVulnerable,
-        "armor_reinforce"      => CorpText.CsStateArmorReinforce,
-        "hull_reinforce"       => CorpText.CsStateHullReinforce,
-        "anchoring"            => CorpText.CsStateAnchoring,
-        "anchor_vulnerable"    => CorpText.CsStateAnchorVulnerable,
-        "deploy_vulnerable"    => CorpText.CsStateDeployVulnerable,
-        "fitting_invulnerable" => CorpText.CsStateFitting,
-        "onlining_vulnerable"  => CorpText.CsStateOnlining,
-        "online_deprecated"    => CorpText.CsStateOnline,
-        "unanchored"           => CorpText.CsStateUnanchored,
-        "online"               => CorpText.CsStateOnline,
-        "offline"              => CorpText.CsStateOffline,
-        "onlining"             => CorpText.CsStateOnlining,
-        "reinforced"           => CorpText.CsStateReinforced,
-        "unanchoring"          => CorpText.CsStateUnanchoring,
-        _                      => state,
-    };
-
-    private static string ServiceStateLabel(string state) => state switch
-    {
-        "online"  => CorpText.CsServiceOnline,
-        "offline" => CorpText.CsServiceOffline,
-        "cleanup" => CorpText.CsServiceCleanup,
-        _         => state,
-    };
-
-    private static string RoleLabel(string role) => role switch
-    {
-        "alliance_member"                  => CorpText.CsRoleAllianceMember,
-        "corporation_member"               => CorpText.CsRoleCorporationMember,
-        "config_starbase_equipment_role"   => CorpText.CsRoleStarbaseConfig,
-        "starbase_fuel_technician_role"    => CorpText.CsRoleFuelTechnician,
-        _                                  => role,
-    };
-
-    private static string BandTitle(string band) => band switch
-    {
-        "HiSlot"          => CorpText.CsBandHigh,
-        "MedSlot"         => CorpText.CsBandMid,
-        "LoSlot"          => CorpText.CsBandLow,
-        "RigSlot"         => CorpText.CsBandRig,
-        "ServiceSlot"     => CorpText.CsBandService,
-        "QuantumCoreRoom" => CorpText.CsBandCore,
-        "FighterTube"     => CorpText.CsBandFighterTubes,
-        "FighterBay"      => CorpText.CsBandFighterBay,
-        "Cargo"           => CorpText.CsBandAmmoHold,
-        _                => band,   // a tower's modules come grouped by their group's name
-    };
-
-    private static string YesNo(bool b) => b ? CorpText.CsYes : CorpText.CsNo;
-
-    /// <summary>"Running · anarchy 3 (72) · development 2 (40) · 1,250 infomorphs" — a den in a line,
-    /// here and on Mercenary Dens.</summary>
-    internal static string DenLine(string state, int anarchyLevel, long anarchy, int devLevel, long dev, long infomorphs) =>
-        string.Format(CorpText.CsDenLine, DenStateLabel(state), Level(anarchyLevel), anarchy, Level(devLevel), dev,
-            infomorphs.ToString("N0", CultureInfo.CurrentCulture));
-
-    /// <summary>A den's anarchy or development level, 0–4; "?" when ESI gave none.</summary>
-    internal static string Level(int level) => level >= 0 ? level.ToString(CultureInfo.CurrentCulture) : "?";
-
-    internal static string DenStateLabel(string state) => state switch
-    {
-        "Running"  => CorpText.CsDenRunning,
-        "Paused"   => CorpText.CsDenPaused,
-        "Disabled" => CorpText.CsDenDisabled,
-        ""         => CorpText.CsSkyNotRead,
-        _          => state,
-    };
 }

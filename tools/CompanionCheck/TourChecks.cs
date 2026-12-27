@@ -99,6 +99,47 @@ internal static partial class ScreenChecks
         var people = await OnAsync(app, "characters", "queue");
         Check("whose queue has stopped comes first", people.Rows() is [{ IsBad: true }, { IsBad: true }, { Title: "Example Pilot", IsBad: false }], string.Join(" | ", people.Rows().Select(r => $"{r.Title} {r.Value}")));
 
+        // ── A chart is touched ──
+        var sales = await OnAsync(app, "sales", "30");
+        var chart = sales.Items.OfType<ChartVm>().Single();
+        var (last, then) = (chart.Day, chart.Lines[0].Value);
+        var plot  = _window.GetVisualDescendants().OfType<ChartPlot>().Single();
+        var spot  = plot.TranslatePoint(new Point(plot.Bounds.Width * 0.4, plot.Bounds.Height / 2), _window)!.Value;
+        _window.MouseDown(spot, MouseButton.Left);
+        _window.MouseUp(spot, MouseButton.Left);
+        await SettleAsync();
+        Check("a chart shows the day touched, not the last", chart.At is > 5 and < 15 && chart.Day != last && chart.Day.Length > 0 && then.Length > 0, $"{chart.At} {chart.Day} {last}");
+        Shot("sales-touched");
+        Check("what sold for less than it cost is marked", sales.Rows().Any(r => r.IsBad) && sales.Rows().Any(r => r.IsGood));
+
+        var structures = await OnAsync(app, "structures");
+        Check("the structure that runs dry first is first", structures.Rows() is [{ Title: "Example - Moon 3", IsBad: true }, ..], string.Join(" | ", structures.Rows().Select(r => $"{r.Title} {r.Value}")));
+
+        // ── Found on the PC, where the phone has only the first of them ──
+        var assets = await OnAsync(app, "assets");
+        Check("the most valuable place is first", assets.Rows() is [{ Title: MadeUp.StationName }, { Title: MadeUp.OtherName }], string.Join(" | ", assets.Rows().Select(r => r.Title)));
+        assets.IsFinding = true;
+        assets.FindText = "trit";
+        await UntilAsync(() => assets.Rows() is [{ Title: "Tritanium" }, ..]);
+        Check("something the user has is found wherever it is", assets.Rows() is [{ Title: "Tritanium" }, { Title: "Tritanium" }], string.Join(" | ", assets.Rows().Select(r => r.Title)));
+        Shot("assets-found");
+        assets.IsFinding = false;
+
+        var levels = await OnAsync(app, "levels");
+        Check("a group short of something says how much of it there is", levels.Rows() is [{ Title: "Small ships", IsBad: false }, { Title: "Minerals for a month", IsGood: true }], string.Join(" | ", levels.Rows().Select(r => $"{r.Title} {r.Value} {r.Under}")));
+
+        var mail = await OnAsync(app, "mail", "unread");
+        Check("a mail three of us got is one mail, unread while one has not read it", mail.Rows() is [{ Title: "Those ships" }, { Title: "Fleet on Friday" }], string.Join(" | ", mail.Rows().Select(r => r.Title)));
+        await mail.Rows()[0].Open.RunAsync();
+        await LoadedAsync((ScreenViewModel)app.Screen!);
+        Check("and is read without the game's markup", ((PageViewModel)app.Screen!).Items.OfType<TextVm>().Any(t => t.Text == "are the Rifters ready yet? I am at the station until this evening."),
+            string.Join(" | ", ((PageViewModel)app.Screen!).Items.OfType<TextVm>().Select(t => t.Text)));
+        await using (var db = await w.OpenAsync())
+            Check("which leaves it unread in the game", !(await db.EsiMailHeaders.SingleAsync(m => m.MailId == 1)).IsRead);
+
+        var contracts = await OnAsync(app, "contracts", "active");
+        Check("the contracts are the user's own", contracts.Rows().Count == 2, string.Join(" | ", contracts.Rows().Select(r => r.Title)));
+
         app.ShowHome();
         Check("and the Overview is where the back button ends", app.Screen == overview && !app.Back());
         await SettleAsync();
@@ -120,12 +161,13 @@ internal static partial class ScreenChecks
         Check($"{app.Tabs[which].Name} is marked at the bottom", app.Tabs[which].IsChosen);
     }
 
-    private static async Task<ScreenViewModel> OnAsync(PhoneViewModel app, string id, string choice)
+    private static async Task<ScreenViewModel> OnAsync(PhoneViewModel app, string id, string? choice = null)
     {
         app.ShowHome();
         app.Go(id);
         var screen = (ScreenViewModel)app.Screen!;
         await LoadedAsync(screen);
+        if (choice is null) return screen;
         await screen.Choices.First(c => c.Id == choice).Choose.RunAsync();
         await LoadedAsync(screen);
         return screen;

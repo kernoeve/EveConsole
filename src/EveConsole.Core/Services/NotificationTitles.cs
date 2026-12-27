@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using EveConsole.Localization;
 
-namespace EveConsole.ViewModels;
+namespace EveConsole.Services;
 
 /// <summary>
 /// What a notification type is called on screen — the Notifications tool's type list, grid and

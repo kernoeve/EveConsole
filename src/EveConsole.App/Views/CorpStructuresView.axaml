@@ -255,7 +255,7 @@
               <Border Classes="sectionHead"><TextBlock Classes="sectionTitle" Text="{x:Static loc:CorpText.CsSectionStatus}" /></Border>
               <ItemsControl ItemsSource="{Binding StatusFields}" Margin="10 6">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:CorpStructureField">
+                  <DataTemplate x:DataType="svc:CorpStructureField">
                     <Grid ColumnDefinitions="140,*" Margin="0 2">
                       <TextBlock Grid.Column="0" Classes="label" Text="{Binding Label}" />
                       <TextBlock Grid.Column="1" Classes="value" Text="{Binding Value}"
@@ -335,7 +335,7 @@
               <StackPanel Margin="10 6" Spacing="4">
                 <ItemsControl ItemsSource="{Binding FitCheckLines}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:CorpStructureField">
+                    <DataTemplate x:DataType="svc:CorpStructureField">
                       <Grid ColumnDefinitions="110,*" Margin="0 2">
                         <TextBlock Grid.Column="0" Classes="label" Text="{Binding Label}" />
                         <TextBlock Grid.Column="1" Classes="value" Text="{Binding Value}"
@@ -389,7 +389,7 @@
               <StackPanel Margin="10 6" Spacing="4">
                 <ItemsControl ItemsSource="{Binding MoonFields}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:CorpStructureField">
+                    <DataTemplate x:DataType="svc:CorpStructureField">
                       <Grid ColumnDefinitions="140,*" Margin="0 2">
                         <TextBlock Grid.Column="0" Classes="label" Text="{Binding Label}" />
                         <TextBlock Grid.Column="1" Classes="value" Text="{Binding Value}" />
@@ -432,7 +432,7 @@
               <StackPanel Margin="10 6" Spacing="4">
                 <ItemsControl ItemsSource="{Binding SkyhookFields}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:CorpStructureField">
+                    <DataTemplate x:DataType="svc:CorpStructureField">
                       <Grid ColumnDefinitions="140,*" Margin="0 2">
                         <TextBlock Grid.Column="0" Classes="label" Text="{Binding Label}" />
                         <TextBlock Grid.Column="1" Classes="value" Text="{Binding Value}"
@@ -463,7 +463,7 @@
                 <TextBlock Classes="label" Text="{x:Static loc:CorpText.CsSkyDens}" Margin="0 6 0 0" />
                 <ItemsControl ItemsSource="{Binding SkyhookDens}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:CorpStructureField">
+                    <DataTemplate x:DataType="svc:CorpStructureField">
                       <Grid ColumnDefinitions="140,*" Margin="0 2">
                         <TextBlock Grid.Column="0" Classes="value" Text="{Binding Label}" />
                         <TextBlock Grid.Column="1" Classes="value" Text="{Binding Value}"
@@ -484,7 +484,7 @@
               <StackPanel Margin="10 6">
                 <ItemsControl ItemsSource="{Binding TowerFields}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:CorpStructureField">
+                    <DataTemplate x:DataType="svc:CorpStructureField">
                       <Grid ColumnDefinitions="200,*" Margin="0 2">
                         <TextBlock Grid.Column="0" Classes="label" Text="{Binding Label}" />
                         <TextBlock Grid.Column="1" Classes="value" Text="{Binding Value}" />
@@ -504,7 +504,7 @@
               <Border Classes="sectionHead"><TextBlock Classes="sectionTitle" Text="{x:Static loc:CorpText.CsSectionLocation}" /></Border>
               <ItemsControl ItemsSource="{Binding LocationFields}" Margin="10 6">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:CorpStructureField">
+                  <DataTemplate x:DataType="svc:CorpStructureField">
                     <Grid ColumnDefinitions="140,*" Margin="0 2">
                       <TextBlock Grid.Column="0" Classes="label" Text="{Binding Label}" />
                       <TextBlock Grid.Column="1" Classes="value" Text="{Binding Value}" />

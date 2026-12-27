@@ -250,7 +250,7 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
             else if (_detail is { } shown)
                 Detail = Find(shown.CharacterId, shown.PlanetId) is { } same ? BuildDetail(same) : null;
 
-            Summary = SummaryOf(rows);
+            Summary = PiWords.Summary([.. rows.Select(r => (r.Colony, r.Attention))]);
             IsEmpty = rows.Count == 0;
             // When the poll last brought a layout in, beside when this screen read it: a colony
             // is only as current as its owner's last look at it in the game, and that is what
@@ -295,24 +295,6 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
             .Concat(f.Factories.Where(p => p.OutputTypeId is not null).Select(p => p.OutputTypeId!.Value))
             .Concat(f.Period.Losses.SelectMany(l => new[] { l.TypeId, l.PinTypeId }))
             .Concat(f.Period.Idle.Select(i => i.OutputTypeId));
-
-    /// <summary>"22 colonies · 3 extractors stopped · 2 need hauling · 1 inputs low · 4,210 m³ of
-    /// exports waiting, worth 1.20B ISK".</summary>
-    private static string SummaryOf(IReadOnlyList<PiColonyRowVm> rows)
-    {
-        var waitingVolume = rows.Sum(r => r.WaitingVolume);
-        var waitingValue  = rows.Sum(r => r.WaitingValue);
-        var stopped = rows.Sum(r => r.Colony.Forecast.Extractors.Count(x => x.IsExpired));
-        var haul    = rows.Count(r => r.Attention.StorageFull || r.Attention.StorageFilling);
-        var inputs  = rows.Count(r => r.Colony.Forecast.Kind == PiColonyKind.Factory && (r.Attention.InputsOut || r.Attention.InputsLow));
-        string C(string family, long n) => Plurals.Format(PiText.ResourceManager, family, n);
-        return string.Join(PiText.SummarySeparator,
-            C(nameof(PiText.SummaryColoniesOther), rows.Count),
-            C(nameof(PiText.SummaryStoppedOther), stopped),
-            C(nameof(PiText.SummaryHaulingOther), haul),
-            C(nameof(PiText.SummaryInputsOther), inputs),
-            string.Format(PiText.SummaryWaiting, waitingVolume.ToString("N0"), MarketFmt.Isk(waitingValue)));
-    }
 
     private PiColonyDetailVm BuildDetail(PiColonyRowVm row) => new(row, _static, _typeNames);
 }
@@ -449,7 +431,7 @@ public sealed class PiColonyRowVm : ReactiveObject
         SecurityColor = SecurityLevel.Hex(c.Security);
         SecurityTip   = SecurityLevel.Tip(c.Security);
         PlanetType    = PiNames.PlanetType(c.PlanetTypeId, c.PlanetTypeName, f.Layout.PlanetType);
-        KindText      = KindName(f.Kind);
+        KindText      = PiWords.Kind(f.Kind);
 
         var level = f.Layout.UpgradeLevel;
         CcLevelText  = string.Format(PiText.LevelOfMax, level, c.MaxUpgradeLevel);
@@ -519,7 +501,7 @@ public sealed class PiColonyRowVm : ReactiveObject
             PiColonyState.Attention => (PiText.StateAttention, "▲", Palette.Warn, Palette.WarnSurface),
             _                       => (PiText.StateOk,        "●", Palette.Good, Palette.GoodSurface),
         };
-        StateTip = StateReasons(a);
+        StateTip = PiWords.Reasons(a);
 
         AgeText  = PiFormat.Duration(a.DataAge);
         AgeTip   = string.Format(PiText.TipAge, PiFormat.When(f.SnapshotAt));
@@ -559,28 +541,6 @@ public sealed class PiColonyRowVm : ReactiveObject
         {
             EfficiencyText = ""; EfficiencyTip = ""; EfficiencyColor = Palette.TextFaint; EfficiencySort = -1;
         }
-    }
-
-    public static string KindName(PiColonyKind kind) => kind switch
-    {
-        PiColonyKind.Extractor => PiText.KindExtractor,
-        PiColonyKind.Factory   => PiText.KindFactory,
-        _                      => PiText.KindEmpty,
-    };
-
-    /// <summary>Every reason the chip says what it says, one per line.</summary>
-    private static string StateReasons(PiColonyAttention a)
-    {
-        var why = new List<string>();
-        if (a.ExtractorsStopped)  why.Add(PiText.ReasonExtractorsStopped);
-        if (a.ExtractorsStopping) why.Add(PiText.ReasonExtractorsStopping);
-        if (a.StorageFull)        why.Add(PiText.ReasonStorageFull);
-        if (a.StorageFilling)     why.Add(PiText.ReasonStorageFilling);
-        if (a.InputsOut)          why.Add(PiText.ReasonInputsOut);
-        if (a.InputsLow)          why.Add(PiText.ReasonInputsLow);
-        if (a.OutputDestroyedFrom is { } destroyed) why.Add(string.Format(PiText.ReasonOutputDestroyed, PiFormat.When(destroyed)));
-        if (a.RawOverflowFrom is { } overflow)      why.Add(string.Format(PiText.ReasonRawOverflow, PiFormat.When(overflow)));
-        return why.Count == 0 ? PiText.ReasonNothingDue : string.Join("\n", why);
     }
 
     public async Task LoadPortraitAsync()

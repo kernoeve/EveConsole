@@ -266,6 +266,22 @@ public static class ServiceRegistration
         services.AddSingleton<ICompanionScreen, JobsScreen>();
         services.AddSingleton<ICompanionScreen, CharactersScreen>();
         services.AddSingleton<ICompanionScreen, OrdersScreen>();
+        services.AddSingleton<ICompanionScreen, SalesScreen>();
+        services.AddSingleton<ICompanionScreen, WalletScreen>();
+        services.AddSingleton<ICompanionScreen, NetWorthScreen>();
+        services.AddSingleton<ICompanionScreen, PlanetsScreen>();
+        services.AddSingleton<ICompanionScreen, CorpActivityScreen>();
+        services.AddSingleton<ICompanionScreen, StructuresScreen>();
+        services.AddSingleton<ICompanionScreen, NotificationsScreen>();
+        services.AddSingleton<ICompanionScreen, ContractsScreen>();
+        services.AddSingleton<ICompanionScreen, OrderTrackerScreen>();
+        services.AddSingleton<ICompanionScreen, LevelsScreen>();
+        services.AddSingleton<ICompanionScreen, AssetsScreen>();
+        services.AddSingleton<ICompanionScreen, StoresScreen>();
+        services.AddSingleton<ICompanionScreen, IncomeScreen>();
+        services.AddSingleton<ICompanionScreen, DensScreen>();
+        services.AddSingleton<ICompanionScreen, KillmailsScreen>();
+        services.AddSingleton<ICompanionScreen, MailScreen>();
         services.AddSingleton<CompanionServer>();
 
         services.AddSingleton<AgentService>(sp =>

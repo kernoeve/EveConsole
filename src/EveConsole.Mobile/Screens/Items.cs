@@ -140,6 +140,11 @@ internal static class ItemMaker
         foreach (var s in sections)
         {
             if (s.Title.Length > 0) { var heading = new HeadingVm(s.Title); made.Add((heading.Signature, () => heading)); }
+            if (s.Chart is { Times.Count: > 1, Lines.Count: > 0 } chart)
+            {
+                var sign = "c" + JsonSerializer.Serialize(new ScreenReply(default, [new("", [], Chart: chart)]), CompanionJson.Default.ScreenReply);
+                made.Add((sign, () => new ChartVm(sign, chart)));
+            }
             switch (s.Look)
             {
                 case "figures" when s.Rows.Count > 0:

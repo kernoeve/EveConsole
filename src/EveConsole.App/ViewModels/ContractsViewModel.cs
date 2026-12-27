@@ -13,61 +13,8 @@ namespace EveConsole.ViewModels;
 
 internal static class ContractFmt
 {
-    public static string TypeLabel(string type) => type switch
-    {
-        "item_exchange" => MarketText.ContractTypeItemExchange,
-        "auction"       => MarketText.ContractTypeAuction,
-        "courier"       => MarketText.ContractTypeCourier,
-        "loan"          => MarketText.ContractTypeLoan,
-        ""              => "",
-        _               => string.Join(" ", type.Split('_')
-                               .Select(w => w.Length > 0 ? char.ToUpperInvariant(w[0]) + w[1..] : w)),
-    };
-
-    /// <summary>A status as a person reads it. ESI's own word, humanised, for one not listed.</summary>
-    public static string StatusLabel(string status) => status switch
-    {
-        "outstanding"         => MarketText.ContractStatusOutstanding,
-        "in_progress"         => MarketText.ContractStatusInProgress,
-        "finished"            => MarketText.ContractStatusFinished,
-        "finished_issuer"     => MarketText.ContractStatusFinishedIssuer,
-        "finished_contractor" => MarketText.ContractStatusFinishedContractor,
-        "cancelled"           => MarketText.ContractStatusCancelled,
-        "rejected"            => MarketText.ContractStatusRejected,
-        "failed"              => MarketText.ContractStatusFailed,
-        "deleted"             => MarketText.ContractStatusDeleted,
-        "reversed"            => MarketText.ContractStatusReversed,
-        _ => string.Join(" ", status.Split('_')
-                 .Select(w => w.Length > 0 ? char.ToUpperInvariant(w[0]) + w[1..] : w)),
-    };
-
-    // A stored status only reflects the last time we saw the contract. Public listings and
-    // owned contracts that age off ESI are retained as "outstanding" forever; if their expiry
-    // has passed they're really gone, so present them as Expired.
-    public static bool IsExpired(string status, DateTimeOffset? expired) =>
-        status == "outstanding" && expired is { } e && e < AppClock.UtcNow;
-
-    /// <summary>
-    /// Still to be dealt with: outstanding and not yet expired, or accepted and in progress.
-    ///
-    /// <para>⚠️ In progress counts until its completion deadline — accepted plus the days it allows —
-    /// and not after. Like an outstanding one, a contract that ages off ESI keeps the last status we
-    /// saw, so a courier delivered or failed out of sight would otherwise stay "active" for good.
-    /// One with no acceptance date stored counts, since nothing says it is over.</para>
-    /// </summary>
-    public static bool IsActive(ContractRecord c, DateTimeOffset now) => c.Status switch
-    {
-        "outstanding" => c.DateExpired is null || c.DateExpired > now,
-        "in_progress" => c.DateAccepted is not { } accepted || c.DaysToComplete <= 0
-                         || accepted.AddDays(c.DaysToComplete) > now,
-        _             => false,
-    };
-
-    public static string EffectiveStatusLabel(string status, DateTimeOffset? expired) =>
-        IsExpired(status, expired) ? MarketText.ContractExpired : StatusLabel(status);
-
     public static IBrush EffectiveStatusColor(string status, DateTimeOffset? expired) =>
-        IsExpired(status, expired) ? Palette.Warn : StatusColor(status);
+        ContractWords.IsExpired(status, expired) ? Palette.Warn : StatusColor(status);
 
     public static IBrush StatusColor(string status) => status switch
     {
@@ -82,16 +29,6 @@ internal static class ContractFmt
         "reversed"     => Palette.TextDim,
         _              => Palette.TextSecondary,
     };
-
-    public static string Date(DateTimeOffset? d) =>
-        d.HasValue ? d.Value.ToLocalTime().ToString(CommonText.DateMonthDayYearTime) : "—";
-
-    /// <summary>An item's name as the screen shows it, in the interface language. ⚠️ Display only:
-    /// the English map it is read from is what anything that matches goes on using.</summary>
-    public static string ItemName(int typeId, IReadOnlyDictionary<int, string> typeNames) =>
-        typeNames.TryGetValue(typeId, out var english)
-            ? SdeNames.Type(typeId, english)
-            : string.Format(CommonText.TypeNumbered, typeId);
 }
 
 // ── Row / detail view-models ────────────────────────────────────────────────────
@@ -153,7 +90,7 @@ public class ContractItemRowVm : ReactiveObject
         IsOffered = it.IsIncluded;
         Kind      = it.IsIncluded ? MarketText.ItemOffered : MarketText.ItemRequested;
         KindColor = it.IsIncluded ? Palette.Good : Palette.Bad;
-        TypeName  = ContractFmt.ItemName(it.TypeId, typeNames);
+        TypeName  = ContractWords.ItemName(it.TypeId, typeNames);
         TypeId    = it.TypeId;
         QuantityRaw = it.Quantity;
         Quantity  = it.Quantity.ToString("N0");
@@ -164,16 +101,7 @@ public class ContractItemRowVm : ReactiveObject
         MarketTip = MarketValueRaw is null ? MarketText.TipNoMarketPrice : string.Format(MarketText.TipIskPerUnitMarket, MarketFmt.Isk(mu));
         BuildTip  = BuildValueRaw  is null ? MarketText.TipNoBuildCost   : string.Format(MarketText.TipIskPerUnitBuild, MarketFmt.Isk(bu));
 
-        var notes = new List<string>();
-        if (it.IsBlueprintCopy == true || (it.RawQuantity is < -1))
-            notes.Add(MarketText.ContractItemBpc);
-        else if (it.RawQuantity == -1)
-            notes.Add(MarketText.ContractItemBpo);
-        if (it.Runs is > 0) notes.Add(string.Format(MarketText.ContractItemRuns, it.Runs));
-        if (it.MaterialEfficiency is > 0 || it.TimeEfficiency is > 0)
-            notes.Add($"ME {it.MaterialEfficiency ?? 0} / TE {it.TimeEfficiency ?? 0}");
-        if (it.IsSingleton) notes.Add(MarketText.ContractItemAssembled);
-        Details = string.Join(CommonText.ListSeparator, notes);
+        Details = ContractWords.ItemNotes(it);
     }
 }
 
@@ -328,18 +256,10 @@ public class ContractDetailVm : ReactiveObject
                          : c.ItemsPulled        ? MarketText.ItemsNoneListed
                          :                        MarketText.ItemsNotAskedYet;
         Title       = string.IsNullOrWhiteSpace(c.Title) ? MarketText.NoTitle : c.Title!;
-        TypeLabel   = ContractFmt.TypeLabel(c.Type);
-        Status      = ContractFmt.EffectiveStatusLabel(c.Status, c.DateExpired);
+        TypeLabel   = ContractWords.TypeLabel(c.Type);
+        Status      = ContractWords.EffectiveStatusLabel(c.Status, c.DateExpired);
         StatusColor = ContractFmt.EffectiveStatusColor(c.Status, c.DateExpired);
-        Availability = c.Availability switch
-        {
-            "public"   => MarketText.AvailabilityPublic,
-            "personal" => MarketText.AvailabilityPrivate,
-            "corporation" => MarketText.AvailabilityCorporation,
-            "alliance"    => MarketText.AvailabilityAlliance,
-            ""         => "",
-            _          => ContractFmt.StatusLabel(c.Availability),
-        };
+        Availability = ContractWords.Availability(c.Availability);
 
         Issuer   = Party(names, c.IssuerId, c.IssuerCorporationId);
         Assignee = c.AssigneeId is > 0 ? Party(names, c.AssigneeId.Value, 0) : "—";
@@ -348,13 +268,13 @@ public class ContractDetailVm : ReactiveObject
         _assigneeId = c.AssigneeId ?? 0;
         _acceptorId = c.AcceptorId ?? 0;
 
-        DateIssued    = ContractFmt.Date(c.DateIssued);
-        DateExpired   = ContractFmt.Date(c.DateExpired);
-        DateAccepted  = ContractFmt.Date(c.DateAccepted);
-        DateCompleted = ContractFmt.Date(c.DateCompleted);
+        DateIssued    = ContractWords.Date(c.DateIssued);
+        DateExpired   = ContractWords.Date(c.DateExpired);
+        DateAccepted  = ContractWords.Date(c.DateAccepted);
+        DateCompleted = ContractWords.Date(c.DateCompleted);
 
-        StartLocation = Loc(locations, c.StartLocationId);
-        EndLocation   = Loc(locations, c.EndLocationId);
+        StartLocation = ContractWords.Place(c.StartLocationId, locations);
+        EndLocation   = ContractWords.Place(c.EndLocationId, locations);
 
         IsCourier     = c.Type == "courier";
         HasReward     = c.Reward > 0;
@@ -396,12 +316,6 @@ public class ContractDetailVm : ReactiveObject
         if (corpId != 0 && names.TryGetValue(corpId, out var cn) && !string.IsNullOrEmpty(cn)) return cn;
         return "—";
     }
-
-    /// <summary>A start or end location as shown: an NPC station in the interface language, a
-    /// structure as its owner named it. The map it is read from stays English.</summary>
-    private static string Loc(IReadOnlyDictionary<long, string> locations, long? id) =>
-        id is > 0 && locations.TryGetValue(id.Value, out var n) && !string.IsNullOrEmpty(n)
-            ? SdeNames.Location(id.Value, n) : (id is > 0 ? string.Format(MarketText.LocationNumbered, id) : "—");
 }
 
 public class ContractRowVm
@@ -479,9 +393,9 @@ public class ContractRowVm
     {
         Record        = c;
         ContractId    = c.ContractId;
-        IsActive      = ContractFmt.IsActive(c, AppClock.UtcNow);
-        TypeLabel     = ContractFmt.TypeLabel(c.Type);
-        Status        = ContractFmt.EffectiveStatusLabel(c.Status, c.DateExpired);
+        IsActive      = ContractWords.IsActive(c, AppClock.UtcNow);
+        TypeLabel     = ContractWords.TypeLabel(c.Type);
+        Status        = ContractWords.EffectiveStatusLabel(c.Status, c.DateExpired);
         StatusColor   = ContractFmt.EffectiveStatusColor(c.Status, c.DateExpired);
         Region        = region;
         Categories    = categories;
@@ -492,8 +406,8 @@ public class ContractRowVm
         // Matches the name above: the character when one is named, otherwise the corporation.
         _issuerLinkId = c.IssuerId != 0 ? c.IssuerId : c.IssuerCorporationId;
 
-        _fromId = c.ForCorporation && c.IssuerCorporationId != 0 ? c.IssuerCorporationId : c.IssuerId;
-        From    = names.TryGetValue(_fromId, out var fromName) && fromName.Length > 0 ? fromName : $"ID {_fromId}";
+        _fromId = ContractWords.From(c);
+        From    = ContractWords.Party(_fromId, names);
         FromTip = c.ForCorporation && c.IssuerId != 0
             ? string.Format(MarketText.TipIssuedForCorp, Issuer)
             : MarketText.TipOpenEntity;
@@ -516,26 +430,7 @@ public class ContractRowVm
         Reward        = c.Reward > 0 ? IskText.Short(c.Reward) : "—";
         Volume        = c.Volume > 0 ? $"{c.Volume:N0}" : "—";
 
-        // Contents summary: title if present, else a compact item summary.
-        var included = items.Where(i => i.IsIncluded).ToList();
-        if (!string.IsNullOrWhiteSpace(c.Title))
-            Contents = c.Title!;
-        else if (included.Count == 1)
-        {
-            Contents       = $"{ContractFmt.ItemName(included[0].TypeId, typeNames)} ×{included[0].Quantity:N0}";
-            ContentsTypeId = included[0].TypeId;
-        }
-        else if (included.Count > 1)
-        {
-            // The summary leads with the first item's name, so that is what the link opens.
-            Contents       = string.Format(MarketText.ContractContentsAndMore,
-                                 ContractFmt.ItemName(included[0].TypeId, typeNames), included.Count - 1);
-            ContentsTypeId = included[0].TypeId;
-        }
-        else if (items.Count > 0)
-            Contents = string.Format(MarketText.ContractContentsItems, items.Count);
-        else
-            Contents = c.Type == "courier" ? MarketText.ContractContentsCourier : "—";
+        (Contents, ContentsTypeId) = ContractWords.Contents(c, items, typeNames);
 
         SearchText = string.Join(" ",
             new[] { c.Title ?? "" }.Concat(items.Select(Name))).ToLowerInvariant();
@@ -927,7 +822,7 @@ public class OwnedContractsViewModel : ReactiveObject
         DateTimeOffset? Accepted, DateTimeOffset? Completed, decimal Price, int Items);
 
     private static Seen SeenOf(ContractRecord c, int items) => new(
-        c.OwnerId, c.ContractId, c.Status, ContractFmt.IsActive(c, AppClock.UtcNow), c.AcceptorId,
+        c.OwnerId, c.ContractId, c.Status, ContractWords.IsActive(c, AppClock.UtcNow), c.AcceptorId,
         c.DateAccepted, c.DateCompleted, c.Price, items);
 
     private HashSet<Seen> _seen = [];
@@ -956,7 +851,7 @@ public class OwnedContractsViewModel : ReactiveObject
         var locations = await _names.ResolveLocationsAsync(
             contracts.SelectMany(c => new[] { c.StartLocationId ?? 0, c.EndLocationId ?? 0 }));
 
-        // Item names in the interface language before the rows are built (ContractFmt.ItemName).
+        // Item names in the interface language before the rows are built (ContractWords.ItemName).
         await SdeNames.EnsureLoadedAsync();
 
         // Everything read, and put in place in one go: a click on a row while it was being read
