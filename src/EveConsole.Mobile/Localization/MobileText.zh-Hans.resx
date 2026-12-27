@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>连接到你的 EVE Console</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>在电脑上打开 EVE Console，进入 设置 → 手机应用。启用后按“添加手机”，然后扫描显示的代码。</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>扫描代码</value>
+  </data>
+  <data name="ScanPrompt" xml:space="preserve">
+    <value>将相机对准电脑上的代码</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>改为粘贴链接</value>
+  </data>
+  <data name="NotACode" xml:space="preserve">
+    <value>这不是 EVE Console 的代码。</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>正在连接…</value>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>连接这部手机？</value>
+  </data>
+  <data name="ConfirmText" xml:space="preserve">
+    <value>有链接要求将这部手机连接到位于 {0} 的 EVE Console。仅当该链接是你刚刚自己创建的时才继续。</value>
+  </data>
+  <data name="ConfirmReplaces" xml:space="preserve">
+    <value>它将取代 {0}。</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="ProblemUnreachable" xml:space="preserve">
+    <value>这部手机无法连接到你的电脑。两者需要在同一网络或 VPN 中，EVE Console 需要正在运行，并且电脑的防火墙需要放行。</value>
+  </data>
+  <data name="ProblemNotTheSame" xml:space="preserve">
+    <value>有其他东西代替你的 EVE Console 作出应答，且无法证明它是你的。没有向其发送任何内容。</value>
+  </data>
+  <data name="ProblemBadCode" xml:space="preserve">
+    <value>该代码已被使用或已过期。请在电脑上重新创建。</value>
+  </data>
+  <data name="ProblemRemoved" xml:space="preserve">
+    <value>这部手机已在电脑上被移除。扫描新代码即可重新连接。</value>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>电脑暂时不接受更多尝试。请一分钟后再试。</value>
+  </data>
+  <data name="ProblemFailed" xml:space="preserve">
+    <value>电脑已应答，但那边出现了错误。详情见其错误日志。</value>
+  </data>
+  <data name="LeftUntold" xml:space="preserve">
+    <value>这部手机已断开，但无法通知电脑。请也在电脑的设置中移除它。</value>
+  </data>
+  <data name="CannotReach" xml:space="preserve">
+    <value>无法连接到 {0}。</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>更新于 {0}</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="Last24Hours" xml:space="preserve">
+    <value>24 小时</value>
+  </data>
+  <data name="Last7Days" xml:space="preserve">
+    <value>7 天</value>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>30 天</value>
+  </data>
+  <data name="Alerts" xml:space="preserve">
+    <value>提醒</value>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>当前没有提醒。</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>活动摘要</value>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>当前状态</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>市场销售</value>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>市场购买</value>
+  </data>
+  <data name="JobsDelivered" xml:space="preserve">
+    <value>已完成的工业任务</value>
+  </data>
+  <data name="Kills" xml:space="preserve">
+    <value>击毁玩家舰船</value>
+  </data>
+  <data name="Losses" xml:space="preserve">
+    <value>损失舰船</value>
+  </data>
+  <data name="SellOrders" xml:space="preserve">
+    <value>未完成的卖单</value>
+  </data>
+  <data name="BuyOrders" xml:space="preserve">
+    <value>未完成的买单</value>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>未完成的合同</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>进行中的工业任务</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>这个 EVE Console 还没有登录任何角色。</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>连接</value>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>已连接到</value>
+  </data>
+  <data name="AddressesLabel" xml:space="preserve">
+    <value>地址</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>EVE Console 版本</value>
+  </data>
+  <data name="Leave" xml:space="preserve">
+    <value>断开这部手机</value>
+  </data>
+  <data name="LeaveNote" xml:space="preserve">
+    <value>它会从电脑的列表中移除，并忘记显示过的内容。扫描新代码即可重新连接。</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>返回</value>
+  </data>
+</root>

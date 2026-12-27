@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Se connecter à votre EVE Console</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>Sur votre PC, ouvrez EVE Console et allez dans Paramètres → Application mobile. Activez-la, appuyez sur « Ajouter un téléphone » et scannez le code affiché.</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>Scanner le code</value>
+  </data>
+  <data name="ScanPrompt" xml:space="preserve">
+    <value>Visez le code affiché sur votre PC</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Coller un lien à la place</value>
+  </data>
+  <data name="NotACode" xml:space="preserve">
+    <value>Ce n'est pas un code d'EVE Console.</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Connexion…</value>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Connecter ce téléphone ?</value>
+  </data>
+  <data name="ConfirmText" xml:space="preserve">
+    <value>Un lien demande de connecter ce téléphone à une EVE Console à l'adresse {0}. Ne continuez que si vous venez de créer ce lien.</value>
+  </data>
+  <data name="ConfirmReplaces" xml:space="preserve">
+    <value>Elle remplace {0}.</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Connecter</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="ProblemUnreachable" xml:space="preserve">
+    <value>Ce téléphone ne peut pas joindre votre PC. Les deux doivent être sur le même réseau ou VPN, EVE Console doit être en marche et le pare-feu du PC doit l'autoriser.</value>
+  </data>
+  <data name="ProblemNotTheSame" xml:space="preserve">
+    <value>Quelque chose a répondu à la place de votre EVE Console sans pouvoir prouver que c'est la vôtre. Rien ne lui a été envoyé.</value>
+  </data>
+  <data name="ProblemBadCode" xml:space="preserve">
+    <value>Ce code a déjà servi ou a expiré. Créez-en un autre sur le PC.</value>
+  </data>
+  <data name="ProblemRemoved" xml:space="preserve">
+    <value>Ce téléphone a été retiré sur le PC. Scannez un nouveau code pour le reconnecter.</value>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>Votre PC n'accepte plus de tentatives pour l'instant. Réessayez dans une minute.</value>
+  </data>
+  <data name="ProblemFailed" xml:space="preserve">
+    <value>Votre PC a répondu, mais une erreur s'y est produite. Son journal des erreurs dit laquelle.</value>
+  </data>
+  <data name="LeftUntold" xml:space="preserve">
+    <value>Ce téléphone est déconnecté, mais le PC n'a pas pu en être informé. Retirez aussi le téléphone dans ses paramètres.</value>
+  </data>
+  <data name="CannotReach" xml:space="preserve">
+    <value>Impossible de joindre {0}.</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Mis à jour : {0}</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>Vue d'ensemble</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="Last24Hours" xml:space="preserve">
+    <value>24 heures</value>
+  </data>
+  <data name="Last7Days" xml:space="preserve">
+    <value>7 jours</value>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>30 jours</value>
+  </data>
+  <data name="Alerts" xml:space="preserve">
+    <value>Alertes</value>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>Aucune alerte active.</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Ignorer</value>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>Résumé d'activité</value>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>État actuel</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>Ventes au marché</value>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>Achats au marché</value>
+  </data>
+  <data name="JobsDelivered" xml:space="preserve">
+    <value>Travaux terminés</value>
+  </data>
+  <data name="Kills" xml:space="preserve">
+    <value>Vaisseaux de joueurs détruits</value>
+  </data>
+  <data name="Losses" xml:space="preserve">
+    <value>Vaisseaux perdus</value>
+  </data>
+  <data name="SellOrders" xml:space="preserve">
+    <value>Ordres de vente actifs</value>
+  </data>
+  <data name="BuyOrders" xml:space="preserve">
+    <value>Ordres d'achat actifs</value>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>Contrats en attente</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>Travaux d'industrie actifs</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>Aucun personnage n'est encore connecté à cette EVE Console.</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>Connecté à</value>
+  </data>
+  <data name="AddressesLabel" xml:space="preserve">
+    <value>Adresses</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Version d'EVE Console</value>
+  </data>
+  <data name="Leave" xml:space="preserve">
+    <value>Déconnecter ce téléphone</value>
+  </data>
+  <data name="LeaveNote" xml:space="preserve">
+    <value>Il quitte la liste du PC et oublie ce qui lui a été montré. Scannez un nouveau code pour vous reconnecter.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+</root>

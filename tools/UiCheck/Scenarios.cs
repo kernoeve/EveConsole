@@ -259,6 +259,7 @@ static partial class Scenarios
         var add     = Ui.Named<Button>(settings, "CompanionAdd")!;
 
         Check.That(!vm.Enabled && vm.Phones.Count == 0 && !vm.HasCode && !add.IsEffectivelyEnabled, "phones may connect before anyone said so");
+        Ui.Services.GetRequiredService<CompanionServer>().OnlyThisPc = true;
         vm.Enabled = true;
         await Ui.Settle(100);
         vm.ExtraText = "not an address";

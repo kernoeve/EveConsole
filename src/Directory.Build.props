@@ -3,8 +3,9 @@
   <!-- What the projects under src/ share. The app is EveConsole.App, whose program is still called EveConsole; the
        others are libraries inside it: EveConsole.Core (data, ESI and every service, with no screen in it),
        EveConsole.Agent (the in-app agent, and speech), EveConsole.Mcp (the server AI programs outside it ask),
-       EveConsole.CompanionApi (the server the phone app asks), EveConsole.Companion (what the two say to each other,
-       shared with the phone app) and EveConsole.Worker (the host and the background jobs). -->
+       EveConsole.CompanionApi (the server the phone app asks), EveConsole.Companion (what the two say to each other)
+       and EveConsole.Worker (the host and the background jobs). The phone app is EveConsole.Mobile and
+       EveConsole.Android. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -52,6 +53,8 @@
     <!-- The MCP check gives the server shorter waits, and the phone app's does the same. -->
     <InternalsVisibleTo Include="McpCheck" />
     <InternalsVisibleTo Include="CompanionCheck" />
+    <!-- The UI check turns that server on, for this PC only. -->
+    <InternalsVisibleTo Include="UiCheck" />
   </ItemGroup>
 
   <!--

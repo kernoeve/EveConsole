@@ -1,0 +1,227 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:EveConsole.Mobile"
+             xmlns:loc="using:EveConsole.Localization"
+             x:Class="EveConsole.Mobile.PhoneView"
+             x:DataType="m:PhoneViewModel"
+             Background="{DynamicResource SurfaceBaseBrush}"
+             FontSize="16" Foreground="{DynamicResource TextPrimaryBrush}">
+
+  <!-- ⚠️ A finger, not a mouse: nothing to tap is under 48 high. -->
+  <UserControl.Styles>
+    <Style Selector="Button">
+      <Setter Property="MinHeight" Value="48" />
+      <Setter Property="Padding" Value="20 0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.main">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SurfaceBaseBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.main:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.main:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource SurfaceBaseBrush}" />
+    </Style>
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="48" />
+    </Style>
+    <Style Selector="Button.icon Path">
+      <Setter Property="Stroke" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Border.warning">
+      <Setter Property="Background" Value="{DynamicResource WarnSurfaceBrush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="14 10" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+
+    <!-- ── The first screen ──────────────────────────────────────────────── -->
+    <DataTemplate x:DataType="m:WelcomeViewModel">
+      <ScrollViewer>
+        <StackPanel Margin="24 48 24 24" Spacing="16" MaxWidth="480">
+          <Border Width="112" Height="112" CornerRadius="24" ClipToBounds="True"><Image Source="avares://EveConsole.Mobile/Shared/logo_mark.png" /></Border>
+          <TextBlock Text="{x:Static loc:MobileText.WelcomeTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center"
+                     Foreground="{DynamicResource TextBrightBrush}" />
+          <TextBlock Text="{x:Static loc:MobileText.WelcomeText}" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <Button Name="Scan" Classes="main" Content="{x:Static loc:MobileText.Scan}" Command="{Binding Scan}" IsEnabled="{Binding !IsConnecting}" HorizontalAlignment="Stretch" Margin="0 16 0 0" />
+          <Button Name="Paste" Classes="quiet" Content="{x:Static loc:MobileText.Paste}" Command="{Binding Paste}" IsEnabled="{Binding !IsConnecting}" HorizontalAlignment="Stretch" />
+          <StackPanel IsVisible="{Binding IsConnecting}" Spacing="8">
+            <ProgressBar IsIndeterminate="{Binding IsConnecting}" />
+            <TextBlock Classes="note" Text="{x:Static loc:MobileText.Connecting}" TextAlignment="Center" />
+          </StackPanel>
+          <Border Classes="warning" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Name="WelcomeMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </DataTemplate>
+
+    <!-- ── A link from outside ───────────────────────────────────────────── -->
+    <DataTemplate x:DataType="m:ConfirmViewModel">
+      <ScrollViewer>
+        <StackPanel Margin="24 48 24 24" Spacing="16" MaxWidth="480">
+          <TextBlock Text="{x:Static loc:MobileText.ConfirmTitle}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextBrightBrush}" />
+          <TextBlock Name="ConfirmText" Text="{Binding Text}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Replaces}" TextWrapping="Wrap" IsVisible="{Binding Replaces, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Name="ConfirmYes" Classes="main" Content="{x:Static loc:MobileText.Connect}" Command="{Binding Yes}" IsEnabled="{Binding !IsConnecting}" HorizontalAlignment="Stretch" Margin="0 16 0 0" />
+          <Button Name="ConfirmNo" Classes="quiet" Content="{x:Static loc:MobileText.Cancel}" Command="{Binding No}" IsEnabled="{Binding !IsConnecting}" HorizontalAlignment="Stretch" />
+          <ProgressBar IsIndeterminate="{Binding IsConnecting}" IsVisible="{Binding IsConnecting}" />
+          <Border Classes="warning" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </DataTemplate>
+
+    <!-- ── The Overview ──────────────────────────────────────────────────── -->
+    <DataTemplate x:DataType="m:OverviewViewModel">
+      <Grid RowDefinitions="Auto,Auto,*">
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="16 6 4 6">
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{x:Static loc:MobileText.Overview}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" />
+            <TextBlock FontSize="13" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis">
+              <Run Text="{Binding PcName, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Status, Mode=OneWay}" />
+            </TextBlock>
+          </StackPanel>
+          <Button Name="Refresh" Grid.Column="1" Classes="icon" Command="{Binding Refresh}" AutomationProperties.Name="{x:Static loc:MobileText.Refresh}">
+            <Path Data="M20,12 A8,8 0 1 1 17.6,6.3 M20,3.5 L20,8 L15.5,8" />
+          </Button>
+          <Button Name="Connection" Grid.Column="2" Classes="icon" Command="{Binding Connection}" AutomationProperties.Name="{x:Static loc:MobileText.Connection}">
+            <Path Data="M3,4 L21,4 L21,16 L3,16 Z M8,20 L16,20 M12,16 L12,20" />
+          </Button>
+        </Grid>
+        <ProgressBar Grid.Row="1" Height="2" MinHeight="2" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static m:PhoneView.Shown}}" />
+
+        <RefreshContainer Grid.Row="2" RefreshRequested="PulledDown">
+          <ScrollViewer>
+            <StackPanel Margin="16 10 16 24" Spacing="12">
+              <Border Classes="warning" IsVisible="{Binding Warning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <StackPanel Spacing="8">
+                  <TextBlock Name="Warning" Text="{Binding Warning}" TextWrapping="Wrap" />
+                  <Button Name="StartOver" Classes="main" Content="{x:Static loc:MobileText.WelcomeTitle}" Command="{Binding StartOver}" IsVisible="{Binding IsRemoved}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </Border>
+
+              <TextBlock Classes="note" Text="{x:Static loc:MobileText.NoCharacters}" IsVisible="{Binding NoCharacters}" />
+
+              <TextBlock Classes="heading" Text="{x:Static loc:MobileText.Alerts}" IsVisible="{Binding HasFigures}" />
+              <TextBlock Classes="note" Text="{x:Static loc:MobileText.NoAlerts}" IsVisible="{Binding NoAlerts}" />
+              <ItemsControl Name="Alerts" ItemsSource="{Binding Alerts}" IsVisible="{Binding HasAlerts}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="m:AlertVm">
+                    <Border Classes="card">
+                      <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="56">
+                        <Border Width="36" Height="36" CornerRadius="18" ClipToBounds="True" Margin="12 0 0 0" VerticalAlignment="Center" IsVisible="{Binding HasPortrait}">
+                          <Image Source="{Binding Portrait}" />
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" FontSize="15" VerticalAlignment="Center" Margin="12 10" />
+                        <Button Grid.Column="2" Classes="icon" Command="{Binding Dismiss}" IsVisible="{Binding CanDismiss}" AutomationProperties.Name="{x:Static loc:MobileText.Dismiss}">
+                          <Path Data="M6,6 L18,18 M18,6 L6,18" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <TextBlock Classes="heading" Text="{x:Static loc:MobileText.Activity}" Margin="0 8 0 0" IsVisible="{Binding HasFigures}" />
+              <ItemsControl Name="Periods" ItemsSource="{Binding Periods}" IsVisible="{Binding HasFigures}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="m:PeriodVm">
+                    <Button Content="{Binding Name}" Command="{Binding Choose}" Classes.main="{Binding IsChosen}" Padding="4 0" FontSize="14" HorizontalAlignment="Stretch" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl Name="InPeriod" ItemsSource="{Binding InPeriod}" ItemTemplate="{StaticResource Figure}" ItemsPanel="{StaticResource Figures}" IsVisible="{Binding HasFigures}" />
+
+              <TextBlock Classes="heading" Text="{x:Static loc:MobileText.CurrentState}" Margin="0 8 0 0" IsVisible="{Binding HasFigures}" />
+              <ItemsControl Name="Now" ItemsSource="{Binding Now}" ItemTemplate="{StaticResource Figure}" ItemsPanel="{StaticResource Figures}" IsVisible="{Binding HasFigures}" />
+            </StackPanel>
+          </ScrollViewer>
+        </RefreshContainer>
+      </Grid>
+    </DataTemplate>
+
+    <!-- ── The PC it is connected to ─────────────────────────────────────── -->
+    <DataTemplate x:DataType="m:ConnectionViewModel">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,*" Margin="4 6">
+          <Button Name="Back" Classes="icon" Command="{Binding Back}" AutomationProperties.Name="{x:Static loc:MobileText.Back}">
+            <Path Data="M20,12 L4,12 M11,5 L4,12 L11,19" />
+          </Button>
+          <TextBlock Grid.Column="1" Text="{x:Static loc:MobileText.Connection}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8 0"
+                     Foreground="{DynamicResource TextBrightBrush}" />
+        </Grid>
+        <ScrollViewer Grid.Row="1">
+          <StackPanel Margin="16 10 16 24" Spacing="12">
+            <Border Classes="card" Padding="14 12">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="note" Text="{x:Static loc:MobileText.ConnectedTo}" />
+                <TextBlock Name="PcName" Text="{Binding Name}" FontSize="18" TextWrapping="Wrap" />
+                <TextBlock Classes="note" Text="{x:Static loc:MobileText.AddressesLabel}" Margin="0 8 0 0" />
+                <TextBlock Text="{Binding Addresses}" TextWrapping="Wrap" />
+                <TextBlock Classes="note" Text="{x:Static loc:MobileText.VersionLabel}" Margin="0 8 0 0" />
+                <TextBlock Text="{Binding Version}" />
+              </StackPanel>
+            </Border>
+            <Button Name="Leave" Content="{x:Static loc:MobileText.Leave}" Command="{Binding Leave}" HorizontalAlignment="Stretch" Margin="0 12 0 0"
+                    Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}" />
+            <TextBlock Classes="note" Text="{x:Static loc:MobileText.LeaveNote}" IsVisible="{Binding IsAsking}" />
+            <Button Name="Stay" Classes="quiet" Content="{x:Static loc:MobileText.Cancel}" Command="{Binding Stay}" IsVisible="{Binding IsAsking}" HorizontalAlignment="Stretch" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <UserControl.Resources>
+    <ItemsPanelTemplate x:Key="Figures"><UniformGrid Columns="2" RowSpacing="8" ColumnSpacing="8" /></ItemsPanelTemplate>
+    <DataTemplate x:Key="Figure" x:DataType="m:FigureVm">
+      <Border Classes="card" Padding="12 10">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding Value}" FontSize="20" Foreground="{DynamicResource TextBrightBrush}" />
+            <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="14" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom" Margin="0 0 0 2" IsVisible="{Binding HasCount}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ContentControl Name="Page" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+</UserControl>

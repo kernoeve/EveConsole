@@ -3,5 +3,7 @@
        the phone app, where the database, the audio and the rest of EVE Console have no place. -->
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
+    <!-- The same on every system: a phone's build does not ask for one of its own. -->
+    <IsRidAgnostic>true</IsRidAgnostic>
   </PropertyGroup>
 </Project>

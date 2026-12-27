@@ -1,4 +1,5 @@
 using System.Globalization;
+using EveConsole.Companion;
 using EveConsole.Data;
 using EveConsole.Services;
 using EveConsole.Tools.CompanionCheck;
@@ -16,9 +17,13 @@ using Npgsql;
 //    · who is answered: a phone on the list, and not one that was taken off, signs with another key, or guesses
 //    · who the phone talks to: nobody without the key from the code, and the right one among several
 //    · the Overview: the alerts and figures the PC shows, and an alert dismissed there gone here
+//    · the phone app's own screens, drawn at a phone's size and tapped, against that same server
 //
 //  WHY. This is the one part of EVE Console that listens to the whole network. A phone let in that should not have been
 //  would look exactly like one that should.
+//
+//  --serve [address:port ...] checks nothing: it is that server, on this PC only, with a new code printed every few
+//  minutes, and drawn in code.png beside its other files, for a phone app being worked on. An emulated Android phone reaches it at 10.0.2.2:21599.
 //
 //  SQLite always. PostgreSQL when EVECONSOLE_PG names a server, in a database of its own that is dropped after;
 //  --require-pg makes its absence a failure.
@@ -42,6 +47,7 @@ Environment.SetEnvironmentVariable("EVECONSOLE_DB_CONNECTION", null);
 
 try
 {
+    if (args.FirstOrDefault() == "--serve") { await ServeAsync(args[1..]); return 0; }
     await RunAsync(DbBackend.Sqlite);
     if (!string.IsNullOrEmpty(server)) await PostgresAsync(server);
     else Console.WriteLine("No EVECONSOLE_PG, so nothing was tried on PostgreSQL.");
@@ -67,8 +73,49 @@ static async Task RunAsync(DbBackend engine)
     {
         await using var world = await World.StartAsync();
         await PhoneChecks.RunAsync(world);
+        // The screens are the same whichever database the PC keeps.
+        if (engine == DbBackend.Sqlite) await ScreenChecks.RunAsync(world);
     }
     catch (Exception ex) { Checks.Check("the check itself", false, ex.ToString()); }
+}
+
+static async Task ServeAsync(string[] addresses)
+{
+    const int port = 21599;
+    DbEngine.Pin(DbBackend.Sqlite);
+    await using var world = await World.StartAsync();
+    var devices  = world.Get<CompanionDevices>();
+    var settings = world.Get<CompanionSettings>();
+    settings.SetPort(port);
+    settings.SetEnabled(true);
+    using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
+    server.Start();
+    var key = CompanionClient.KeyOf(await world.Get<CompanionIdentity>().PublicKeyAsync());
+    while (true)
+    {
+        var link = new PairingLink(key, await devices.OfferAsync(), addresses.Length > 0 ? addresses : [$"10.0.2.2:{port}"]).ToText();
+        var picture = Path.Combine(AppConfig.AppDataDir, "code.png");
+        Draw(QrCode.Encode(link)!, picture);
+        Console.WriteLine($"{link}\n{picture}");
+        await Task.Delay(CompanionDevices.OfferLife - TimeSpan.FromMinutes(1));
+    }
+}
+
+/// <summary>As a camera held in front of the PC would see it: the code with room around it.</summary>
+static void Draw(bool[,] code, string file)
+{
+    const int dot = 10, around = 20;
+    var size = (code.GetLength(0) + 2 * around) * dot;
+    using var surface = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(size, size));
+    surface.Canvas.Clear(SkiaSharp.SKColors.White);
+    using var ink = new SkiaSharp.SKPaint { Color = SkiaSharp.SKColors.Black };
+    for (var y = 0; y < code.GetLength(0); y++)
+        for (var x = 0; x < code.GetLength(1); x++)
+            if (code[y, x]) surface.Canvas.DrawRect((x + around) * dot, (y + around) * dot, dot, dot, ink);
+    using var image = surface.Snapshot();
+    using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+    using var stream = File.Create(file);
+    png.SaveTo(stream);
 }
 
 static async Task PostgresAsync(string server)

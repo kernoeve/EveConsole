@@ -6,6 +6,7 @@
     <Project Path="src/EveConsole.CompanionApi/EveConsole.CompanionApi.csproj" />
     <Project Path="src/EveConsole.Core/EveConsole.Core.csproj" />
     <Project Path="src/EveConsole.Mcp/EveConsole.Mcp.csproj" />
+    <Project Path="src/EveConsole.Mobile/EveConsole.Mobile.csproj" />
     <Project Path="src/EveConsole.Worker/EveConsole.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">

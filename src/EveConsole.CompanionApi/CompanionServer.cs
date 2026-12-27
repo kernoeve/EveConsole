@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Net;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -32,6 +33,8 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
 
     /// <summary>Wrong codes and signatures from one address in a minute, after which it is not listened to for the rest of it.</summary>
     internal int RefusalsAMinute { get; init; } = 10;
+    /// <summary>For the checks, so that no firewall asks the person at the PC about them.</summary>
+    internal bool OnlyThisPc { get; set; }
     /// <summary>Questions of one phone in a minute.</summary>
     internal int QuestionsAMinute { get; init; } = 120;
 
@@ -67,17 +70,19 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
             k.Limits.MaxRequestBodySize = MaxBody;
             k.Limits.MaxConcurrentConnections = 64;
             k.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(10);
-            k.ListenAnyIP(port, o =>
-            {
-                o.Protocols = HttpProtocols.Http1;
-                o.UseHttps(https =>
-                {
-                    https.ServerCertificate = certificate;
-                    https.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;
-                    https.HandshakeTimeout = TimeSpan.FromSeconds(10);
-                });
-            });
+            if (OnlyThisPc) k.Listen(IPAddress.Loopback, port, Secured);
+            else k.ListenAnyIP(port, Secured);
         });
+        void Secured(ListenOptions o)
+        {
+            o.Protocols = HttpProtocols.Http1;
+            o.UseHttps(https =>
+            {
+                https.ServerCertificate = certificate;
+                https.SslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13;
+                https.HandshakeTimeout = TimeSpan.FromSeconds(10);
+            });
+        }
 
         var app = builder.Build();
         app.Lifetime.ApplicationStopped.Register(certificate.Dispose);

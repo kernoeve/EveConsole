@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The phone app for Android: EveConsole.Mobile's screens, with what only Android can do around them.
+       ⚠️ Not in EveConsole.slnx. It needs .NET's "android" workload, a JDK and the Android SDK, which most who build
+       EVE Console do not have. packaging/android/README.md says how it is built. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- Android 8. -->
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <ApplicationId>com.eveconsole.mobile</ApplicationId>
+    <ApplicationTitle>EVE Console</ApplicationTitle>
+    <!-- ⚠️ Android takes an update only when this number is higher. -->
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidManifestMerger>manifestmerger.jar</AndroidManifestMerger>
+    <NeutralLanguage>en</NeutralLanguage>
+    <!-- All of it in the file, in a debug build too: that one otherwise runs only when the build tools installed it. -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <!-- ⚠️ All of it compiled beforehand, and not only what every Android app starts with: Avalonia is not among that,
+         and the app compiled it anew at each start, for seconds. -->
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" Version="12.2.2" />
+  </ItemGroup>
+
+  <!-- The camera's side of reading a code: opened with an Intent, so nothing of it is bound. It works without Google's
+       services, and asks for the camera itself, the first time. -->
+  <ItemGroup>
+    <AndroidMavenLibrary Include="com.journeyapps:zxing-android-embedded" Version="4.3.0" Bind="false" />
+    <AndroidMavenLibrary Include="com.google.zxing:core" Version="3.4.1" Bind="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EveConsole.Mobile\EveConsole.Mobile.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidResource Include="..\EveConsole.App\Assets\logo_mark.png" Link="Resources\drawable-nodpi\logo_mark.png" />
+  </ItemGroup>
+</Project>

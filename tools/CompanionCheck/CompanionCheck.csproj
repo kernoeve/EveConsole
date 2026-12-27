@@ -12,6 +12,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\EveConsole.Worker\EveConsole.Worker.csproj" />
+    <!-- By another name: the few files it shares with the PC's side are in both. -->
+    <ProjectReference Include="..\..\src\EveConsole.Mobile\EveConsole.Mobile.csproj" Aliases="phone" />
+    <!-- Draws the phone app's screens with no phone and no screen. -->
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
   </ItemGroup>
 
 </Project>

@@ -31,7 +31,8 @@ if (root is null)
     return 2;
 }
 
-var dir = Path.Combine(root, "src", "EveConsole.Core", "Localization");
+// The desktop's, and the phone app's own.
+string[] dirs = [Path.Combine(root, "src", "EveConsole.Core", "Localization"), Path.Combine(root, "src", "EveConsole.Mobile", "Localization")];
 var errors = new List<string>();
 
 // A counted phrase is a family: ItemsOther in English, and ItemsOne/Few/Many beside it in
@@ -85,7 +86,7 @@ static SortedSet<string>? Placeholders(string s)
     return found;
 }
 
-var neutralFiles = Directory.GetFiles(dir, "*Text.resx").OrderBy(f => f).ToList();
+var neutralFiles = dirs.SelectMany(d => Directory.GetFiles(d, "*Text.resx")).OrderBy(f => f).ToList();
 var coverage = new SortedDictionary<string, (int Done, int Total)>(StringComparer.Ordinal);
 var totalStrings = 0;
 var everyEnglish = new Dictionary<string, string>(StringComparer.Ordinal);   // "ShellText.Key" → English
@@ -106,7 +107,7 @@ foreach (var neutralFile in neutralFiles)
             errors.Add($"{baseName}.resx: {key}: not a valid format string: \"{value}\"");
     }
 
-    foreach (var file in Directory.GetFiles(dir, baseName + ".*.resx").OrderBy(f => f))
+    foreach (var file in Directory.GetFiles(Path.GetDirectoryName(neutralFile)!, baseName + ".*.resx").OrderBy(f => f))
     {
         var code = Path.GetFileNameWithoutExtension(file)[(baseName.Length + 1)..];   // zh-Hans
         var name = Path.GetFileName(file);

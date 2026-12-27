@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Connect to your EVE Console</value>
+    <comment>Heading of the first screen.</comment>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>On your PC, open EVE Console and go to Settings → Phone App. Turn it on, press “Add a phone”, and scan the code it shows.</value>
+    <comment>What to do on the PC. The names are those of its Settings window and button.</comment>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>Scan the code</value>
+    <comment>Button: opens the camera.</comment>
+  </data>
+  <data name="ScanPrompt" xml:space="preserve">
+    <value>Point the camera at the code on your PC</value>
+    <comment>Shown over the camera's picture.</comment>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Paste a link instead</value>
+    <comment>Button: takes the link from the clipboard, for when the camera is no use.</comment>
+  </data>
+  <data name="NotACode" xml:space="preserve">
+    <value>That is not a code from EVE Console.</value>
+    <comment>Said when what was scanned or pasted is something else.</comment>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Connecting…</value>
+    <comment>While the phone is being let in.</comment>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Connect this phone?</value>
+    <comment>Heading of the question before a link connects the phone.</comment>
+  </data>
+  <data name="ConfirmText" xml:space="preserve">
+    <value>A link asks to connect this phone to an EVE Console at {0}. Go on only if you made that link yourself just now.</value>
+    <comment>That question. {0}: network addresses.</comment>
+  </data>
+  <data name="ConfirmReplaces" xml:space="preserve">
+    <value>It takes the place of {0}.</value>
+    <comment>Added when it is connected already. {0}: the PC it is connected to.</comment>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Connect</value>
+    <comment>Button: yes.</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Button: no.</comment>
+  </data>
+  <data name="ProblemUnreachable" xml:space="preserve">
+    <value>This phone cannot reach your PC. Both have to be on the same network or VPN, EVE Console has to be running, and the PC's firewall has to let it through.</value>
+    <comment>Why connecting failed: nothing answered.</comment>
+  </data>
+  <data name="ProblemNotTheSame" xml:space="preserve">
+    <value>Something answered in place of your EVE Console and could not prove that it is yours. Nothing was sent to it.</value>
+    <comment>⚠️ A warning: somebody else may be answering.</comment>
+  </data>
+  <data name="ProblemBadCode" xml:space="preserve">
+    <value>That code was used already or has run out. Make another on the PC.</value>
+    <comment>The code was used or is too old. The button named is on the PC.</comment>
+  </data>
+  <data name="ProblemRemoved" xml:space="preserve">
+    <value>This phone was removed on the PC. Scan a new code to connect it again.</value>
+    <comment>The phone was taken off the PC's list.</comment>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>Your PC takes no more attempts for now. Try again in a minute.</value>
+    <comment>Too many attempts in a minute.</comment>
+  </data>
+  <data name="ProblemFailed" xml:space="preserve">
+    <value>Your PC answered, but something went wrong there. Its Error Log says what.</value>
+    <comment>The PC answered with an error.</comment>
+  </data>
+  <data name="LeftUntold" xml:space="preserve">
+    <value>This phone is disconnected, but the PC could not be told. Remove the phone in its settings too.</value>
+    <comment>After disconnecting while the PC could not be reached.</comment>
+  </data>
+  <data name="CannotReach" xml:space="preserve">
+    <value>Cannot reach {0}.</value>
+    <comment>Over what was loaded earlier. {0}: the PC's name.</comment>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Updated {0}</value>
+    <comment>When what is shown was put together. {0}: a time, with the date when it was not today.</comment>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>Overview</value>
+    <comment>Title of the first page once connected.</comment>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+    <comment>Spoken name of the button that asks the PC again.</comment>
+  </data>
+  <data name="Last24Hours" xml:space="preserve">
+    <value>24 hours</value>
+    <comment>How far back the figures go.</comment>
+  </data>
+  <data name="Last7Days" xml:space="preserve">
+    <value>7 days</value>
+    <comment>How far back the figures go.</comment>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>30 days</value>
+    <comment>How far back the figures go.</comment>
+  </data>
+  <data name="Alerts" xml:space="preserve">
+    <value>Alerts</value>
+    <comment>Heading of what needs doing.</comment>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>No active alerts.</value>
+    <comment>In its place when there is none.</comment>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+    <comment>Button on an alert.</comment>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>Activity Summary</value>
+    <comment>Heading of the figures for the last day, week or month.</comment>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>Current State</value>
+    <comment>Heading of the figures as they are now.</comment>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>Market Sales</value>
+    <comment>A figure.</comment>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>Market Purchases</value>
+    <comment>A figure.</comment>
+  </data>
+  <data name="JobsDelivered" xml:space="preserve">
+    <value>Completed Jobs</value>
+    <comment>A figure.</comment>
+  </data>
+  <data name="Kills" xml:space="preserve">
+    <value>Player Ship Kills</value>
+    <comment>A figure.</comment>
+  </data>
+  <data name="Losses" xml:space="preserve">
+    <value>Ships Lost</value>
+    <comment>A figure.</comment>
+  </data>
+  <data name="SellOrders" xml:space="preserve">
+    <value>Outstanding Sell Orders</value>
+    <comment>A figure.</comment>
+  </data>
+  <data name="BuyOrders" xml:space="preserve">
+    <value>Outstanding Buy Orders</value>
+    <comment>A figure.</comment>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>Outstanding Contracts</value>
+    <comment>A figure.</comment>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>Active Indy Jobs</value>
+    <comment>A figure.</comment>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>No character is signed in to this EVE Console yet.</value>
+    <comment>In place of everything on an EVE Console with no character.</comment>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>Connection</value>
+    <comment>Title of the page about the PC it is connected to, and spoken name of the button to it.</comment>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>Connected to</value>
+    <comment>Label.</comment>
+  </data>
+  <data name="AddressesLabel" xml:space="preserve">
+    <value>Addresses</value>
+    <comment>Label: where that PC is on the network.</comment>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>EVE Console version</value>
+    <comment>Label: of the EVE Console on that PC.</comment>
+  </data>
+  <data name="Leave" xml:space="preserve">
+    <value>Disconnect this phone</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="LeaveNote" xml:space="preserve">
+    <value>It comes off the PC's list and forgets what it was shown. Scan a new code to connect again.</value>
+    <comment>What that does.</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+    <comment>Spoken name of the arrow to the page before.</comment>
+  </data>
+</root>

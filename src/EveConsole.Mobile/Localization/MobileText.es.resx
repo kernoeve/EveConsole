@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Conéctate a tu EVE Console</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>En tu PC, abre EVE Console y ve a Configuración → App para móvil. Actívalo, pulsa «Añadir un teléfono» y escanea el código que aparece.</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>Escanear el código</value>
+  </data>
+  <data name="ScanPrompt" xml:space="preserve">
+    <value>Apunta la cámara al código de tu PC</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Pegar un enlace</value>
+  </data>
+  <data name="NotACode" xml:space="preserve">
+    <value>Eso no es un código de EVE Console.</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Conectando…</value>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>¿Conectar este teléfono?</value>
+  </data>
+  <data name="ConfirmText" xml:space="preserve">
+    <value>Un enlace pide conectar este teléfono a una EVE Console en {0}. Continúa solo si acabas de crear ese enlace.</value>
+  </data>
+  <data name="ConfirmReplaces" xml:space="preserve">
+    <value>Sustituye a {0}.</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="ProblemUnreachable" xml:space="preserve">
+    <value>Este teléfono no llega a tu PC. Ambos tienen que estar en la misma red o VPN, EVE Console tiene que estar en marcha y el cortafuegos del PC tiene que permitirlo.</value>
+  </data>
+  <data name="ProblemNotTheSame" xml:space="preserve">
+    <value>Algo respondió en lugar de tu EVE Console y no pudo demostrar que es la tuya. No se le envió nada.</value>
+  </data>
+  <data name="ProblemBadCode" xml:space="preserve">
+    <value>Ese código ya se usó o caducó. Crea otro en el PC.</value>
+  </data>
+  <data name="ProblemRemoved" xml:space="preserve">
+    <value>Este teléfono se quitó en el PC. Escanea un código nuevo para volver a conectarlo.</value>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>Tu PC no acepta más intentos por ahora. Inténtalo dentro de un minuto.</value>
+  </data>
+  <data name="ProblemFailed" xml:space="preserve">
+    <value>Tu PC respondió, pero allí algo falló. Su registro de errores dice qué.</value>
+  </data>
+  <data name="LeftUntold" xml:space="preserve">
+    <value>Este teléfono está desconectado, pero no se pudo avisar al PC. Quita también el teléfono en su configuración.</value>
+  </data>
+  <data name="CannotReach" xml:space="preserve">
+    <value>No se puede llegar a {0}.</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Actualizado: {0}</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>Resumen</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="Last24Hours" xml:space="preserve">
+    <value>24 horas</value>
+  </data>
+  <data name="Last7Days" xml:space="preserve">
+    <value>7 días</value>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>30 días</value>
+  </data>
+  <data name="Alerts" xml:space="preserve">
+    <value>Alertas</value>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>No hay alertas activas.</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Descartar</value>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>Resumen de actividad</value>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>Estado actual</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>Ventas en el mercado</value>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>Compras en el mercado</value>
+  </data>
+  <data name="JobsDelivered" xml:space="preserve">
+    <value>Trabajos completados</value>
+  </data>
+  <data name="Kills" xml:space="preserve">
+    <value>Muertes de naves de jugadores</value>
+  </data>
+  <data name="Losses" xml:space="preserve">
+    <value>Naves perdidas</value>
+  </data>
+  <data name="SellOrders" xml:space="preserve">
+    <value>Pedidos de venta abiertos</value>
+  </data>
+  <data name="BuyOrders" xml:space="preserve">
+    <value>Pedidos de compra abiertos</value>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>Contratos pendientes</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>Trabajos de industria activos</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>Todavía no hay ningún personaje conectado en esta EVE Console.</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>Conexión</value>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>Conectado a</value>
+  </data>
+  <data name="AddressesLabel" xml:space="preserve">
+    <value>Direcciones</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Versión de EVE Console</value>
+  </data>
+  <data name="Leave" xml:space="preserve">
+    <value>Desconectar este teléfono</value>
+  </data>
+  <data name="LeaveNote" xml:space="preserve">
+    <value>Sale de la lista del PC y olvida lo que se le mostró. Escanea un código nuevo para volver a conectar.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+</root>

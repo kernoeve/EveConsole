@@ -34,7 +34,7 @@ internal static class PhoneChecks
 
         using var server = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), errors)
         {
-            Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000,
+            Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true,
         };
         settings.SetPort(FreePort());
         server.Start();
@@ -103,7 +103,7 @@ internal static class PhoneChecks
         settings.SetEnabled(false);
         await UntilAsync(() => server.State == LocalServerState.Off);
         await RefusedAsync("turned off", CompanionProblem.Unreachable, () => phone.OverviewAsync(24));
-        using (var second = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), errors) { Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000 })
+        using (var second = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), errors) { Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true })
         {
             await server.StopAsync();
             settings.SetEnabled(true);
@@ -216,12 +216,12 @@ internal static class PhoneChecks
         catch (CompanionException ex) { Check($"{who}: {want}", ex.Problem == want, $"{ex.Problem}: {ex.Message} {ex.InnerException?.Message}"); }
     }
 
-    private static async Task UntilAsync(Func<bool> is_)
+    internal static async Task UntilAsync(Func<bool> is_)
     {
         for (var i = 0; i < 100 && !is_(); i++) await Task.Delay(100);
     }
 
-    private static int FreePort()
+    internal static int FreePort()
     {
         using var any = new TcpListener(IPAddress.Loopback, 0);
         any.Start();

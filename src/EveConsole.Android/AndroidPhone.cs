@@ -1,0 +1,61 @@
+using Android.Content;
+using Android.OS;
+using Android.Provider;
+using Android.Security.Keystore;
+using EveConsole.Companion;
+using EveConsole.Mobile;
+using Java.Security;
+using Java.Security.Spec;
+
+namespace EveConsole.Android;
+
+/// <summary>What Android does for the phone app.</summary>
+internal sealed class AndroidPhone(Context context) : IPhone
+{
+    public IDeviceKey Key { get; } = new KeyStoreKey();
+
+    /// <summary>What its owner named it, or its model.</summary>
+    public string Name => (Settings.Global.GetString(context.ContentResolver, "device_name") is { Length: > 0 } given ? given : Build.Model) ?? "Android";
+
+    public string Platform => $"Android {Build.VERSION.Release}";
+    public string DataFolder => Path.Combine(context.FilesDir!.AbsolutePath, "eveconsole");
+
+    public Task<string?> ScanAsync(string prompt) => MainActivity.Current?.ScanAsync(prompt) ?? Task.FromResult<string?>(null);
+}
+
+/// <summary>
+/// A key made in Android's key store, and by the phone's secure hardware where it has any. It signs in there; nothing, this
+/// app included, can read it out, so a copy of the app's files lets nobody in.
+/// </summary>
+internal sealed class KeyStoreKey : IDeviceKey
+{
+    private const string Store = "AndroidKeyStore";
+    private const string Name  = "eveconsole-device";
+
+    /// <summary>⚠️ Not before it is needed: the app opens with what it last had, and need not wait for this.</summary>
+    private readonly Lazy<(IPrivateKey Private, byte[] Public)> _key = new(() =>
+    {
+        var store = KeyStore.GetInstance(Store)!;
+        store.Load(null);
+        if (!store.ContainsAlias(Name))
+        {
+            var make = KeyPairGenerator.GetInstance(KeyProperties.KeyAlgorithmEc, Store)!;
+            using var how = new KeyGenParameterSpec.Builder(Name, KeyStorePurpose.Sign);
+            how.SetAlgorithmParameterSpec(new ECGenParameterSpec("secp256r1"));
+            how.SetDigests(KeyProperties.DigestSha256);
+            make.Initialize(how.Build());
+            make.GenerateKeyPair();
+        }
+        return (Java.Interop.JavaObjectExtensions.JavaCast<IPrivateKey>(store.GetKey(Name, null)!)!, store.GetCertificate(Name)!.PublicKey!.GetEncoded()!);
+    });
+
+    public byte[] PublicKey => _key.Value.Public;
+
+    public byte[] Sign(byte[] data)
+    {
+        using var signature = Signature.GetInstance("SHA256withECDSA")!;
+        signature.InitSign(_key.Value.Private);
+        signature.Update(data);
+        return signature.Sign()!;
+    }
+}

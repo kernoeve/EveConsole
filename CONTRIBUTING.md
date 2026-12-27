@@ -83,7 +83,7 @@ why; it is one click at the other end.
 
 ## How the code is laid out
 
-The source is in `src/`, one program in five projects:
+The source is in `src/`: one program cut into projects, and the phone app beside it.
 
 | Project | What is in it | It may use |
 | --- | --- | --- |
@@ -92,10 +92,12 @@ The source is in `src/`, one program in five projects:
 | `EveConsole.Mcp` | The MCP server, which AI programs outside the app ask: read-only, on this machine only | Core |
 | `EveConsole.CompanionApi` | The server the phone app asks, over the home network or a VPN | Core, Companion |
 | `EveConsole.Companion` | What the phone app and that server say to each other, and the phone's end of it | nothing |
-| `EveConsole.Worker` | The host: which services there are, and which work runs in the background | Core, Agent, Mcp |
-| `EveConsole.App` | The screens (Avalonia), and the program itself, `EveConsole` | all of them |
+| `EveConsole.Mobile` | The phone app's screens (Avalonia), the same on every phone | Companion |
+| `EveConsole.Android` | The phone app for Android; built by itself, see `packaging/android` | Mobile, Companion |
+| `EveConsole.Worker` | The host: which services there are, and which work runs in the background | Core, Agent, Mcp, CompanionApi |
+| `EveConsole.App` | The screens (Avalonia), and the program itself, `EveConsole` | all of them but the phone's |
 
-Only the app knows Avalonia, so a service that reaches for a window does not build. The namespaces
+Only the app and the phone app know Avalonia, so a service that reaches for a window does not build. The namespaces
 do not follow the projects: a service is in `EveConsole.Services` wherever it lives.
 
 It began as one project where anything could reach anything, and it still shows: screens that query
