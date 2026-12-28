@@ -19,7 +19,15 @@ public sealed class NewsWatch(IPhone phone, PhoneStore store) : IDisposable
     private DateTimeOffset? _asked;
 
     /// <summary>The phone is on another network: what is open is dead without knowing it, and what was out of reach may not be.</summary>
-    public void Again() { lock (_gate) _now?.Cancel(); }
+    public void Again()
+    {
+        lock (_gate)
+        {
+            _client?.Moved();
+            _now?.Cancel();
+        }
+    }
+    private CompanionClient? _client;
 
     /// <summary>Now and then, from the phone's own clock. ⚠️ While a phone sleeps the waits here stand still: one that found the PC turned off,
     /// or whose question died with it, would wait until its owner picks it up.</summary>
@@ -33,6 +41,7 @@ public sealed class NewsWatch(IPhone phone, PhoneStore store) : IDisposable
         if (store.Server() is not { } server || store.Wishes() is not { Any: true } wishes) return;
         using var client = new CompanionClient(server, phone.Key);
         client.ServerChanged += store.Keep;
+        lock (_gate) _client = client;
         var failed = 0;
         while (!ct.IsCancellationRequested)
         {

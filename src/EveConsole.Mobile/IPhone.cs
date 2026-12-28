@@ -17,6 +17,9 @@ public interface IPhone
     /// <summary>What the camera read, or null when the user gave up.</summary>
     Task<string?> ScanAsync(string prompt);
 
+    /// <summary>It is on another network than before, or on one again. From whichever thread.</summary>
+    event Action? Moved;
+
     // ── Its lock ──
 
     /// <summary>Whether the phone has a lock of its own, which this app can ask for too.</summary>

@@ -100,6 +100,9 @@ public sealed class CompanionClient : IDisposable
 
     public PairedServer Server { get; private set; }
 
+    /// <summary>Off for a check that decides itself where the PC is.</summary>
+    internal bool Learns { get; init; } = true;
+
     /// <summary>It moved, was renamed or changed its language: worth keeping. On whichever thread asked.</summary>
     public event Action<PairedServer>? ServerChanged;
 
@@ -140,8 +143,52 @@ public sealed class CompanionClient : IDisposable
         catch (Exception ex) when (ex is CompanionException or ObjectDisposedException) { return false; }   // the second when it was left meanwhile
     }
 
-    private static Task HelloAsync(Way way, CancellationToken ct) =>
-        SendAsync<object, HelloReply>(way.Http, HttpMethod.Get, CompanionApi.Hello, null, null, null, CompanionJson.Default.HelloReply, ct);
+    /// <summary>What answers at all answers this at once. ⚠️ Not waited on for long: a connection whose network is gone is not ended, it falls silent.</summary>
+    private static readonly TimeSpan HelloWithin = TimeSpan.FromSeconds(5), HelloAwayWithin = TimeSpan.FromSeconds(15);
+    /// <summary>How long a question may go unanswered before the way there is looked at.</summary>
+    private static readonly TimeSpan DoubtAfter = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan TryAwayEvery = TimeSpan.FromSeconds(1);
+
+    private async Task HelloAsync(Way way, CancellationToken ct)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        stop.CancelAfter(way == _away ? HelloAwayWithin : HelloWithin);
+        try { await SendAsync<object, HelloReply>(way.Http, HttpMethod.Get, CompanionApi.Hello, null, null, null, CompanionJson.Default.HelloReply, stop.Token).ConfigureAwait(false); }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested) { throw new CompanionException(CompanionProblem.Unreachable, inner: ex) { IsUnasked = true }; }
+    }
+
+    private CancellationTokenSource _here = new();
+
+    /// <summary>The phone is on another network: what is open is dead without knowing it. Whatever waits on it is asked again the way there is now.</summary>
+    public void Moved()
+    {
+        Interlocked.Exchange(ref _pickedAt, 0);
+        // Not disposed: questions still hold on to it, and it holds nothing itself.
+        Interlocked.Exchange(ref _here, new()).Cancel();
+    }
+
+    /// <summary>One question, given up on when nothing answers that way any more.</summary>
+    private async Task<TReply> WatchedAsync<TReply>(Way way, Func<CancellationToken, Task<TReply>> ask, bool patient, CancellationToken ct)
+    {
+        var here = Volatile.Read(ref _here).Token;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct, here);
+        var asked = ask(stop.Token);
+        try
+        {
+            while (!patient && Server.Info.Away is not null && await Task.WhenAny(asked, Task.Delay(DoubtAfter, stop.Token)).ConfigureAwait(false) != asked && !stop.IsCancellationRequested)
+            {
+                try { await HelloAsync(way, stop.Token).ConfigureAwait(false); }
+                catch (CompanionException) when (!asked.IsCompleted) { await stop.CancelAsync().ConfigureAwait(false); }
+                catch (CompanionException) { /* NOSONAR - answered meanwhile */ }
+            }
+            return await asked.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            _ = asked.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+            throw new CompanionException(CompanionProblem.Unreachable, inner: ex);
+        }
+    }
 
     private async Task<Way> PickAsync(CancellationToken ct)
     {
@@ -178,7 +225,7 @@ public sealed class CompanionClient : IDisposable
         try
         {
             if (direct.IsCompletedSuccessfully) return _direct;
-            var away = HelloAsync(_away, stop.Token);
+            var away = AwayAsync();
             var first = await Task.WhenAny(direct, away).ConfigureAwait(false);
             if (first.IsCompletedSuccessfully) return first == direct ? _direct : _away;
             var second = first == direct ? away : direct;
@@ -193,6 +240,16 @@ public sealed class CompanionClient : IDisposable
         {
             await stop.CancelAsync().ConfigureAwait(false);
             _ = direct.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+        }
+
+        // ⚠️ Tried again for as long as home is waited on: one that has just lost its Wi-Fi reaches nothing at all for a moment.
+        async Task AwayAsync()
+        {
+            while (true)
+            {
+                try { await HelloAsync(_away, stop.Token).ConfigureAwait(false); return; }
+                catch (CompanionException ex) when (ex.Problem == CompanionProblem.Unreachable && !direct.IsCompleted) { await Task.Delay(TryAwayEvery, stop.Token).ConfigureAwait(false); }
+            }
         }
 
         static IEnumerable<CompanionException> Problems(Task t) => t.Exception?.InnerExceptions.OfType<CompanionException>() ?? [];
@@ -241,8 +298,8 @@ public sealed class CompanionClient : IDisposable
     /// <summary>One of a screen's pictures, as a file has it.</summary>
     /// <param name="whole">As it is, and not made small.</param>
     public Task<byte[]> ImageAsync(string screen, string of, bool whole, CancellationToken ct = default) =>
-        InSessionAsync((way, token) => SendAsync(way.Http, HttpMethod.Get, $"{CompanionApi.Screens}/{Uri.EscapeDataString(screen)}/{CompanionApi.Image}?of={Uri.EscapeDataString(of)}{(whole ? "&whole=1" : "")}",
-            token, null, async content => await content.ReadAsByteArrayAsync(ct).ConfigureAwait(false), ct), ct);
+        InSessionAsync((way, token, stop) => SendAsync(way.Http, HttpMethod.Get, $"{CompanionApi.Screens}/{Uri.EscapeDataString(screen)}/{CompanionApi.Image}?of={Uri.EscapeDataString(of)}{(whole ? "&whole=1" : "")}",
+            token, null, async content => await content.ReadAsByteArrayAsync(stop).ConfigureAwait(false), stop), isSafe: true, patient: false, ct);
 
     /// <summary>What happened since. ⚠️ Answered when something does, or after <see cref="CompanionApi.LongestWait"/>.</summary>
     /// <param name="since">From the last answer, or null to be told from now on.</param>
@@ -273,18 +330,26 @@ public sealed class CompanionClient : IDisposable
     private Task<TReply> AskAsync<TBody, TReply>(
         HttpMethod method, string path, TBody? body, JsonTypeInfo<TBody>? bodyType, JsonTypeInfo<TReply>? replyType, CancellationToken ct, bool patient = false)
         where TBody : class where TReply : class =>
-        InSessionAsync((way, token) => SendAsync(patient ? way.Patient : way.Http, method, path, token, body, bodyType, replyType, ct), ct);
+        InSessionAsync((way, token, stop) => SendAsync(patient ? way.Patient : way.Http, method, path, token, body, bodyType, replyType, stop), isSafe: method == HttpMethod.Get, patient, ct);
 
-    private async Task<TReply> InSessionAsync<TReply>(Func<Way, string, Task<TReply>> ask, CancellationToken ct)
+    /// <param name="isSafe">It only looks, so it can be asked twice.</param>
+    private async Task<TReply> InSessionAsync<TReply>(Func<Way, string, CancellationToken, Task<TReply>> ask, bool isSafe, bool patient, CancellationToken ct)
     {
-        try { return await InSessionAsync(await PickAsync(ct).ConfigureAwait(false), ask, ct).ConfigureAwait(false); }
+        var here = Volatile.Read(ref _here);
+        try { return await OnceAsync().ConfigureAwait(false); }
         catch (CompanionException ex) when (ex.Problem is CompanionProblem.Unreachable or CompanionProblem.NotTheSame)
         {
-            // The phone has gone somewhere else. Whatever is asked next looks for the way anew, and so does this when it was never asked.
+            // The phone has gone somewhere else. Whatever is asked next looks for the way anew, and so does this when nothing is done twice by it.
             Interlocked.Exchange(ref _pickedAt, 0);
-            if (!ex.IsUnasked || Server.Info.Away is null) throw;
+            if (!(ex.IsUnasked || isSafe) || (Server.Info.Away is null && here == Volatile.Read(ref _here))) throw;
         }
-        return await InSessionAsync(await PickAsync(ct).ConfigureAwait(false), ask, ct).ConfigureAwait(false);
+        return await OnceAsync().ConfigureAwait(false);
+
+        async Task<TReply> OnceAsync()
+        {
+            var way = await PickAsync(ct).ConfigureAwait(false);
+            return await WatchedAsync(way, stop => InSessionAsync(way, (w, token) => ask(w, token, stop), stop), patient, ct).ConfigureAwait(false);
+        }
     }
 
     private async Task<TReply> InSessionAsync<TReply>(Way way, Func<Way, string, Task<TReply>> ask, CancellationToken ct)
@@ -324,6 +389,7 @@ public sealed class CompanionClient : IDisposable
     {
         // An address typed on the PC for use away from home is among its addresses; one that only the code had is kept last.
         info = info with { Addresses = [.. info.Addresses.Concat(Server.Info.Addresses).Distinct(StringComparer.OrdinalIgnoreCase).Take(8)] };
+        if (!Learns) return;
         if (info.Name == Server.Info.Name && info.Language == Server.Info.Language && info.Version == Server.Info.Version && info.Away == Server.Info.Away
             && info.Addresses.SequenceEqual(Server.Info.Addresses)) return;
         Server = Server with { Info = info };

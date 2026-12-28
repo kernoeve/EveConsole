@@ -28,6 +28,8 @@ internal static partial class ScreenChecks
         public string Name => "Example phone";
         public string Platform => "Android 16";
         public string DataFolder => folder;
+        public event Action? Moved;
+        public void Move() => Moved?.Invoke();
         public Task<string?> ScanAsync(string prompt) => Task.FromResult(InView);
         public bool CanLock { get; set; } = true;
         /// <summary>Whether whoever holds it has the right finger, and how often they were asked for it.</summary>

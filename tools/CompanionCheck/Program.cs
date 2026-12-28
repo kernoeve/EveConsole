@@ -105,6 +105,9 @@ static async Task ServeAsync(string[] addresses)
     await ScreenChecks.TalkForAPhoneAsync(world);
     var key = CompanionClient.KeyOf(await world.Get<CompanionIdentity>().PublicKeyAsync());
 
+    // Behind a door that can fall silent, as a network that is gone does: "silent" and "speaks", typed here.
+    var door = Environment.GetEnvironmentVariable("EVECONSOLE_DOOR") is { } at ? new AwayChecks.Wifi(port, int.Parse(at)) : null;
+
     // With EVECONSOLE_RELAY it is reached from elsewhere as well; "away" and "home" typed here take the short way from the phone and give it back.
     if (Environment.GetEnvironmentVariable("EVECONSOLE_RELAY")?.Split(' ') is [var relayAt, var relayKey])
     {
@@ -120,6 +123,7 @@ static async Task ServeAsync(string[] addresses)
     {
         while (await Console.In.ReadLineAsync() is { } line)
             if (line is "away" or "home") settings.SetEnabled(line == "home");
+            else if (line is "silent" or "speaks") door?.IsSilent = line == "silent";
             else if (line.EndsWith('!')) await NewsChecks.AlertAsync(world, line);
             else if (line.Length > 0) await NewsChecks.FireAsync(world, line, line.EndsWith('?') ? new(7, "example", line, 30) : null);
     });

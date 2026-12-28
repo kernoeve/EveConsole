@@ -39,6 +39,8 @@ internal sealed class FakeRelay : IAsyncDisposable
     public int Open => _phones.Count;
     /// <summary>Everything that went through, as whoever runs it could keep it.</summary>
     public MemoryStream Overheard { get; } = new();
+    /// <summary>Phones do not reach it either: one that has just lost its Wi-Fi has nothing at all for a moment.</summary>
+    public bool IsOutOfReach { get; set; }
     /// <summary>Puts one wrong byte in what a phone is sent from now on.</summary>
     public bool Meddles { get; set; }
     /// <summary>Answers phones itself, with a key of its own.</summary>
@@ -125,6 +127,7 @@ internal sealed class FakeRelay : IAsyncDisposable
 
     private async Task PhoneAsync(HttpContext http)
     {
+        if (IsOutOfReach) { http.Response.StatusCode = 503; return; }
         var word = http.Request.Headers.Authorization.ToString().Replace("Bearer ", "", StringComparison.Ordinal);
         var who  = Base64Url.EncodeToString(SHA256.HashData(Base64Url.DecodeFromChars(word)).AsSpan(0, 16));
         if (Pretends is null && (_host is null || http.Request.RouteValues["room"] as string != Room)) { http.Response.StatusCode = 404; Refused++; return; }

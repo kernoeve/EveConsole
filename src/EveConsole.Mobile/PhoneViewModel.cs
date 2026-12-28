@@ -22,6 +22,7 @@ public sealed class PhoneViewModel : Observable, IDisposable
         Yes = new(() => Answer(true));
         No  = new(() => Answer(false));
         Unlock = new(UnlockAsync);
+        _phone.Moved += OnMoved;
         _isLocked = _store.Lock && _store.Server() is not null;
         if (_store.Server() is { } server) Connect(server);
         else { Speak(_phoneLanguage); _screen = new WelcomeViewModel(this); }
@@ -51,7 +52,11 @@ public sealed class PhoneViewModel : Observable, IDisposable
     public PhoneStore Store => _store;
     public IPhone Phone => _phone;
 
-    public void Dispose() => _client?.Dispose();
+    public void Dispose()
+    {
+        _phone.Moved -= OnMoved;
+        _client?.Dispose();
+    }
 
     // ── Going about ──────────────────────────────────────────────────────────
 
@@ -289,6 +294,8 @@ public sealed class PhoneViewModel : Observable, IDisposable
     }
 
     public void ShowAddress() => Screen = new AddressViewModel(this);
+
+    private void OnMoved() => _client?.Moved();
 
     private void Connect(PairedServer server)
     {

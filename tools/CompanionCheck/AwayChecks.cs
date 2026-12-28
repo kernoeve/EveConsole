@@ -99,6 +99,13 @@ internal static class AwayChecks
         Check("an alarm is told at once", news.Items.Any(i => i.Text.Contains("Example away alarm", StringComparison.Ordinal) || i.Title.Contains("Example away alarm", StringComparison.Ordinal)), string.Join(" | ", news.Items));
         await RefusedAsync("nobody is let in from elsewhere", CompanionProblem.Failed, () => PairAwayAsync(phone.Server, phoneKey));
 
+        // ── Out of the house, with a home that says nothing any more rather than no ──
+        settings.SetEnabled(true);
+        await UntilAsync(() => server.State == LocalServerState.Running);
+        if (real is null) await WalkOutAsync(fake, settings.Port, phone.Server, phoneKey);
+        settings.SetEnabled(false);
+        await UntilAsync(() => server.State == LocalServerState.Off);
+
         // ── Whoever runs the server ──
         if (real is null)
         {
@@ -202,6 +209,80 @@ internal static class AwayChecks
         await overview.RefreshAsync();
         await ScreenChecks.UntilAsync(() => page.Away == MobileText.AwayOff);
         Check("turned off on the PC, home is the only place again", page.Way == MobileText.WayDirect && page.Away == MobileText.AwayOff, $"{page.Way} | {page.Away} | {overview.Warning}");
+    }
+
+    /// <summary>
+    /// A phone that leaves the Wi-Fi: its connections are not ended, they fall silent, and for a moment it reaches nothing. ⚠️ On a real phone
+    /// it once took a minute to go on, waiting for an answer on one of those.
+    /// </summary>
+    private static async Task WalkOutAsync(FakeRelay fake, int port, PairedServer server, IDeviceKey key)
+    {
+        async Task<TimeSpan> LeaveAsync(string what, Func<CompanionClient, Task> go, Action<CompanionClient>? tell = null)
+        {
+            await using var wifi = new Wifi(port);
+            using var phone = new CompanionClient(server with { Info = server.Info with { Addresses = [$"127.0.0.1:{wifi.Port}"] } }, key);
+            await phone.OverviewAsync(24);
+            // What it learned at home it would find the PC by without the Wi-Fi.
+            using var there = new CompanionClient(phone.Server with { Info = phone.Server.Info with { Addresses = [$"127.0.0.1:{wifi.Port}"] } }, key) { Learns = false };
+            await there.OverviewAsync(24);
+            var wasHome = !there.IsAway;
+            (wifi.IsSilent, fake.IsOutOfReach) = (true, true);
+            _ = Task.Run(async () => { await Task.Delay(2000); fake.IsOutOfReach = false; });
+            var began = System.Diagnostics.Stopwatch.StartNew();
+            tell?.Invoke(there);
+            try { await go(there); } catch (CompanionException ex) { Check($"{what}: answered", false, ex.Message); }
+            fake.IsOutOfReach = false;
+            Check($"{what}: soon goes on through the server", wasHome && there.IsAway && began.Elapsed < TimeSpan.FromSeconds(12), $"{wasHome} {there.IsAway} {began.Elapsed.TotalSeconds:0.0} s");
+            return began.Elapsed;
+        }
+        await LeaveAsync("a question right after the Wi-Fi went", p => p.OverviewAsync(24));
+        await LeaveAsync("told by the phone that it moved", p => p.OverviewAsync(24), p => p.Moved());
+        await LeaveAsync("its settings page", async p => { while (!await p.LookAsync()) await Task.Delay(1000); });
+    }
+
+    /// <summary>The way to the PC at home, which can fall silent.</summary>
+    internal sealed class Wifi : IAsyncDisposable
+    {
+        private readonly System.Net.Sockets.TcpListener _door;
+        private readonly CancellationTokenSource _stop = new();
+        public int Port { get; }
+        public volatile bool IsSilent;
+
+        public Wifi(int to, int at = 0)
+        {
+            _door = new(System.Net.IPAddress.Loopback, at);
+            _door.Start();
+            Port = ((System.Net.IPEndPoint)_door.LocalEndpoint).Port;
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    while (true)
+                    {
+                        var here = await _door.AcceptTcpClientAsync(_stop.Token);
+                        var there = new System.Net.Sockets.TcpClient();
+                        await there.ConnectAsync(System.Net.IPAddress.Loopback, to, _stop.Token);
+                        _ = PassAsync(here.GetStream(), there.GetStream());
+                        _ = PassAsync(there.GetStream(), here.GetStream());
+                    }
+                }
+                catch (Exception ex) when (ex is OperationCanceledException or System.Net.Sockets.SocketException) { /* the check is over */ }
+            });
+        }
+
+        private async Task PassAsync(Stream from, Stream to)
+        {
+            var buffer = new byte[16_384];
+            try
+            {
+                while (await from.ReadAsync(buffer, _stop.Token) is > 0 and var n)
+                    if (!IsSilent) await to.WriteAsync(buffer.AsMemory(0, n), _stop.Token);
+                if (!IsSilent) await to.DisposeAsync();
+            }
+            catch (Exception ex) when (ex is OperationCanceledException or IOException or ObjectDisposedException) { /* the other end went */ }
+        }
+
+        public async ValueTask DisposeAsync() { await _stop.CancelAsync(); _door.Stop(); }
     }
 
     private static CompanionClient Again(PairedServer server, IDeviceKey key) => new(server, key) { HeadStart = TimeSpan.FromMilliseconds(100) };
