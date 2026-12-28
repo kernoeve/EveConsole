@@ -356,12 +356,6 @@ jobs:
                               --releaseName "EVE Console v$VERSION" --tag v$VERSION
           done
 
-  # ══ Announce ══════════════════════════════════════════════════════════════
-  #
-  # ⚠️ A job in THIS workflow rather than a separate one on `release: published`. The release is
-  # created by vpk with GITHUB_TOKEN, and GitHub deliberately raises no workflow-triggering event
-  # for anything GITHUB_TOKEN does — a `release` workflow would never run, and would look like a
-  # broken webhook rather than a trigger that cannot fire.
   # ══ Android ═══════════════════════════════════════════════════════════════
   #
   # The phone app, signed with the one key every phone that has it knows. ⚠️ A release signed with another could be
@@ -417,6 +411,12 @@ jobs:
           path: ${{ runner.temp }}/android/EveConsole-android.aab
           if-no-files-found: error
 
+  # ══ Announce ══════════════════════════════════════════════════════════════
+  #
+  # ⚠️ A job in THIS workflow rather than a separate one on `release: published`. The release is
+  # created by vpk with GITHUB_TOKEN, and GitHub deliberately raises no workflow-triggering event
+  # for anything GITHUB_TOKEN does — a `release` workflow would never run, and would look like a
+  # broken webhook rather than a trigger that cannot fire.
   announce:
     needs: [build, linux, macos, android]
     # ⚠️ always(), so this still runs when the Linux job failed. That job's own note says its
