@@ -10,10 +10,12 @@
     <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
     <ApplicationId>com.eveconsole.mobile</ApplicationId>
     <ApplicationTitle>EVE Console</ApplicationTitle>
-    <!-- ⚠️ Android takes an update only when this number is higher. -->
-    <ApplicationVersion>1</ApplicationVersion>
+    <!-- ⚠️ Android takes an update only when this number is higher: 1.2.3 is 1002003. -->
+    <PhoneVersion>$([System.Version]::Parse($(Version.Split('-')[0])))</PhoneVersion>
+    <ApplicationVersion>$([MSBuild]::Add($([MSBuild]::Multiply($(PhoneVersion.Split('.')[0]), 1000000)), $([MSBuild]::Add($([MSBuild]::Multiply($(PhoneVersion.Split('.')[1]), 1000)), $(PhoneVersion.Split('.')[2])))))</ApplicationVersion>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
-    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- What a phone installs. packaging/android/build-release.sh asks for the .aab too, which Google Play takes. -->
+    <AndroidPackageFormats Condition="'$(AndroidPackageFormats)' == ''">apk</AndroidPackageFormats>
     <AndroidManifestMerger>manifestmerger.jar</AndroidManifestMerger>
     <NeutralLanguage>en</NeutralLanguage>
     <!-- All of it in the file, in a debug build too: that one otherwise runs only when the build tools installed it. -->

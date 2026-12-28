@@ -321,18 +321,15 @@ internal static class AwayChecks
         RelayStream a = null!, b = null!;
         int onItsWay = 0, most = 0, left = 0;
         a = new((piece, _) => { if (piece.Span[0] == 0) most = Math.Max(most, Interlocked.Add(ref onItsWay, piece.Length - 1)); Check1(b.Hear(piece.Span)); return Task.CompletedTask; }, () => { left++; b.End(); });
-        b = new((piece, _) => { Check1(a.Hear(piece.Span)); return Task.CompletedTask; }, () => a.End());
+        // ⚠️ Taken off when it is said, not when the read below returns: by then the next piece may have been sent.
+        b = new((piece, _) => { if (piece.Span[0] == 1) Interlocked.Add(ref onItsWay, -System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(piece.Span[1..])); Check1(a.Hear(piece.Span)); return Task.CompletedTask; }, () => a.End());
         var sent = RandomNumberGenerator.GetBytes(3_000_000);
         var writing = Task.Run(async () => { await a.WriteAsync(sent); await a.DisposeAsync(); });
         await Task.Delay(100);
         Check("one who does not read is not sent without end", !writing.IsCompleted && most == RelayStream.Window, $"{most}");
         using var got = new MemoryStream();
         var buffer = new byte[7001];
-        while (await b.ReadAsync(buffer) is > 0 and var n)
-        {
-            Interlocked.Add(ref onItsWay, -n);
-            got.Write(buffer, 0, n);
-        }
+        while (await b.ReadAsync(buffer) is > 0 and var n) got.Write(buffer, 0, n);
         await writing;
         Check("all of it arrives, in order, and then the end", got.ToArray().AsSpan().SequenceEqual(sent) && left == 1 && most <= RelayStream.Window, $"{got.Length} {most}");
         var threw = false;

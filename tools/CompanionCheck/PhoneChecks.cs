@@ -299,8 +299,13 @@ internal static class PhoneChecks
             for (var i = 0; i < 30; i++)
             {
                 var tcp = new TcpClient();
-                crowd.Add(tcp);
-                await tcp.ConnectAsync(IPAddress.Loopback, port);
+                try
+                {
+                    await tcp.ConnectAsync(IPAddress.Loopback, port);
+                    crowd.Add(tcp);
+                }
+                // Hung up on before the connecting was even over, which Linux says here and not afterwards.
+                catch (SocketException ex) when (ex.SocketErrorCode == SocketError.ConnectionReset) { tcp.Dispose(); closed++; }
             }
             await Task.Delay(300);
             foreach (var tcp in crowd)
