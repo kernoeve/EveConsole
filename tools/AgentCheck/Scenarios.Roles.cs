@@ -47,6 +47,7 @@ sealed partial class Scenarios
             Check.Has(router.LastUserText, "they ask about their own pilots, assets or wallet.", "the router's prompt has the hand-off words");
             Check.Has(router.LastUserText, "How are you this evening?", "the router's prompt has the message");
             Check.Has(router.LastUserText, "/no_think", "a local router is told not to think aloud");
+            Check.That(router.ThinkingOff, "a local router is not told so the way newer models listen to");
         }
         Check.Equal("Small talk from the local model.", reply?.Content, "the conversation model's answer");
         Check.Equal(LocalLabel, reply?.AnsweredBy, "who answered the chat");
@@ -54,6 +55,7 @@ sealed partial class Scenarios
         var turn = sent.FirstOrDefault(r => r.Kind == Ask.Turn);
         if (turn is not null)
         {
+            Check.That(!turn.ThinkingOff, "a model that may think was told not to");
             Check.That(turn.ToolNames.Contains(HandOffTool.ToolName), "the conversation turn was not offered the hand-off");
             Check.That(!turn.ToolNames.Contains("query_database"), "the conversation turn was offered query_database");
             Check.That(turn.Root.TryGetProperty("max_tokens", out _), "a local model was asked without max_tokens");

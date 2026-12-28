@@ -93,10 +93,15 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
     /// <param name="think">
     /// Whether a reasoning model — Qwen3 — may think before it answers. The thinking is hidden
     /// from the answer either way (see <see cref="ThinkingFilter"/>), but it is waited for. False
-    /// ends the system prompt with Qwen3's own switch, "/no_think", which other models pass over.
+    /// ends the system prompt with Qwen3's own switch, "/no_think", which other models pass over,
+    /// and sets the one its successors listen to in the request — see BuildRequest.
     /// </param>
     public static OpenAiCompatibleProvider Local(string endpoint, string model, bool think = true, string? apiKey = null)
         => new("Local", LocalBase(endpoint), LocalKey(apiKey), (model ?? "").Trim(), isLocal: true, think: think);
+
+    /// <inheritdoc/>
+    public IAgentProvider WithoutThinking =>
+        _isLocal && _think ? new OpenAiCompatibleProvider(ProviderName, _baseUrl, _apiKey, _model, isLocal: true, think: false) : this;
 
     private const string LocalToken = "ollama";
 
@@ -495,6 +500,11 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
         // and its newer models reject the old name; the local servers mostly know only the old one.
         if (_isLocal) body["max_tokens"] = MaxOutputTokens;
         else          body["max_completion_tokens"] = MaxOutputTokens;
+
+        // ⚠️ Qwen 3.5 and later no longer know "/no_think": their chat template is told here instead, as
+        // vLLM and llama.cpp pass it on. Sent only to turn thinking off, so that a server that does not
+        // know the field is not sent one for nothing.
+        if (_isLocal && !_think) body["chat_template_kwargs"] = new { enable_thinking = false };
 
         // Omitted rather than empty when there are none: the summariser passes no tools, and an
         // empty array is not accepted everywhere.

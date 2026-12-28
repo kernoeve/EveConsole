@@ -37,6 +37,9 @@ sealed class LlmRequest
 
     public bool IsAnthropic => Host == FakeLlm.AnthropicHost;
 
+    /// <summary>Told not to think, in the field a chat template reads.</summary>
+    public bool ThinkingOff => Root.TryGetProperty("chat_template_kwargs", out var k) && k.TryGetProperty("enable_thinking", out var on) && on.ValueKind == JsonValueKind.False;
+
     /// <summary>The stable system prompt: Anthropic's first system block, OpenAI's first message.</summary>
     public string System => IsAnthropic
         ? Root.TryGetProperty("system", out var s) && s.ValueKind == JsonValueKind.Array && s.GetArrayLength() > 0
