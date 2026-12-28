@@ -508,6 +508,10 @@ public class OrderFulfilmentService(
     /// <para>The rest are matched to contracts with units left. ⚠️ Exact fits first, across every
     /// order, and only then the oldest contracts, in rank order — otherwise an order for one hull
     /// that happens to rank first takes half of the contract cut for an order for two.</para>
+    ///
+    /// <para>An order nobody it names has a contract for is then matched by what the contract is
+    /// instead: the item, the units and the price, all three exactly, whoever is at the other
+    /// end — see <see cref="SameDealIdsAsync"/>.</para>
     /// </summary>
     private static async Task<(Dictionary<int, Contracted> ByOrder, bool Changed)> ContractsAsync(
         AppDbContext db, List<TrackedOrder> orders, OurIds ours, Dictionary<int, long> assignees,
@@ -575,11 +579,13 @@ public class OrderFulfilmentService(
 
         // ⚠️ What every order already holds, the settled ones included: a unit a contract has
         // given is not there to give again, and a contract shared with another order does not
-        // price this one. Settled orders of the same recipients are the ones that can share one.
+        // price this one. Settled orders of the same recipients can share one — and, now that a
+        // contract can be matched whoever it is with, so can anyone's for the same item: without
+        // them the contract that filled one buyer's order would fill the next buyer's too.
         var recipients = orders.SelectMany(o => new[] { o.BuyerId, o.ContractToId }).Where(id => id > 0).Distinct().ToList();
-        var settled = recipients.Count == 0 ? [] : await db.TrackedOrders.AsNoTracking()
+        var settled = await db.TrackedOrders.AsNoTracking()
             .Where(o => o.Status != "pending" && o.LinkedContractId != null
-                     && (recipients.Contains(o.BuyerId) || recipients.Contains(o.ContractToId)))
+                     && (typeIds.Contains(o.TypeId) || recipients.Contains(o.BuyerId) || recipients.Contains(o.ContractToId)))
             .ToListAsync(ct);
         var settledLinks = settled.Select(o => (o.TypeId, Links: OrderContractLinks.Of(o))).ToList();
 
@@ -592,9 +598,12 @@ public class OrderFulfilmentService(
                         : CandidateIdsAsync(db, order, ours, ct)) is { Count: > 0 } ids)
                 found[order.Id] = ids;
 
-        if (found.Count > 0)
+        // By item, units and price, for the orders with nothing on a contract yet.
+        var sameDeal = await SameDealIdsAsync(db, orders.Where(o => links[o.Id].Count == 0).ToList(), ours, assignees, ct);
+
+        if (found.Count > 0 || sameDeal.Count > 0)
         {
-            var fresh = found.Values.SelectMany(ids => ids).Distinct().Where(id => !states.ContainsKey(id)).ToList();
+            var fresh = found.Values.Concat(sameDeal.Values).SelectMany(ids => ids).Distinct().Where(id => !states.ContainsKey(id)).ToList();
             foreach (var (id, s) in await StatesAsync(db, fresh, ct)) states[id] = s;
             foreach (var (key, units) in await OfferedAsync(db, fresh, typeIds, ct)) offered[key] = units;
 
@@ -651,6 +660,34 @@ public class OrderFulfilmentService(
                     if (left > 0 && links[order.Id].All(l => l.ContractId != contractId))
                         Give(order, contractId, (int)Math.Min(left, need));
                 }
+            }
+
+            // Then by item, units and price, whoever the contract is with. ⚠️ After every match by
+            // name, so a contract goes to the order that names its party before it goes to one that
+            // only agrees on the figures; and only one carrying exactly the units ordered.
+            //
+            // ⚠️ Not when orders from different people fit the same contract. Two sellers quoted the
+            // same price for the same number are the same on every count this looks at, and linking
+            // the wrong one tells somebody their order is filled. It waits until one of them is
+            // matched some other way, or the contract is picked by hand.
+            var fits = orders
+                .Where(o => links[o.Id].Count == 0 && sameDeal.ContainsKey(o.Id))
+                .ToDictionary(o => o.Id, o => sameDeal[o.Id]
+                    .Where(c => states.TryGetValue(c, out var s) && !s.HasLapsed(now) && !s.IsDeclined
+                             && offered.GetValueOrDefault((c, o.TypeId)) == o.Units && Left(c, o.TypeId) == o.Units)
+                    .OrderBy(c => c)
+                    .ToList());
+            var contested = orders.Where(o => fits.ContainsKey(o.Id))
+                .SelectMany(o => fits[o.Id].Select(c => (Contract: c, Party: o.BuyerId > 0 ? $"#{o.BuyerId}" : o.Buyer.Trim().ToUpperInvariant())))
+                .GroupBy(x => x.Contract)
+                .Where(g => g.Select(x => x.Party).Distinct().Count() > 1)
+                .Select(g => g.Key)
+                .ToHashSet();
+            foreach (var order in orders)
+            {
+                if (!fits.TryGetValue(order.Id, out var ids)) continue;
+                var fit = ids.FirstOrDefault(c => !contested.Contains(c) && Left(c, order.TypeId) == order.Units);
+                if (fit != 0) Give(order, fit, order.Units);
             }
 
             // ⚠️ A declined contract is matched only when it was for the whole order and nothing
@@ -896,6 +933,90 @@ public class OrderFulfilmentService(
     }
 
     /// <summary>
+    /// Contracts that are the deal an order describes, whoever is at the other end, by order id:
+    /// the ordered type, at exactly the order's price. How many units each carries is for the caller.
+    ///
+    /// <para>People build and buy on alts and through alt corporations, and order as whoever they
+    /// happened to be logged in as. The name on the contract is then not one the order has, though
+    /// everything else about it is. ⚠️ The price is what makes it safe to look past the name, so an
+    /// order with no price is never matched this way.</para>
+    ///
+    /// <list type="bullet">
+    /// <item>an item exchange asking for no goods in return, issued after the order was placed;</item>
+    /// <item>for an order we sell: issued by us, to one character or corporation that is not us.
+    /// ⚠️ Not a public contract or one to a whole alliance — those are listings at the store's own
+    /// price, and anybody could take one;</item>
+    /// <item>for an order we buy: issued by somebody else, to the entity the store names for its Buy
+    /// listings or to one of us;</item>
+    /// <item>still open or accepted. One turned down says nothing about an order that never named
+    /// the party who did it.</item>
+    /// </list>
+    /// </summary>
+    private static async Task<Dictionary<int, List<int>>> SameDealIdsAsync(
+        AppDbContext db, List<TrackedOrder> orders, OurIds ours, Dictionary<int, long> assignees, CancellationToken ct)
+    {
+        orders = orders.Where(o => o.PurchasePrice > 0 && o.Units > 0).ToList();
+        if (orders.Count == 0 || (ours.Characters.Count == 0 && ours.Corporations.Count == 0)) return [];
+
+        // One query for all of them, from the oldest order on; each order's own date is checked
+        // below. Raw SQL for the DateIssued comparison, as in CandidateIdsAsync; the ids are ours.
+        var sql = $$"""
+            SELECT DISTINCT c."ContractId" AS "Value"
+            FROM "EsiContracts" c
+            WHERE c."OwnerType" <> 'public'
+              AND c."Type" = 'item_exchange'
+              AND c."Status" IN ('finished', 'outstanding', 'in_progress')
+              AND c."DateIssued" > {0}
+              AND EXISTS (SELECT 1 FROM "EsiContractItems" i
+                          WHERE i."ContractId" = c."ContractId"
+                            AND i."TypeId" IN ({{string.Join(",", orders.Select(o => o.TypeId).Distinct())}}) AND i."IsIncluded" = TRUE)
+              AND NOT EXISTS (SELECT 1 FROM "EsiContractItems" i
+                              WHERE i."ContractId" = c."ContractId" AND i."IsIncluded" = FALSE)
+            """;
+        var ids = await db.Database
+            .SqlQueryRaw<int>(sql, orders.Min(o => o.CreatedAt).ToUniversalTime())
+            .ToListAsync(ct);
+        if (ids.Count == 0) return [];
+
+        var contracts = (await db.EsiContracts.AsNoTracking()
+                .Where(c => ids.Contains(c.ContractId) && c.OwnerType != "public")
+                .Select(c => new { c.ContractId, c.IssuerId, c.IssuerCorporationId, c.ForCorporation, c.AssigneeId, c.Availability, c.Price, c.DateIssued })
+                .ToListAsync(ct))
+            .GroupBy(c => c.ContractId).Select(g => g.First())
+            .ToList();
+
+        var assigneeIds = contracts.Select(c => c.AssigneeId ?? 0).Where(id => id > 0).Distinct().ToList();
+        var alliances   = (await db.UniverseNames.AsNoTracking()
+                .Where(u => assigneeIds.Contains(u.EntityId) && u.Category == "alliance")
+                .Select(u => u.EntityId).ToListAsync(ct))
+            .ToHashSet();
+        // Every alliance founded since 2010 is numbered from here, so one not yet named is known too.
+        bool IsAlliance(long id) => id is >= 99_000_000 and < 100_000_000 || alliances.Contains(id);
+
+        var found = new Dictionary<int, List<int>>();
+        foreach (var order in orders)
+        {
+            var match = contracts
+                .Where(c => c.DateIssued > order.CreatedAt && Math.Abs((double)c.Price - order.PurchasePrice) < 0.01)
+                .Where(c =>
+                {
+                    var to = c.AssigneeId ?? 0;
+                    if (to <= 0) return false;
+                    if (order.IsBuy)
+                        return (ours.Has(to) || to == assignees.GetValueOrDefault(order.StoreId))
+                            && !ours.Characters.Contains(c.IssuerId)
+                            && !(c.ForCorporation && ours.Corporations.Contains(c.IssuerCorporationId));
+                    return (ours.Characters.Contains(c.IssuerId) || ours.Corporations.Contains(c.IssuerCorporationId))
+                        && !ours.Has(to) && c.Availability is not ("public" or "alliance") && !IsAlliance(to);
+                })
+                .Select(c => c.ContractId)
+                .ToList();
+            if (match.Count > 0) found[order.Id] = match;
+        }
+        return found;
+    }
+
+    /// <summary>
     /// What each of these contracts now says, by id. One no poll has brought in is absent.
     ///
     /// <para>⚠️ A contract is a row for each owner that can see it, each only as fresh as that
@@ -1138,14 +1259,17 @@ public class OrderFulfilmentService(
             .ToDictionary(x => (x.ContractId, x.TypeId), x => x.Units);
     }
 
-    private sealed record OurIds(HashSet<long> Characters, HashSet<long> Corporations);
+    internal sealed record OurIds(HashSet<long> Characters, HashSet<long> Corporations)
+    {
+        public bool Has(long id) => Characters.Contains(id) || Corporations.Contains(id);
+    }
 
     /// <summary>
     /// Who counts as "us" for the issuer test: authenticated characters, and corporations marked
     /// personal. A contract from an unrelated corporation the user happens to see is not a sale
     /// they made.
     /// </summary>
-    private static async Task<OurIds> OurIdsAsync(AppDbContext db, CancellationToken ct)
+    internal static async Task<OurIds> OurIdsAsync(AppDbContext db, CancellationToken ct)
     {
         var chars = await db.Characters.Where(c => c.RefreshToken != "")
             .Select(c => c.Id).ToListAsync(ct);

@@ -245,7 +245,34 @@
     <value>ID de contratos, si la asociación automática se ha saltado alguno</value>
   </data>
   <data name="NormallyFilledInAutomaticallyNote" xml:space="preserve">
-    <value>Normalmente se rellena automáticamente: todos los contratos que llevan este encargo, ya que un encargo puede enviarse en varios. Añade aquí un ID cuando no se pueda asociar un contrato, normalmente porque se hizo antes de registrar el encargo; separa varios con comas. Al quitar un ID, ese contrato se desvincula.</value>
+    <value>Normalmente se rellena automáticamente: todos los contratos que llevan este encargo, ya que un encargo puede enviarse en varios. Uno con el mismo artículo, unidades y precio se asocia sea con quien sea. Cuando no se pueda asociar un contrato, búscalo arriba o escribe aquí su ID; separa varios con comas. Al quitar un ID, ese contrato se desvincula.</value>
+  </data>
+  <data name="FoundContractHeadline" xml:space="preserve">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="FoundContractFrom" xml:space="preserve">
+    <value>De {0} · {1} · {2} · contrato {3}</value>
+  </data>
+  <data name="FoundContractTo" xml:space="preserve">
+    <value>Para {0} · {1} · {2} · contrato {3}</value>
+  </data>
+  <data name="FoundContractOnOrder" xml:space="preserve">
+    <value>Ya está en el encargo {0}</value>
+  </data>
+  <data name="FoundContractExact" xml:space="preserve">
+    <value>Mismo artículo, unidades y precio que este encargo</value>
+  </data>
+  <data name="HintSearchContracts" xml:space="preserve">
+    <value>Busca por artículo, personaje, corporación, título o número…</value>
+  </data>
+  <data name="ReadingContracts" xml:space="preserve">
+    <value>Leyendo contratos…</value>
+  </data>
+  <data name="NoContractsForItem" xml:space="preserve">
+    <value>Ningún contrato contiene este artículo. Escribe para buscar entre los demás.</value>
+  </data>
+  <data name="NoContractsFound" xml:space="preserve">
+    <value>No se ha encontrado ningún contrato.</value>
   </data>
   <data name="LabelsLabel" xml:space="preserve">
     <value>Etiquetas</value>

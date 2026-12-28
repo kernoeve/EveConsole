@@ -23,7 +23,7 @@ public partial class OrderTrackerView : ReactiveUserControl<OrderTrackerViewMode
             {
                 if (TopLevel.GetTopLevel(this) is not Window owner) return null;
                 var dialog = new OrderEditDialog(vm.SearchTypesAsync, initial, vm.SearchBuyersAsync,
-                                                 await vm.KnownLabelsAsync());
+                                                 await vm.KnownLabelsAsync(), vm.ContractsAsync);
                 return await dialog.ShowDialog<OrderDialogResult?>(owner);
             };
         };

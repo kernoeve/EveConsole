@@ -213,6 +213,9 @@ static class FulfilmentChecks
 
         await StoreShelfAsync(newWorld);
         await InboundAsync(newWorld);
+        await SameDealBuyAsync(newWorld);
+        await SameDealSellAsync(newWorld);
+        await FinderAsync(newWorld);
         await LoopAsync(newWorld);
     }
 
@@ -301,6 +304,163 @@ static class FulfilmentChecks
         });
         await service.RunOnceAsync();
         Check("inbound: accepted, the buy order is done", (await OrderAsync(w, 31)) is { Status: "completed", UnitsDelivered: 2 }, (await OrderAsync(w, 31)).Status);
+    }
+
+    // ═════ The same deal from somebody else ═════════════════════════════════════════
+    //
+    // People build and buy on alts. An order nobody it names has a contract for is matched by its
+    // item, units and price, all three exactly, whoever the contract is with.
+    const long Alt = 2_112_000_050, AltTwo = 2_112_000_051;
+    const int  AltCorp = 98_910_050, SomeAlliance = 99_910_001;
+
+    static void Deal(Seed s, int id, long from, long to, decimal price, int frigates, double issuedDaysAgo,
+                     string status = "outstanding", string availability = "personal", bool wantsGoods = false, int fromCorp = OtherCorp)
+    {
+        s.Db.EsiContracts.Add(new ContractRecord
+        {
+            ContractId = id, OwnerId = Map.PilotA, OwnerType = "character", IssuerId = from, IssuerCorporationId = fromCorp,
+            AssigneeId = to, Type = "item_exchange", Status = status, Availability = availability, Price = price,
+            DateIssued = Now.AddDays(-issuedDaysAgo), DateExpired = Now.AddDays(13), ItemsPulled = true,
+        });
+        s.Db.EsiContractItems.Add(new ContractItem { ContractId = id, RecordId = id * 10L, TypeId = Map.Frig, Quantity = frigates, IsIncluded = true });
+        if (wantsGoods)
+            s.Db.EsiContractItems.Add(new ContractItem { ContractId = id, RecordId = id * 10L + 1, TypeId = Map.MinA, Quantity = 1, IsIncluded = false });
+    }
+
+    static async Task SameDealBuyAsync(Func<Action<Seed>?, Task<World>> newWorld)
+    {
+        TrackedOrder Buy(Seed s, int id, int units, double price, long seller, double daysAgo = 5)
+        {
+            var o = Order(s, id, Map.Frig, units, daysAgo, buyer: seller, side: StorePosting.Buy, price: price);
+            o.StoreId = StoreId;
+            return o;
+        }
+
+        await using var w = await newWorld(s =>
+        {
+            Ours(s);
+            Shop(s, assignee: Map.PilotA);
+            // #51: 233 at 3,035,990,000, from the seller's alt. #52: a different price; #53: a
+            // different number; #54: made before the order; #55: wants goods as well; #56: no price
+            // agreed, so nothing to know it by; #57: from ourselves, moving our own goods.
+            Buy(s, 51, 233, 3_035_990_000, BuyerOne);  Deal(s, 501, Alt, Map.PilotA, 3_035_990_000m, 233, 1);
+            Buy(s, 52, 10, 1_000_000, BuyerOne);       Deal(s, 502, Alt, Map.PilotA, 1_000_001m, 10, 1);
+            Buy(s, 53, 20, 2_000_000, BuyerOne);       Deal(s, 503, Alt, Map.PilotA, 2_000_000m, 21, 1);
+            Buy(s, 54, 30, 3_000_000, BuyerOne, 2);    Deal(s, 504, Alt, Map.PilotA, 3_000_000m, 30, 3);
+            Buy(s, 55, 40, 4_000_000, BuyerOne);       Deal(s, 505, Alt, Map.PilotA, 4_000_000m, 40, 1, wantsGoods: true);
+            Buy(s, 56, 50, 0, BuyerOne);               Deal(s, 506, Alt, Map.PilotA, 0m, 50, 1);
+            Buy(s, 57, 60, 6_000_000, BuyerOne);       Deal(s, 507, Map.PilotA, Map.PilotA, 6_000_000m, 60, 1, fromCorp: Map.OwnCorp);
+            // #58 and #59, two sellers quoted the same for the same number: one contract from an alt
+            // could be either's, so it is nobody's. #60 and #61, one seller twice: two contracts, one each.
+            Buy(s, 58, 70, 7_000_000, BuyerOne);       Buy(s, 59, 70, 7_000_000, BuyerTwo);
+            Deal(s, 508, Alt, Map.PilotA, 7_000_000m, 70, 1);
+            Buy(s, 60, 80, 8_000_000, BuyerOne);       Buy(s, 61, 80, 8_000_000, BuyerOne);
+            Deal(s, 510, Alt, Map.PilotA, 8_000_000m, 80, 1);  Deal(s, 511, AltTwo, Map.PilotA, 8_000_000m, 80, 1);
+            // #62: the seller's own contract at another price still comes before an alt's at the exact one.
+            Buy(s, 62, 90, 9_000_000, BuyerSix);       Deal(s, 512, Alt, Map.PilotA, 9_000_000m, 90, 1);
+            Deal(s, 513, BuyerSix, Map.PilotA, 9_500_000m, 90, 1);
+            // #63: contract 514 already filled a completed order of somebody else's.
+            Buy(s, 63, 100, 10_000_000, BuyerOne);     Deal(s, 514, Alt, Map.PilotA, 10_000_000m, 100, 1, status: "finished");
+            var done = Buy(s, 64, 100, 10_000_000, BuyerTwo);
+            done.Status = "completed"; done.LinkedContracts = "514:100"; done.LinkedContractId = 514; done.UnitsDelivered = 100;
+        });
+        var service = w.Get<OrderFulfilmentService>();
+        await service.RunOnceAsync();
+
+        async Task Is(string what, int order, string links)
+        {
+            var o = await OrderAsync(w, order);
+            Check($"same deal, buying: {what}", o.LinkedContracts == links, $"#{order} '{o.LinkedContracts}', not '{links}'");
+        }
+        await Is("an alt's contract for the item, units and price", 51, "501:233");
+        Check("same deal, buying: and it waits on us, at the price quoted", await OrderAsync(w, 51) is { UnitsContracted: 233, AsksMore: false, Status: "pending" });
+        await Is("not at another price", 52, "");
+        await Is("not for another number", 53, "");
+        await Is("not from before the order", 54, "");
+        await Is("not one that wants goods too", 55, "");
+        await Is("not without a price", 56, "");
+        await Is("not our own", 57, "");
+        await Is("not when it could be either of two sellers' (1)", 58, "");
+        await Is("not when it could be either of two sellers' (2)", 59, "");
+        var both = new[] { (await OrderAsync(w, 60)).LinkedContracts, (await OrderAsync(w, 61)).LinkedContracts };
+        Check("same deal, buying: one seller's two orders take a contract each", both.Order().SequenceEqual(["510:80", "511:80"]), string.Join(" | ", both));
+        await Is("the seller's own contract first, whatever its price", 62, "513:90");
+        await Is("not one that filled somebody else's order", 63, "");
+
+        // The first of the two sellers' is linked by hand, to a contract of their own: the other is then the only one left.
+        await w.AddAsync(s =>
+        {
+            Deal(s, 509, BuyerOne, Map.PilotA, 7_000_000m, 70, 0.5);
+        });
+        await service.RunOnceAsync();
+        await Is("the named seller's goes to them", 58, "509:70");
+        await Is("which leaves the other to the one still waiting", 59, "508:70");
+
+        await w.AddAsync(s => s.Db.EsiContracts.Single(c => c.ContractId == 501).Status = "finished");
+        await service.RunOnceAsync();
+        Check("same deal, buying: accepted, the order is done", await OrderAsync(w, 51) is { Status: "completed", UnitsDelivered: 233 });
+    }
+
+    static async Task SameDealSellAsync(Func<Action<Seed>?, Task<World>> newWorld)
+    {
+        await using var w = await newWorld(s =>
+        {
+            Ours(s);
+            // Four buyers' orders, contracted at the exact price: to the buyer's alt corporation;
+            // to anyone; to a whole alliance; and one an alt turned down.
+            Order(s, 71, Map.Frig, 1, daysAgo: 5, buyer: BuyerOne, price: 1_000_000);
+            Deal(s, 701, Map.PilotA, AltCorp, 1_000_000m, 1, 1, fromCorp: Map.OwnCorp);
+            Order(s, 72, Map.Frig, 1, daysAgo: 5, buyer: BuyerOne, price: 2_000_000);
+            Deal(s, 702, Map.PilotA, 0, 2_000_000m, 1, 1, availability: "public", fromCorp: Map.OwnCorp);
+            Order(s, 73, Map.Frig, 1, daysAgo: 5, buyer: BuyerOne, price: 3_000_000);
+            Deal(s, 703, Map.PilotA, SomeAlliance, 3_000_000m, 1, 1, fromCorp: Map.OwnCorp);
+            Order(s, 74, Map.Frig, 1, daysAgo: 5, buyer: BuyerOne, price: 4_000_000);
+            Deal(s, 704, Map.PilotA, Alt, 4_000_000m, 1, 1, status: "rejected", fromCorp: Map.OwnCorp);
+            // Somebody else's contract that we can see is no sale of ours.
+            Order(s, 75, Map.Frig, 1, daysAgo: 5, buyer: BuyerOne, price: 5_000_000);
+            Deal(s, 705, Outsider, Alt, 5_000_000m, 1, 1);
+        });
+        await w.Get<OrderFulfilmentService>().RunOnceAsync();
+        foreach (var (what, order, links) in new[]
+                 {
+                     ("to the buyer's alt corporation", 71, "701:1"), ("not a public one", 72, ""), ("not one to an alliance", 73, ""),
+                     ("not one turned down", 74, ""), ("not somebody else's", 75, ""),
+                 })
+        {
+            var o = await OrderAsync(w, order);
+            Check($"same deal, selling: {what}", o.LinkedContracts == links && o.Status == "pending", $"#{order} {o.Status} '{o.LinkedContracts}'");
+        }
+    }
+
+    // ═════ Finding one by hand ══════════════════════════════════════════════════════
+    static async Task FinderAsync(Func<Action<Seed>?, Task<World>> newWorld)
+    {
+        await using var w = await newWorld(s =>
+        {
+            Ours(s);
+            s.Db.UniverseNames.Add(new UniverseName { EntityId = Alt, Name = "Builder Alt", Category = "character" });
+            s.Db.UniverseNames.Add(new UniverseName { EntityId = BuyerOne, Name = "Buyer One", Category = "character" });
+            Deal(s, 801, Alt, Map.PilotA, 100m, 5, 3);
+            s.Db.EsiContractItems.Add(new ContractItem { ContractId = 801, RecordId = 8_019, TypeId = Map.Frig, Quantity = 2, IsIncluded = true });   // a second stack
+            Deal(s, 802, Alt, Map.PilotA, 200m, 5, 2, status: "deleted");
+            Deal(s, 803, Map.PilotA, BuyerOne, 300m, 1, 1, fromCorp: Map.OwnCorp);
+            // The corporation's older copy of a contract the character's has seen accepted.
+            s.Db.EsiContracts.Add(new ContractRecord
+            {
+                ContractId = 803, OwnerId = Map.OwnCorp, OwnerType = "corporation", IssuerId = Map.PilotA, IssuerCorporationId = Map.OwnCorp,
+                AssigneeId = BuyerOne, Type = "item_exchange", Status = "finished", Availability = "personal", Price = 300m,
+                DateIssued = Now.AddDays(-1), DateExpired = Now.AddDays(13), ItemsPulled = true,
+            });
+            var o = Order(s, 81, Map.Frig, 1, daysAgo: 2, buyer: BuyerOne);
+            o.OrderRef = "ABC123"; o.LinkedContracts = "803:1"; o.LinkedContractId = 803;
+        });
+        var finder = w.Get<OrderContractFinder>();
+        var to   = await finder.ListAsync(incoming: true);
+        var from = await finder.ListAsync(incoming: false);
+        Check("finder: what is made out to us, and not what was withdrawn", to.Select(c => c.ContractId).SequenceEqual([801]), string.Join(",", to.Select(c => c.ContractId)));
+        Check("finder: who made it and what it holds, stacks together", to is [{ Party: "Builder Alt" } c] && c.Units[Map.Frig] == 7 && c.Contents.EndsWith("×7"), to.FirstOrDefault()?.ToString() ?? "none");
+        Check("finder: what we issued, once, as settled as anyone has seen it", from is [{ ContractId: 803, Party: "Buyer One", Status: "finished" }], string.Join(",", from.Select(c => $"{c.ContractId} {c.Party} {c.Status}")));
+        Check("finder: the order it is on", from.Count == 1 && from[0].OrderRefs.SequenceEqual(["ABC123"]));
     }
 
     // ═════ The loop ═══════════════════════════════════════════════════════════════

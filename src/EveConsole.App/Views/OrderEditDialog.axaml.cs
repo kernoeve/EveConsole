@@ -10,12 +10,24 @@ using EveConsole.Localization;
 
 namespace EveConsole.Views;
 
+/// <summary>A contract in the dialog's results, against the order being edited.</summary>
+public sealed record ContractChoice(OrderContract Contract, bool IsExact)
+{
+    public bool IsTaken => Contract.OnOrders.Length > 0;
+    public override string ToString() => Contract.Headline;
+}
+
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
     Justification = "A window ends in OnClosed, not Dispose; the search token source holds no unmanaged resources.")]
 public partial class OrderEditDialog : Window
 {
     private readonly Func<string, Task<List<TypeResultVm>>> _searchFunc;
     private readonly Func<string, Task<List<BuyerResultVm>>>? _buyerSearchFunc;
+    private readonly Func<bool, Task<List<OrderContract>>>? _contractsFunc;
+    /// <summary>The contracts to search, read once while the dialog is open; null until they are.</summary>
+    private List<OrderContract>? _contracts;
+    private readonly bool _isBuy;
+    private bool _clearedByPick;
     private CancellationTokenSource? _cts;
     private CancellationTokenSource? _buyerCts;
     private int _typeId;
@@ -35,9 +47,14 @@ public partial class OrderEditDialog : Window
 
     public OrderEditDialog(Func<string, Task<List<TypeResultVm>>> searchFunc, OrderDialogResult? initial,
                            Func<string, Task<List<BuyerResultVm>>>? buyerSearchFunc = null,
-                           IReadOnlyList<string>? knownLabels = null)
+                           IReadOnlyList<string>? knownLabels = null,
+                           Func<bool, Task<List<OrderContract>>>? contractsFunc = null)
     {
         InitializeComponent();
+        _contractsFunc   = contractsFunc;
+        _isBuy           = initial?.IsBuy == true;
+        ContractSearchBox.IsVisible = contractsFunc is not null;
+        Opened += async (_, _) => await LoadContractsAsync();
         _searchFunc      = searchFunc;
         _buyerSearchFunc = buyerSearchFunc;
 
@@ -159,6 +176,75 @@ public partial class OrderEditDialog : Window
         SelectedBuyerText.Text  = b.Name;
         BuyerBox.Text           = b.Name;   // re-raises TextChanged; the name now matches, so the id survives
         BuyerResultsBox.IsVisible = false;
+    }
+
+    // ── Contract picker ───────────────────────────────────────────────────────
+    //
+    // Read once and searched here: the list is short, and what ranks a contract is the item, units
+    // and price as they stand in this dialog, saved or not.
+    private async Task LoadContractsAsync()
+    {
+        if (_contractsFunc is null) return;
+        _contracts = await _contractsFunc(_isBuy);
+        ShowLinkedContracts();
+        if (ContractSearchBox.IsFocused) ShowContracts();   // clicked into before they were read
+    }
+
+    private void OnContractSearchFocused(object? sender, RoutedEventArgs e) => ShowContracts();
+
+    private void OnContractSearchChanged(object? sender, TextChangedEventArgs e)
+    {
+        // The picker belongs to typing: clearing the box after a pick must not open it again.
+        // ⚠️ Avalonia tells of the change after the pick is over, so it is remembered, not in progress.
+        if (_clearedByPick) { _clearedByPick = false; return; }
+        if (ContractSearchBox.IsFocused) ShowContracts();
+    }
+
+    private void ShowContracts()
+    {
+        if (_contracts is null)
+        {
+            NoContractsText.Text      = SalesText.ReadingContracts;
+            NoContractsText.IsVisible = true;
+            return;
+        }
+
+        var linked = ContractIds(ContractBox.Text);
+        var units  = (int)(UnitsBox.Value ?? 1m);
+        var price  = (double)(PriceBox.Value ?? 0m);
+        var found  = OrderContractFinder.Search(_contracts.Where(c => !linked.Contains(c.ContractId)),
+            ContractSearchBox.Text, _typeId, units, price);
+
+        ContractResultsList.ItemsSource = found.Select(c => new ContractChoice(c, c.IsExact(_typeId, units, price))).ToList();
+        ContractResultsBox.IsVisible    = found.Count > 0;
+        NoContractsText.Text      = string.IsNullOrWhiteSpace(ContractSearchBox.Text) ? SalesText.NoContractsForItem : SalesText.NoContractsFound;
+        NoContractsText.IsVisible = found.Count == 0;
+
+        // It opens at the foot of the dialog, below what shows. Once it has been laid out.
+        if (found.Count > 0)
+            OnUi.Post(() => ContractResultsBox.BringIntoView(), Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    private void OnContractSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ContractResultsList.SelectedItem is not ContractChoice { Contract: var c }) return;
+
+        ContractBox.Text = string.Join(", ", ContractIds(ContractBox.Text).Append(c.ContractId).Distinct());
+        ContractResultsBox.IsVisible = false;
+        if (string.IsNullOrEmpty(ContractSearchBox.Text)) return;   // nothing to clear, so nothing to be told of
+        _clearedByPick = true;
+        ContractSearchBox.Text = "";
+    }
+
+    private void OnContractIdsChanged(object? sender, TextChangedEventArgs e) => ShowLinkedContracts();
+
+    /// <summary>Says what each id in the box is. One the search does not hold — too old, or not ours — is left out.</summary>
+    private void ShowLinkedContracts()
+    {
+        var ids   = ContractIds(ContractBox.Text);
+        var known = (_contracts ?? []).Where(c => ids.Contains(c.ContractId)).OrderBy(c => ids.IndexOf(c.ContractId));
+        LinkedContractsText.Text      = string.Join("\n", known.Select(c => $"{c.Headline}\n{c.Detail}"));
+        LinkedContractsText.IsVisible = LinkedContractsText.Text.Length > 0;
     }
 
     private void UpdateOk()

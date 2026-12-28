@@ -325,8 +325,44 @@
     <comment>Hint in an empty box in OrderEditDialog.</comment>
   </data>
   <data name="NormallyFilledInAutomaticallyNote" xml:space="preserve">
-    <value>Normally filled in automatically — every contract carrying this order, since an order can go out over several. Add an id here when a contract cannot be matched, usually because it was made out before the order was entered; separate several with commas. Removing an id lets that contract go.</value>
+    <value>Normally filled in automatically — every contract carrying this order, since an order can go out over several. One with the same item, units and price is matched whoever it is with. When a contract cannot be matched, search for it above or type its id here; separate several with commas. Removing an id lets that contract go.</value>
     <comment>Note in OrderEditDialog.</comment>
+  </data>
+  <data name="FoundContractHeadline" xml:space="preserve">
+    <value>{0} — {1}</value>
+    <comment>A contract found in OrderEditDialog. {0} is what it holds, {1} its price in ISK.</comment>
+  </data>
+  <data name="FoundContractFrom" xml:space="preserve">
+    <value>From {0} · {1} · {2} · contract {3}</value>
+    <comment>Under a contract made out to us. {0} is who made it, {1} its status (Outstanding), {2} the date it was made, {3} its number.</comment>
+  </data>
+  <data name="FoundContractTo" xml:space="preserve">
+    <value>To {0} · {1} · {2} · contract {3}</value>
+    <comment>Under a contract we made. {0} is who it goes to, {1} its status (Outstanding), {2} the date it was made, {3} its number.</comment>
+  </data>
+  <data name="FoundContractOnOrder" xml:space="preserve">
+    <value>Already on order {0}</value>
+    <comment>Under a contract that a customer order already has. {0} is that order's code, or several.</comment>
+  </data>
+  <data name="FoundContractExact" xml:space="preserve">
+    <value>Same item, units and price as this order</value>
+    <comment>Under a contract that is exactly what the customer order asks for.</comment>
+  </data>
+  <data name="HintSearchContracts" xml:space="preserve">
+    <value>Search by item, character, corporation, title or number…</value>
+    <comment>Hint in an empty search box in OrderEditDialog. The number is the contract's.</comment>
+  </data>
+  <data name="ReadingContracts" xml:space="preserve">
+    <value>Reading contracts…</value>
+    <comment>Shown in OrderEditDialog until the contracts can be searched.</comment>
+  </data>
+  <data name="NoContractsForItem" xml:space="preserve">
+    <value>No contract holds this item. Type to search the others.</value>
+    <comment>Shown in OrderEditDialog when no contract has the ordered item.</comment>
+  </data>
+  <data name="NoContractsFound" xml:space="preserve">
+    <value>No contract found.</value>
+    <comment>Shown in OrderEditDialog when a search finds nothing.</comment>
   </data>
   <data name="LabelsLabel" xml:space="preserve">
     <value>LABELS</value>

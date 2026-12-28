@@ -671,6 +671,7 @@ public static class ServiceRegistration
         services.AddSingleton<ContractNameResolver>();
         services.AddSingleton<CourierCargoStore>();
         services.AddSingleton<TrackedOrderStore>();
+        services.AddSingleton<OrderContractFinder>();
         services.AddSingleton<SalesHistory>();
         services.AddSingleton<StoreDirectory>();
         services.AddSingleton<InvLevelCollectionTransfer>();
