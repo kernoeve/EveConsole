@@ -1,4 +1,7 @@
 extern alias phone;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using EveConsole.Agent;
 using EveConsole.Companion;
 using EveConsole.Localization;
@@ -35,8 +38,17 @@ internal static partial class ScreenChecks
         await w.Get<IrcService>().StartAsync();
         var chat = w.Get<EveChatService>();
         chat.Start();
-        await UntilAsync(() => chat.Sessions is [{ Link: EveChatLink.Live, State: not null }]);
+        await PhoneChecks.UntilAsync(() => chat.Sessions is [{ Link: EveChatLink.Live, State: not null }]);
         Check("the made-up chat is connected to", chat.Sessions is [{ Link: EveChatLink.Live }]);
+    }
+
+    /// <summary>With more in it than a phone has room for, and a picture, for one that is held in the hand.</summary>
+    internal static async Task TalkForAPhoneAsync(World w)
+    {
+        await StartTalkingAsync(w);
+        for (var i = 1; i <= 25; i++) w.Online.Say(_hall.Id, Ann, $"line {i}");
+        w.Online.Picture = Screenshot(2400, 1350);
+        w.Online.Say(_hall.Id, Ann, "Look at this", images: [w.Online.AddPicture(2400, 1350)]);
     }
 
     private static List<TalkVm> Said(PhoneViewModel app) => [.. ((PageViewModel)app.Screen!).Items.OfType<TalkVm>()];
@@ -144,7 +156,7 @@ internal static partial class ScreenChecks
 
         await PicturesAsync(w, app);
 
-        await Said(app)[0].Open.RunAsync();
+        await Said(app).First(t => t.After == "1 reply").Open.RunAsync();
         var thread = (ScreenViewModel)app.Screen!;
         await LoadedAsync(thread);
         Check("a message opens its thread", Said(app).Count == 2 && Said(app)[1].Text == "I am, for one", Words(app));
@@ -200,7 +212,7 @@ internal static partial class ScreenChecks
         Check("and then as large as it was sent", whole?.Picture?.PixelSize.Width == 2400, $"{whole?.Picture?.PixelSize}");
         await SettleAsync();
         Shot("chat-picture-whole");
-        var zoom = Named<ZoomPicture>("Whole")!;
+        var zoom = Named<ZoomPicture>("Picture")!;
         var all  = zoom.Drawn;
         Check("all of it is seen", all.Width <= zoom.Bounds.Width + 0.5 && all.Height <= zoom.Bounds.Height + 0.5 && Math.Abs(all.Width / all.Height - 2400.0 / 1350) < 0.01, all.ToString());
         zoom.ZoomBy(6, all.TopLeft);
@@ -210,6 +222,40 @@ internal static partial class ScreenChecks
         zoom.ZoomBy(0.01, default);
         Check("and made smaller, it is all there again and no less", zoom is { Zoom: 1 } && zoom.Drawn == all, zoom.Drawn.ToString());
         Check("the way back is to the conversation", app.Back() && app.Screen == under);
+
+        // ── More than fits ──
+        await SettleAsync();
+        var scroll = _window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "Scroll");
+        double Left() => scroll.Extent.Height - scroll.Viewport.Height - scroll.Offset.Y;
+        for (var i = 0; i < 25; i++) w.Online.Say(_hall.Id, Ann, i % 5 == 0 ? $"line {i}\nand more\nof it" : $"line {i}");
+        await UntilAsync(() => Said(app)[^1].Text == "line 24");
+        await SettleAsync();
+        Check("more is said, and the end of it is what is seen", scroll.Extent.Height > 2000 && Left() < 1, $"{Left()} of {scroll.Extent.Height}");
+        Shot("chat-end");
+        scroll.Offset = new(0, scroll.Offset.Y - 900);
+        await SettleAsync();
+        w.Online.Say(_hall.Id, Ann, "while reading what was before");
+        await UntilAsync(() => Said(app)[^1].Text == "while reading what was before");
+        await SettleAsync();
+        Check("not to somebody who scrolled up", Left() > 500, $"{Left()}");
+        await SayAsync((ScreenViewModel)app.Screen!, "here I am");
+        await UntilAsync(() => Said(app)[^1].Text == "here I am");
+        await SettleAsync();
+        Check("who is back at the end when they say something", Left() < 1, $"{Left()}");
+        var view = _window.GetVisualDescendants().OfType<PhoneView>().First();
+        view.Above(new(0, 500, view.Bounds.Width, view.Bounds.Height - 500));
+        await SettleAsync();
+        var line = Named<TextBox>("Written")!;
+        var foot = line.TranslatePoint(new(0, line.Bounds.Height), view)!.Value.Y;
+        Check("with the keyboard open, the line one writes in is above it, and the end of what was said above that", foot is > 300 and <= 500 && Left() < 1, $"{foot} {Left()}");
+        Shot("chat-keyboard");
+        view.Above(default);
+        await SettleAsync();
+        Check("and down again when it closes", line.TranslatePoint(new(0, line.Bounds.Height), view)!.Value.Y > 650 && Left() < 1);
+        var again = await OpenAsync(app, ((ScreenViewModel)app.Screen!).Path);
+        await SettleAsync();
+        scroll = _window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "Scroll");
+        Check("opened anew, it begins at the end", again.FromEnd && Left() < 1, $"{Left()} of {scroll.Extent.Height}");
 
         // What a phone asks that is not one of them.
         var ask = app.Client!;

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Platform;
 using Avalonia.Data.Converters;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -17,8 +18,22 @@ public partial class PhoneView : UserControl
     private PhoneViewModel? _model;
     private TopLevel? _top;
     private IActivatableLifetime? _life;
+    private IInputPane? _keyboard;
 
-    public PhoneView() => InitializeComponent();
+    public PhoneView()
+    {
+        InitializeComponent();
+        AddHandler(ScrollViewer.ScrollChangedEvent, Scrolled);
+    }
+
+    /// <summary>A conversation stays at its end, as more is said and as the keyboard takes room, until somebody scrolls up in it.</summary>
+    private void Scrolled(object? sender, ScrollChangedEventArgs e)
+    {
+        if (e.Source is not ScrollViewer { Name: "Scroll" } scroll || _model?.Screen is not PageViewModel { FromEnd: true } page) return;
+        var isAtEnd = scroll.Offset.Y >= scroll.Extent.Height - scroll.Viewport.Height - 24;
+        if (e.OffsetDelta.Y < 0 || isAtEnd) page.IsAtEnd = isAtEnd;
+        else if (page.IsAtEnd) scroll.ScrollToEnd();
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -28,6 +43,8 @@ public partial class PhoneView : UserControl
         _life  = Application.Current?.TryGetFeature<IActivatableLifetime>();
         if (_model is not null) { _model.LanguageChanged += Anew; _model.PropertyChanged += ScreenChanged; ShowScreen(); }
         if (_top is not null) _top.BackRequested += BackRequested;
+        _keyboard = _top?.InputPane;
+        if (_keyboard is not null) { _keyboard.StateChanged += KeyboardMoved; Above(_keyboard.OccludedRect); }
         if (_life is not null) { _life.Activated += Activated; _life.Deactivated += Deactivated; }
         _model?.InFront(true);
     }
@@ -36,6 +53,7 @@ public partial class PhoneView : UserControl
     {
         if (_model is not null) { _model.LanguageChanged -= Anew; _model.PropertyChanged -= ScreenChanged; }
         if (_top is not null) _top.BackRequested -= BackRequested;
+        if (_keyboard is not null) _keyboard.StateChanged -= KeyboardMoved;
         if (_life is not null) { _life.Activated -= Activated; _life.Deactivated -= Deactivated; }
         base.OnDetachedFromVisualTree(e);
     }
@@ -58,6 +76,15 @@ public partial class PhoneView : UserControl
             Scroll()?.Offset = new(0, page.Offset);
         }
         if (_model?.Screen is WelcomeViewModel welcome) welcome.ReadClipboard = async () => _top?.Clipboard is { } clipboard ? await clipboard.TryGetTextAsync() : null;
+    }
+
+    private void KeyboardMoved(object? sender, InputPaneStateEventArgs e) => Above(e.NewState == InputPaneState.Open ? e.EndRect : default);
+
+    /// <summary>⚠️ The system lays its keyboard over the app, and over the line being written in: everything moves up above it.</summary>
+    internal void Above(Rect keyboard)
+    {
+        var bottom = _top is not null && this.TranslatePoint(new(0, Bounds.Height), _top) is { } at ? at.Y : Bounds.Height;
+        Whole.Margin = new(0, 0, 0, keyboard.Height > 0 ? Math.Max(0, bottom - keyboard.Top) : 0);
     }
 
     private ScrollViewer? Scroll() => Page.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(s => s.Name == "Scroll");

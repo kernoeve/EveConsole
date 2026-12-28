@@ -98,6 +98,7 @@ static async Task ServeAsync(string[] addresses)
     settings.SetEnabled(true);
     using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Get<CompanionNews>(), world.Get<CompanionCompare>(), world.Services.GetServices<ICompanionScreen>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
     server.Start();
+    await ScreenChecks.TalkForAPhoneAsync(world);
     var key = CompanionClient.KeyOf(await world.Get<CompanionIdentity>().PublicKeyAsync());
 
     // A line typed here is an alarm that goes off, one with a "?" at its end one that can be answered, one with a "!" one that only leaves an alert.

@@ -101,6 +101,9 @@
       <Setter Property="HorizontalContentAlignment" Value="Left" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <Style Selector="ItemsControl.rows"><Setter Property="ItemsPanel"><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></Setter></Style>
+    <!-- ⚠️ All of a conversation, which is not long: how far down its end is would otherwise be a guess, and with a picture in it a bad one. -->
+    <Style Selector="ItemsControl.rows.talk"><Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></Setter></Style>
     <Style Selector="Button.picture">
       <Setter Property="Padding" Value="0" />
       <Setter Property="CornerRadius" Value="6" />
@@ -475,9 +478,7 @@
                 </StackPanel>
               </Border>
               <TextBlock Classes="note" Text="{Binding Note}" Margin="0 0 0 8" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              <ItemsControl Name="Items" ItemsSource="{Binding Items}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              </ItemsControl>
+              <ItemsControl Name="Items" Classes="rows" Classes.talk="{Binding FromEnd}" ItemsSource="{Binding Items}" />
               <TextBlock Classes="note" Text="{Binding Empty}" IsVisible="{Binding Empty, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
           </ScrollViewer>
@@ -601,7 +602,7 @@
     <!-- ── The licenses ──────────────────────────────────────────────────── -->
     <DataTemplate x:DataType="m:PictureViewModel">
       <Grid Background="Black">
-        <m:ZoomPicture Name="Whole" Source="{Binding Picture}" AutomationProperties.Name="{x:Static loc:MobileText.Picture}" />
+        <m:ZoomPicture Name="Picture" Source="{Binding Picture}" AutomationProperties.Name="{x:Static loc:MobileText.Picture}" />
         <Border Background="#80000000" CornerRadius="24" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4 6">
           <Button Name="Back" Classes="icon" Command="{Binding Back}" AutomationProperties.Name="{x:Static loc:MobileText.Back}">
             <Path Data="M20,12 L4,12 M11,5 L4,12 L11,19" Stroke="White" />
@@ -643,7 +644,7 @@
     </DataTemplate>
   </UserControl.DataTemplates>
 
-  <Grid RowDefinitions="*,Auto">
+  <Grid Name="Whole" RowDefinitions="*,Auto">
     <ContentControl Name="Page" IsVisible="{Binding !IsLocked}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
     <Border Grid.Row="1" IsVisible="{Binding HasTabs}" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0">

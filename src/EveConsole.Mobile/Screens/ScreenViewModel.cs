@@ -196,6 +196,7 @@ public sealed class ScreenViewModel : PageViewModel
     {
         var text = Written.Trim();
         if (Write is not { } write || text.Length == 0) return;
+        IsAtEnd = true;   // what one says oneself is seen, however far up one was
         if (await DoAsync(new(_page ?? "", write.Action, text))) Written = "";
     }
 

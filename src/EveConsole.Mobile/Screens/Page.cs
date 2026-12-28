@@ -69,7 +69,10 @@ public abstract class PageViewModel : Observable, IShown
 
     /// <summary>How far down it was, for when it is come back to. The view's.</summary>
     internal double Offset { get; set; }
-    public bool FromEnd { get; protected set; }
+    private bool _fromEnd;
+    public bool FromEnd { get => _fromEnd; protected set => Set(ref _fromEnd, value); }
+    /// <summary>Of a conversation: its end is what is looked at, and stays so as more is said. The view's.</summary>
+    internal bool IsAtEnd { get; set; } = true;
 
     // ── Finding ──────────────────────────────────────────────────────────────
 
