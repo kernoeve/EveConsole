@@ -245,7 +245,34 @@
     <value>ID de contrats, si l'association en a manqué un</value>
   </data>
   <data name="NormallyFilledInAutomaticallyNote" xml:space="preserve">
-    <value>Normalement rempli automatiquement — tous les contrats qui portent cette commande, car une commande peut être livrée en plusieurs contrats. Ajoutez ici un ID quand un contrat ne peut pas être associé, généralement parce qu'il a été établi avant la saisie de la commande ; séparez-en plusieurs par des virgules. Retirer un ID libère ce contrat.</value>
+    <value>Normalement rempli automatiquement — tous les contrats qui portent cette commande, car une commande peut être livrée en plusieurs contrats. Un contrat portant le même objet, la même quantité et le même prix est associé quel que soit l'interlocuteur. Quand un contrat ne peut pas être associé, cherchez-le ci-dessus ou saisissez son ID ici ; séparez-en plusieurs par des virgules. Retirer un ID libère ce contrat.</value>
+  </data>
+  <data name="FoundContractHeadline" xml:space="preserve">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="FoundContractFrom" xml:space="preserve">
+    <value>De {0} · {1} · {2} · contrat {3}</value>
+  </data>
+  <data name="FoundContractTo" xml:space="preserve">
+    <value>Pour {0} · {1} · {2} · contrat {3}</value>
+  </data>
+  <data name="FoundContractOnOrder" xml:space="preserve">
+    <value>Déjà sur la commande {0}</value>
+  </data>
+  <data name="FoundContractExact" xml:space="preserve">
+    <value>Même objet, même quantité et même prix que cette commande</value>
+  </data>
+  <data name="HintSearchContracts" xml:space="preserve">
+    <value>Rechercher par objet, personnage, corporation, titre ou numéro…</value>
+  </data>
+  <data name="ReadingContracts" xml:space="preserve">
+    <value>Lecture des contrats…</value>
+  </data>
+  <data name="NoContractsForItem" xml:space="preserve">
+    <value>Aucun contrat ne contient cet objet. Saisissez du texte pour chercher parmi les autres.</value>
+  </data>
+  <data name="NoContractsFound" xml:space="preserve">
+    <value>Aucun contrat trouvé.</value>
   </data>
   <data name="LabelsLabel" xml:space="preserve">
     <value>Étiquettes</value>

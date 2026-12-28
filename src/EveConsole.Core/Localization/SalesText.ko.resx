@@ -245,7 +245,34 @@
     <value>계약 ID (자동 연결에서 빠진 경우)</value>
   </data>
   <data name="NormallyFilledInAutomaticallyNote" xml:space="preserve">
-    <value>보통은 자동으로 채워집니다 — 한 주문이 여러 계약으로 나뉘어 나갈 수 있으므로, 이 주문을 담은 모든 계약이 들어갑니다. 계약을 자동으로 연결할 수 없을 때 여기에 ID를 추가하십시오. 대개 주문을 입력하기 전에 계약을 만든 경우입니다. 여러 개는 쉼표로 구분합니다. ID를 지우면 그 계약의 연결이 풀립니다.</value>
+    <value>보통은 자동으로 채워집니다 — 한 주문이 여러 계약으로 나뉘어 나갈 수 있으므로, 이 주문을 담은 모든 계약이 들어갑니다. 아이템, 수량, 가격이 같은 계약은 상대가 누구든 연결됩니다. 계약을 자동으로 연결할 수 없으면 위에서 검색하거나 여기에 ID를 입력하십시오. 여러 개는 쉼표로 구분합니다. ID를 지우면 그 계약의 연결이 풀립니다.</value>
+  </data>
+  <data name="FoundContractHeadline" xml:space="preserve">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="FoundContractFrom" xml:space="preserve">
+    <value>보낸 이: {0} · {1} · {2} · 계약 {3}</value>
+  </data>
+  <data name="FoundContractTo" xml:space="preserve">
+    <value>받는 이: {0} · {1} · {2} · 계약 {3}</value>
+  </data>
+  <data name="FoundContractOnOrder" xml:space="preserve">
+    <value>이미 주문 {0}에 연결됨</value>
+  </data>
+  <data name="FoundContractExact" xml:space="preserve">
+    <value>이 주문과 아이템, 수량, 가격이 같음</value>
+  </data>
+  <data name="HintSearchContracts" xml:space="preserve">
+    <value>아이템, 캐릭터, 코퍼레이션, 제목 또는 번호로 검색…</value>
+  </data>
+  <data name="ReadingContracts" xml:space="preserve">
+    <value>계약을 읽는 중…</value>
+  </data>
+  <data name="NoContractsForItem" xml:space="preserve">
+    <value>이 아이템이 담긴 계약이 없습니다. 입력하면 다른 계약을 검색합니다.</value>
+  </data>
+  <data name="NoContractsFound" xml:space="preserve">
+    <value>계약을 찾을 수 없습니다.</value>
   </data>
   <data name="LabelsLabel" xml:space="preserve">
     <value>라벨</value>

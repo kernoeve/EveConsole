@@ -245,7 +245,34 @@
     <value>合同 ID（如有未匹配到的）</value>
   </data>
   <data name="NormallyFilledInAutomaticallyNote" xml:space="preserve">
-    <value>通常会自动填写——列出承载此订单的每个合同，因为一个订单可能分多个合同发出。当某个合同无法匹配时（通常是因为合同在录入订单之前就已创建），请在此添加其 ID；多个 ID 用逗号分隔。移除某个 ID 即解除与该合同的关联。</value>
+    <value>通常会自动填写——列出承载此订单的每个合同，因为一个订单可能分多个合同发出。物品、数量和价格都相同的合同，无论对方是谁都会匹配。当某个合同无法匹配时，请在上方搜索，或在此输入其 ID；多个 ID 用逗号分隔。移除某个 ID 即解除与该合同的关联。</value>
+  </data>
+  <data name="FoundContractHeadline" xml:space="preserve">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="FoundContractFrom" xml:space="preserve">
+    <value>来自 {0} · {1} · {2} · 合同 {3}</value>
+  </data>
+  <data name="FoundContractTo" xml:space="preserve">
+    <value>发给 {0} · {1} · {2} · 合同 {3}</value>
+  </data>
+  <data name="FoundContractOnOrder" xml:space="preserve">
+    <value>已关联到订单 {0}</value>
+  </data>
+  <data name="FoundContractExact" xml:space="preserve">
+    <value>物品、数量和价格与此订单一致</value>
+  </data>
+  <data name="HintSearchContracts" xml:space="preserve">
+    <value>按物品、角色、军团、标题或编号搜索…</value>
+  </data>
+  <data name="ReadingContracts" xml:space="preserve">
+    <value>正在读取合同…</value>
+  </data>
+  <data name="NoContractsForItem" xml:space="preserve">
+    <value>没有包含此物品的合同。输入文字可搜索其他合同。</value>
+  </data>
+  <data name="NoContractsFound" xml:space="preserve">
+    <value>未找到合同。</value>
   </data>
   <data name="LabelsLabel" xml:space="preserve">
     <value>标签</value>

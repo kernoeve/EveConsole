@@ -245,7 +245,34 @@
     <value>Vertrags-IDs, falls die Zuordnung eine übersehen hat</value>
   </data>
   <data name="NormallyFilledInAutomaticallyNote" xml:space="preserve">
-    <value>Wird normalerweise automatisch ausgefüllt – mit jedem Vertrag, der diese Bestellung enthält, denn eine Bestellung kann über mehrere Verträge ausgeliefert werden. Tragen Sie hier eine ID ein, wenn ein Vertrag nicht zugeordnet werden kann, meist weil er erstellt wurde, bevor die Bestellung erfasst war; trennen Sie mehrere durch Kommas. Wird eine ID entfernt, gibt das diesen Vertrag frei.</value>
+    <value>Wird normalerweise automatisch ausgefüllt – mit jedem Vertrag, der diese Bestellung enthält, denn eine Bestellung kann über mehrere Verträge ausgeliefert werden. Ein Vertrag mit gleichem Gegenstand, gleicher Stückzahl und gleichem Preis wird zugeordnet, egal mit wem er geschlossen ist. Kann ein Vertrag nicht zugeordnet werden, suchen Sie ihn oben oder tragen Sie hier seine ID ein; trennen Sie mehrere durch Kommas. Wird eine ID entfernt, gibt das diesen Vertrag frei.</value>
+  </data>
+  <data name="FoundContractHeadline" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="FoundContractFrom" xml:space="preserve">
+    <value>Von {0} · {1} · {2} · Vertrag {3}</value>
+  </data>
+  <data name="FoundContractTo" xml:space="preserve">
+    <value>An {0} · {1} · {2} · Vertrag {3}</value>
+  </data>
+  <data name="FoundContractOnOrder" xml:space="preserve">
+    <value>Bereits bei Bestellung {0}</value>
+  </data>
+  <data name="FoundContractExact" xml:space="preserve">
+    <value>Gleicher Gegenstand, gleiche Stückzahl und gleicher Preis wie diese Bestellung</value>
+  </data>
+  <data name="HintSearchContracts" xml:space="preserve">
+    <value>Nach Gegenstand, Charakter, Corporation, Titel oder Nummer suchen…</value>
+  </data>
+  <data name="ReadingContracts" xml:space="preserve">
+    <value>Verträge werden gelesen…</value>
+  </data>
+  <data name="NoContractsForItem" xml:space="preserve">
+    <value>Kein Vertrag enthält diesen Gegenstand. Tippen Sie, um die übrigen zu durchsuchen.</value>
+  </data>
+  <data name="NoContractsFound" xml:space="preserve">
+    <value>Kein Vertrag gefunden.</value>
   </data>
   <data name="LabelsLabel" xml:space="preserve">
     <value>Labels</value>
