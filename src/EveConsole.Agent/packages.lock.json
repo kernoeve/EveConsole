@@ -791,8 +791,8 @@
       },
       "Tmds.DBus.Protocol": {
         "type": "Transitive",
-        "resolved": "0.94.1",
-        "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
+        "resolved": "0.94.2",
+        "contentHash": "AePc2k7vqIXCR/a6hsG4afO22LuSaGLR3tLUBPWkZAH2mhLu/PL3/dYABEniWV7QHzV444No8IiTRV4+oCq37g=="
       },
       "Velopack": {
         "type": "Transitive",
@@ -839,7 +839,7 @@
           "SoundFlow.Extensions.WebRtc.Apm": "[1.4.2, )",
           "System.Security.Cryptography.ProtectedData": "[10.0.16, )",
           "System.ServiceProcess.ServiceController": "[10.0.16, )",
-          "Tmds.DBus.Protocol": "[0.94.1, )",
+          "Tmds.DBus.Protocol": "[0.94.2, )",
           "Velopack": "[1.2.161, )",
           "Whisper.net": "[1.9.6, )",
           "YamlDotNet": "[18.1.2, )"
