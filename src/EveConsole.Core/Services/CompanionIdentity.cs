@@ -58,6 +58,20 @@ public sealed class CompanionIdentity : IDisposable
         return X509CertificateLoader.LoadPkcs12(certificate.Export(X509ContentType.Pkcs12), null);
     }
 
+    /// <summary>Something only an EVE Console with this key can work out, and the same every time: for <paramref name="purpose"/> and nothing else.</summary>
+    public async Task<byte[]> SecretAsync(string purpose, CancellationToken ct = default)
+    {
+        using var key = await KeyAsync(ct).ConfigureAwait(false);
+        return HKDF.DeriveKey(HashAlgorithmName.SHA256, key.ExportParameters(includePrivateParameters: true).D!, 32, info: System.Text.Encoding.UTF8.GetBytes("eveconsole-" + purpose));
+    }
+
+    /// <summary>Shows that this EVE Console has the key. ECDSA with SHA-256, the two halves one after the other.</summary>
+    public async Task<byte[]> SignAsync(byte[] what, CancellationToken ct = default)
+    {
+        using var key = await KeyAsync(ct).ConfigureAwait(false);
+        return key.SignData(what, HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation);
+    }
+
     /// <summary>Another key in place of the one there is, which no phone knows. For one that cannot be opened any more.</summary>
     public async Task RenewAsync(CancellationToken ct = default)
     {

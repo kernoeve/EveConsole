@@ -138,6 +138,9 @@ public static class BackgroundWork
         // Links pending orders to stock, jobs and the contracts that deliver them.
         services.AddJob<OrderFulfilmentService>(leader, "order fulfilment", s => s.Start(), s => s.StopAsync());
 
+        // Phones that are not at home, where that is turned on: one EVE Console of the database answers them, whichever this is.
+        services.AddJob<CompanionRelay>(leader, "phones elsewhere", s => s.Start(), s => s.StopAsync());
+
         // Answers mail sent to a store's character. Does nothing at all until a store exists and has been switched on,
         // and never replies to mail older than that moment.
         services.AddJob<StoreMailService>(leader, "store mail", s => s.Start(), s => s.StopAsync());

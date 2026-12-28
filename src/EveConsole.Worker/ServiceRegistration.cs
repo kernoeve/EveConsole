@@ -262,6 +262,8 @@ public static class ServiceRegistration
         services.AddSingleton<CompanionFeed>();
         services.AddSingleton<CompanionNews>();
         services.AddSingleton<CompanionCompare>();
+        services.AddSingleton<CompanionAway>();
+        services.AddSingleton<CompanionRelay>();
         // In the order of the phone's menu: the first three are at the bottom of its screen, and the rest are grouped as the PC's own.
         services.AddSingleton<ICompanionScreen, AlarmsScreen>();
         services.AddSingleton<ICompanionScreen, WorklistScreen>();

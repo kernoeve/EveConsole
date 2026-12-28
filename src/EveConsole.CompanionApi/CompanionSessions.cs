@@ -18,7 +18,8 @@ internal sealed class CompanionSessions
     private const int MostChallenges = 500;
 
     private readonly ConcurrentDictionary<string, (string Device, DateTimeOffset Until)> _challenges = new(StringComparer.Ordinal);
-    private readonly ConcurrentDictionary<string, (string Device, DateTimeOffset Until)> _sessions = new(StringComparer.Ordinal);
+    /// <summary>With what each phone was told, as its session began, of how to get here from elsewhere.</summary>
+    private readonly ConcurrentDictionary<string, ((string Device, string? Told) Who, DateTimeOffset Until)> _sessions = new(StringComparer.Ordinal);
 
     public string Challenge(string deviceId)
     {
@@ -33,31 +34,31 @@ internal sealed class CompanionSessions
     public bool Take(string challenge, string deviceId) =>
         _challenges.TryRemove(challenge, out var given) && given.Device == deviceId && given.Until >= AppClock.UtcNow;
 
-    public string Open(string deviceId)
+    public string Open(string deviceId, string? told)
     {
         Clear(_sessions);
         var token = Random();
-        _sessions[Hash(token)] = (deviceId, AppClock.UtcNow + SessionLife);
+        _sessions[Hash(token)] = ((deviceId, told), AppClock.UtcNow + SessionLife);
         return token;
     }
 
     /// <summary>Whose session it is, or null.</summary>
-    public string? Find(string token)
+    public (string Device, string? Told)? Find(string token)
     {
         var hash = Hash(token);
         var now = AppClock.UtcNow;
         if (!_sessions.TryGetValue(hash, out var session) || session.Until < now) return null;
-        _sessions[hash] = (session.Device, now + SessionLife);
-        return session.Device;
+        _sessions[hash] = (session.Who, now + SessionLife);
+        return session.Who;
     }
 
     public void End(string deviceId)
     {
         foreach (var (hash, session) in _sessions)
-            if (session.Device == deviceId) _sessions.TryRemove(hash, out _);
+            if (session.Who.Device == deviceId) _sessions.TryRemove(hash, out _);
     }
 
-    private static void Clear(ConcurrentDictionary<string, (string Device, DateTimeOffset Until)> from)
+    private static void Clear<T>(ConcurrentDictionary<string, (T Who, DateTimeOffset Until)> from)
     {
         var now = AppClock.UtcNow;
         foreach (var (key, value) in from)
