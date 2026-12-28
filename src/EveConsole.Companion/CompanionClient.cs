@@ -147,6 +147,8 @@ public sealed class CompanionClient : IDisposable
     private static readonly TimeSpan HelloWithin = TimeSpan.FromSeconds(5), HelloAwayWithin = TimeSpan.FromSeconds(15);
     /// <summary>How long a question may go unanswered before the way there is looked at.</summary>
     private static readonly TimeSpan DoubtAfter = TimeSpan.FromSeconds(4);
+    /// <summary>The same for the one that is left open. ⚠️ A home that goes silent while the phone stays on its network is announced by nobody.</summary>
+    internal TimeSpan DoubtOpenAfter { get; init; } = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan TryAwayEvery = TimeSpan.FromSeconds(1);
 
     private async Task HelloAsync(Way way, CancellationToken ct)
@@ -175,7 +177,7 @@ public sealed class CompanionClient : IDisposable
         var asked = ask(stop.Token);
         try
         {
-            while (!patient && Server.Info.Away is not null && await Task.WhenAny(asked, Task.Delay(DoubtAfter, stop.Token)).ConfigureAwait(false) != asked && !stop.IsCancellationRequested)
+            while (Server.Info.Away is not null && await Task.WhenAny(asked, Task.Delay(patient ? DoubtOpenAfter : DoubtAfter, stop.Token)).ConfigureAwait(false) != asked && !stop.IsCancellationRequested)
             {
                 try { await HelloAsync(way, stop.Token).ConfigureAwait(false); }
                 catch (CompanionException) when (!asked.IsCompleted) { await stop.CancelAsync().ConfigureAwait(false); }

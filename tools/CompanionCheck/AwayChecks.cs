@@ -223,7 +223,7 @@ internal static class AwayChecks
             using var phone = new CompanionClient(server with { Info = server.Info with { Addresses = [$"127.0.0.1:{wifi.Port}"] } }, key);
             await phone.OverviewAsync(24);
             // What it learned at home it would find the PC by without the Wi-Fi.
-            using var there = new CompanionClient(phone.Server with { Info = phone.Server.Info with { Addresses = [$"127.0.0.1:{wifi.Port}"] } }, key) { Learns = false };
+            using var there = new CompanionClient(phone.Server with { Info = phone.Server.Info with { Addresses = [$"127.0.0.1:{wifi.Port}"] } }, key) { Learns = false, DoubtOpenAfter = TimeSpan.FromSeconds(3) };
             await there.OverviewAsync(24);
             var wasHome = !there.IsAway;
             (wifi.IsSilent, fake.IsOutOfReach) = (true, true);
@@ -237,6 +237,8 @@ internal static class AwayChecks
         }
         await LeaveAsync("a question right after the Wi-Fi went", p => p.OverviewAsync(24));
         await LeaveAsync("told by the phone that it moved", p => p.OverviewAsync(24), p => p.Moved());
+        // The question that is left open for news has all the time in the world, and finds out by itself nevertheless.
+        await LeaveAsync("news, with no word of a move", p => p.NewsAsync(null, new(true, true)));
         await LeaveAsync("its settings page", async p => { while (!await p.LookAsync()) await Task.Delay(1000); });
     }
 
