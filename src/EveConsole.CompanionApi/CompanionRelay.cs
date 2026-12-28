@@ -151,11 +151,12 @@ public sealed class CompanionRelay(CompanionServer server, CompanionAway away, C
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var transport = new RelayTransport();
         var host = await server.BuildAwayAsync(transport, ct).ConfigureAwait(false);
+        var pump = Task.CompletedTask;
         try
         {
             await host.StartAsync(ct).ConfigureAwait(false);
             await SayAsync(AwayState.Connected).ConfigureAwait(false);
-            var pump = PumpAsync(line, transport, stop.Token);
+            pump = PumpAsync(line, transport, stop.Token);
             var isChanged = await WatchAsync(address, known, line, pump, stop.Token).ConfigureAwait(false);
             if (isChanged) return (null, true);
             await pump.ConfigureAwait(false);
@@ -168,6 +169,9 @@ public sealed class CompanionRelay(CompanionServer server, CompanionAway away, C
             try { await host.StopAsync(soon.Token).ConfigureAwait(false); }
             catch (OperationCanceledException) { /* NOSONAR - cut off, as the connection it came over was */ }
             if (host is IAsyncDisposable later) await later.DisposeAsync().ConfigureAwait(false); else host.Dispose();
+            // Before the line goes. How it ended is said above; here it was only told to.
+            await Task.WhenAny(pump, Task.Delay(TimeSpan.FromSeconds(5), CancellationToken.None)).ConfigureAwait(false);
+            _ = pump.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
         }
     }
 

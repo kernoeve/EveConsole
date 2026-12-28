@@ -162,6 +162,8 @@ internal static class AwayChecks
         await Task.Delay(400);
         Check("home again, it goes the short way", (await phone.OverviewAsync(24)).HasCharacters && !phone.IsAway);
         await away.SetServerAsync(null);
+        // ⚠️ The other parts share this database, and would find a second server they know nothing of.
+        await prefs.SetAsync("online.servers", "[]");
         await UntilAsync(() => real is not null || !fake.IsHosted);
         await phone.OverviewAsync(24);
         Check("turned off, it hangs up, and the phone forgets the way", phone.Server.Info.Away is null && (real is not null || !fake.IsHosted) && await away.StateAsync() is { State: AwayState.Off });
@@ -206,6 +208,8 @@ internal static class AwayChecks
         await ScreenChecks.UntilAsync(() => server.State == LocalServerState.Running);
         await ScreenChecks.UntilAsync(() => page.Way == MobileText.WayDirect);
         await away.SetServerAsync(null);
+        // ⚠️ The other parts share this database, and would find a second server they know nothing of.
+        await prefs.SetAsync("online.servers", "[]");
         await overview.RefreshAsync();
         await ScreenChecks.UntilAsync(() => page.Away == MobileText.AwayOff);
         Check("turned off on the PC, home is the only place again", page.Way == MobileText.WayDirect && page.Away == MobileText.AwayOff, $"{page.Way} | {page.Away} | {overview.Warning}");
