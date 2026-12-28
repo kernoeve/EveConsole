@@ -13,6 +13,9 @@ set -euo pipefail
 # KEYSTORE and OUT in full: the build runs in a folder of its own.
 version=$1 keystore=$2 fingerprint=$3 out=$4
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::A version is three numbers, as 1.2.3, and not $version"; exit 1; }
+# Each part has three digits in the number Android compares: 1.2.1000 would be the same as 1.3.0.
+IFS=. read -r major minor patch <<< "$version"
+(( 10#$minor < 1000 && 10#$patch < 1000 )) || { echo "::error::Android has no number for $version: the second and third part stay below 1000"; exit 1; }
 sdk=${ANDROID_HOME:?the Android SDK}
 java=${JAVA_HOME:?a JDK}
 : "${ANDROID_SIGNING_PASSWORD:?the password of the key}"
@@ -51,7 +54,6 @@ badging=$("$tools"aapt2 dump badging "$out/EveConsole-android.apk")
 code=$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" <<< "$badging")
 grep -q "^package: name='com.eveconsole.mobile' .*versionName='$version'" <<< "$badging" || { echo "::error::Not version $version"; head -1 <<< "$badging"; exit 1; }
 if grep -q "^application-debuggable" <<< "$badging"; then echo "::error::A debug build"; exit 1; fi
-IFS=. read -r major minor patch <<< "$version"
 [ "$code" = $((major * 1000000 + minor * 1000 + patch)) ] || { echo "::error::Version $version has the number $code"; exit 1; }
 rm "$out/signed.txt"
 echo "EveConsole-android $version ($code), signed by $got"
