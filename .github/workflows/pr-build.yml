@@ -793,3 +793,43 @@ jobs:
             releases-osx-x64/*-Portable.zip
           retention-days: 14
           compression-level: 0
+
+  # ⚠️ The phone app as the release builds it: only the release signs with the real key, so only a release could show that
+  # the signing, or .NET's Android tools on Linux, no longer work. A key made here and thrown away signs this one.
+  # Only when something of the phone app changed; not one of the checks develop and main require.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2  # what the pull request changes is the difference to the first parent
+
+      - name: Is there anything of the phone app in this?
+        id: phone
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          if grep -qE '^(src/EveConsole\.(Android|Mobile|Companion)/|src/Directory\.|packaging/android/|\.github/workflows/(pr|release)-build\.yml)' <<< "$changed"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup .NET 10
+        if: steps.phone.outputs.changed
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install .NET's Android tools
+        if: steps.phone.outputs.changed
+        run: dotnet workload install android
+
+      - name: Build, sign and check
+        if: steps.phone.outputs.changed
+        env:
+          ANDROID_SIGNING_PASSWORD: thrown-away-after-this
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          cd "$RUNNER_TEMP"
+          "$JAVA_HOME/bin/keytool" -genkeypair -alias eveconsole -keyalg RSA -keysize 2048 -validity 1 -storetype PKCS12 -keystore key.p12 -storepass:env ANDROID_SIGNING_PASSWORD -dname "CN=Pull request"
+          "$JAVA_HOME/bin/keytool" -list -v -alias eveconsole -keystore key.p12 -storepass:env ANDROID_SIGNING_PASSWORD | sed -n 's/.*SHA256: *//p' | head -1 > fingerprint.txt
+          bash "$GITHUB_WORKSPACE/packaging/android/build-release.sh" "$(tr -d '[:space:]' < "$GITHUB_WORKSPACE/VERSION").999" "$RUNNER_TEMP/key.p12" "$RUNNER_TEMP/fingerprint.txt" "$RUNNER_TEMP/android"

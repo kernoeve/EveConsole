@@ -27,3 +27,8 @@ packaging/docker/.env
 # Where Linux builds used to unpack Piper. The build now keeps it in obj/ (EveConsole.App.csproj),
 # but an older checkout may still have the folder.
 Resources/piper-linux/
+
+# Signing keys, wherever somebody leaves one
+*.p12
+*.jks
+*.keystore

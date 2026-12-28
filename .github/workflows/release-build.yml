@@ -172,6 +172,11 @@ jobs:
             '',
             'VLC comes with the macOS app, so alarm sounds need nothing installed. For push-to-talk, macOS asks once for the microphone. Piper voices are not available on macOS; the other voice engines are.',
             '',
+            '### Android',
+            '',
+            '- **Phone app:** open this page on the phone, download `EveConsole-android.apk` and open it. Android asks once whether your browser may install apps. It connects to EVE Console on your PC: turn it on there under **Settings** -> **Phone app**.',
+            '- **Updating:** install the newer file over the one you have. Your phone stays connected to your PC.',
+            '',
             'No .NET install is required on any platform — the runtime is bundled.',
             '',
             '### First launch (Windows SmartScreen)',
@@ -357,8 +362,61 @@ jobs:
   # created by vpk with GITHUB_TOKEN, and GitHub deliberately raises no workflow-triggering event
   # for anything GITHUB_TOKEN does — a `release` workflow would never run, and would look like a
   # broken webhook rather than a trigger that cannot fire.
+  # ══ Android ═══════════════════════════════════════════════════════════════
+  #
+  # The phone app, signed with the one key every phone that has it knows. ⚠️ A release signed with another could be
+  # installed by nobody who has the app, so packaging/android/build-release.sh compares the signature with
+  # certificate-sha256.txt before anything is given out.
+  #
+  # Beside Linux and macOS, not after them: it adds one file of its own and merges nothing.
+  android:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # ⚠️ The key and its password are this environment's secrets, which only main can read. See announce, below.
+    environment: release
+    permissions:
+      contents: write  # gh release upload
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install .NET's Android tools
+        run: dotnet workload install android
+
+      - name: Build, sign and check
+        env:
+          ANDROID_SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          [ -n "$ANDROID_SIGNING_KEY" ] || { echo "::error::No signing key: packaging/android/new-key.ps1 makes it"; exit 1; }
+          key="$RUNNER_TEMP/key.p12"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; base64 -d <<< "$ANDROID_SIGNING_KEY" > "$key")
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          bash packaging/android/build-release.sh "$VERSION" "$key" packaging/android/certificate-sha256.txt "$RUNNER_TEMP/android"
+
+      - name: Attach the app to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: gh release upload "v$VERSION" "$RUNNER_TEMP/android/EveConsole-android.apk" --clobber
+
+      # Not on the release: a phone cannot install it, and it would only be taken for the app.
+      - name: Keep the file for Google Play
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: EveConsole-android-google-play
+          path: ${{ runner.temp }}/android/EveConsole-android.aab
+          if-no-files-found: error
+
   announce:
-    needs: [build, linux, macos]
+    needs: [build, linux, macos, android]
     # ⚠️ always(), so this still runs when the Linux job failed. That job's own note says its
     # failure costs the Linux artifacts and not the release; a good Windows release that nobody
     # hears about is the worse outcome. The guard keeps it to releases that actually happened.
@@ -472,7 +530,7 @@ jobs:
   # to vouch for. Its own failure costs the attestation, never the release or the announcement.
   # It does not change what Windows or macOS say about an unsigned app; that is code signing (#158).
   provenance:
-    needs: [build, linux, macos]
+    needs: [build, linux, macos, android]
     if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
