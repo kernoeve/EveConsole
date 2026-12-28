@@ -43,11 +43,14 @@ sealed class LlmRequest
             ? s[0].GetProperty("text").GetString() ?? "" : ""
         : Messages.FirstOrDefault() is { ValueKind: JsonValueKind.Object } m && Role(m) == "system" ? Text(m) : "";
 
-    /// <summary>The live app state: Anthropic's second system block, OpenAI's trailing system message.</summary>
+    /// <summary>The live app state: Anthropic's second system block, OpenAI's trailing system message,
+    /// and the end of the newest user message on a server of our own.</summary>
     public string AppState => IsAnthropic
         ? Root.TryGetProperty("system", out var s) && s.ValueKind == JsonValueKind.Array && s.GetArrayLength() > 1
             ? s[1].GetProperty("text").GetString() ?? "" : ""
-        : string.Join("\n", Messages.Skip(1).Where(m => Role(m) == "system").Select(Text));
+        : string.Join("\n", Messages.Skip(1).Where(m => Role(m) == "system" || (Role(m) == "user" && Text(m).Contains(StateHeading, StringComparison.Ordinal)))
+            .Select(m => Text(m) is var t && t.IndexOf(StateHeading, StringComparison.Ordinal) is >= 0 and var at ? t[at..] : t));
+    private const string StateHeading = "## Current App State";
 
     public List<JsonElement> Messages =>
         Root.TryGetProperty("messages", out var m) && m.ValueKind == JsonValueKind.Array ? [.. m.EnumerateArray()] : [];

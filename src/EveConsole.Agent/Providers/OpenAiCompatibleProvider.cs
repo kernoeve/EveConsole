@@ -218,7 +218,18 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
                 content = m.ContentForModel,
             });
         if (!string.IsNullOrWhiteSpace(volatileContext))
-            messages.Add(new { role = "system", content = "## Current App State\n" + volatileContext });
+        {
+            var state = "## Current App State\n" + volatileContext;
+            // ⚠️ Not a second system message on a server of our own: the chat template of Qwen 3.5 and
+            // later refuses the whole request ("System message must be at the beginning"), where
+            // Ollama and OpenAI take one anywhere. There it ends the newest user message, still last.
+            if (!_isLocal)
+                messages.Add(new { role = "system", content = state });
+            else if (history.Count > 0 && history[^1].RoleForModel == MessageRole.User)
+                messages[^1] = new { role = "user", content = $"{history[^1].ContentForModel}\n\n{state}" };
+            else
+                messages.Add(new { role = "user", content = state });
+        }
 
         var toolMap = tools?.ToDictionary(t => t.Name) ?? new Dictionary<string, IAgentTool>();
 

@@ -451,6 +451,20 @@ sealed class FakeOllama : FakeOpenAi
         if (!_bodies[0].Contains("\"tools\""))
             failures.Add("tools were not sent to the local server");
 
+        // ⚠️ One system message, first: Qwen's chat template refuses a request with another further on.
+        // The live state goes last all the same, at the end of what the capsuleer said.
+        foreach (var body in _bodies)
+        {
+            using var doc = JsonDocument.Parse(body);
+            var roles = doc.RootElement.GetProperty("messages").EnumerateArray().Select(m => m.GetProperty("role").GetString()).ToList();
+            if (roles[0] != "system" || roles.Count(r => r == "system") != 1)
+                failures.Add($"a local server must be sent one system message, first; it was sent {string.Join(", ", roles)}");
+        }
+        var said = first.GetProperty("messages").EnumerateArray().Last();
+        var words = said.GetProperty("content").GetString() ?? "";
+        if (said.GetProperty("role").GetString() != "user" || !words.Contains(" EVE] hi\n") || !words.Contains("Now: 12:00"))
+            failures.Add("the live app state does not end the capsuleer's newest message");
+
         // Once per round, and the model matched despite the tag's case.
         if (_psRequests != Requests)
             failures.Add($"/api/ps was asked {_psRequests} time(s) over {Requests} round(s); the window must be asked after every round, since the server can be restarted with another length");
