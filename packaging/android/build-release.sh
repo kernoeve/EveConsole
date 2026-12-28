@@ -10,6 +10,7 @@
 # installed over the one before it by anybody, so a wrong certificate stops here.
 set -euo pipefail
 
+# KEYSTORE and OUT in full: the build runs in a folder of its own.
 version=$1 keystore=$2 fingerprint=$3 out=$4
 sdk=${ANDROID_HOME:?the Android SDK}
 java=${JAVA_HOME:?a JDK}
@@ -22,6 +23,8 @@ mkdir -p "$out"
 made=$root/src/EveConsole.Android/bin/Release/net10.0-android
 rm -f "$made"/com.eveconsole.mobile*.a?[bk]
 
+# ⚠️ From this folder: its global.json names the .NET and Android tools, and packages.lock.json goes with exactly those.
+cd "$root/packaging/android"
 # ⚠️ Passwords through the environment, never on the command line, which other programs can read and logs keep.
 dotnet build "$root/src/EveConsole.Android/EveConsole.Android.csproj" -c Release -v quiet -nologo \
   -p:Version="$version" -p:RestoreLockedMode=true \

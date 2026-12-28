@@ -817,10 +817,12 @@ jobs:
         if: steps.phone.outputs.changed
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: packaging/android/global.json
 
+      # ⚠️ In that folder, whose global.json says which: the machine has a newer .NET as well, and would take that.
       - name: Install .NET's Android tools
         if: steps.phone.outputs.changed
+        working-directory: packaging/android
         run: dotnet workload install android
 
       - name: Build, sign and check

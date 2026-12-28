@@ -54,6 +54,10 @@ build. A release runs it with the key, and a pull request that changes the phone
 - `EveConsole-android.apk` is on the release, for a phone to install.
 - `EveConsole-android.aab` is what Google Play takes. It is kept with the release's run on GitHub, under Artifacts.
 
+Both use exactly the .NET and Android tools that `global.json` here names, whatever else is installed. The .NET that is in the app
+comes with them, so they are raised now and then, together with `src/EveConsole.Android/packages.lock.json`, which a plain restore
+in this folder writes anew.
+
 The number Android compares is made from the version: 1.2.3 is 1002003.
 
 An app built on a PC has that PC's debug key. To go from one to a release, it is uninstalled first, and connected to the PC anew.
