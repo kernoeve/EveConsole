@@ -12,6 +12,7 @@ set -euo pipefail
 
 # KEYSTORE and OUT in full: the build runs in a folder of its own.
 version=$1 keystore=$2 fingerprint=$3 out=$4
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::A version is three numbers, as 1.2.3, and not $version"; exit 1; }
 sdk=${ANDROID_HOME:?the Android SDK}
 java=${JAVA_HOME:?a JDK}
 : "${ANDROID_SIGNING_PASSWORD:?the password of the key}"

@@ -52,7 +52,7 @@ public class EveMailService(
 
         var r = await esi.ExecuteAuthAsync<List<EsiMailListEntry>>(
             charId, $"characters/{charId}/mail/", ct);
-        if (!r.IsSuccess) return FromResult(r);
+        if (!r.IsSuccess) return PollingResult.From(r);
 
         foreach (var h in r.Data ?? [])
         {
@@ -154,7 +154,7 @@ public class EveMailService(
 
         await PrefetchBodiesAsync(charId, db, ct);
 
-        return FromResult(r);
+        return PollingResult.From(r);
     }
 
     // ── Body prefetch ────────────────────────────────────────────────────────
@@ -251,7 +251,7 @@ public class EveMailService(
     {
         var r = await esi.ExecuteAuthAsync<EsiMailLabelsWrapper>(
             charId, $"characters/{charId}/mail/labels/", ct);
-        if (!r.IsSuccess) return FromResult(r);
+        if (!r.IsSuccess) return PollingResult.From(r);
 
         foreach (var lbl in r.Data?.Labels ?? [])
         {
@@ -274,7 +274,7 @@ public class EveMailService(
         }
 
         await db.SaveChangesAsync(ct);
-        return FromResult(r);
+        return PollingResult.From(r);
     }
 
     // ── UI-facing reads ───────────────────────────────────────────────────────
@@ -544,12 +544,4 @@ public class EveMailService(
         var resolved = await esi.GetNamesAsync(ids.Take(10).ToList(), ct);
         return resolved.Select(n => new EveMailResolvedRecipient(n.Id, n.Name, n.Category)).ToList();
     }
-
-    // ── Helpers ───────────────────────────────────────────────────────────────
-
-
-    private static PollingResult FromResult<T>(EsiCallResult<T> r) => new(
-        r.IsSuccess, r.StatusCode, r.Error,
-        r.RateLimitGroup, r.RateLimitRemaining, r.RetryAfterSeconds,
-        r.ErrorLimitRemain, r.ErrorLimitReset);
 }

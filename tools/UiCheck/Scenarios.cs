@@ -279,7 +279,12 @@ static partial class Scenarios
         Check.That(vm.Message == SettingsText.McpPortInvalid && vm.PortText != "80", "a port that cannot be used was taken");
 
         await Ui.Click(add, "Add a phone");
-        await Ui.Expect(() => vm.HasCode, $"no code came up: {vm.Message}");
+        // ⚠️ A write may wait thirty seconds for another to end (busy_timeout): slow, and not yet wrong.
+        if (!await Ui.Until(() => vm.HasCode, 35))
+        {
+            Check.Fail($"no code came up: '{vm.Message}'. {EveConsole.Data.WriteContentionInterceptor.DescribeLongRunning(TimeSpan.FromSeconds(3))}");
+            return;
+        }
         var link = PairingLink.Read(vm.Link);
         Check.That(link is not null && link.Addresses[0].StartsWith("pc.example.com:", StringComparison.Ordinal) && vm.Code is not null, $"the code is not one: {vm.Link}");
         Check.That(Ui.Named<Border>(settings, "CompanionCode") is { IsEffectivelyVisible: true } && !add.IsEffectivelyVisible, "the code is not on screen");
@@ -290,7 +295,7 @@ static partial class Scenarios
         Check.That(await devices.LetInAsync(link!.Secret, "Stranger", "Test", [1, 2, 3]) is null, "a code put away still lets a phone in");
 
         await Ui.Click(add, "Add a phone, again");
-        await Ui.Expect(() => vm.HasCode, "no second code came up");
+        await Ui.Expect(() => vm.HasCode, "no second code came up", 35);
         await devices.LetInAsync(PairingLink.Read(vm.Link)!.Secret, "Example phone", "Android 16", [1, 2, 3]);
         await Ui.Expect(() => !vm.HasCode && vm.Phones is [{ Name: "Example phone" }], "the phone let in is not listed", 10);
         Check.That(vm.Message == string.Format(SettingsText.CompanionLetIn, "Example phone"), $"nothing says so: {vm.Message}");
