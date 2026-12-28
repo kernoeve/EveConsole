@@ -520,14 +520,13 @@ public sealed class ConfirmViewModel : Observable
 }
 
 /// <summary>The EVE Console this phone belongs to, and the way out.</summary>
-public sealed class ConnectionViewModel : Observable
+public sealed class ConnectionViewModel : Observable, IShown
 {
     public ConnectionViewModel(PhoneViewModel app)
     {
         var info  = app.Client?.Server.Info;
         Name      = info?.Name ?? "";
         Version   = info?.Version ?? "";
-        Addresses = string.Join("\n", info?.Addresses ?? []);
         Back      = new(() => { app.Back(); });
         Leave     = new(async () =>
         {
@@ -610,7 +609,28 @@ public sealed class ConnectionViewModel : Observable
 
     public string Name      { get; }
     public string Version   { get; }
-    public string Addresses { get; }
+    public string Addresses => string.Join("\n", _app.Client?.Server.Info.Addresses ?? []);
+
+    // ── The way there ──
+
+    /// <summary>How it is reached now, and how it would be from somewhere else.</summary>
+    public string Way  => _app.Client is { IsAway: true, Server.Info.Away: { } away } ? string.Format(MobileText.WayThrough, new Uri(away.Address).Authority) : MobileText.WayDirect;
+    public string Away => _app.Client?.Server.Info.Away is { } away ? string.Format(MobileText.WayThrough, new Uri(away.Address).Authority) : MobileText.AwayOff;
+
+    private CompanionClient? _shown;
+    public void InFront(bool yes)
+    {
+        if (_shown is { } was) { was.WayChanged -= Moved; was.ServerChanged -= Told; }
+        _shown = yes ? _app.Client : null;
+        if (_shown is not { } now) return;
+        now.WayChanged    += Moved;
+        now.ServerChanged += Told;
+        ShowWay();
+    }
+    private void Moved() => OnUi.Post(ShowWay);
+    private void Told(PairedServer server) => Moved();
+    private void ShowWay() { foreach (var name in new[] { nameof(Way), nameof(Away), nameof(Addresses) }) Changed(name); }
+
     public Tap Back  { get; }
     /// <summary>The first tap says what it does; the second does it.</summary>
     public Tap Leave { get; }

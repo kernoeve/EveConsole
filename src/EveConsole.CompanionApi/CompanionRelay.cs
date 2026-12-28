@@ -90,6 +90,7 @@ public sealed class CompanionRelay(CompanionServer server, CompanionAway away, C
                         {
                             AwayState.Unreachable or AwayState.Connecting => Longer(failures++),
                             AwayState.NotSignedIn => LongestDark,
+                            AwayState.NotAllowed => LongestWait,   // Signed out on another PC, and perhaps in again.
                             _ => LongWait,
                         };
                     }

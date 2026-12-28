@@ -216,8 +216,9 @@ internal static class RelayPhone
         {
             // ⚠️ In a header: addresses are what gets written down on the way.
             socket.Options.SetRequestHeader("Authorization", "Bearer " + way.Word);
-            socket.Options.KeepAliveInterval = TimeSpan.FromSeconds(40);
-            socket.Options.KeepAliveTimeout  = TimeSpan.FromSeconds(20);
+            // Each wakes the phone's radio, so no oftener than keeps the connection from being given up on.
+            socket.Options.KeepAliveInterval = TimeSpan.FromSeconds(80);
+            socket.Options.KeepAliveTimeout  = TimeSpan.FromSeconds(30);
             await socket.ConnectAsync(address.Uri, ct).ConfigureAwait(false);
         }
         catch (WebSocketException ex) { socket.Dispose(); throw new IOException(ex.Message, ex); }

@@ -136,6 +136,21 @@
   <data name="AddressesLabel" xml:space="preserve">
     <value>Адреса</value>
   </data>
+  <data name="WayLabel" xml:space="preserve">
+    <value>Подключение сейчас</value>
+  </data>
+  <data name="WayDirect" xml:space="preserve">
+    <value>Напрямую, дома или через ваш VPN</value>
+  </data>
+  <data name="WayThrough" xml:space="preserve">
+    <value>Через {0}, с шифрованием между этим телефоном и ПК</value>
+  </data>
+  <data name="AwayLabel" xml:space="preserve">
+    <value>Вне дома</value>
+  </data>
+  <data name="AwayOff" xml:space="preserve">
+    <value>Только через ваш VPN. Чтобы подключаться через сервер, включите это в EVE Console: «Настройки», «Приложение для телефона».</value>
+  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>Версия EVE Console</value>
   </data>
@@ -212,7 +227,7 @@
     <value>Личные сообщения и упоминания в чате.</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>Для этого телефон остаётся подключённым к ПК и показывает небольшое беззвучное уведомление. Они приходят прямо с ПК, без посредников.</value>
+    <value>Для этого телефон остаётся подключённым к ПК и показывает небольшое беззвучное уведомление. Они приходят с ПК, и никто другой не может их прочитать.</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>Этот телефон не разрешает уведомления от EVE Console. Разрешите их в настройках телефона и попробуйте снова.</value>

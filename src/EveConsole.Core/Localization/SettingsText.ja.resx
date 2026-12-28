@@ -4658,7 +4658,7 @@ iPhone: ntfyアプリでトピックを追加し、このトピックを入力�
     <value>スマホアプリ</value>
   </data>
   <data name="CompanionNote" xml:space="preserve">
-    <value>EVE Console のスマホアプリが、家のネットワークまたは自分の VPN 経由でこの PC から読み取れるようにします。eveconsole.com やほかの誰かを経由することはありません。この PC の電源が入っていて、EVE Console かそのバックグラウンドサービスが動いている必要があります。</value>
+    <value>EVE Console のスマホアプリが、家のネットワークまたは自分の VPN 経由でこの PC から読み取れるようにします。下で有効にしない限り、eveconsole.com やほかの誰かを経由することはありません。この PC の電源が入っていて、EVE Console かそのバックグラウンドサービスが動いている必要があります。</value>
   </data>
   <data name="CompanionFirewallNote" xml:space="preserve">
     <value>スマホが接続できないときは、この PC のファイアウォールが原因であることがほとんどです。プライベートネットワークで EVE Console を許可してください。Windows では初回に確認が表示されます。</value>
@@ -4734,5 +4734,50 @@ iPhone: ntfyアプリでトピックを追加し、このトピックを入力�
   </data>
   <data name="CompanionCompareRefused" xml:space="preserve">
     <value>「{0}」は許可されませんでした。</value>
+  </data>
+  <data name="CompanionAwayTitle" xml:space="preserve">
+    <value>外出先</value>
+  </data>
+  <data name="CompanionAwayNote" xml:space="preserve">
+    <value>スマホが家でも VPN でもこの PC に届かないときは、代わりにインターネット上のサーバーを経由して接続します。通る内容はスマホとこの PC の間で暗号化され、サーバーには読めません。ただし、この EVE Console を使っているキャラクター、スマホが接続している時間、データ量はサーバーに分かります。接続できるのは下の一覧にあるスマホだけです。このデータベースを共有するすべての PC に適用され、バックグラウンド処理をしている PC が応答します。</value>
+  </data>
+  <data name="CompanionAwayEnable" xml:space="preserve">
+    <value>外出先のスマホがサーバー経由で接続するのを許可する</value>
+  </data>
+  <data name="CompanionAwayAdvanced" xml:space="preserve">
+    <value>詳細設定</value>
+  </data>
+  <data name="CompanionAwayServer" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="CompanionAwayServerNote" xml:space="preserve">
+    <value>自分やコーポレーションのサーバーは「オンラインサービス」で追加します。</value>
+  </data>
+  <data name="CompanionAwayConnected" xml:space="preserve">
+    <value>{1} が {0} に接続しています。各スマホには、次に家で接続したときに伝わります。</value>
+  </data>
+  <data name="CompanionAwayConnecting" xml:space="preserve">
+    <value>{0} に接続しています…</value>
+  </data>
+  <data name="CompanionAwayUnknown" xml:space="preserve">
+    <value>バックグラウンド処理をしている PC を待っています。</value>
+  </data>
+  <data name="CompanionAwayNotSignedIn" xml:space="preserve">
+    <value>先に「オンラインサービス」で {0} にサインインしてください。</value>
+  </data>
+  <data name="CompanionAwayNotOffered" xml:space="preserve">
+    <value>{0} はスマホの接続に対応していません。更新が必要か、管理者が無効にしている可能性があります。</value>
+  </data>
+  <data name="CompanionAwayNotAllowed" xml:space="preserve">
+    <value>{0} は、サインインしているキャラクターにこれを許可していません。</value>
+  </data>
+  <data name="CompanionAwayUsedUp" xml:space="preserve">
+    <value>{0} が 1 日に中継できる量に達しました。明日また使えます。</value>
+  </data>
+  <data name="CompanionAwayWrongClock" xml:space="preserve">
+    <value>この PC の時計が数分ずれています。正しく合わせると使えるようになります。</value>
+  </data>
+  <data name="CompanionAwayUnreachable" xml:space="preserve">
+    <value>{0} に接続できません。再試行しています。</value>
   </data>
 </root>

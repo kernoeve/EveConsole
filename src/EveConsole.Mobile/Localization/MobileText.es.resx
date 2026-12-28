@@ -136,6 +136,21 @@
   <data name="AddressesLabel" xml:space="preserve">
     <value>Direcciones</value>
   </data>
+  <data name="WayLabel" xml:space="preserve">
+    <value>Conexión actual</value>
+  </data>
+  <data name="WayDirect" xml:space="preserve">
+    <value>Directa, en casa o por tu VPN</value>
+  </data>
+  <data name="WayThrough" xml:space="preserve">
+    <value>A través de {0}, cifrada entre este teléfono y el PC</value>
+  </data>
+  <data name="AwayLabel" xml:space="preserve">
+    <value>Fuera de casa</value>
+  </data>
+  <data name="AwayOff" xml:space="preserve">
+    <value>Solo por tu VPN. Para conectarte a través de un servidor, actívalo en EVE Console, en Ajustes, App para móvil.</value>
+  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>Versión de EVE Console</value>
   </data>
@@ -212,7 +227,7 @@
     <value>Mensajes directos y chats que te mencionan.</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>Para ello, el teléfono sigue conectado a tu PC y muestra mientras tanto una pequeña notificación silenciosa. Vienen del PC, sin pasar por nadie más.</value>
+    <value>Para ello, el teléfono sigue conectado a tu PC y muestra mientras tanto una pequeña notificación silenciosa. Vienen del PC y nadie más puede leerlas.</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>Este teléfono no permite notificaciones de EVE Console. Permítelas en los ajustes del teléfono e inténtalo de nuevo.</value>

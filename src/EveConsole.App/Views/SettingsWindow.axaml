@@ -3987,6 +3987,23 @@
           <TextBlock Text="{x:Static loc:SettingsText.CompanionFirewallNote}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
         </StackPanel>
 
+        <!-- Away from home -->
+        <StackPanel Spacing="8">
+          <TextBlock Text="{x:Static loc:SettingsText.CompanionAwayTitle}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+          <CheckBox Name="CompanionAway" IsChecked="{Binding IsAwayOn}" Content="{x:Static loc:SettingsText.CompanionAwayEnable}" FontSize="12" />
+          <TextBlock Name="CompanionAwayStatus" Text="{Binding AwayStatus}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"
+                     IsVisible="{Binding AwayStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Text="{x:Static loc:SettingsText.CompanionAwayNote}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+          <ToggleButton Name="CompanionAwayAdvanced" Content="{x:Static loc:SettingsText.CompanionAwayAdvanced}" FontSize="12" Padding="14 4" HorizontalAlignment="Left" />
+          <StackPanel Spacing="8" IsVisible="{Binding #CompanionAwayAdvanced.IsChecked}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{x:Static loc:SettingsText.CompanionAwayServer}" FontSize="12" VerticalAlignment="Center" />
+              <ComboBox Name="CompanionAwayServer" ItemsSource="{Binding AwayServers}" SelectedItem="{Binding AwayServer}" MinWidth="280" FontSize="12" />
+            </StackPanel>
+            <TextBlock Text="{x:Static loc:SettingsText.CompanionAwayServerNote}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+
         <!-- The phones let in -->
         <Border BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="4">
           <StackPanel>

@@ -136,6 +136,21 @@
   <data name="AddressesLabel" xml:space="preserve">
     <value>地址</value>
   </data>
+  <data name="WayLabel" xml:space="preserve">
+    <value>当前连接</value>
+  </data>
+  <data name="WayDirect" xml:space="preserve">
+    <value>直接连接（家中或 VPN）</value>
+  </data>
+  <data name="WayThrough" xml:space="preserve">
+    <value>通过 {0}，在本手机与电脑之间加密</value>
+  </data>
+  <data name="AwayLabel" xml:space="preserve">
+    <value>外出时</value>
+  </data>
+  <data name="AwayOff" xml:space="preserve">
+    <value>仅通过你的 VPN。要通过服务器连接，请在 EVE Console 的“设置”、“手机应用”中开启。</value>
+  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>EVE Console 版本</value>
   </data>
@@ -212,7 +227,7 @@
     <value>私信，以及聊天中提到你的消息。</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>为此手机会与电脑保持连接，期间会显示一条小的静音通知。通知直接来自电脑，不经过任何其他方。</value>
+    <value>为此手机会与电脑保持连接，期间会显示一条小的静音通知。通知来自电脑，其他任何人都无法读取。</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>此手机不允许 EVE Console 发送通知。请在手机设置中允许，然后重试。</value>

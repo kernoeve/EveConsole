@@ -4661,7 +4661,7 @@ Nach Charakter: berechnet aus dessen Skills und Implantat und aus einer Anlage.<
     <value>Handy-App</value>
   </data>
   <data name="CompanionNote" xml:space="preserve">
-    <value>Damit kann die EVE-Console-App auf dem Handy von diesem PC lesen, über dein Heimnetz oder dein eigenes VPN. Nichts läuft über eveconsole.com oder über Dritte. Dieser PC muss eingeschaltet sein, und EVE Console oder sein Hintergrunddienst muss laufen.</value>
+    <value>Damit kann die EVE-Console-App auf dem Handy von diesem PC lesen, über dein Heimnetz oder dein eigenes VPN. Nichts läuft über eveconsole.com oder über Dritte, solange Sie das unten nicht einschalten. Dieser PC muss eingeschaltet sein, und EVE Console oder sein Hintergrunddienst muss laufen.</value>
   </data>
   <data name="CompanionFirewallNote" xml:space="preserve">
     <value>Wenn ein Handy keine Verbindung bekommt, liegt es am ehesten an der Firewall dieses PCs: EVE Console muss darin für private Netzwerke zugelassen sein. Windows fragt beim ersten Mal danach.</value>
@@ -4737,5 +4737,50 @@ Nach Charakter: berechnet aus dessen Skills und Implantat und aus einer Anlage.<
   </data>
   <data name="CompanionCompareRefused" xml:space="preserve">
     <value>„{0}“ wurde nicht zugelassen.</value>
+  </data>
+  <data name="CompanionAwayTitle" xml:space="preserve">
+    <value>Unterwegs</value>
+  </data>
+  <data name="CompanionAwayNote" xml:space="preserve">
+    <value>Wenn ein Handy diesen PC weder zu Hause noch über Ihr VPN erreicht, verbindet es sich stattdessen über einen Server im Internet. Was darüber läuft, ist zwischen dem Handy und diesem PC verschlüsselt; der Server kann es nicht lesen. Er erfährt aber, welcher Charakter diese EVE Console betreibt, wann ein Handy verbunden ist und wie viele Daten fließen. Nur Handys aus der Liste unten können sich verbinden. Das gilt für jeden PC mit dieser Datenbank: Es antwortet der, der die Hintergrundarbeit macht.</value>
+  </data>
+  <data name="CompanionAwayEnable" xml:space="preserve">
+    <value>Handys unterwegs über einen Server verbinden lassen</value>
+  </data>
+  <data name="CompanionAwayAdvanced" xml:space="preserve">
+    <value>Erweitert</value>
+  </data>
+  <data name="CompanionAwayServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="CompanionAwayServerNote" xml:space="preserve">
+    <value>Einen eigenen Server oder den Ihrer Corporation fügen Sie unter Onlinedienste hinzu.</value>
+  </data>
+  <data name="CompanionAwayConnected" xml:space="preserve">
+    <value>Mit {0} verbunden, durch {1}. Jedes Handy erfährt davon, wenn es sich das nächste Mal zu Hause verbindet.</value>
+  </data>
+  <data name="CompanionAwayConnecting" xml:space="preserve">
+    <value>Verbindung mit {0} wird hergestellt …</value>
+  </data>
+  <data name="CompanionAwayUnknown" xml:space="preserve">
+    <value>Es wird auf den PC gewartet, der die Hintergrundarbeit macht.</value>
+  </data>
+  <data name="CompanionAwayNotSignedIn" xml:space="preserve">
+    <value>Melden Sie sich zuerst bei {0} an, unter Onlinedienste.</value>
+  </data>
+  <data name="CompanionAwayNotOffered" xml:space="preserve">
+    <value>{0} verbindet keine Handys. Vielleicht braucht er ein Update, oder sein Betreiber hat das abgeschaltet.</value>
+  </data>
+  <data name="CompanionAwayNotAllowed" xml:space="preserve">
+    <value>{0} erlaubt das dem angemeldeten Charakter nicht.</value>
+  </data>
+  <data name="CompanionAwayUsedUp" xml:space="preserve">
+    <value>{0} hat für heute so viel weitergeleitet, wie an einem Tag erlaubt ist. Morgen geht es weiter.</value>
+  </data>
+  <data name="CompanionAwayWrongClock" xml:space="preserve">
+    <value>Die Uhr dieses PCs geht um mehrere Minuten falsch. Stellen Sie sie, damit das funktioniert.</value>
+  </data>
+  <data name="CompanionAwayUnreachable" xml:space="preserve">
+    <value>{0} ist nicht erreichbar. Es wird erneut versucht.</value>
   </data>
 </root>

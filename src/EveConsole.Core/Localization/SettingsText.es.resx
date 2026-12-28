@@ -4661,7 +4661,7 @@ Según un personaje: calculado con sus habilidades y su implante, y con una inst
     <value>App para móvil</value>
   </data>
   <data name="CompanionNote" xml:space="preserve">
-    <value>Permite que la app de EVE Console para móvil lea de este PC, por tu red doméstica o tu propia VPN. Nada pasa por eveconsole.com ni por nadie más. Este PC tiene que estar encendido, con EVE Console o su servicio en segundo plano en marcha.</value>
+    <value>Permite que la app de EVE Console para móvil lea de este PC, por tu red doméstica o tu propia VPN. Nada pasa por eveconsole.com ni por nadie más, salvo que lo actives más abajo. Este PC tiene que estar encendido, con EVE Console o su servicio en segundo plano en marcha.</value>
   </data>
   <data name="CompanionFirewallNote" xml:space="preserve">
     <value>Si un teléfono no puede conectarse, lo más probable es que sea el cortafuegos de este PC: hay que permitir EVE Console en redes privadas. Windows lo pregunta la primera vez.</value>
@@ -4737,5 +4737,50 @@ Según un personaje: calculado con sus habilidades y su implante, y con una inst
   </data>
   <data name="CompanionCompareRefused" xml:space="preserve">
     <value>No se ha permitido la conexión de «{0}».</value>
+  </data>
+  <data name="CompanionAwayTitle" xml:space="preserve">
+    <value>Fuera de casa</value>
+  </data>
+  <data name="CompanionAwayNote" xml:space="preserve">
+    <value>Cuando un teléfono no puede llegar a este PC en casa ni por tu VPN, se conecta a través de un servidor en internet. Lo que pasa por él va cifrado entre el teléfono y este PC, y el servidor no puede leerlo. Sí sabe qué personaje usa este EVE Console, cuándo hay un teléfono conectado y cuántos datos pasan. Solo pueden conectarse los teléfonos de la lista de abajo. Vale para todos los PC que comparten esta base de datos: responde el que hace el trabajo en segundo plano.</value>
+  </data>
+  <data name="CompanionAwayEnable" xml:space="preserve">
+    <value>Permitir que los teléfonos se conecten a través de un servidor cuando están fuera</value>
+  </data>
+  <data name="CompanionAwayAdvanced" xml:space="preserve">
+    <value>Avanzado</value>
+  </data>
+  <data name="CompanionAwayServer" xml:space="preserve">
+    <value>Servidor</value>
+  </data>
+  <data name="CompanionAwayServerNote" xml:space="preserve">
+    <value>Un servidor tuyo o de tu corporación se añade en Servicios en línea.</value>
+  </data>
+  <data name="CompanionAwayConnected" xml:space="preserve">
+    <value>Conectado a {0} desde {1}. Cada teléfono lo sabrá la próxima vez que se conecte en casa.</value>
+  </data>
+  <data name="CompanionAwayConnecting" xml:space="preserve">
+    <value>Conectando con {0}…</value>
+  </data>
+  <data name="CompanionAwayUnknown" xml:space="preserve">
+    <value>Esperando al PC que hace el trabajo en segundo plano.</value>
+  </data>
+  <data name="CompanionAwayNotSignedIn" xml:space="preserve">
+    <value>Inicia sesión primero en {0}, en Servicios en línea.</value>
+  </data>
+  <data name="CompanionAwayNotOffered" xml:space="preserve">
+    <value>{0} no conecta teléfonos. Puede que necesite una actualización o que quien lo administra lo haya desactivado.</value>
+  </data>
+  <data name="CompanionAwayNotAllowed" xml:space="preserve">
+    <value>{0} no se lo permite al personaje con la sesión iniciada.</value>
+  </data>
+  <data name="CompanionAwayUsedUp" xml:space="preserve">
+    <value>Ya ha pasado por {0} todo lo que permite en un día. Mañana vuelve a funcionar.</value>
+  </data>
+  <data name="CompanionAwayWrongClock" xml:space="preserve">
+    <value>El reloj de este PC está desajustado varios minutos. Ponlo en hora para que funcione.</value>
+  </data>
+  <data name="CompanionAwayUnreachable" xml:space="preserve">
+    <value>No se puede acceder a {0}. Reintentando.</value>
   </data>
 </root>

@@ -136,6 +136,21 @@
   <data name="AddressesLabel" xml:space="preserve">
     <value>アドレス</value>
   </data>
+  <data name="WayLabel" xml:space="preserve">
+    <value>現在の接続</value>
+  </data>
+  <data name="WayDirect" xml:space="preserve">
+    <value>直接（家または VPN）</value>
+  </data>
+  <data name="WayThrough" xml:space="preserve">
+    <value>{0} 経由（このスマホと PC の間で暗号化）</value>
+  </data>
+  <data name="AwayLabel" xml:space="preserve">
+    <value>外出先</value>
+  </data>
+  <data name="AwayOff" xml:space="preserve">
+    <value>VPN 経由のみ。サーバー経由で接続するには、EVE Console の「設定」の「スマホアプリ」で有効にします。</value>
+  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>EVE Console のバージョン</value>
   </data>
@@ -212,7 +227,7 @@
     <value>ダイレクトメッセージと、あなたへのメンション。</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>このためスマホは PC に接続したままになり、その間は小さな無音の通知が表示されます。通知は PC から直接届き、ほかを経由しません。</value>
+    <value>このためスマホは PC に接続したままになり、その間は小さな無音の通知が表示されます。通知は PC から届き、ほかの誰にも読めません。</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>このスマホでは EVE Console の通知が許可されていません。スマホの設定で許可してから、もう一度お試しください。</value>

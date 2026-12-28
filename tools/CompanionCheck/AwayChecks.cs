@@ -1,3 +1,4 @@
+extern alias phone;
 using System.Net.Security;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -10,6 +11,8 @@ using EveConsole.Services.Online;
 using Microsoft.Extensions.DependencyInjection;
 using static EveConsole.Tools.CompanionCheck.Checks;
 using static EveConsole.Tools.CompanionCheck.PhoneChecks;
+using phone::EveConsole.Localization;
+using phone::EveConsole.Mobile;
 
 namespace EveConsole.Tools.CompanionCheck;
 
@@ -162,6 +165,38 @@ internal static class AwayChecks
         await RefusedAsync("and has none", CompanionProblem.Unreachable, () => phone.OverviewAsync(24));
         await server.StopAsync();
         await devices.RemoveAllAsync();
+    }
+
+    /// <summary>The phone's page about its PC, while the way there changes.</summary>
+    public static async Task PageAsync(World w, CompanionServer server, CompanionSettings settings, PhoneViewModel app, OverviewViewModel overview, Action<string> shot)
+    {
+        var page = (ConnectionViewModel)app.Screen!;
+        Check("how it is connected, and that home is the only place", page.Way == MobileText.WayDirect && page.Away == MobileText.AwayOff, $"{page.Way} | {page.Away}");
+        await using var fake = await FakeRelay.StartAsync();
+        var (away, prefs) = (w.Get<CompanionAway>(), w.Get<AppPreferencesService>());
+        await prefs.SetAsync("online.servers", JsonSerializer.Serialize(new[] { new OnlineServer(fake.Address, "Example server", "example-client", true) }));
+        await prefs.SetAsync("online.key@" + fake.Address, FakeRelay.Key);
+        await away.SetServerAsync(fake.Address);
+        var relay = new CompanionRelay(server, away, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<OnlineServers>(), w.Get<AppErrorLogger>()) { Look = TimeSpan.FromMilliseconds(200), FirstWait = TimeSpan.FromMilliseconds(200) };
+        relay.Start();
+        await ScreenChecks.UntilAsync(() => fake.IsHosted);
+        await overview.RefreshAsync();
+        var through = string.Format(MobileText.WayThrough, $"127.0.0.1:{fake.Port}");
+        await ScreenChecks.UntilAsync(() => page.Away == through);
+        Check("told of a way from elsewhere, it says so at once", page.Away == through && page.Way == MobileText.WayDirect, $"{page.Way} | {page.Away}");
+        settings.SetEnabled(false);
+        await ScreenChecks.UntilAsync(() => server.State == LocalServerState.Off);
+        await overview.RefreshAsync();
+        await ScreenChecks.UntilAsync(() => page.Way == through);
+        Check("away from home nothing is missing but the short way", page.Way == through && !overview.IsRemoved && overview.Warning.Length == 0, $"{page.Way} | {overview.Warning}");
+        shot("7-connection-away");
+        settings.SetEnabled(true);
+        await ScreenChecks.UntilAsync(() => server.State == LocalServerState.Running);
+        await relay.StopAsync();
+        await away.SetServerAsync(null);
+        await overview.RefreshAsync();
+        await ScreenChecks.UntilAsync(() => page.Away == MobileText.AwayOff);
+        Check("turned off on the PC, home is the only place again", page.Way == MobileText.WayDirect && page.Away == MobileText.AwayOff, $"{page.Way} | {page.Away} | {overview.Warning}");
     }
 
     private static CompanionClient Again(PairedServer server, IDeviceKey key) => new(server, key) { HeadStart = TimeSpan.FromMilliseconds(100) };

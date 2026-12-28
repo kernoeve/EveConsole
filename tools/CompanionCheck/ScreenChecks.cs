@@ -189,6 +189,7 @@ internal static partial class ScreenChecks
         await SettleAsync();
         Check("which PC it is", app.Screen is ConnectionViewModel { Addresses.Length: > 0 } page && page.Name == Environment.MachineName);
         Shot("7-connection");
+        await AwayChecks.PageAsync(w, server, settings, app, overview, Shot);
         await NewsChecks.SwitchesAsync(phone, app, Shot);
         await LockAsync(phone, app);
         await LicencesAsync(app);
@@ -285,6 +286,7 @@ internal static partial class ScreenChecks
     private static async Task LicencesAsync(PhoneViewModel app)
     {
         var settings = app.Screen;
+        Named<Button>("Licences")?.BringIntoView();
         await TapAsync("Licences");
         Check("the licenses of what is in it", app.Screen is LicencesViewModel { Documents.Count: 4 });
         foreach (var document in ((LicencesViewModel)app.Screen!).Documents)
