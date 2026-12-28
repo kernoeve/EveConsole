@@ -1396,6 +1396,12 @@
   <data name="SentToOpenaiToNote" xml:space="preserve">
     <value>Речь отправляется в OpenAI для распознавания. Работает в Windows и Linux.</value>
   </data>
+  <data name="SpeechServerNote" xml:space="preserve">
+    <value>Любой сервер с поддержкой API распознавания речи OpenAI, обычно на видеокарте другого компьютера. Бесплатно; сказанное отправляется только на этот сервер.</value>
+  </data>
+  <data name="SpeechServerLanguageNote" xml:space="preserve">
+    <value>Двухбуквенный код, например en, или auto, чтобы решал сервер.</value>
+  </data>
   <data name="RunsWhisperNetLocallyNote" xml:space="preserve">
     <value>Запускает Whisper.net локально на этом компьютере (только Windows). Ключ API не нужен. Перед первым использованием нужно загрузить файл модели.</value>
   </data>
@@ -2476,6 +2482,9 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="SpeechInputLocalWhisper" xml:space="preserve">
     <value>Локальный Whisper</value>
   </data>
+  <data name="SpeechInputOwnServer" xml:space="preserve">
+    <value>Собственный сервер</value>
+  </data>
   <data name="TranscriptionNeedOpenAiKey" xml:space="preserve">
     <value>Введите ключ OpenAI выше, чтобы выбрать из моделей распознавания речи OpenAI.</value>
   </data>
@@ -2487,6 +2496,9 @@ EVE Console сразу перезапустится, потому что баз�
   </data>
   <data name="TranscriptionListEmpty" xml:space="preserve">
     <value>OpenAI не сообщает ни одной модели распознавания речи для этого ключа.</value>
+  </data>
+  <data name="SpeechServerListEmpty" xml:space="preserve">
+    <value>Сервер не сообщает ни об одной модели.</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Сохранено.</value>
@@ -4593,6 +4605,9 @@ iPhone: добавьте тему в приложении ntfy и введите
   </data>
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>Модель распознавания речи не выбрана. Выберите её в разделе «Настройки → {0}».</value>
+  </data>
+  <data name="SpeechServerNoAddress" xml:space="preserve">
+    <value>Адрес сервера не указан. Введите его в разделе «Настройки → {0}».</value>
   </data>
   <data name="ImportLostTable" xml:space="preserve">
     <value>{0}: до импорта строк было {1:N0}, теперь нет ни одной.</value>

@@ -1396,6 +1396,12 @@
   <data name="SentToOpenaiToNote" xml:space="preserve">
     <value>音声をOpenAIに送って文字に起こします。WindowsとLinuxで動作します。</value>
   </data>
+  <data name="SpeechServerNote" xml:space="preserve">
+    <value>OpenAIの文字起こしAPIに対応したサーバーなら何でも使えます。通常は別のマシンのGPUで動かします。無料で、話した内容はそのサーバーにのみ送られます。</value>
+  </data>
+  <data name="SpeechServerLanguageNote" xml:space="preserve">
+    <value>enのような2文字のコード。autoにするとサーバーに任せます。</value>
+  </data>
   <data name="RunsWhisperNetLocallyNote" xml:space="preserve">
     <value>このマシン上でWhisper.netをローカルに実行します（Windowsのみ）。APIキーは不要です。初めて使う前にモデルファイルをダウンロードする必要があります。</value>
   </data>
@@ -2476,6 +2482,9 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="SpeechInputLocalWhisper" xml:space="preserve">
     <value>ローカルWhisper</value>
   </data>
+  <data name="SpeechInputOwnServer" xml:space="preserve">
+    <value>自分のサーバー</value>
+  </data>
   <data name="TranscriptionNeedOpenAiKey" xml:space="preserve">
     <value>OpenAIの文字起こしモデルから選ぶには、上でOpenAIのキーを入力してください。</value>
   </data>
@@ -2487,6 +2496,9 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   </data>
   <data name="TranscriptionListEmpty" xml:space="preserve">
     <value>このキーで使える文字起こしモデルがOpenAIにありません。</value>
+  </data>
+  <data name="SpeechServerListEmpty" xml:space="preserve">
+    <value>サーバーのモデル一覧は空です。</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>保存しました。</value>
@@ -4584,6 +4596,9 @@ iPhone: ntfyアプリでトピックを追加し、このトピックを入力�
   </data>
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>文字起こしモデルが選ばれていません。設定 → {0} で選んでください。</value>
+  </data>
+  <data name="SpeechServerNoAddress" xml:space="preserve">
+    <value>サーバーのアドレスが設定されていません。設定 → {0} で入力してください。</value>
   </data>
   <data name="ImportLostTable" xml:space="preserve">
     <value>{0}：このインポート前は{1:N0}行ありましたが、現在は0行です。</value>

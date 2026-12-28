@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using EveConsole.Agent;
+using EveConsole.Localization;
 using PortAudioSharp;
 using PaStream = PortAudioSharp.Stream;
 
@@ -20,6 +21,9 @@ public sealed partial class SpeechInputService : IDisposable
     private string              _apiKey               = "";
     private string              _localModel           = "tiny";
     private string              _cloudModel           = "";
+    private string              _serverUrl            = "";
+    private string              _serverModel          = "";
+    private string              _serverApiKey         = "";
     private string              _language             = "en";
     private string              _microphoneDeviceName = "";
 
@@ -64,6 +68,16 @@ public sealed partial class SpeechInputService : IDisposable
         LastFailure = $"{context}: {message}";
         System.Diagnostics.Debug.WriteLine($"[SpeechInput] {context}: {message}");
         Errors?.Log("SpeechInput", context, message, null);
+    }
+
+    /// <summary>As the settings say.</summary>
+    public void Configure(AgentSettings s)
+    {
+        _serverUrl    = (s.SpeechServerUrl ?? "").Trim();
+        _serverModel  = (s.SpeechServerModel ?? "").Trim();
+        _serverApiKey = (s.SpeechServerApiKey ?? "").Trim();
+        Configure(s.SpeechInputProvider, s.OpenAiApiKey, s.WhisperLocalModel, s.MicrophoneDeviceName, s.WhisperLanguage,
+                  s.OpenAiTranscriptionModel ?? "");
     }
 
     /// <param name="cloudModel">OpenAI's transcription model, as its list names it.</param>
@@ -519,6 +533,10 @@ public sealed partial class SpeechInputService : IDisposable
             {
                 SpeechInputProvider.OpenAiWhisper => await _cloud.TranscribeAsync(wav, _apiKey, _cloudModel, ct),
                 SpeechInputProvider.LocalWhisper  => await _local.TranscribeAsync(wav, _localModel, _language, ct),
+                SpeechInputProvider.OwnServer when _serverUrl.Length == 0
+                    => throw new InvalidOperationException(string.Format(SettingsText.SpeechServerNoAddress, SettingsText.TabSpeechInput)),
+                SpeechInputProvider.OwnServer
+                    => await _cloud.TranscribeOnServerAsync(Agent.Providers.OpenAiCompatibleProvider.LocalBase(_serverUrl), wav, _serverApiKey, _serverModel, _language, ct),
                 _                                  => null,
             };
         }
@@ -535,8 +553,8 @@ public sealed partial class SpeechInputService : IDisposable
                 Telemetry?.ServiceCall(
                     kind:       "stt",
                     provider:   _provider.ToString(),
-                    model:      _provider == SpeechInputProvider.LocalWhisper ? _localModel : _cloudModel,
-                    isLocal:    _provider == SpeechInputProvider.LocalWhisper,
+                    model:      _provider switch { SpeechInputProvider.LocalWhisper => _localModel, SpeechInputProvider.OwnServer => _serverModel, _ => _cloudModel },
+                    isLocal:    _provider is SpeechInputProvider.LocalWhisper or SpeechInputProvider.OwnServer,
                     unitKind:   "seconds",
                     units:      seconds,
                     durationMs: (int)(Environment.TickCount64 - startedTicks),

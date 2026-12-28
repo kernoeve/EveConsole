@@ -1396,6 +1396,12 @@
   <data name="SentToOpenaiToNote" xml:space="preserve">
     <value>OpenAI로 보내 텍스트로 변환합니다. Windows와 Linux에서 작동합니다.</value>
   </data>
+  <data name="SpeechServerNote" xml:space="preserve">
+    <value>OpenAI의 받아쓰기 API를 지원하는 서버라면 무엇이든 됩니다. 보통 다른 컴퓨터의 GPU에서 실행합니다. 무료이며, 말한 내용은 그 서버로만 전송됩니다.</value>
+  </data>
+  <data name="SpeechServerLanguageNote" xml:space="preserve">
+    <value>en 같은 두 글자 코드. auto로 두면 서버에 맡깁니다.</value>
+  </data>
   <data name="RunsWhisperNetLocallyNote" xml:space="preserve">
     <value>이 컴퓨터에서 Whisper.net을 로컬로 실행합니다 (Windows 전용). API 키가 필요 없습니다. 처음 사용하기 전에 모델 파일을 다운로드해야 합니다.</value>
   </data>
@@ -2476,6 +2482,9 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   <data name="SpeechInputLocalWhisper" xml:space="preserve">
     <value>로컬 Whisper</value>
   </data>
+  <data name="SpeechInputOwnServer" xml:space="preserve">
+    <value>내 서버</value>
+  </data>
   <data name="TranscriptionNeedOpenAiKey" xml:space="preserve">
     <value>OpenAI의 받아쓰기 모델 중에서 고르려면 위에 OpenAI 키를 입력하십시오.</value>
   </data>
@@ -2487,6 +2496,9 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   </data>
   <data name="TranscriptionListEmpty" xml:space="preserve">
     <value>이 키로 사용할 수 있는 받아쓰기 모델이 OpenAI에 없습니다.</value>
+  </data>
+  <data name="SpeechServerListEmpty" xml:space="preserve">
+    <value>서버에 등록된 모델이 없습니다.</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>저장했습니다.</value>
@@ -4584,6 +4596,9 @@ iPhone: ntfy 앱에서 토픽을 추가하고 이 토픽을 입력하십시오. 
   </data>
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>음성 인식 모델이 선택되지 않았습니다. 설정 → {0}에서 고르십시오.</value>
+  </data>
+  <data name="SpeechServerNoAddress" xml:space="preserve">
+    <value>서버 주소가 없습니다. 설정 → {0}에서 입력하십시오.</value>
   </data>
   <data name="ImportLostTable" xml:space="preserve">
     <value>{0}: 가져오기 전에는 {1:N0}행이 있었으나 지금은 없습니다.</value>

@@ -104,7 +104,7 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
     private static string LocalKey(string? apiKey) => string.IsNullOrWhiteSpace(apiKey) ? LocalToken : apiKey.Trim();
 
     /// <summary>The OpenAI-compatible surface under a server's root: its /v1/, not twice.</summary>
-    private static string LocalBase(string? endpoint)
+    internal static string LocalBase(string? endpoint)
     {
         var root = (endpoint ?? "").Trim().TrimEnd('/');
         if (!root.EndsWith("/v1", StringComparison.OrdinalIgnoreCase)) root += "/v1";
@@ -148,6 +148,18 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
                .Where(m => (m.Id.Contains("whisper", StringComparison.OrdinalIgnoreCase)
                             || m.Id.Contains("transcribe", StringComparison.OrdinalIgnoreCase))
                            && !m.Id.Contains("diarize", StringComparison.OrdinalIgnoreCase))];
+
+    /// <summary>
+    /// What a server of the capsuleer's own has, for speech input to choose from. Such a server often
+    /// speaks too, so those named as writing speech down come first, and are what is picked unasked;
+    /// the rest stay, for a name says only so much.
+    /// </summary>
+    public static async Task<IReadOnlyList<ModelListing>> ListServerTranscriptionModelsAsync(string endpoint, string? apiKey = null, CancellationToken ct = default)
+    {
+        string[] writes = ["whisper", "transcri", "stt", "asr", "parakeet", "canary"];
+        var all = await ListLocalModelsAsync(endpoint, apiKey, ct).ConfigureAwait(false);
+        return [.. all.OrderByDescending(m => writes.Any(word => m.Id.Contains(word, StringComparison.OrdinalIgnoreCase)))];
+    }
 
     /// <summary>GET models from an OpenAI-style list: ids, in the order given — or newest first
     /// where the entries carry a "created" time, as OpenAI's do.</summary>

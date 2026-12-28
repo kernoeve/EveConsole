@@ -1838,6 +1838,14 @@
     <value>Sent to OpenAI to be written down. Works on Windows and Linux.</value>
     <comment>Note in SettingsWindow.</comment>
   </data>
+  <data name="SpeechServerNote" xml:space="preserve">
+    <value>Any server that speaks OpenAI's transcription API, usually on another machine's GPU. Free to use; what you say is sent to that server only.</value>
+    <comment>Agent settings, Speech Input: under the choice of a server of your own.</comment>
+  </data>
+  <data name="SpeechServerLanguageNote" xml:space="preserve">
+    <value>A two-letter code such as en, or auto to leave it to the server.</value>
+    <comment>Under the language box. en and auto are typed as they are.</comment>
+  </data>
   <data name="RunsWhisperNetLocallyNote" xml:space="preserve">
     <value>Runs Whisper.net locally on this machine (Windows only). No API key required. A model file must be downloaded before first use.</value>
     <comment>Note in SettingsWindow.</comment>
@@ -3267,6 +3275,10 @@ The application will restart.</value>
     <value>LocalWhisper</value>
     <comment>Speech input provider choice: Whisper on this PC. Shown as written; may be written naturally.</comment>
   </data>
+  <data name="SpeechInputOwnServer" xml:space="preserve">
+    <value>A server of your own</value>
+    <comment>Speech input provider choice: a speech-to-text server the user runs.</comment>
+  </data>
   <data name="TranscriptionNeedOpenAiKey" xml:space="preserve">
     <value>Enter the OpenAI key above to choose from OpenAI's transcription models.</value>
     <comment>Agent tab, Speech Input: under the transcription model list when there is no OpenAI key yet.</comment>
@@ -3282,6 +3294,10 @@ The application will restart.</value>
   <data name="TranscriptionListEmpty" xml:space="preserve">
     <value>OpenAI lists no transcription models for this key.</value>
     <comment>Agent tab, Speech Input: under the transcription model list.</comment>
+  </data>
+  <data name="SpeechServerListEmpty" xml:space="preserve">
+    <value>The server lists no models.</value>
+    <comment>Agent settings, Speech Input: under the list of models of a server of your own.</comment>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Saved.</value>
@@ -6038,6 +6054,10 @@ From a character: worked out from their skills and implant and from a facility.<
   </data>
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>No transcription model is chosen — choose one in Settings → {0}.</value>
+    <comment>Speech could not be turned into text. {0} is the name of the settings tab.</comment>
+  </data>
+  <data name="SpeechServerNoAddress" xml:space="preserve">
+    <value>No server address is set — enter it in Settings → {0}.</value>
     <comment>Speech could not be turned into text. {0} is the name of the settings tab.</comment>
   </data>
   <data name="ImportLostTable" xml:space="preserve">
