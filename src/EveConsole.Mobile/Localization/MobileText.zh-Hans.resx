@@ -190,6 +190,15 @@
   <data name="NotifyAlarmsNote" xml:space="preserve">
     <value>带有“通知我的手机”动作的警报。请在电脑上的 EVE Console 中为警报添加该动作。</value>
   </data>
+  <data name="NotifyAll" xml:space="preserve">
+    <value>所有警报</value>
+  </data>
+  <data name="NotifyAllNote" xml:space="preserve">
+    <value>EVE Console 中触发的每个警报，无论它有哪些动作。</value>
+  </data>
+  <data name="NotifyChosen" xml:space="preserve">
+    <value>仅部分警报</value>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>发给我的消息</value>
   </data>

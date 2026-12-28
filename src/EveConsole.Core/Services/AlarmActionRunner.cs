@@ -140,6 +140,8 @@ public sealed class AlarmActionRunner
         // Whether anything other than the agent was asked for. Decides, below, if silence from the
         // agent would lose the firing altogether.
         var somethingElse = false;
+        // What the alarm says where it is read rather than heard: what a phone is told that wants to hear of every alarm.
+        (string Title, string Body)? said = null;
 
         foreach (var action in actions)
         {
@@ -156,7 +158,7 @@ public sealed class AlarmActionRunner
                     case AlarmActionKind.Alert:
                         // A row, so it reaches every client whether or not it was listening,
                         // muted, or even running.
-                        await RunAlertAsync(alarm, evt, cfg, defaults, ct);
+                        said = await RunAlertAsync(alarm, evt, cfg, defaults, ct);
                         somethingElse = true;
                         break;
 
@@ -186,21 +188,21 @@ public sealed class AlarmActionRunner
                         signal.DialogBody   = Expand(Str(cfg, "message") ?? defaults.Body,  alarm, evt);
                         signal.DialogButton = stage is not null ? AlarmsText.ButtonAcknowledge : null;
                         somethingElse       = true;
+                        said ??= (signal.DialogTitle, signal.DialogBody);
                         break;
 
                     case AlarmActionKind.Phone:
                         signal.PhoneTitle = Expand(Str(cfg, "title")   ?? defaults.Title, alarm, evt);
-                        var forPhone      = Expand(Str(cfg, "message") ?? defaults.Body, alarm, evt);
-                        signal.PhoneBody  = forPhone.Length > 400 ? forPhone[..400] + "…" : forPhone;   // a notification shows a few lines
+                        signal.PhoneBody  = ForPhone(Expand(Str(cfg, "message") ?? defaults.Body, alarm, evt));
                         somethingElse     = true;
                         break;
 
                     case AlarmActionKind.EveChat:
                         // Here and not at the clients: it is posted once, however many are listening.
-                        var said = Str(cfg, "message") is { Length: > 0 } words ? Expand(words, alarm, evt) : $"**{defaults.Title}**\n{defaults.Body}";
+                        var post = Str(cfg, "message") is { Length: > 0 } words ? Expand(words, alarm, evt) : $"**{defaults.Title}**\n{defaults.Body}";
                         if (Str(cfg, "server") is not { } server || Str(cfg, "channel") is not { } channel) throw new InvalidOperationException(AlarmsText.ErrNoChannel);
                         // ⚠️ Not waited for: a server that does not answer would hold up the sound that wakes somebody.
-                        if (_eveChat is { } chat) _ = PostAsync(chat, server, channel, said, alarm.Id);
+                        if (_eveChat is { } chat) _ = PostAsync(chat, server, channel, post, alarm.Id);
                         somethingElse = true;
                         break;
 
@@ -245,6 +247,12 @@ public sealed class AlarmActionRunner
             }
         }
 
+        if (signal.PhoneTitle is null)
+        {
+            var (title, body) = said ?? defaults;
+            (signal.AnyTitle, signal.AnyBody) = (title.Length > 0 ? title : alarm.Name, ForPhone(body));
+        }
+
         if ((signal.AgentText is not null || signal.SpeakText is not null) && !somethingElse)
         {
             signal.AgentOnly     = true;
@@ -261,6 +269,8 @@ public sealed class AlarmActionRunner
         if (signal.AgentOnly && !CanSpeak())
         {
             await WriteAlertAsync(alarm, evt, signal.FallbackTitle!, signal.FallbackBody!, ct);
+            // Without what the clients were to do: they are not asked to.
+            await PublishForPhonesAsync(signal, ct);
             return;
         }
 
@@ -268,17 +278,29 @@ public sealed class AlarmActionRunner
         // unheard — which is how stages one and two of a wake-up call went by in silence.
         if (signal.SoundKey is null && signal.DialogTitle is null && signal.AgentText is null
             && signal.SpeakText is null && signal.DirectText is null && signal.PhoneTitle is null)
+        {
+            await PublishForPhonesAsync(signal, ct);
             return;
+        }
 
         var payload = JsonSerializer.Serialize(signal);
         // ⚠️ One signal for everything, and one too large is not sent at all: the phones are then told the title.
-        if (signal.PhoneBody is not null && !ClientSignals.Fits(payload))
+        if ((signal.PhoneBody ?? signal.AnyBody) is not null && !ClientSignals.Fits(payload))
         {
-            signal.PhoneBody = null;
+            signal.PhoneBody = signal.AnyBody = null;
             payload = JsonSerializer.Serialize(signal);
         }
         await _signals.PublishAsync(payload, ct);
     }
+
+    /// <summary>A notification shows a few lines.</summary>
+    private static string ForPhone(string body) => body.Length > 400 ? body[..400] + "…" : body;
+
+    private Task PublishForPhonesAsync(AlarmSignal of, CancellationToken ct) => ct.IsCancellationRequested ? Task.CompletedTask : _signals.PublishAsync(JsonSerializer.Serialize(new AlarmSignal
+    {
+        Kind = AlarmSignal.PhonesKind, AlarmId = of.AlarmId, Name = of.Name, AnyTitle = of.AnyTitle, AnyBody = of.AnyBody,
+        ScopeKey = of.ScopeKey, Episode = of.Episode, SnoozeMinutes = of.SnoozeMinutes, ConditionType = of.ConditionType,
+    }), ct);
 
     private async Task PostAsync(Online.EveChatService chat, string server, string channel, string text, long alarmId)
     {
@@ -691,14 +713,15 @@ public sealed class AlarmActionRunner
         return message;
     }
 
-    private Task RunAlertAsync(
+    private async Task<(string Title, string Body)> RunAlertAsync(
         Alarm alarm, AlarmEvent evt, JsonElement cfg, (string Title, string Body) defaults, CancellationToken ct)
     {
         // Absent config means "use the default", which is what the editor writes when the
         // capsuleer leaves the box ticked.
         var title = Expand(Str(cfg, "title") ?? defaults.Title, alarm, evt);
         var body  = Expand(Str(cfg, "body")  ?? defaults.Body,  alarm, evt);
-        return WriteAlertAsync(alarm, evt, title, body, ct);
+        await WriteAlertAsync(alarm, evt, title, body, ct);
+        return (title, body);
     }
 
     private async Task WriteAlertAsync(Alarm alarm, AlarmEvent evt, string title, string body, CancellationToken ct)

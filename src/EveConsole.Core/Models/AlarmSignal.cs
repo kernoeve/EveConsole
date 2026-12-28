@@ -15,7 +15,7 @@ namespace EveConsole.Models;
 /// which actions to run, because "has a sound" and "SoundKey is set" would then be two facts that
 /// could disagree.</para>
 ///
-/// <para>⚠️ No Alert field. The Alert action writes a row, the worker does it directly, and every
+/// <para>⚠️ No field for the Alert action. It writes a row, the worker does it directly, and every
 /// client reads it from the database like any other row — it is the one action that survives a
 /// client being disconnected, muted, or closed, which is exactly why it is not carried here.</para>
 /// </summary>
@@ -26,6 +26,12 @@ public sealed class AlarmSignal
     /// without the existing clients having to guess what they are looking at.
     /// </summary>
     public const string SignalKind = "alarm";
+    /// <summary>
+    /// An alarm none of whose actions is a client's to do: said for the phones that want to hear of every alarm.
+    /// <para>⚠️ A kind of its own, so that the clients pass over it, those of an older version as well. As an ordinary one, a
+    /// staged firing would bring up its window.</para>
+    /// </summary>
+    public const string PhonesKind = "alarm-phones";
 
     public string Kind    { get; set; } = SignalKind;
 
@@ -44,6 +50,10 @@ public sealed class AlarmSignal
     /// <summary>For the phones, which are told by whichever process they are connected to.</summary>
     public string? PhoneTitle  { get; set; }
     public string? PhoneBody   { get; set; }
+
+    /// <summary>The same for an alarm with no action for the phones, for those that want to hear of every alarm.</summary>
+    public string? AnyTitle    { get; set; }
+    public string? AnyBody     { get; set; }
 
     /// <summary>The dialog's button, when it is not merely "Dismiss" — "I'm awake".</summary>
     public string? DialogButton { get; set; }

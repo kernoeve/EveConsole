@@ -192,6 +192,7 @@ internal static partial class ScreenChecks
         await NewsChecks.SwitchesAsync(phone, app, Shot);
         await LockAsync(phone, app);
         await LicencesAsync(app);
+        Named<Button>("Leave")?.BringIntoView();   // the last thing on a page longer than the phone
         await TapAsync("Leave");
         Check("disconnecting asks first", app.Screen is ConnectionViewModel { IsAsking: true });
         Check("the back button goes back", app.Back() && app.Screen == overview && !app.Back());

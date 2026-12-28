@@ -570,6 +570,9 @@ public sealed class ConnectionViewModel : Observable
     private NotifyWishes _wishes;
 
     public bool Alarms   { get => _wishes.Alarms;   set { if (value != _wishes.Alarms)   Wish(_wishes with { Alarms = value }); } }
+    public bool AllAlarms { get => _wishes.AllAlarms; set { if (value != _wishes.AllAlarms) Wish(_wishes with { AllAlarms = value }); } }
+    /// <summary>With every alarm wanted there is no choosing among them.</summary>
+    public bool CanChooseAlarms => !_wishes.AllAlarms;
     public bool Messages { get => _wishes.Messages; set { if (value != _wishes.Messages) Wish(_wishes with { Messages = value }); } }
 
     private string _refused = "";
@@ -582,11 +585,15 @@ public sealed class ConnectionViewModel : Observable
         _wishes = wishes;
         if (first) _app.Store.ForgetPlace();
         _app.Store.Keep(wishes);
-        Changed(nameof(Alarms));
-        Changed(nameof(Messages));
+        ShowWishes();
         Refused = "";
         if (wishes.Any) _ = AllowAsync();
         else _app.Phone.Watch(false);
+    }
+
+    private void ShowWishes()
+    {
+        foreach (var name in new[] { nameof(Alarms), nameof(AllAlarms), nameof(CanChooseAlarms), nameof(Messages) }) Changed(name);
     }
 
     private async Task AllowAsync()
@@ -597,8 +604,7 @@ public sealed class ConnectionViewModel : Observable
         // Off again, or the switch would say what is not so.
         _wishes = new();
         _app.Store.Keep(_wishes);
-        Changed(nameof(Alarms));
-        Changed(nameof(Messages));
+        ShowWishes();
         Refused = MobileText.NotifyRefused;
     }
 

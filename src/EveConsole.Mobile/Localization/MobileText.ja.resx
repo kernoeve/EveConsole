@@ -190,6 +190,15 @@
   <data name="NotifyAlarmsNote" xml:space="preserve">
     <value>「スマホに通知」アクションがあるもの。PC の EVE Console でアラームに追加してください。</value>
   </data>
+  <data name="NotifyAll" xml:space="preserve">
+    <value>すべてのアラーム</value>
+  </data>
+  <data name="NotifyAllNote" xml:space="preserve">
+    <value>EVE Console で作動したすべてのアラーム（アクションの種類は問いません）。</value>
+  </data>
+  <data name="NotifyChosen" xml:space="preserve">
+    <value>一部のアラームのみ</value>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>自分へのメッセージ</value>
   </data>

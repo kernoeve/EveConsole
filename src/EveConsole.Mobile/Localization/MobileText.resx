@@ -252,6 +252,18 @@
     <value>Those with the action “Notify my phone”. Add it to an alarm in EVE Console on the PC.</value>
     <comment>Under the switch. “Notify my phone” is the action's name in EVE Console, CommonText.AlarmActionPhone.</comment>
   </data>
+  <data name="NotifyAll" xml:space="preserve">
+    <value>All alarms</value>
+    <comment>Switch: a notification for every alarm that goes off.</comment>
+  </data>
+  <data name="NotifyAllNote" xml:space="preserve">
+    <value>Every alarm that goes off in EVE Console, whatever its actions.</value>
+    <comment>Under that switch.</comment>
+  </data>
+  <data name="NotifyChosen" xml:space="preserve">
+    <value>Only some alarms</value>
+    <comment>Switch, in place of the one for all of them: those with the action “Notify my phone”.</comment>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>Messages to me</value>
     <comment>Switch, and the name of that kind of notification in Android's settings.</comment>

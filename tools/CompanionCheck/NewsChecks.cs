@@ -39,13 +39,23 @@ internal static class NewsChecks
         await Task.Delay(300);
         Check("one that wants no alarms is not told of any", !none.IsCompleted);
 
+        // An alarm with no action for the phones.
+        var here  = none.IsCompleted ? told.Next : (await phone.NewsAsync(null, Both)).Next;
+        var some  = phone.NewsAsync(here, new(Alarms: true));
+        await w.Get<ClientSignals>().PublishAsync(JsonSerializer.Serialize(new AlarmSignal { Kind = AlarmSignal.PhonesKind, AlarmId = 8, Name = "Example", AnyTitle = "An order came in", AnyBody = "one Rifter" }));
+        await Task.Delay(300);
+        Check("a phone that wants only the alarms meant for it is not told of another", !some.IsCompleted);
+        Check("one that wants every alarm is", (await phone.NewsAsync(here, new(AllAlarms: true))).Items is [{ Kind: NewsKinds.Alarm, Title: "An order came in", Text: "one Rifter", Opens: "alarms?history" }]);
+        await FireAsync(w, "Meant for the phones");
+        Check("and of those meant for the phones as well", (await phone.NewsAsync(here, new(AllAlarms: true))).Items is [_, { Title: "Meant for the phones" }]);
+
         // The stages of one situation.
         var ack = new AlarmAck(7, "example", "one", 30);
         await FireAsync(w, "First call", ack);
         await FireAsync(w, "Second call", ack);
         await PhoneChecks.UntilAsync(() => w.Get<CompanionNews>().Newest?.Title == "Second call");
         var staged = await phone.NewsAsync(told.Next, new(Alarms: true));
-        Check("a later stage takes the earlier one's place, and can be answered", staged.Items is [{ Title: "Not wanted" }, { Title: "Second call", Answer.Length: > 0 }], string.Join(" | ", staged.Items));
+        Check("a later stage takes the earlier one's place, and can be answered", staged.Items is [{ Title: "Not wanted" }, { Title: "Meant for the phones" }, { Title: "Second call", Answer.Length: > 0 }], string.Join(" | ", staged.Items));
         await phone.AnswerNewsAsync(staged.Items[^1].Id);
         await using (var db = await w.OpenAsync())
             Check("answered on the phone, it is quiet on every PC", await db.AlarmSnoozes.AsNoTracking().AnyAsync(s => s.AlarmId == 7 && s.ScopeKey == "example" && s.Episode == "one"));
@@ -166,9 +176,14 @@ internal static class NewsChecks
         await ScreenChecks.UntilAsync(() => phone.Watched.Count > 1);
         Check("allowed, it is kept going", page is { Alarms: true, Messages: true, Refused: "" } && phone.Watched is [true, true] && app.Store.Wishes() == Both, string.Join(" ", phone.Watched));
         shot("7-notify");
+        page.AllAlarms = true;
+        await ScreenChecks.UntilAsync(() => phone.Watched.Count > 2);
+        Check("with every alarm wanted there are none to choose among", !page.CanChooseAlarms && app.Store.Wishes() is { AllAlarms: true, Messages: true });
+        shot("7-notify-all");
+        page.AllAlarms = false;
         page.Alarms = false;
         page.Messages = false;
-        await ScreenChecks.UntilAsync(() => phone.Watched.Count > 3);
+        await ScreenChecks.UntilAsync(() => phone.Watched[^1] == false);
         Check("and stopped with the last of them", phone.Watched[^1] == false && app.Store.Wishes() is { Any: false });
     }
 }

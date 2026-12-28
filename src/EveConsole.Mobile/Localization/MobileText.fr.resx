@@ -190,6 +190,15 @@
   <data name="NotifyAlarmsNote" xml:space="preserve">
     <value>Celles avec l’action « Notifier mon téléphone ». Ajoutez-la à une alarme dans EVE Console sur le PC.</value>
   </data>
+  <data name="NotifyAll" xml:space="preserve">
+    <value>Toutes les alarmes</value>
+  </data>
+  <data name="NotifyAllNote" xml:space="preserve">
+    <value>Chaque alarme qui se déclenche dans EVE Console, quelles que soient ses actions.</value>
+  </data>
+  <data name="NotifyChosen" xml:space="preserve">
+    <value>Seulement certaines alarmes</value>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>Messages pour moi</value>
   </data>
