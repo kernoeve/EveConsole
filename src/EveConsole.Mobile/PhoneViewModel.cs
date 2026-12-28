@@ -22,6 +22,7 @@ public sealed class PhoneViewModel : Observable, IDisposable
         Yes = new(() => Answer(true));
         No  = new(() => Answer(false));
         Unlock = new(UnlockAsync);
+        Updates = new(this);
         _phone.Moved += OnMoved;
         _isLocked = _store.Lock && _store.Server() is not null;
         if (_store.Server() is { } server) Connect(server);
@@ -51,6 +52,7 @@ public sealed class PhoneViewModel : Observable, IDisposable
     public CompanionClient? Client => _client;
     public PhoneStore Store => _store;
     public IPhone Phone => _phone;
+    public AppUpdates Updates { get; }
 
     public void Dispose()
     {
@@ -152,7 +154,9 @@ public sealed class PhoneViewModel : Observable, IDisposable
         _isSeen = !_isSeen;
         MarkOnScreen();
         (Screen as IShown)?.InFront(_isSeen);
-        if (_isSeen) _ = AskMenuAsync();
+        if (!_isSeen) return;
+        _ = AskMenuAsync();
+        _ = Updates.LookAsync();
     }
 
     // ── The lock ─────────────────────────────────────────────────────────────
@@ -550,6 +554,7 @@ public sealed class ConnectionViewModel : Observable, IShown
     }
 
     public Tap Licences { get; }
+    public AppUpdates Updates => _app.Updates;
     /// <summary>The phone app's own, which is updated apart from the PC's.</summary>
     public string AppVersion { get; } = typeof(PhoneApp).Assembly.GetName().Version?.ToString(3) ?? "";
 

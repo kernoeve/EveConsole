@@ -2,7 +2,9 @@ namespace EveConsole.Companion;
 
 /// <summary>What has happened since a phone last asked, for its owner to be told whatever they are doing. Asked and left open until there is some.</summary>
 /// <param name="Next">Sent along with the next question, which begins where this answer ends.</param>
-public sealed record NewsReply(string Next, IReadOnlyList<NewsItem> Items);
+/// <param name="Over">The ids of what somebody has seen to since, here or elsewhere: no news any more. ⚠️ Before <paramref name="Items"/>, which may
+/// have newer news of the same.</param>
+public sealed record NewsReply(string Next, IReadOnlyList<NewsItem> Items, IReadOnlyList<string>? Over = null);
 
 /// <param name="Id">What it is about. Newer news of the same takes its place.</param>
 /// <param name="Kind">One of <see cref="NewsKinds"/>.</param>

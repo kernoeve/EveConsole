@@ -37,6 +37,7 @@ public sealed class OverviewViewModel : Observable, IShown
     public Tap Refresh    { get; }
     public Tap Connection { get; }
     public Tap StartOver  { get; }
+    public AppUpdates Updates => _app.Updates;
 
     public void InFront(bool yes)
     {

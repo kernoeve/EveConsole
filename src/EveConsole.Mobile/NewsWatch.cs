@@ -52,6 +52,7 @@ public sealed class NewsWatch(IPhone phone, PhoneStore store) : IDisposable
                 _asked = AppClock.UtcNow;
                 var reply = await client.NewsAsync(store.Place()?.Next, wishes, now.Token).ConfigureAwait(false);
                 failed = 0;
+                foreach (var id in reply.Over ?? []) phone.TakeBack(id);
                 foreach (var item in reply.Items)
                     if (!IsLookedAt(item)) phone.Notify(item);
                 store.Keep(new NewsPlace(reply.Next));

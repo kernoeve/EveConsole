@@ -277,4 +277,22 @@
   <data name="Licences" xml:space="preserve">
     <value>Лицензии</value>
   </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>Вышла версия {0} приложения для телефона.</value>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>Её скачает браузер. Откройте файл, чтобы установить её поверх этой; подключение сохранится.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>Нет браузера, чтобы открыть её. Адрес: {0}</value>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>Проверять новые версии</value>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>Раз в день спрашивает GitHub, пока приложение открыто.</value>
+  </data>
 </root>

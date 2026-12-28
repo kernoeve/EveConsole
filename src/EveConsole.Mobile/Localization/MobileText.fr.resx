@@ -277,4 +277,22 @@
   <data name="Licences" xml:space="preserve">
     <value>Licences</value>
   </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>La version {0} de l’application mobile est disponible.</value>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>Votre navigateur la télécharge. Ouvrez le fichier pour l’installer par-dessus celle-ci ; vous restez connecté.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Télécharger</value>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>Aucun navigateur pour l’ouvrir. Elle se trouve ici : {0}</value>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>Rechercher les nouvelles versions</value>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>Interroge GitHub une fois par jour, quand l’application est ouverte.</value>
+  </data>
 </root>

@@ -277,4 +277,22 @@
   <data name="Licences" xml:space="preserve">
     <value>라이선스</value>
   </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>휴대폰 앱 {0} 버전이 나왔습니다.</value>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>브라우저가 내려받습니다. 파일을 열어 지금 앱 위에 설치하세요. 연결은 그대로 유지됩니다.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>내려받기</value>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>열 수 있는 브라우저가 없습니다. 주소: {0}</value>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>새 버전 확인</value>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>앱이 열려 있을 때 하루에 한 번 GitHub에 확인합니다.</value>
+  </data>
 </root>

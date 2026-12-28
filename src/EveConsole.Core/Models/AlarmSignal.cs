@@ -32,10 +32,14 @@ public sealed class AlarmSignal
     /// staged firing would bring up its window.</para>
     /// </summary>
     public const string PhonesKind = "alarm-phones";
+    /// <summary>Somebody has seen to it: <see cref="ScopeKey"/> names the situation, or else <see cref="EventId"/> the firing. Nothing else is set.</summary>
+    public const string OverKind = "alarm-over";
 
     public string Kind    { get; set; } = SignalKind;
 
     public long   AlarmId { get; set; }
+    /// <summary>The <see cref="AlarmEvent"/> of this firing.</summary>
+    public long   EventId { get; set; }
     public string Name    { get; set; } = "";
 
     /// <summary>What fired, in a line — the event's summary, for anything that shows it.</summary>

@@ -277,4 +277,22 @@
   <data name="Licences" xml:space="preserve">
     <value>Lizenzen</value>
   </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>Version {0} der Handy-App ist da.</value>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>Dein Browser lädt sie herunter. Öffne die Datei, um sie über diese zu installieren; du bleibst verbunden.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Herunterladen</value>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>Kein Browser zum Öffnen gefunden. Sie ist hier: {0}</value>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>Nach neuen Versionen suchen</value>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>Fragt einmal am Tag bei GitHub nach, während die App offen ist.</value>
+  </data>
 </root>

@@ -28,6 +28,14 @@ internal sealed class AndroidPhone(Context context) : IPhone
 
     public Task<string?> ScanAsync(string prompt) => MainActivity.Current?.ScanAsync(prompt) ?? Task.FromResult<string?>(null);
 
+    public bool OpenPage(Uri address)
+    {
+        using var intent = new Intent(Intent.ActionView, global::Android.Net.Uri.Parse(address.AbsoluteUri));
+        intent.AddFlags(ActivityFlags.NewTask);
+        try { context.StartActivity(intent); return true; }
+        catch (ActivityNotFoundException) { return false; }
+    }
+
     public bool CanLock => ((KeyguardManager)context.GetSystemService(Context.KeyguardService)!).IsDeviceSecure;
     public async Task<bool> UnlockAsync(string title) => MainActivity.Current is { } window && await window.UnlockAsync(title);
 
@@ -35,6 +43,7 @@ internal sealed class AndroidPhone(Context context) : IPhone
     public async Task<bool> AllowNotifyAsync() => MainActivity.Current is { } window && await window.AllowNotifyAsync();
     public void Watch(bool on) => WatchService.Set(context, on);
     public void Notify(NewsItem news) => Notifications.Show(context, news);
+    public void TakeBack(string newsId) => Notifications.Clear(context, newsId);
 }
 
 /// <summary>

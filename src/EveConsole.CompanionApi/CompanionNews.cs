@@ -34,6 +34,7 @@ public sealed class CompanionNews
 
     private readonly Lock _gate = new();
     private readonly List<(long Place, NewsItem Item, bool OnlyForAll)> _kept = [];
+    private readonly List<(long Place, string Id, DateTimeOffset At)> _over = [];
     private readonly Dictionary<string, AlarmAck> _acks = new(StringComparer.Ordinal);
     private TaskCompletionSource _more = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private long _last;
@@ -63,13 +64,52 @@ public sealed class CompanionNews
         AlarmSignal? s;
         try { s = JsonSerializer.Deserialize<AlarmSignal>(payload); }
         catch (JsonException) { return; }   // NOSONAR - some other signal; the alarms' own reader says so where it is one of theirs
+        if (s is { Kind: AlarmSignal.OverKind }) { SeenTo(s); return; }
         if (s is not { Kind: AlarmSignal.SignalKind or AlarmSignal.PhonesKind } || (s.PhoneTitle ?? s.AnyTitle) is not { } title) return;
         var isAsked = s.PhoneTitle is not null;
 
         // The stages of one situation follow each other in one place; an ordinary alarm's firings stand side by side.
         var ack = s.Ack;
-        var id  = ack is null ? $"alarm:{Guid.NewGuid():N}" : string.Create(CultureInfo.InvariantCulture, $"alarm:{ack.AlarmId}:{ack.ScopeKey}");
+        var id  = ack is not null ? IdOf(ack.AlarmId, ack.ScopeKey) : s.EventId > 0 ? IdOf(s.EventId) : $"alarm:{Guid.NewGuid():N}";
         Add(new(id, NewsKinds.Alarm, title, Short((isAsked ? s.PhoneBody : s.AnyBody) ?? ""), AppClock.UtcNow, "alarms?history", ack is null ? null : AlarmsText.ButtonAcknowledge), ack, onlyForAll: !isAsked);
+    }
+
+    // ⚠️ The same from every process: a phone may hear of an alarm from one PC, and from another that it is seen to.
+    private static string IdOf(long alarmId, string scopeKey) => string.Create(CultureInfo.InvariantCulture, $"alarm:{alarmId}:{scopeKey}");
+    private static string IdOf(long eventId) => string.Create(CultureInfo.InvariantCulture, $"alarm-event:{eventId}");
+
+    /// <summary>Phones that were told take it back, and those that were not never are.</summary>
+    private void SeenTo(AlarmSignal s)
+    {
+        TaskCompletionSource waiting;
+        lock (_gate)
+        {
+            var now = AppClock.UtcNow;
+            // ⚠️ An alert that is put away names its firing, which is no news of a staged alarm: that goes on until it is acknowledged,
+            // and one firing may be about two pilots.
+            var id = s.ScopeKey is { Length: > 0 } scope ? IdOf(s.AlarmId, scope) : IdOf(s.EventId);
+            // Late, and about the time before: it has begun anew since.
+            if (_acks.TryGetValue(id, out var ack) && ack.Episode != (s.Episode ?? "")) return;
+
+            _acks.Remove(id);
+            _kept.RemoveAll(k => k.Item.Id == id);
+            _over.RemoveAll(o => o.Id == id || now - o.At > KeptFor);
+            if (_over.Count >= MostKept) _over.RemoveAt(0);
+            _over.Add((NextPlace(now), id, now));
+            waiting = Told();
+        }
+        waiting.TrySetResult();
+    }
+
+    /// <summary>The time it came in, and never the same twice: a phone that another PC answers from now on is told what came after.</summary>
+    private long NextPlace(DateTimeOffset at) => _last = Math.Max(_last + 1, at.ToUnixTimeMilliseconds());
+
+    /// <summary>What the phones wait for, to be let go of outside the lock.</summary>
+    private TaskCompletionSource Told()
+    {
+        var waiting = _more;
+        _more = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        return waiting;
     }
 
     /// <param name="room">Where it was said, or null when it was said to them alone.</param>
@@ -107,12 +147,10 @@ public sealed class CompanionNews
         {
             _kept.RemoveAll(k => k.Item.Id == item.Id || item.At - k.Item.At > KeptFor);
             if (_kept.Count >= MostKept) _kept.RemoveAt(0);
-            // The time it came in, and never the same twice: a phone that another PC answers from now on is told what came after.
-            _last = Math.Max(_last + 1, item.At.ToUnixTimeMilliseconds());
-            _kept.Add((_last, item, onlyForAll));
+            _kept.Add((NextPlace(item.At), item, onlyForAll));
             foreach (var gone in _acks.Keys.Where(id => _kept.TrueForAll(k => k.Item.Id != id)).ToList()) _acks.Remove(gone);
             if (ack is not null) _acks[item.Id] = ack;
-            (waiting, _more) = (_more, new(TaskCreationOptions.RunContinuationsAsynchronously));
+            waiting = Told();
         }
         waiting.TrySetResult();
     }
@@ -141,9 +179,11 @@ public sealed class CompanionNews
             {
                 more = _more.Task;
                 var found = _kept.Where(k => k.Place > from && (k.Item.Kind == NewsKinds.Alarm ? about.AllAlarms || about.Alarms && !k.OnlyForAll : about.Messages)).ToList();
+                var over  = about.Alarms || about.AllAlarms ? _over.Where(o => o.Place > from).Select(o => o.Id).ToList() : [];
                 // ⚠️ Up to the last that was looked at, wanted or not. Never back.
-                var next = Math.Max(from, _kept.Count > 0 ? _kept[^1].Place : 0);
-                if (found.Count > 0 || AppClock.UtcNow >= until) return new(next.ToString(CultureInfo.InvariantCulture), [.. found.Select(k => k.Item)]);
+                var next = Math.Max(from, Math.Max(_kept.Count > 0 ? _kept[^1].Place : 0, _over.Count > 0 ? _over[^1].Place : 0));
+                if (found.Count > 0 || over.Count > 0 || AppClock.UtcNow >= until)
+                    return new(next.ToString(CultureInfo.InvariantCulture), [.. found.Select(k => k.Item)], over.Count > 0 ? over : null);
             }
             var left = until - AppClock.UtcNow;
             if (left > TimeSpan.Zero) await Task.WhenAny(more, Task.Delay(left, ct)).ConfigureAwait(false);

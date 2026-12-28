@@ -26,8 +26,8 @@ and draws the same as a code, that an emulated phone on this PC can use:
 adb shell "am start -a android.intent.action.VIEW -d 'LINK' com.eveconsole.mobile"
 ```
 
-A line typed at it is an alarm going off, for the phone's notifications; one that ends in a question mark can be answered. A phone
-that connects with the address, `10.0.2.2:21599`, is let in after a few seconds.
+A line typed at it is an alarm going off, for the phone's notifications; one that ends in a question mark can be answered,
+and `seen` is somebody at the PC seeing to it. A phone that connects with the address, `10.0.2.2:21599`, is let in after a few seconds.
 
 The screens themselves need no phone at all: `tools/CompanionCheck` draws and taps them against that server on every pull
 request.

@@ -65,6 +65,8 @@ internal static class NewsChecks
             Check("answered on the phone, it is quiet on every PC", await db.AlarmSnoozes.AsNoTracking().AnyAsync(s => s.AlarmId == 7 && s.ScopeKey == "example" && s.Episode == "one"));
         await PhoneChecks.RefusedAsync("answering it twice", CompanionProblem.Gone, () => phone.AnswerNewsAsync(staged.Items[^1].Id));
 
+        await SeenToAsync(w, phone);
+
         // Its last answer was from another PC, whose clock is two minutes ahead of this one's.
         var ahead = AppClock.UtcNow.AddMinutes(2).ToUnixTimeMilliseconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
         var later = phone.NewsAsync(ahead, Both);
@@ -82,6 +84,56 @@ internal static class NewsChecks
         using var gone = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
         try { await phone.NewsAsync(staged.Next, new(Messages: true), gone.Token); Check("it can stop asking", false); }
         catch (OperationCanceledException) { Check("it can stop asking", true); }
+    }
+
+    /// <summary>What was seen to on the PC is news no more.</summary>
+    private static async Task SeenToAsync(World w, CompanionClient phone)
+    {
+        var all    = new NotifyWishes(AllAlarms: true);
+        var before = (await phone.NewsAsync(null, all)).Next;
+        await AlertAsync(w, "Seen on the PC");
+        var told = await phone.NewsAsync(before, all);
+        var id   = told.Items is [{ Title: "Seen on the PC" } item] ? item.Id : "";
+        Check("an alarm that left an alert is told, and nothing is over", id.Length > 0 && told.Over is null, string.Join(" | ", told.Items));
+        async Task DismissAsync(Func<long, Task> dismiss)
+        {
+            await using var db = await w.OpenAsync();
+            await dismiss(await db.AlarmAlerts.Where(a => a.Title == "Seen on the PC" && !a.Dismissed).Select(a => a.Id).FirstAsync());
+        }
+        var open = phone.NewsAsync(told.Next, all);
+        await Task.Delay(200);
+        await DismissAsync(a => w.Get<OverviewData>().DismissAlarmAlertAsync(a));
+        var over = await open.WaitAsync(TimeSpan.FromSeconds(5));
+        Check("the alert put away on the PC, the phone hears of it at once", over is { Items: [], Over: [var gone] } && gone == id, string.Join(" ", over.Over ?? []));
+        Check("one that was away is not told of it any more", await phone.NewsAsync(before, all) is { Items: [] });
+        await AlertAsync(w, "Seen on the PC");
+        await DismissAsync(a => w.Get<AlarmStore>().DismissAlertAsync(a));
+        Check("the same from the alarms' own screen", await phone.NewsAsync(over.Next, all) is { Items: [], Over: [_] });
+
+        var runner = w.Get<AlarmActionRunner>();
+        var one    = new AlarmAck(7, "seen-to", "one", 30);
+        var place  = (await phone.NewsAsync(null, all)).Next;
+        await FireAsync(w, "Wake up", one);
+        var call = await phone.NewsAsync(place, all);
+        await runner.AcknowledgeAsync(one);
+        var quiet = await phone.NewsAsync(call.Next, all);
+        Check("acknowledged on the PC, a wake-up call is over on the phone", call.Items is [var ringing] && quiet is { Items: [], Over: [var o] } && o == ringing.Id, string.Join(" ", quiet.Over ?? []));
+        await PhoneChecks.RefusedAsync("answering it then", CompanionProblem.Gone, () => phone.AnswerNewsAsync(call.Items[0].Id));
+
+        var two = one with { Episode = "two" };
+        await FireAsync(w, "Wake up again", two);
+        Check("when it goes off again, that comes after what is over", await phone.NewsAsync(call.Next, all) is { Items: [{ Title: "Wake up again" }], Over: [_] });
+        var again = (await phone.NewsAsync(null, all)).Next;
+        await AlarmsOver.SayAsync(w.Get<ClientSignals>(), one.AlarmId, one.ScopeKey, one.Episode);
+        await FireAsync(w, "After it");
+        Check("a late word about the time before ends nothing", await phone.NewsAsync(again, all) is { Items: [{ Title: "After it" }], Over: null });
+        await runner.AcknowledgeAsync(two);
+
+        var messages = phone.NewsAsync((await phone.NewsAsync(null, all)).Next, new(Messages: true));
+        await AlertAsync(w, "Seen on the PC");
+        await DismissAsync(a => w.Get<OverviewData>().DismissAlarmAlertAsync(a));
+        await Task.Delay(300);
+        Check("one that wants no alarms is not woken by the end of one", !messages.IsCompleted);
     }
 
     /// <summary>With the server turned off, or the phone off the list, in the middle of a question.</summary>
@@ -140,6 +192,14 @@ internal static class NewsChecks
         await FireAsync(w, "After another network");
         await ScreenChecks.UntilAsync(() => !phone.Told.IsEmpty);
         Check("on another network it goes on from where it was", phone.Told.ToArray() is [{ Title: "After another network" }], string.Join(" | ", phone.Told));
+        phone.Told.Clear();
+        var call = new AlarmAck(7, "watched", "one", 30);
+        await FireAsync(w, "Wake up", call);
+        await ScreenChecks.UntilAsync(() => !phone.Told.IsEmpty);
+        Check("nothing is taken back that nobody has seen to", phone.TakenBack.IsEmpty);
+        await w.Get<AlarmActionRunner>().AcknowledgeAsync(call);
+        await ScreenChecks.UntilAsync(() => !phone.TakenBack.IsEmpty);
+        Check("acknowledged on the PC, the notification goes from the phone", phone.Told.TryPeek(out var rang) && phone.TakenBack.ToArray() is [var taken] && taken == rang.Id, string.Join(" ", phone.TakenBack));
         phone.Told.Clear();
         app.GoFromOutside("alarms?history");
         var alarms = (ScreenViewModel)app.Screen!;
