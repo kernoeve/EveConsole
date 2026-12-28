@@ -21,6 +21,10 @@ internal static class NewsChecks
     internal static Task FireAsync(World w, string title, AlarmAck? ack = null) => w.Get<ClientSignals>().PublishAsync(JsonSerializer.Serialize(
         new AlarmSignal { Kind = AlarmSignal.SignalKind, AlarmId = 7, Name = "Example", PhoneTitle = title, PhoneBody = "what it is about", ScopeKey = ack?.ScopeKey, Episode = ack?.Episode, SnoozeMinutes = ack?.SnoozeMinutes ?? 0 }));
 
+    /// <summary>An alarm whose only action is to leave an alert, as the PC goes about it.</summary>
+    internal static Task AlertAsync(World w, string title) => w.Get<AlarmActionRunner>().RunAsync(new Alarm { Id = 8, Name = "Example" }, [new AlarmAction { AlarmId = 8, Kind = AlarmActionKind.Alert, ConfigJson = "{}" }],
+        new AlarmEvent { Id = 1, AlarmId = 8, FiredAt = AppClock.UtcNow, Summary = title, MatchCount = 1 }, [], (title, "one Rifter"));
+
     /// <summary>The questions and answers themselves.</summary>
     public static async Task AskAsync(World w, CompanionClient phone)
     {
@@ -42,7 +46,7 @@ internal static class NewsChecks
         // An alarm with no action for the phones.
         var here  = none.IsCompleted ? told.Next : (await phone.NewsAsync(null, Both)).Next;
         var some  = phone.NewsAsync(here, new(Alarms: true));
-        await w.Get<ClientSignals>().PublishAsync(JsonSerializer.Serialize(new AlarmSignal { Kind = AlarmSignal.PhonesKind, AlarmId = 8, Name = "Example", AnyTitle = "An order came in", AnyBody = "one Rifter" }));
+        await AlertAsync(w, "An order came in");
         await Task.Delay(300);
         Check("a phone that wants only the alarms meant for it is not told of another", !some.IsCompleted);
         Check("one that wants every alarm is", (await phone.NewsAsync(here, new(AllAlarms: true))).Items is [{ Kind: NewsKinds.Alarm, Title: "An order came in", Text: "one Rifter", Opens: "alarms?history" }]);

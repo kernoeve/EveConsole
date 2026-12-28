@@ -100,11 +100,12 @@ static async Task ServeAsync(string[] addresses)
     server.Start();
     var key = CompanionClient.KeyOf(await world.Get<CompanionIdentity>().PublicKeyAsync());
 
-    // A line typed here is an alarm that goes off, one with a "?" at its end one that can be answered.
+    // A line typed here is an alarm that goes off, one with a "?" at its end one that can be answered, one with a "!" one that only leaves an alert.
     _ = Task.Run(async () =>
     {
         while (await Console.In.ReadLineAsync() is { } line)
-            if (line.Length > 0) await NewsChecks.FireAsync(world, line, line.EndsWith('?') ? new(7, "example", line, 30) : null);
+            if (line.EndsWith('!')) await NewsChecks.AlertAsync(world, line);
+            else if (line.Length > 0) await NewsChecks.FireAsync(world, line, line.EndsWith('?') ? new(7, "example", line, 30) : null);
     });
     // Nobody sits in front of it: whoever compares numbers with it is let in.
     var secret = "";
