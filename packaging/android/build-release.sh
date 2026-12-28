@@ -30,12 +30,23 @@ rm -f "$made"/com.eveconsole.mobile*.a?[bk]
 # ⚠️ From this folder: its global.json names the .NET and Android tools, and packages.lock.json goes with exactly those.
 cd "$root/packaging/android"
 # ⚠️ Passwords through the environment, never on the command line, which other programs can read and logs keep.
-dotnet build "$root/src/EveConsole.Android/EveConsole.Android.csproj" -c Release -v quiet -nologo \
-  -p:Version="$version" -p:RestoreLockedMode=true \
-  -p:AndroidSdkDirectory="$sdk" -p:JavaSdkDirectory="$java" \
-  -p:AndroidPackageFormats=aab%3Bapk \
-  -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$keystore" -p:AndroidSigningKeyAlias=eveconsole \
-  -p:AndroidSigningStorePass=env:ANDROID_SIGNING_PASSWORD -p:AndroidSigningKeyPass=env:ANDROID_SIGNING_PASSWORD
+build() {
+  dotnet build "$root/src/EveConsole.Android/EveConsole.Android.csproj" -c Release -v quiet -nologo \
+    -p:Version="$version" -p:RestoreLockedMode=true \
+    -p:AndroidSdkDirectory="$sdk" -p:JavaSdkDirectory="$java" \
+    -p:AndroidPackageFormats=aab%3Bapk \
+    -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$keystore" -p:AndroidSigningKeyAlias=eveconsole \
+    -p:AndroidSigningStorePass=env:ANDROID_SIGNING_PASSWORD -p:AndroidSigningKeyPass=env:ANDROID_SIGNING_PASSWORD
+}
+# The code scanner comes from Maven Central, which now and then turns GitHub's machines away for asking too often (429).
+log=$(mktemp)
+for try in 1 2 3 4 5; do
+  if build 2>&1 | tee "$log"; then break; fi
+  if [ "$try" = 5 ] || ! grep -q "error XA4236" "$log"; then rm "$log"; exit 1; fi
+  echo "Maven Central did not give the code scanner. Again in $((try * 45)) seconds."
+  sleep $((try * 45))
+done
+rm "$log"
 
 mv "$made/com.eveconsole.mobile-Signed.apk" "$out/EveConsole-android.apk"
 mv "$made/com.eveconsole.mobile-Signed.aab" "$out/EveConsole-android.aab"
