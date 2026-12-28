@@ -3065,6 +3065,41 @@
                                    Text="{x:Static loc:SettingsText.SentToOpenaiToNote}" />
                       </StackPanel>
 
+                      <!-- A server of our own -->
+                      <StackPanel IsVisible="{Binding ShowSpeechServerSettings}" Spacing="8">
+                        <TextBlock FontSize="10" Foreground="{DynamicResource BorderStrongBrush}" TextWrapping="Wrap"
+                                   Text="{x:Static loc:SettingsText.SpeechServerNote}" />
+                        <TextBlock Text="{x:Static loc:SettingsText.ServerAddressUpToNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" />
+                        <TextBox Text="{Binding SpeechServerUrl}" PlaceholderText="http://gpu-box:8000/v1" />
+                        <TextBlock Text="{x:Static loc:SettingsText.ApiKeyOnlyIfNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" />
+                        <TextBox Text="{Binding SpeechServerApiKey}" PasswordChar="•" />
+
+                        <TextBlock Text="{x:Static loc:SettingsText.Model}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" Margin="0 4 0 0" />
+                        <Grid ColumnDefinitions="*,Auto">
+                          <ComboBox Grid.Column="0" IsVisible="{Binding SpeechServerList.IsListed}"
+                                    ItemsSource="{Binding SpeechServerList.Listings}" SelectedItem="{Binding SpeechServerList.Selected}"
+                                    HorizontalAlignment="Stretch" MaxDropDownHeight="360">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="agent:ModelListing">
+                                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                              </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                          <TextBox Grid.Column="0" IsVisible="{Binding !SpeechServerList.IsListed}"
+                                   Text="{Binding SpeechServerModel}" PlaceholderText="{x:Static loc:SettingsText.ModelHintServerNames}" />
+                          <Button Grid.Column="1" Content="↺" Command="{Binding SpeechServerList.RefreshCommand}"
+                                  Padding="8 4" Margin="6 0 0 0" VerticalAlignment="Stretch"
+                                  ToolTip.Tip="{x:Static loc:SettingsText.TipAskTheServiceFor}" />
+                        </Grid>
+                        <TextBlock Text="{Binding SpeechServerList.Status}" IsVisible="{Binding SpeechServerList.HasStatus}"
+                                   FontSize="10" Foreground="{DynamicResource BorderStrongBrush}" TextWrapping="Wrap" />
+
+                        <TextBlock Text="{x:Static loc:SettingsText.Language}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" Margin="0 4 0 0" />
+                        <TextBox Text="{Binding WhisperLanguage}" PlaceholderText="{x:Static loc:SettingsText.HintEn}" Width="120" HorizontalAlignment="Left" />
+                        <TextBlock FontSize="10" Foreground="{DynamicResource BorderStrongBrush}" TextWrapping="Wrap"
+                                   Text="{x:Static loc:SettingsText.SpeechServerLanguageNote}" />
+                      </StackPanel>
+
                       <!-- Local Whisper (Windows only) -->
                       <StackPanel IsVisible="{Binding ShowLocalWhisperSettings}" Spacing="8">
                         <TextBlock FontSize="10" Foreground="{DynamicResource BorderStrongBrush}" TextWrapping="Wrap"

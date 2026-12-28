@@ -1885,9 +1885,7 @@ public partial class MainWindowViewModel : ReactiveObject
 
         var s = agentService.Settings;
         ttsService.Configure(s);
-        speechInputService.Configure(s.SpeechInputProvider, s.OpenAiApiKey,
-                                     s.WhisperLocalModel, s.MicrophoneDeviceName, s.WhisperLanguage,
-                                     s.OpenAiTranscriptionModel ?? "");
+        speechInputService.Configure(s);
 
         StartupTrace.Step("new AgentVm");
         AgentVm = Make<AgentPanelViewModel>();

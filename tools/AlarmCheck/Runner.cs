@@ -128,6 +128,15 @@ internal static class RunnerChecks
         Check("phone: or in the user's", LastSignal() is { PhoneTitle: "Test Alarm!", PhoneBody: "one there" });
         await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.Dialog, $$"""{"message":"{{new string('y', 7300)}}"}"""), (AlarmActionKind.Phone, "{}")), evt, [new("k", "one")], ("Title", new string('é', 300)));
         Check("phone: with too much else to say, the title alone and the rest as it was", LastSignal() is { PhoneTitle: "Title", PhoneBody: null, DialogBody.Length: 7300 });
+
+        // For a phone that wants every alarm.
+        await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.Alert, """{"title":"{alarm} here"}""")), evt, [new("k", "one")], ("Title", new string('x', 1000)));
+        Check("phone: an alarm that only leaves an alert is said for the phones alone, in the alert's words",
+            LastSignal() is { Kind: AlarmSignal.PhonesKind, PhoneTitle: null, AnyTitle: "Test Alarm here", AnyBody.Length: 401 }, LastSignal()?.AnyTitle ?? "");
+        await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.Dialog, """{"title":"In a window"}"""), (AlarmActionKind.Sound, "{}")), evt, [new("k", "one")], ("Title", "body"));
+        Check("phone: with something for the clients it is in the same signal", LastSignal() is { Kind: AlarmSignal.SignalKind, SoundKey: not null, PhoneTitle: null, AnyTitle: "In a window", AnyBody: "body" }, LastSignal()?.AnyTitle ?? "");
+        await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.Alert, "{}")), evt, [new("k", "one")], ("Title", "body"), stage: new(1, "someone", "once", 30, "wakeup"));
+        Check("phone: and a staged one can be acknowledged there", LastSignal() is { Kind: AlarmSignal.PhonesKind, Ack: { ScopeKey: "someone", Episode: "once" } });
     }
 
     // ── On the worker ──────────────────────────────────────────────────────────
@@ -191,7 +200,7 @@ internal static class RunnerChecks
         await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.AgentNotify, "{}")), evt, matches, defaults);
         var fallback = await _w.ReadAsync(db => db.AlarmAlerts.AsNoTracking().Where(a => a.AlarmId == alarm.Id).OrderBy(a => a.Id).ToListAsync());
         Check("runner: an agent that cannot speak loses nothing: the warning is an alert",
-            Heard.Count == 0 && fallback.Count == 2 && fallback[^1].Title == "Test Alarm" && fallback[^1].Body!.Contains(AlarmsText.AgentNotConfiguredNote, StringComparison.Ordinal),
+            LastSignal() is { Kind: AlarmSignal.PhonesKind, SpeakText: null, AgentText: null } && Heard.Count == 1 && fallback.Count == 2 && fallback[^1].Title == "Test Alarm" && fallback[^1].Body!.Contains(AlarmsText.AgentNotConfiguredNote, StringComparison.Ordinal),
             $"{Heard.Count} {fallback.Count}");
         r().NotifyAgentCallback = text => { lock (Agent) Agent.Add(text); return Task.CompletedTask; };
 
@@ -210,7 +219,8 @@ internal static class RunnerChecks
         Check("runner: a config that will not parse still shows the dialog", LastSignal()?.DialogTitle == "Default title");
         lock (Heard) Heard.Clear();
         await Runner.RunAsync(alarm, [], evt, matches, defaults);
-        Check("runner: no actions, no signal", Heard.Count == 0);
+        Check("runner: no actions, nothing for the clients", Heard.Count == 1 && LastSignal() is { Kind: AlarmSignal.PhonesKind });
+        lock (Heard) Heard.Clear();
         using (var cancelled = new CancellationTokenSource())
         {
             await cancelled.CancelAsync();

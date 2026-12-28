@@ -93,10 +93,15 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
     /// <param name="think">
     /// Whether a reasoning model — Qwen3 — may think before it answers. The thinking is hidden
     /// from the answer either way (see <see cref="ThinkingFilter"/>), but it is waited for. False
-    /// ends the system prompt with Qwen3's own switch, "/no_think", which other models pass over.
+    /// ends the system prompt with Qwen3's own switch, "/no_think", which other models pass over,
+    /// and sets the one its successors listen to in the request — see BuildRequest.
     /// </param>
     public static OpenAiCompatibleProvider Local(string endpoint, string model, bool think = true, string? apiKey = null)
         => new("Local", LocalBase(endpoint), LocalKey(apiKey), (model ?? "").Trim(), isLocal: true, think: think);
+
+    /// <inheritdoc/>
+    public IAgentProvider WithoutThinking =>
+        _isLocal && _think ? new OpenAiCompatibleProvider(ProviderName, _baseUrl, _apiKey, _model, isLocal: true, think: false) : this;
 
     private const string LocalToken = "ollama";
 
@@ -104,7 +109,7 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
     private static string LocalKey(string? apiKey) => string.IsNullOrWhiteSpace(apiKey) ? LocalToken : apiKey.Trim();
 
     /// <summary>The OpenAI-compatible surface under a server's root: its /v1/, not twice.</summary>
-    private static string LocalBase(string? endpoint)
+    internal static string LocalBase(string? endpoint)
     {
         var root = (endpoint ?? "").Trim().TrimEnd('/');
         if (!root.EndsWith("/v1", StringComparison.OrdinalIgnoreCase)) root += "/v1";
@@ -148,6 +153,18 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
                .Where(m => (m.Id.Contains("whisper", StringComparison.OrdinalIgnoreCase)
                             || m.Id.Contains("transcribe", StringComparison.OrdinalIgnoreCase))
                            && !m.Id.Contains("diarize", StringComparison.OrdinalIgnoreCase))];
+
+    /// <summary>
+    /// What a server of the capsuleer's own has, for speech input to choose from. Such a server often
+    /// speaks too, so those named as writing speech down come first, and are what is picked unasked;
+    /// the rest stay, for a name says only so much.
+    /// </summary>
+    public static async Task<IReadOnlyList<ModelListing>> ListServerTranscriptionModelsAsync(string endpoint, string? apiKey = null, CancellationToken ct = default)
+    {
+        string[] writes = ["whisper", "transcri", "stt", "asr", "parakeet", "canary"];
+        var all = await ListLocalModelsAsync(endpoint, apiKey, ct).ConfigureAwait(false);
+        return [.. all.OrderByDescending(m => writes.Any(word => m.Id.Contains(word, StringComparison.OrdinalIgnoreCase)))];
+    }
 
     /// <summary>GET models from an OpenAI-style list: ids, in the order given — or newest first
     /// where the entries carry a "created" time, as OpenAI's do.</summary>
@@ -206,7 +223,18 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
                 content = m.ContentForModel,
             });
         if (!string.IsNullOrWhiteSpace(volatileContext))
-            messages.Add(new { role = "system", content = "## Current App State\n" + volatileContext });
+        {
+            var state = "## Current App State\n" + volatileContext;
+            // ⚠️ Not a second system message on a server of our own: the chat template of Qwen 3.5 and
+            // later refuses the whole request ("System message must be at the beginning"), where
+            // Ollama and OpenAI take one anywhere. There it ends the newest user message, still last.
+            if (!_isLocal)
+                messages.Add(new { role = "system", content = state });
+            else if (history.Count > 0 && history[^1].RoleForModel == MessageRole.User)
+                messages[^1] = new { role = "user", content = $"{history[^1].ContentForModel}\n\n{state}" };
+            else
+                messages.Add(new { role = "user", content = state });
+        }
 
         var toolMap = tools?.ToDictionary(t => t.Name) ?? new Dictionary<string, IAgentTool>();
 
@@ -472,6 +500,11 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
         // and its newer models reject the old name; the local servers mostly know only the old one.
         if (_isLocal) body["max_tokens"] = MaxOutputTokens;
         else          body["max_completion_tokens"] = MaxOutputTokens;
+
+        // ⚠️ Qwen 3.5 and later no longer know "/no_think": their chat template is told here instead, as
+        // vLLM and llama.cpp pass it on. Sent only to turn thinking off, so that a server that does not
+        // know the field is not sent one for nothing.
+        if (_isLocal && !_think) body["chat_template_kwargs"] = new { enable_thinking = false };
 
         // Omitted rather than empty when there are none: the summariser passes no tools, and an
         // empty array is not accepted everywhere.

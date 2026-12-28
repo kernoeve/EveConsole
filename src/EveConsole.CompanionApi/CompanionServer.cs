@@ -47,6 +47,11 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
     /// <summary>The question for news that each phone has open.</summary>
     private readonly Dictionary<string, CancellationTokenSource> _open = new(StringComparer.Ordinal);
     private MinuteLimit _refusals = new(10), _questions = new(120);
+    /// <summary>Of their own: a conversation full of pictures asks for dozens at once, and must not use up what its screens may ask.</summary>
+    private readonly MinuteLimit _images = new(240);
+    private readonly SemaphoreSlim _imagesAtOnce = new(4, 4);
+    /// <summary>The longer side of a picture as a list of them shows it, in pixels.</summary>
+    private const int SmallImage = 960;
     private string _key = "";
 
     protected override int WantedPort => settings.Enabled ? settings.Port : 0;
@@ -150,7 +155,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         Known(app, HttpMethods.Get, CompanionApi.Screens + "/{id}", async (http, _) =>
         {
             var q = http.Request.Query;
-            var ask = new ScreenAsk(Asked(q["show"]), Asked(q["find"]), Asked(q["page"]), q["fresh"] == "1");
+            var ask = new ScreenAsk(Asked(q["show"]), Asked(q["find"]), Asked(q["page"]), q["fresh"] == "1", Picked(q["pick"]));
             await SdeNames.EnsureLoadedAsync(http.RequestAborted).ConfigureAwait(false);
             await SayAsync(http, await Screen(http).ShowAsync(ask, http.RequestAborted).ConfigureAwait(false), CompanionJson.Default.ScreenReply).ConfigureAwait(false);
         });
@@ -159,6 +164,21 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
             var act = await ReadAsync(http, CompanionJson.Default.ActRequest).ConfigureAwait(false);
             await SayAsync(http, await Screen(http).ActAsync(act, http.RequestAborted).ConfigureAwait(false), CompanionJson.Default.ActReply).ConfigureAwait(false);
         });
+        Known(app, HttpMethods.Get, CompanionApi.Screens + "/{id}/" + CompanionApi.Image, async (http, _) =>
+        {
+            if (Asked(http.Request.Query["of"]) is not { } of) throw new GoneException();
+            byte[] image;
+            await _imagesAtOnce.WaitAsync(http.RequestAborted).ConfigureAwait(false);
+            try
+            {
+                image = await Screen(http).ImageAsync(of, http.RequestAborted).ConfigureAwait(false) ?? throw new GoneException();
+                if (http.Request.Query["whole"] != "1") image = ChatPictures.Smaller(image, SmallImage);
+            }
+            finally { _imagesAtOnce.Release(); }
+            http.Response.ContentType   = "application/octet-stream";
+            http.Response.ContentLength = image.Length;
+            await http.Response.Body.WriteAsync(image, http.RequestAborted).ConfigureAwait(false);
+        }, waits: true, counted: _images);
         Known(app, HttpMethods.Get, CompanionApi.News, async (http, device) =>
         {
             var q = http.Request.Query;
@@ -173,7 +193,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
                 older?.Cancel();
             }
             NewsReply reply;
-            try { reply = await news.SinceAsync(Asked(q["since"]), new(q["alarms"] == "1", q["messages"] == "1"), NewsWait, stop.Token).ConfigureAwait(false); }
+            try { reply = await news.SinceAsync(Asked(q["since"]), new(q["alarms"] == "1", q["messages"] == "1", q["all"] == "1"), NewsWait, stop.Token).ConfigureAwait(false); }
             finally { lock (_open) if (_open.GetValueOrDefault(device.Id) == stop) _open.Remove(device.Id); }
             // Minutes have passed: a phone taken off the list meanwhile is told nothing more.
             if (await devices.FindAsync(device.Id, http.RequestAborted).ConfigureAwait(false) is null) throw new RefusedException(CompanionErrors.UnknownDevice);
@@ -193,6 +213,16 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
 
     private ICompanionScreen Screen(HttpContext http) => _screens.Find(s => s.Id == http.Request.RouteValues["id"] as string) ?? throw new GoneException();
 
+    /// <summary>"from:60000001", as often as there is something to pick.</summary>
+    private static Dictionary<string, string> Picked(Microsoft.Extensions.Primitives.StringValues picks)
+    {
+        var all = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pick in picks.Take(MostPicks))
+            if (Asked(pick)?.Split(':', 2) is [{ Length: > 0 } what, { Length: > 0 } picked]) all[what] = picked;
+        return all;
+    }
+    private const int MostPicks = 10;
+
     /// <summary>Something short, or nothing.</summary>
     private static string? Asked(Microsoft.Extensions.Primitives.StringValues text) => text.ToString().Trim() is { Length: > 0 and <= 200 } asked ? asked : null;
 
@@ -200,7 +230,8 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
 
     /// <summary>What only a phone on the list is answered.</summary>
     /// <param name="waits">Left open until there is something to say, beside whatever else the phone asks.</param>
-    private void Known(WebApplication app, string method, string path, Func<HttpContext, CompanionDevice, Task> answer, bool waits = false) =>
+    /// <param name="counted">Among what, when not among the phone's other questions.</param>
+    private void Known(WebApplication app, string method, string path, Func<HttpContext, CompanionDevice, Task> answer, bool waits = false, MinuteLimit? counted = null) =>
         app.MapMethods(path, [method], async http =>
         {
             const string scheme = "Bearer ";
@@ -214,7 +245,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
                 throw new RefusedException(CompanionErrors.UnknownDevice);
             }
             http.Items[DeviceItem] = id;
-            if (!_questions.Take(id)) throw new RefusedException(CompanionErrors.TooMany);
+            if (!(counted ?? _questions).Take(id)) throw new RefusedException(CompanionErrors.TooMany);
             await devices.SeenAsync(device, http.RequestAborted).ConfigureAwait(false);
 
             if (waits) { await answer(http, device).ConfigureAwait(false); return; }

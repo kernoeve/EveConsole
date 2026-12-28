@@ -1396,6 +1396,12 @@
   <data name="SentToOpenaiToNote" xml:space="preserve">
     <value>发送给 OpenAI 转写成文字。支持 Windows 和 Linux。</value>
   </data>
+  <data name="SpeechServerNote" xml:space="preserve">
+    <value>任何支持 OpenAI 语音转写 API 的服务器，通常运行在另一台机器的 GPU 上。免费使用；你说的话只会发送到该服务器。</value>
+  </data>
+  <data name="SpeechServerLanguageNote" xml:space="preserve">
+    <value>两个字母的代码，例如 en；填 auto 则由服务器决定。</value>
+  </data>
   <data name="RunsWhisperNetLocallyNote" xml:space="preserve">
     <value>在这台机器上本地运行 Whisper.net（仅限 Windows）。无需 API 密钥。首次使用前必须下载模型文件。</value>
   </data>
@@ -2476,6 +2482,9 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="SpeechInputLocalWhisper" xml:space="preserve">
     <value>本地 Whisper</value>
   </data>
+  <data name="SpeechInputOwnServer" xml:space="preserve">
+    <value>你自己的服务器</value>
+  </data>
   <data name="TranscriptionNeedOpenAiKey" xml:space="preserve">
     <value>在上方输入 OpenAI 密钥，即可从 OpenAI 的转写模型中选择。</value>
   </data>
@@ -2487,6 +2496,9 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   </data>
   <data name="TranscriptionListEmpty" xml:space="preserve">
     <value>OpenAI 没有为此密钥列出任何转写模型。</value>
+  </data>
+  <data name="SpeechServerListEmpty" xml:space="preserve">
+    <value>服务器没有列出任何模型。</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>已保存。</value>
@@ -4584,6 +4596,9 @@ iPhone：在 ntfy 应用中添加主题并输入此主题。如果服务器不�
   </data>
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>未选择语音转文字模型，请在“设置 → {0}”中选择。</value>
+  </data>
+  <data name="SpeechServerNoAddress" xml:space="preserve">
+    <value>未设置服务器地址，请在“设置 → {0}”中填写。</value>
   </data>
   <data name="ImportLostTable" xml:space="preserve">
     <value>{0}：导入前有 {1:N0} 行，现在一行也没有。</value>

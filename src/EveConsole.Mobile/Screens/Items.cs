@@ -45,12 +45,16 @@ public sealed class TalkVm : Observable, IItem
         (Signature, _row) = (signature, row);
         Open = new(() => page.Open(row));
         if (row.Picture is { } path) _ = LoadAsync(path);
+        Images = [.. (row.Images ?? []).Select(i => new ImageVm(i, page))];
     }
 
     private readonly ScreenRow _row;
     public string Signature { get; }
+    public IReadOnlyList<ImageVm> Images { get; }
+    public bool   HasImages => Images.Count > 0;
     public string Who    => _row.Title;
     public string Text   => _row.Text ?? "";
+    public bool   HasText => Text.Length > 0;
     public string When   => _row.Under ?? "";
     /// <summary>What goes with it: its reactions, how many answered.</summary>
     public string After  => _row.Value ?? "";

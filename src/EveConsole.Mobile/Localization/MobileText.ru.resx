@@ -148,6 +148,12 @@
   <data name="Back" xml:space="preserve">
     <value>Назад</value>
   </data>
+  <data name="Picture" xml:space="preserve">
+    <value>Изображение</value>
+  </data>
+  <data name="PictureFailed" xml:space="preserve">
+    <value>Не удалось загрузить изображение. Нажмите, чтобы повторить.</value>
+  </data>
   <data name="More" xml:space="preserve">
     <value>Ещё</value>
   </data>
@@ -156,6 +162,9 @@
   </data>
   <data name="Search" xml:space="preserve">
     <value>Поиск</value>
+  </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>Нажмите, чтобы выбрать</value>
   </data>
   <data name="NothingFound" xml:space="preserve">
     <value>Ничего не найдено.</value>
@@ -186,6 +195,15 @@
   </data>
   <data name="NotifyAlarmsNote" xml:space="preserve">
     <value>Те, у которых есть действие «Уведомить мой телефон». Добавьте его к тревоге в EVE Console на ПК.</value>
+  </data>
+  <data name="NotifyAll" xml:space="preserve">
+    <value>Все тревоги</value>
+  </data>
+  <data name="NotifyAllNote" xml:space="preserve">
+    <value>Каждая тревога, сработавшая в EVE Console, какие бы действия у неё ни были.</value>
+  </data>
+  <data name="NotifyChosen" xml:space="preserve">
+    <value>Только некоторые тревоги</value>
   </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>Сообщения мне</value>

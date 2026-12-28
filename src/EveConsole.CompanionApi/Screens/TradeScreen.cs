@@ -4,44 +4,55 @@ using EveConsole.Services;
 
 namespace EveConsole.Companion;
 
-/// <summary>What to buy at one place and sell at another: the two are picked one after the other, then what is worth carrying, with the hold a freighter's.</summary>
-public sealed class TradeScreen(TradeOpportunitiesService trades, MarketGroupLists lists, BatchAddService groups, AppErrorLogger errors) : ICompanionScreen
+/// <summary>What to buy at one place and sell at another: the two are picked first, and below them is what is worth carrying, with the hold a freighter's.</summary>
+public sealed class TradeScreen(TradeOpportunitiesService trades, MarketSources sources, MarketGroupLists lists, BatchAddService groups, AppErrorLogger errors) : ICompanionScreen
 {
     // What the desktop's tool starts with.
     private const double CargoM3 = 60_000;
     private const int    CapDays = 30;
-    private const string ToBuyOrders = "buy", Undercut = "sell";
+    private const string ToBuyOrders = "buy", Undercut = "sell", From = "from", To = "to";
 
     public string Id   => "trade";
     public string Name => ShellText.NavTradeOpportunities;
     public string Icon => "swap";
     public string Heading => ShellText.NavGroupMarket;
 
-    private sealed record Place(long Id, string Name);
+    private sealed record Place(long Id, string Name, bool IsOwn);
 
+    // Read out of every order there is, and seldom others: not for each question of a phone.
+    private readonly Slowly<List<Place>> _places = new(TimeSpan.FromMinutes(10), "the places to trade between", errors);
     private readonly Slowly<TradePlan> _plans = new(TimeSpan.FromMinutes(10), "trade opportunities", errors);
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {
         await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
-        List<Place> places =
-        [
-            .. (await trades.StationsAsync(ct).ConfigureAwait(false)).Select(s => new Place(s.LocationId, SdeNames.Location(s.LocationId, s.Name ?? string.Format(MarketText.StationUnknown, s.LocationId))))
-                .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase),
-        ];
-        if (ask.Page is null) return Pick(PhoneText.TradeFrom, places, p => string.Create(CultureInfo.InvariantCulture, $"trade/{p.Id}"));
+        if (ask.Page is not null) throw new GoneException();
+        var (places, _, isReading) = await _places.GetAsync("", PlacesAsync, ask.Fresh, TimeSpan.FromSeconds(20), ct).ConfigureAwait(false);
+        if (places is null) return new(AppClock.UtcNow, [], Empty: isReading ? PhoneText.WorkingOut : PhoneText.WorkingOutFailed, MoreSoon: isReading);
+        if (places.Count == 0) return new(AppClock.UtcNow, [], Empty: PhoneText.NoMarkets);
 
-        var ends = ask.Page.Split('-').Select(e => long.TryParse(e, NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? places.Find(p => p.Id == id) : null).ToList();
-        return ends switch
-        {
-            [{ } from]                       => Pick(string.Format(PhoneText.TradeTo, from.Name), places.Where(p => p != from), p => string.Create(CultureInfo.InvariantCulture, $"trade/{from.Id}-{p.Id}")) with { Title = from.Name },
-            [{ } from, { } to] when from != to => await PlanAsync(from, to, ask, ct).ConfigureAwait(false),
-            _                                => throw new GoneException(),
-        };
+        var (from, to) = (At(From), At(To));
+        List<ScreenChoice> options = [.. places.Select(p => new ScreenChoice(IdOf(p), p.Name, p.IsOwn ? PhoneText.TradeOwnMarkets : PhoneText.TradeOtherPlaces))];
+        List<ScreenPick> picks = [new(From, PhoneText.TradeFrom, options, from is null ? null : IdOf(from)), new(To, PhoneText.TradeTo, options, to is null ? null : IdOf(to))];
+        if (from is null || to is null) return new(AppClock.UtcNow, [], Picks: picks, Empty: MarketText.ErrSelectBothStations);
+        if (from == to)                 return new(AppClock.UtcNow, [], Picks: picks, Empty: MarketText.ErrSameStation);
+        return await PlanAsync(from, to, ask, ct).ConfigureAwait(false) with { Picks = picks };
+
+        Place? At(string end) => ask.Picks?.GetValueOrDefault(end) is { } id ? places.Find(p => IdOf(p) == id) : null;
     }
 
-    private static ScreenReply Pick(string asks, IEnumerable<Place> places, Func<Place, string> opens) =>
-        new(AppClock.UtcNow, Say.Filled(new ScreenSection(asks, [.. places.Select(p => new ScreenRow(p.Name, Opens: opens(p)))])), Find: "here", Empty: PhoneText.NoMarkets);
+    private static string IdOf(Place p) => p.Id.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Wherever orders are read, those the user has set up as a market first: around a trade hub there are hundreds.</summary>
+    private async Task<List<Place>> PlacesAsync()
+    {
+        var own = (await sources.StoredAsync().ConfigureAwait(false)).Sources.SelectMany(s => new[] { s.LocationId, s.StationFilter ?? 0 }).ToHashSet();
+        return
+        [
+            .. (await trades.StationsAsync().ConfigureAwait(false)).Select(s => new Place(s.LocationId, SdeNames.Location(s.LocationId, s.Name ?? string.Format(MarketText.StationUnknown, s.LocationId)), own.Contains(s.LocationId)))
+                .OrderBy(p => !p.IsOwn).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase),
+        ];
+    }
 
     private async Task<ScreenReply> PlanAsync(Place from, Place to, ScreenAsk ask, CancellationToken ct)
     {
@@ -56,13 +67,13 @@ public sealed class TradeScreen(TradeOpportunitiesService trades, MarketGroupLis
                 ?? throw new InvalidOperationException("the destination's region isn't known");
         }, ask.Fresh, TimeSpan.FromSeconds(20), ct).ConfigureAwait(false);
 
-        var screen = new ScreenReply(at, [], Title: to.Name, Show: show, Choices: [new(ToBuyOrders, PhoneText.TradeToBuyOrders), new(Undercut, PhoneText.TradeUndercut)],
+        var screen = new ScreenReply(at, [], Show: show, Choices: [new(ToBuyOrders, PhoneText.TradeToBuyOrders), new(Undercut, PhoneText.TradeUndercut)],
             Empty: plan is not null ? MarketText.StatusNoOpportunities : isMaking ? PhoneText.WorkingOut : PhoneText.WorkingOutFailed, MoreSoon: isMaking);
         if (plan is null || plan.Lines.Count == 0) return screen;
         return Say.Listed(screen with
         {
             Find     = "here",
-            Note     = Say.Lines($"{from.Name} → {to.Name}", string.Format(PhoneText.TradeLimits, CargoM3, CapDays), PriceAges.Of((from.Name, plan.SourceReadAt), (to.Name, plan.DestReadAt)),
+            Note     = Say.Lines(string.Format(PhoneText.TradeLimits, CargoM3, CapDays), PriceAges.Of((from.Name, plan.SourceReadAt), (to.Name, plan.DestReadAt)),
                 plan.Hidden > 0 ? string.Format(MarketText.DoubtfulHidden, plan.Hidden) : null),
             Sections =
             [

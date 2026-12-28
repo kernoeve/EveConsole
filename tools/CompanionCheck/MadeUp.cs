@@ -10,6 +10,7 @@ namespace EveConsole.Tools.CompanionCheck;
 internal static class MadeUp
 {
     public const long Second = 90_000_002, Third = 90_000_003;
+    public const int  ShipMarket = 4, FrigateMarket = 61;
     public const int  Corp = 98_000_001, Station = 60_000_001, OtherStation = 60_000_002;
     public const string StationName = "Example VI - Moon 1 - Example Works", OtherName = "Sample II - Sample Trade Post";
 
@@ -21,7 +22,9 @@ internal static class MadeUp
 
         db.SdeGroups.Add(new SdeGroup { GroupId = 255, CategoryId = 16, Name = "Gunnery", Published = true });
         foreach (var (id, group, name) in new[] { (34, 18, "Tritanium"), (35, 18, "Pyerite"), (587, 25, "Rifter"), (691, 105, "Rifter Blueprint"), (3300, 255, "Gunnery"), (3301, 255, "Small Hybrid Turret"), (11399, 1034, "Morphite") })
-            db.SdeTypes.Add(new SdeType { TypeId = id, GroupId = group, Name = name, Volume = 0.01, PortionSize = 1, Published = true, MarketGroupId = id == 691 ? 2 : null, Description = id == 587 ? "A small ship.<br><br>It is <b>made up</b>, as everything here is." : "" });
+            db.SdeTypes.Add(new SdeType { TypeId = id, GroupId = group, Name = name, Volume = 0.01, PortionSize = 1, Published = true, MarketGroupId = id switch { 691 => 2, 587 => FrigateMarket, _ => null }, Description = id == 587 ? "A small ship.<br><br>It is <b>made up</b>, as everything here is." : "" });
+        foreach (var (id, within, name) in new[] { (2, (int?)null, "Blueprints"), (ShipMarket, null, "Ships"), (FrigateMarket, ShipMarket, "Frigates") })
+            db.SdeMarketGroups.Add(new SdeMarketGroup { MarketGroupId = id, ParentGroupId = within, Name = name, HasTypes = id != ShipMarket });
         db.SdeStations.Add(new SdeStation { StationId = Station, Name = StationName, SolarSystemId = 30_000_001, RegionId = 10_000_001, Security = 0.9 });
         db.SdeStations.Add(new SdeStation { StationId = OtherStation, Name = OtherName, SolarSystemId = 30_000_002, RegionId = 10_000_001, Security = 0.5 });
 
@@ -127,7 +130,8 @@ internal static class MadeUp
         foreach (var (id, buys, price, at) in new[] { (1L, false, 560_000d, Station), (2L, false, 549_000d, OtherStation), (3L, true, 480_000d, Station), (4L, true, 450_000d, 1_045_000_000_001L) })
             db.MarketRawOrders.Add(new MarketRawOrder { ConfigId = 90, OrderId = id, TypeId = 587, IsBuyOrder = buys, Price = price, VolumeRemain = 12, VolumeTotal = 20, LocationId = at, SystemId = 30_000_001, Range = "region", Issued = now.AddDays(-1), Duration = 90, FetchedAt = now });
         db.AppPreferences.Add(new AppPreference { Key = ItemQuickbar.PreferenceKey, Value = ItemQuickbar.Serialize([
-            new QuickbarEntry { TypeId = 34, Name = "Tritanium" }, new QuickbarEntry { Id = "a", Name = "Ships", Children = [new QuickbarEntry { TypeId = 587, Name = "Rifter" }] }]) });
+            // As the app keeps it: an item is its number and nothing else.
+            new QuickbarEntry { TypeId = 34 }, new QuickbarEntry { Id = "a", Name = "Ships", Children = [new QuickbarEntry { TypeId = 587 }] }]) });
     }
 
     private static void Belongings(AppDbContext db, DateTimeOffset now)

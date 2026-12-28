@@ -1396,6 +1396,12 @@
   <data name="SentToOpenaiToNote" xml:space="preserve">
     <value>Envoyé à OpenAI pour être transcrit. Fonctionne sous Windows et Linux.</value>
   </data>
+  <data name="SpeechServerNote" xml:space="preserve">
+    <value>Tout serveur compatible avec l'API de transcription d'OpenAI, en général sur le GPU d'une autre machine. Gratuit ; ce que vous dites n'est envoyé qu'à ce serveur.</value>
+  </data>
+  <data name="SpeechServerLanguageNote" xml:space="preserve">
+    <value>Un code à deux lettres comme en, ou auto pour laisser le serveur choisir.</value>
+  </data>
   <data name="RunsWhisperNetLocallyNote" xml:space="preserve">
     <value>Exécute Whisper.net localement sur cette machine (Windows uniquement). Aucune clé API nécessaire. Un fichier de modèle doit être téléchargé avant la première utilisation.</value>
   </data>
@@ -2476,6 +2482,9 @@ L'application va redémarrer.</value>
   <data name="SpeechInputLocalWhisper" xml:space="preserve">
     <value>Whisper local</value>
   </data>
+  <data name="SpeechInputOwnServer" xml:space="preserve">
+    <value>Un serveur à vous</value>
+  </data>
   <data name="TranscriptionNeedOpenAiKey" xml:space="preserve">
     <value>Saisissez la clé OpenAI ci-dessus pour choisir parmi les modèles de transcription d'OpenAI.</value>
   </data>
@@ -2487,6 +2496,9 @@ L'application va redémarrer.</value>
   </data>
   <data name="TranscriptionListEmpty" xml:space="preserve">
     <value>OpenAI ne liste aucun modèle de transcription pour cette clé.</value>
+  </data>
+  <data name="SpeechServerListEmpty" xml:space="preserve">
+    <value>Le serveur n'indique aucun modèle.</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Enregistré.</value>
@@ -4587,6 +4599,9 @@ Selon un personnage : calculé d'après ses compétences, son implant et une ins
   </data>
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>Aucun modèle de transcription n'est choisi : choisissez-en un dans Paramètres → {0}.</value>
+  </data>
+  <data name="SpeechServerNoAddress" xml:space="preserve">
+    <value>Aucune adresse de serveur : indiquez-la dans Paramètres → {0}.</value>
   </data>
   <data name="ImportLostTable" xml:space="preserve">
     <value>{0} : contenait {1:N0} lignes avant cet import et n'en contient plus aucune.</value>

@@ -118,6 +118,7 @@ public sealed class CompanionClient : IDisposable
         if (ask.Show is { Length: > 0 } show) query.Add("show=" + Uri.EscapeDataString(show));
         if (ask.Find is { Length: > 0 } find) query.Add("find=" + Uri.EscapeDataString(find));
         if (ask.Page is { Length: > 0 } page) query.Add("page=" + Uri.EscapeDataString(page));
+        foreach (var (what, picked) in ask.Picks ?? new Dictionary<string, string>()) query.Add("pick=" + Uri.EscapeDataString($"{what}:{picked}"));
         if (ask.Fresh) query.Add("fresh=1");
         return AskAsync<object, ScreenReply>(HttpMethod.Get, $"{CompanionApi.Screens}/{Uri.EscapeDataString(screen)}{(query.Count > 0 ? "?" + string.Join('&', query) : "")}",
             null, null, CompanionJson.Default.ScreenReply, ct);
@@ -126,6 +127,12 @@ public sealed class CompanionClient : IDisposable
     /// <summary>Does something to what is on a screen.</summary>
     public Task<ActReply> ActAsync(string screen, ActRequest act, CancellationToken ct = default) =>
         AskAsync(HttpMethod.Post, $"{CompanionApi.Screens}/{Uri.EscapeDataString(screen)}", act, CompanionJson.Default.ActRequest, CompanionJson.Default.ActReply, ct);
+
+    /// <summary>One of a screen's pictures, as a file has it.</summary>
+    /// <param name="whole">As it is, and not made small.</param>
+    public Task<byte[]> ImageAsync(string screen, string of, bool whole, CancellationToken ct = default) =>
+        InSessionAsync(token => SendAsync(_http, HttpMethod.Get, $"{CompanionApi.Screens}/{Uri.EscapeDataString(screen)}/{CompanionApi.Image}?of={Uri.EscapeDataString(of)}{(whole ? "&whole=1" : "")}",
+            token, null, async content => await content.ReadAsByteArrayAsync(ct).ConfigureAwait(false), ct), ct);
 
     /// <summary>What happened since. ⚠️ Answered when something does, or after <see cref="CompanionApi.LongestWait"/>.</summary>
     /// <param name="since">From the last answer, or null to be told from now on.</param>
@@ -136,7 +143,7 @@ public sealed class CompanionClient : IDisposable
         stop.CancelAfter(CompanionApi.LongestWait + TimeSpan.FromMinutes(1));
         try
         {
-            return await AskAsync<object, NewsReply>(HttpMethod.Get, $"{CompanionApi.News}?alarms={(about.Alarms ? 1 : 0)}&messages={(about.Messages ? 1 : 0)}{(since is null ? "" : "&since=" + Uri.EscapeDataString(since))}",
+            return await AskAsync<object, NewsReply>(HttpMethod.Get, $"{CompanionApi.News}?alarms={(about.Alarms ? 1 : 0)}&messages={(about.Messages ? 1 : 0)}&all={(about.AllAlarms ? 1 : 0)}{(since is null ? "" : "&since=" + Uri.EscapeDataString(since))}",
                 null, null, CompanionJson.Default.NewsReply, stop.Token, _patient).ConfigureAwait(false);
         }
         catch (OperationCanceledException ex) when (!ct.IsCancellationRequested) { throw new CompanionException(CompanionProblem.Unreachable, inner: ex); }
@@ -153,17 +160,19 @@ public sealed class CompanionClient : IDisposable
 
     /// <summary>⚠️ A session is one process's: when another PC or the background service takes over answering, it knows nothing of it. So one refusal
     /// is a reason to open another, and only a second is a refusal.</summary>
-    private async Task<TReply> AskAsync<TBody, TReply>(
+    private Task<TReply> AskAsync<TBody, TReply>(
         HttpMethod method, string path, TBody? body, JsonTypeInfo<TBody>? bodyType, JsonTypeInfo<TReply>? replyType, CancellationToken ct, HttpClient? through = null)
-        where TBody : class where TReply : class
+        where TBody : class where TReply : class =>
+        InSessionAsync(token => SendAsync(through ?? _http, method, path, token, body, bodyType, replyType, ct), ct);
+
+    private async Task<TReply> InSessionAsync<TReply>(Func<string, Task<TReply>> ask, CancellationToken ct)
     {
-        var http  = through ?? _http;
         var token = _token ?? await SignInAsync(null, ct).ConfigureAwait(false);
-        try { return await SendAsync(http, method, path, token, body, bodyType, replyType, ct).ConfigureAwait(false); }
+        try { return await ask(token).ConfigureAwait(false); }
         catch (NoSessionException)
         {
             token = await SignInAsync(token, ct).ConfigureAwait(false);
-            try { return await SendAsync(http, method, path, token, body, bodyType, replyType, ct).ConfigureAwait(false); }
+            try { return await ask(token).ConfigureAwait(false); }
             catch (NoSessionException ex) { throw new CompanionException(CompanionProblem.Failed, inner: ex); }
         }
     }
@@ -203,19 +212,22 @@ public sealed class CompanionClient : IDisposable
 
     private sealed class NoSessionException : Exception;
 
-    internal static async Task<TReply> SendAsync<TBody, TReply>(
+    internal static Task<TReply> SendAsync<TBody, TReply>(
         HttpClient http, HttpMethod method, string path, string? token, TBody? body, JsonTypeInfo<TBody>? bodyType, JsonTypeInfo<TReply>? replyType, CancellationToken ct)
-        where TBody : class where TReply : class
+        where TBody : class where TReply : class =>
+        SendAsync(http, method, path, token, body is null ? null : JsonContent.Create(body, bodyType!),
+            async content => replyType is null ? null! : await content.ReadFromJsonAsync(replyType, ct).ConfigureAwait(false) ?? throw new CompanionException(CompanionProblem.Failed), ct);
+
+    private static async Task<TReply> SendAsync<TReply>(HttpClient http, HttpMethod method, string path, string? token, HttpContent? body, Func<HttpContent, Task<TReply>> read, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(method, path);
         if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        if (body is not null) request.Content = JsonContent.Create(body, bodyType!);
+        request.Content = body;
         try
         {
             using var response = await http.SendAsync(request, ct).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) throw await RefusalAsync(response, ct).ConfigureAwait(false);
-            if (replyType is null) return null!;
-            return await response.Content.ReadFromJsonAsync(replyType, ct).ConfigureAwait(false) ?? throw new CompanionException(CompanionProblem.Failed);
+            return await read(response.Content).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException || (ex is OperationCanceledException && !ct.IsCancellationRequested))
         {

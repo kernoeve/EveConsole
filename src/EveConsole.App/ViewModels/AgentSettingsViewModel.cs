@@ -655,6 +655,7 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
         new(SpeechInputKind.None,          SettingsText.SpeechInputNone),
         new(SpeechInputKind.OpenAiWhisper, SettingsText.SpeechInputOpenAiWhisper),
         new(SpeechInputKind.LocalWhisper,  SettingsText.SpeechInputLocalWhisper),
+        new(SpeechInputKind.OwnServer,     SettingsText.SpeechInputOwnServer),
     ];
 
     private SpeechInputKind _speechInputProvider;
@@ -669,10 +670,12 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
             this.RaisePropertyChanged();
             this.RaisePropertyChanged(nameof(ShowLocalWhisperSettings));
             this.RaisePropertyChanged(nameof(ShowCloudWhisperSettings));
+            this.RaisePropertyChanged(nameof(ShowSpeechServerSettings));
             this.RaisePropertyChanged(nameof(ShowMicrophoneSettings));
             if (value.Value != SpeechInputKind.None && _microphoneDevices.Count == 0)
                 RefreshMicrophoneDevices();
             if (value.Value == SpeechInputKind.OpenAiWhisper) _ = TranscriptionList.LoadAsync();
+            if (value.Value == SpeechInputKind.OwnServer) _ = SpeechServerList.LoadAsync();
         }
     }
 
@@ -716,6 +719,46 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
                   ct => EveConsole.Agent.Providers.OpenAiCompatibleProvider.ListOpenAiTranscriptionModelsAsync(key, ct));
     }
 
+    // ── Speech input on a server of our own ───────────────────────────────────
+
+    private string _speechServerUrl = "";
+    /// <summary>Up to and including /v1: http://gpu-box:8000/v1.</summary>
+    public string SpeechServerUrl
+    {
+        get => _speechServerUrl;
+        set { this.RaiseAndSetIfChanged(ref _speechServerUrl, value); _relistSpeechServer.OnNext(System.Reactive.Unit.Default); }
+    }
+
+    private string _speechServerApiKey = "";
+    public string SpeechServerApiKey
+    {
+        get => _speechServerApiKey;
+        set { this.RaiseAndSetIfChanged(ref _speechServerApiKey, value); _relistSpeechServer.OnNext(System.Reactive.Unit.Default); }
+    }
+
+    private string _speechServerModel = "";
+    public string SpeechServerModel
+    {
+        get => _speechServerModel;
+        set { this.RaiseAndSetIfChanged(ref _speechServerModel, value); SpeechServerList.ValueChanged(); }
+    }
+
+    /// <summary>What the server has, those for writing speech down first.</summary>
+    public ServiceListChoice SpeechServerList { get; }
+
+    /// <summary>The address or key being typed: the list is asked for once it settles.</summary>
+    private readonly System.Reactive.Subjects.Subject<System.Reactive.Unit> _relistSpeechServer = new();
+
+    private ServiceListChoice.Source SpeechServerSource()
+    {
+        string url = (_speechServerUrl ?? "").Trim(), key = (_speechServerApiKey ?? "").Trim();
+        return url.Length == 0
+            ? ServiceListChoice.Source.Unavailable(SettingsText.ModelNeedServerAddress, "none")
+            : new(null, $"server-stt|{url}|{key.Length}:{key.GetHashCode()}",   // not the key itself
+                  ct => EveConsole.Agent.Providers.OpenAiCompatibleProvider.ListServerTranscriptionModelsAsync(url, key, ct));
+    }
+
+    public bool ShowSpeechServerSettings => _speechInputProvider == SpeechInputKind.OwnServer;
     public bool ShowLocalWhisperSettings => _speechInputProvider == SpeechInputKind.LocalWhisper;
     public bool ShowCloudWhisperSettings => _speechInputProvider == SpeechInputKind.OpenAiWhisper;
     public bool ShowMicrophoneSettings   => _speechInputProvider != SpeechInputKind.None;
@@ -982,6 +1025,12 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
         _relistTranscription.Throttle(TimeSpan.FromMilliseconds(700))
                             .ObserveOnUi("transcription list")
                             .Subscribe(settled => _ = TranscriptionList.LoadAsync());
+        SpeechServerList          = new ServiceListChoice(() => _speechServerModel, id => SpeechServerModel = id, SpeechServerSource,
+            n => string.Format(SettingsText.ModelListFoundLocal, n), () => SettingsText.SpeechServerListEmpty,
+            ServiceListChoice.Holds.Models, SettingsText.TypeModelNameInstead);
+        _relistSpeechServer.Throttle(TimeSpan.FromMilliseconds(700))
+                           .ObserveOnUi("speech server's list")
+                           .Subscribe(settled => { if (ShowSpeechServerSettings) _ = SpeechServerList.LoadAsync(); });
         LoadFromService();
 
         // ⚠️ The agent writes the standing instructions too, through update_guidance. This tab
@@ -1074,6 +1123,10 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
         s.NormalizeTranscription();
         _transcriptionModel       = s.OpenAiTranscriptionModel ?? "";
         if (_speechInputProvider == SpeechInputKind.OpenAiWhisper) _ = TranscriptionList.LoadAsync();
+        _speechServerUrl          = s.SpeechServerUrl ?? "";
+        _speechServerModel        = s.SpeechServerModel ?? "";
+        _speechServerApiKey       = s.SpeechServerApiKey ?? "";
+        if (_speechInputProvider == SpeechInputKind.OwnServer) _ = SpeechServerList.LoadAsync();
         _whisperLocalModel        = s.WhisperLocalModel;
         _whisperLanguage          = string.IsNullOrWhiteSpace(s.WhisperLanguage) ? "en" : s.WhisperLanguage;
         _microphoneDevice         = s.MicrophoneDeviceName ?? "";
@@ -1127,7 +1180,7 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
     private static string SpeechSignature(AgentSettings s) => JsonSerializer.Serialize(new
     {
         s.SpeechInputProvider, s.OpenAiApiKey, s.WhisperLocalModel, s.MicrophoneDeviceName,
-        s.WhisperLanguage, s.OpenAiTranscriptionModel,
+        s.WhisperLanguage, s.OpenAiTranscriptionModel, s.SpeechServerUrl, s.SpeechServerModel, s.SpeechServerApiKey,
     });
 
     /// <summary>
@@ -1150,9 +1203,7 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
         var speech = SpeechSignature(settings);
         if (speech != _speechSignature)
         {
-            _speech?.Configure(settings.SpeechInputProvider, settings.OpenAiApiKey,
-                               settings.WhisperLocalModel, settings.MicrophoneDeviceName, settings.WhisperLanguage,
-                               settings.OpenAiTranscriptionModel ?? "");
+            _speech?.Configure(settings);
             _speechSignature = speech;
         }
         _tts?.Configure(settings);
@@ -1219,6 +1270,9 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
             WhisperLocalModel     = _whisperLocalModel,
             WhisperLanguage       = string.IsNullOrWhiteSpace(_whisperLanguage) ? "en" : _whisperLanguage.Trim(),
             OpenAiTranscriptionModel = (_transcriptionModel ?? "").Trim(),
+            SpeechServerUrl       = (_speechServerUrl ?? "").Trim(),
+            SpeechServerModel     = (_speechServerModel ?? "").Trim(),
+            SpeechServerApiKey    = (_speechServerApiKey ?? "").Trim(),
             // The empty name is what the recorder reads as "the system default".
             MicrophoneDeviceName  = _microphoneDevice,
             PushToTalkKey         = _pushToTalkKey,

@@ -20,6 +20,10 @@ public interface ICompanionScreen
 
     /// <summary>Does what one of its actions says. Throws <see cref="GoneException"/> when what it was about is not there any more, or never was.</summary>
     Task<ActReply> ActAsync(ActRequest act, CancellationToken ct) => throw new GoneException();
+
+    /// <summary>One of the pictures in its rows, or null when it cannot be had.</summary>
+    /// <param name="of">As <see cref="ScreenImage.Of"/> has it. ⚠️ From the phone: it may be anything.</param>
+    Task<byte[]?> ImageAsync(string of, CancellationToken ct) => Task.FromResult<byte[]?>(null);
 }
 
 /// <summary>What was asked for is not there any more.</summary>

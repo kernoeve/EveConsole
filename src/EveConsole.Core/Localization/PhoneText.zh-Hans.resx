@@ -275,7 +275,13 @@
     <value>在哪里买</value>
   </data>
   <data name="TradeTo" xml:space="preserve">
-    <value>在 {0} 买的东西在哪里卖</value>
+    <value>在哪里卖</value>
+  </data>
+  <data name="TradeOwnMarkets" xml:space="preserve">
+    <value>你的市场</value>
+  </data>
+  <data name="TradeOtherPlaces" xml:space="preserve">
+    <value>其他空间站</value>
   </data>
   <data name="TradeToBuyOrders" xml:space="preserve">
     <value>卖给买单</value>

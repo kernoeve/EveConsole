@@ -11,7 +11,7 @@ using EveConsole.Services.Online;
 namespace EveConsole.Companion;
 
 /// <summary>
-/// What a phone is to tell its owner about: the alarms with a Phone action, and messages to them or naming them.
+/// What a phone is to tell its owner about: the alarms with a Phone action, every other alarm for a phone that wants them all, and messages to them or naming them.
 ///
 /// <para>Heard, not looked up: every EVE Console on the database hears of both the moment they happen. ⚠️ And kept only in memory, for a
 /// phone out of reach for a while. What has to last longer is on the phone's screens, which read the database.</para>
@@ -33,7 +33,7 @@ public sealed class CompanionNews
     private readonly AppErrorLogger        _errors;
 
     private readonly Lock _gate = new();
-    private readonly List<(long Place, NewsItem Item)> _kept = [];
+    private readonly List<(long Place, NewsItem Item, bool OnlyForAll)> _kept = [];
     private readonly Dictionary<string, AlarmAck> _acks = new(StringComparer.Ordinal);
     private TaskCompletionSource _more = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private long _last;
@@ -63,12 +63,13 @@ public sealed class CompanionNews
         AlarmSignal? s;
         try { s = JsonSerializer.Deserialize<AlarmSignal>(payload); }
         catch (JsonException) { return; }   // NOSONAR - some other signal; the alarms' own reader says so where it is one of theirs
-        if (s is not { Kind: AlarmSignal.SignalKind, PhoneTitle: { } title }) return;
+        if (s is not { Kind: AlarmSignal.SignalKind or AlarmSignal.PhonesKind } || (s.PhoneTitle ?? s.AnyTitle) is not { } title) return;
+        var isAsked = s.PhoneTitle is not null;
 
         // The stages of one situation follow each other in one place; an ordinary alarm's firings stand side by side.
         var ack = s.Ack;
         var id  = ack is null ? $"alarm:{Guid.NewGuid():N}" : string.Create(CultureInfo.InvariantCulture, $"alarm:{ack.AlarmId}:{ack.ScopeKey}");
-        Add(new(id, NewsKinds.Alarm, title, Short(s.PhoneBody ?? ""), AppClock.UtcNow, "alarms?history", ack is null ? null : AlarmsText.ButtonAcknowledge), ack);
+        Add(new(id, NewsKinds.Alarm, title, Short((isAsked ? s.PhoneBody : s.AnyBody) ?? ""), AppClock.UtcNow, "alarms?history", ack is null ? null : AlarmsText.ButtonAcknowledge), ack, onlyForAll: !isAsked);
     }
 
     /// <param name="room">Where it was said, or null when it was said to them alone.</param>
@@ -98,7 +99,8 @@ public sealed class CompanionNews
 
     private static string Short(string text) => text.Length > MostText ? text[..MostText].TrimEnd() + "…" : text;
 
-    private void Add(NewsItem item, AlarmAck? ack)
+    /// <param name="onlyForAll">An alarm with no action for the phones: for those that want every alarm.</param>
+    private void Add(NewsItem item, AlarmAck? ack, bool onlyForAll = false)
     {
         TaskCompletionSource waiting;
         lock (_gate)
@@ -107,7 +109,7 @@ public sealed class CompanionNews
             if (_kept.Count >= MostKept) _kept.RemoveAt(0);
             // The time it came in, and never the same twice: a phone that another PC answers from now on is told what came after.
             _last = Math.Max(_last + 1, item.At.ToUnixTimeMilliseconds());
-            _kept.Add((_last, item));
+            _kept.Add((_last, item, onlyForAll));
             foreach (var gone in _acks.Keys.Where(id => _kept.TrueForAll(k => k.Item.Id != id)).ToList()) _acks.Remove(gone);
             if (ack is not null) _acks[item.Id] = ack;
             (waiting, _more) = (_more, new(TaskCreationOptions.RunContinuationsAsynchronously));
@@ -138,7 +140,7 @@ public sealed class CompanionNews
             lock (_gate)
             {
                 more = _more.Task;
-                var found = _kept.Where(k => k.Place > from && (k.Item.Kind == NewsKinds.Alarm ? about.Alarms : about.Messages)).ToList();
+                var found = _kept.Where(k => k.Place > from && (k.Item.Kind == NewsKinds.Alarm ? about.AllAlarms || about.Alarms && !k.OnlyForAll : about.Messages)).ToList();
                 // ⚠️ Up to the last that was looked at, wanted or not. Never back.
                 var next = Math.Max(from, _kept.Count > 0 ? _kept[^1].Place : 0);
                 if (found.Count > 0 || AppClock.UtcNow >= until) return new(next.ToString(CultureInfo.InvariantCulture), [.. found.Select(k => k.Item)]);

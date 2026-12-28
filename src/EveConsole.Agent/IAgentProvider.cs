@@ -45,6 +45,10 @@ public interface IAgentProvider
     /// answering. It cannot promise the next answer will work — that is found out by asking.
     /// </summary>
     Task<bool> IsAvailableAsync(CancellationToken ct = default);
+
+    /// <summary>The same model told not to think before it answers, for a question that wants one word
+    /// back: itself where it is never told either way.</summary>
+    IAgentProvider WithoutThinking => this;
 }
 
 /// <summary>What a failed request says about the model behind it.</summary>

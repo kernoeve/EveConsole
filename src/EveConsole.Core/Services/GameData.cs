@@ -160,6 +160,15 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
             .ToListAsync(ct).ConfigureAwait(false);
     }
 
+    /// <summary>The published items right in one group of the market's tree, by the name shown.</summary>
+    public async Task<List<ItemMatch>> ItemsInMarketGroupAsync(int marketGroupId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var items = await db.SdeTypes.AsNoTracking().Where(t => t.Published && t.MarketGroupId == marketGroupId)
+            .Select(t => new ItemMatch(t.TypeId, t.Name)).ToListAsync(ct).ConfigureAwait(false);
+        return [.. items.OrderBy(i => i.Shown, StringComparer.CurrentCulture)];
+    }
+
     /// <summary>
     /// Items whose name holds <paramref name="text"/>, in English or as the screen shows it: the exact name first,
     /// then the names that start with it, then the rest, the shorter first.

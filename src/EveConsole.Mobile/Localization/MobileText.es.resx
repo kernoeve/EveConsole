@@ -148,6 +148,12 @@
   <data name="Back" xml:space="preserve">
     <value>Atrás</value>
   </data>
+  <data name="Picture" xml:space="preserve">
+    <value>Imagen</value>
+  </data>
+  <data name="PictureFailed" xml:space="preserve">
+    <value>No se pudo cargar la imagen. Toca para volver a intentarlo.</value>
+  </data>
   <data name="More" xml:space="preserve">
     <value>Más</value>
   </data>
@@ -156,6 +162,9 @@
   </data>
   <data name="Search" xml:space="preserve">
     <value>Buscar</value>
+  </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>Toca para elegir</value>
   </data>
   <data name="NothingFound" xml:space="preserve">
     <value>No se ha encontrado nada.</value>
@@ -186,6 +195,15 @@
   </data>
   <data name="NotifyAlarmsNote" xml:space="preserve">
     <value>Las que tienen la acción «Avisar a mi móvil». Añádela a una alarma en EVE Console, en el PC.</value>
+  </data>
+  <data name="NotifyAll" xml:space="preserve">
+    <value>Todas las alarmas</value>
+  </data>
+  <data name="NotifyAllNote" xml:space="preserve">
+    <value>Cada alarma que salta en EVE Console, sean cuales sean sus acciones.</value>
+  </data>
+  <data name="NotifyChosen" xml:space="preserve">
+    <value>Solo algunas alarmas</value>
   </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>Mensajes para mí</value>

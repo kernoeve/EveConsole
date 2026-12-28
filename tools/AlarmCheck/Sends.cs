@@ -93,7 +93,7 @@ internal static class SendChecks
         await FireAsync(alarm, "Hostile <!channel> *here*", "Two in Sys-Kappa & @everyone\nhttps://example.com/a_b", null,
             To("hook"), To("discord"), To("ntfy", more: ""","priority":5"""), To("ntfy", more: ""","title":"{alarm}","message":"{summary}!" """));
         Check("send: to all three", await Until(() => Sent("slack").Count == 1 && Sent("discord").Count == 1 && Sent("ntfy").Count == 1));
-        Check("send: nothing for the clients to do", RunnerChecks.Heard.Count == 0);
+        Check("send: nothing for the clients to do", RunnerChecks.Heard.TrueForAll(h => h.Contains(AlarmSignal.PhonesKind, StringComparison.Ordinal)));
 
         var slack = Text(Sent("slack")[0].Body, "text");
         Check("send: Slack mentions the user and nobody else", slack.StartsWith("<@U0MADEUP1> *Hostile &lt;!channel&gt; *here**\nTwo in Sys-Kappa &amp; @everyone", StringComparison.Ordinal), slack);

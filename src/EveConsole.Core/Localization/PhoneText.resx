@@ -365,8 +365,16 @@
     <comment>Phone: pick the place to buy at</comment>
   </data>
   <data name="TradeTo" xml:space="preserve">
-    <value>Where to sell what is bought at {0}</value>
-    <comment>Phone: pick the place to sell at; {0} is where it is bought</comment>
+    <value>Where to sell</value>
+    <comment>Phone, trade opportunities: over the button to pick the place to sell at</comment>
+  </data>
+  <data name="TradeOwnMarkets" xml:space="preserve">
+    <value>Your markets</value>
+    <comment>Phone, over a list to pick a station from: those set up as a market in Settings</comment>
+  </data>
+  <data name="TradeOtherPlaces" xml:space="preserve">
+    <value>Other stations</value>
+    <comment>Phone, over the rest of that list</comment>
   </data>
   <data name="TradeToBuyOrders" xml:space="preserve">
     <value>To buy orders</value>

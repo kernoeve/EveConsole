@@ -275,7 +275,13 @@
     <value>Wo einkaufen</value>
   </data>
   <data name="TradeTo" xml:space="preserve">
-    <value>Wo verkaufen, was in {0} gekauft wird</value>
+    <value>Wo verkauft wird</value>
+  </data>
+  <data name="TradeOwnMarkets" xml:space="preserve">
+    <value>Deine Märkte</value>
+  </data>
+  <data name="TradeOtherPlaces" xml:space="preserve">
+    <value>Andere Stationen</value>
   </data>
   <data name="TradeToBuyOrders" xml:space="preserve">
     <value>An Kaufaufträge</value>

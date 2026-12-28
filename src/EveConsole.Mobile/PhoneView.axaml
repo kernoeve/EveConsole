@@ -101,6 +101,16 @@
       <Setter Property="HorizontalContentAlignment" Value="Left" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <Style Selector="ItemsControl.rows"><Setter Property="ItemsPanel"><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></Setter></Style>
+    <!-- ⚠️ All of a conversation, which is not long: how far down its end is would otherwise be a guess, and with a picture in it a bad one. -->
+    <Style Selector="ItemsControl.rows.talk"><Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></Setter></Style>
+    <Style Selector="Button.picture">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
     <Style Selector="Border.edge"><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="Border.edge.good"><Setter Property="Background" Value="{DynamicResource GoodBrush}" /></Style>
     <Style Selector="Border.edge.warn"><Setter Property="Background" Value="{DynamicResource WarnBrush}" /></Style>
@@ -360,7 +370,22 @@
               <TextBlock Text="{Binding Who}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" />
               <TextBlock Grid.Column="1" Text="{Binding When}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
             </Grid>
-            <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="15" />
+            <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="15" IsVisible="{Binding HasText}" />
+            <ItemsControl Name="Images" ItemsSource="{Binding Images}" IsVisible="{Binding HasImages}" Margin="0 2">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="m:ImageVm">
+                  <Button Name="Image" Classes="picture" Command="{Binding Open}" AutomationProperties.Name="{x:Static loc:MobileText.Picture}">
+                    <m:PictureFrame Of="{Binding Of}">
+                      <Panel>
+                        <Image Source="{Binding Picture}" Stretch="Uniform" />
+                        <TextBlock Classes="note" Text="{x:Static loc:MobileText.PictureFailed}" IsVisible="{Binding IsFailed}" TextAlignment="Center" VerticalAlignment="Center" Margin="8" />
+                      </Panel>
+                    </m:PictureFrame>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <TextBlock Text="{Binding After}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" IsVisible="{Binding HasPlainAfter}" />
             <Button Name="Answers" Classes="answers" Command="{Binding Open}" Content="{Binding After}" IsVisible="{Binding CanOpen}" />
           </StackPanel>
@@ -415,7 +440,25 @@
         <ProgressBar Grid.Row="1" Height="2" MinHeight="2" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static m:PhoneView.Shown}}" />
         <TextBox Name="FindText" Grid.Row="2" Text="{Binding FindText}" PlaceholderText="{x:Static loc:MobileText.Search}" MinHeight="48" VerticalContentAlignment="Center" Margin="16 6 16 0"
                  IsVisible="{Binding IsFinding}" />
-        <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasChoices}">
+        <StackPanel Grid.Row="3">
+        <ItemsControl Name="Picks" ItemsSource="{Binding Picks}" Margin="16 6 16 0" IsVisible="{Binding HasPicks}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="m:PickVm">
+              <Border Classes="card" Margin="0 0 0 6">
+                <Button Name="Pick" Classes="row" Command="{Binding Open}">
+                  <Grid ColumnDefinitions="*,Auto" Margin="14 8">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding HasName}" />
+                      <TextBlock Text="{Binding Picked}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Path Grid.Column="1" Data="M4,8 L12,16 L20,8" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2" VerticalAlignment="Center" Margin="12 0 0 0" />
+                  </Grid>
+                </Button>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasChoices}">
           <ItemsControl Name="Choices" ItemsSource="{Binding Choices}" Margin="16 6">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
@@ -423,6 +466,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
+        </StackPanel>
 
         <RefreshContainer Grid.Row="4" RefreshRequested="PulledDown">
           <ScrollViewer Name="Scroll">
@@ -434,9 +478,7 @@
                 </StackPanel>
               </Border>
               <TextBlock Classes="note" Text="{Binding Note}" Margin="0 0 0 8" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-              <ItemsControl Name="Items" ItemsSource="{Binding Items}">
-                <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              </ItemsControl>
+              <ItemsControl Name="Items" Classes="rows" Classes.talk="{Binding FromEnd}" ItemsSource="{Binding Items}" />
               <TextBlock Classes="note" Text="{Binding Empty}" IsVisible="{Binding Empty, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             </StackPanel>
           </ScrollViewer>
@@ -503,11 +545,19 @@
               <StackPanel Spacing="4">
                 <Grid ColumnDefinitions="*,Auto">
                   <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
-                    <TextBlock Text="{x:Static loc:MobileText.NotifyAlarms}" />
+                    <TextBlock Text="{x:Static loc:MobileText.NotifyAll}" />
+                    <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyAllNote}" />
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="1" Name="NotifyAll" IsChecked="{Binding AllAlarms}" OnContent="" OffContent="" MinHeight="48" MinWidth="48"
+                                AutomationProperties.Name="{x:Static loc:MobileText.NotifyAll}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanChooseAlarms}">
+                  <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
+                    <TextBlock Text="{x:Static loc:MobileText.NotifyChosen}" />
                     <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyAlarmsNote}" />
                   </StackPanel>
                   <ToggleSwitch Grid.Column="1" Name="NotifyAlarms" IsChecked="{Binding Alarms}" OnContent="" OffContent="" MinHeight="48" MinWidth="48"
-                                AutomationProperties.Name="{x:Static loc:MobileText.NotifyAlarms}" />
+                                AutomationProperties.Name="{x:Static loc:MobileText.NotifyChosen}" />
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto">
                   <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
@@ -550,6 +600,17 @@
     </DataTemplate>
 
     <!-- ── The licenses ──────────────────────────────────────────────────── -->
+    <DataTemplate x:DataType="m:PictureViewModel">
+      <Grid Background="Black">
+        <m:ZoomPicture Name="Picture" Source="{Binding Picture}" AutomationProperties.Name="{x:Static loc:MobileText.Picture}" />
+        <Border Background="#80000000" CornerRadius="24" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4 6">
+          <Button Name="Back" Classes="icon" Command="{Binding Back}" AutomationProperties.Name="{x:Static loc:MobileText.Back}">
+            <Path Data="M20,12 L4,12 M11,5 L4,12 L11,19" Stroke="White" />
+          </Button>
+        </Border>
+        <ProgressBar IsIndeterminate="True" Height="3" MinHeight="3" VerticalAlignment="Top" IsVisible="{Binding IsLoading}" />
+      </Grid>
+    </DataTemplate>
     <DataTemplate x:DataType="m:LicencesViewModel">
       <Grid RowDefinitions="Auto,*">
         <Grid ColumnDefinitions="Auto,*" Margin="4 6">
@@ -583,7 +644,7 @@
     </DataTemplate>
   </UserControl.DataTemplates>
 
-  <Grid RowDefinitions="*,Auto">
+  <Grid Name="Whole" RowDefinitions="*,Auto">
     <ContentControl Name="Page" IsVisible="{Binding !IsLocked}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
     <Border Grid.Row="1" IsVisible="{Binding HasTabs}" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0">

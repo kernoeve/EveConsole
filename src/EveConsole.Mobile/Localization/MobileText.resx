@@ -196,6 +196,14 @@
     <value>Back</value>
     <comment>Spoken name of the arrow to the page before.</comment>
   </data>
+  <data name="Picture" xml:space="preserve">
+    <value>Picture</value>
+    <comment>Read out for a picture in a chat message.</comment>
+  </data>
+  <data name="PictureFailed" xml:space="preserve">
+    <value>The picture could not be loaded. Tap to try again.</value>
+    <comment>In place of it.</comment>
+  </data>
   <data name="More" xml:space="preserve">
     <value>More</value>
     <comment>The last tab at the bottom of the phone: the menu of every screen. Short.</comment>
@@ -207,6 +215,10 @@
   <data name="Search" xml:space="preserve">
     <value>Search</value>
     <comment>Button and empty box: finds something in the list.</comment>
+  </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>Tap to choose</value>
+    <comment>On a button that opens a list, while nothing is picked.</comment>
   </data>
   <data name="NothingFound" xml:space="preserve">
     <value>Nothing found.</value>
@@ -247,6 +259,18 @@
   <data name="NotifyAlarmsNote" xml:space="preserve">
     <value>Those with the action “Notify my phone”. Add it to an alarm in EVE Console on the PC.</value>
     <comment>Under the switch. “Notify my phone” is the action's name in EVE Console, CommonText.AlarmActionPhone.</comment>
+  </data>
+  <data name="NotifyAll" xml:space="preserve">
+    <value>All alarms</value>
+    <comment>Switch: a notification for every alarm that goes off.</comment>
+  </data>
+  <data name="NotifyAllNote" xml:space="preserve">
+    <value>Every alarm that goes off in EVE Console, whatever its actions.</value>
+    <comment>Under that switch.</comment>
+  </data>
+  <data name="NotifyChosen" xml:space="preserve">
+    <value>Only some alarms</value>
+    <comment>Switch, in place of the one for all of them: those with the action “Notify my phone”.</comment>
   </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>Messages to me</value>

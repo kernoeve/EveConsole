@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -12,7 +13,7 @@ using ChatMessage = EveConsole.Services.Online.ChatMessage;
 namespace EveConsole.Companion;
 
 /// <summary>The rooms of every chat server the PC is on, and everybody's direct messages: to read, and to answer.</summary>
-public sealed class ChatScreen : ICompanionScreen
+public sealed partial class ChatScreen : ICompanionScreen
 {
     private const int Lines = 60;
     private const string Say_ = "say";
@@ -103,8 +104,8 @@ public sealed class ChatScreen : ICompanionScreen
 
     private sealed record Opened(string Title, string? About, List<ScreenRow> Rows, string? Cannot);
 
-    private static ScreenRow Line(string who, string text, string? at, bool mine, bool named = false, string? picture = null, string? opens = null, string? under = null) =>
-        new(who, text, Value: under, Under: at, Tone: mine ? "mine" : named ? "warn" : null, Picture: picture, Opens: opens);
+    private static ScreenRow Line(string who, string text, string? at, bool mine, bool named = false, string? picture = null, string? opens = null, string? under = null, IReadOnlyList<ScreenImage>? images = null) =>
+        new(who, text, Value: under, Under: at, Tone: mine ? "mine" : named ? "warn" : null, Picture: picture, Opens: opens, Images: images);
 
     private async Task<Opened> JabberAsync(DmKey key, CancellationToken ct)
     {
@@ -177,12 +178,22 @@ public sealed class ChatScreen : ICompanionScreen
     {
         var gone  = EveChatSaid.DeletedAs(m);
         var words = ChatWords.PlainLines(ChatWords.Shown(m));
-        var text  = gone != JabberDeleted.No ? JabberDeleted.Text(gone, "") : Say.Lines(words, m.Images.Count > 0 ? $"[{EveChatText.Picture}]" : null) ?? "";
+        var text  = gone != JabberDeleted.No ? JabberDeleted.Text(gone, "") : words;
         var mine  = m.Author.Id == s.Me.CharacterId;
         var under = Say.Dots(gone == JabberDeleted.No ? string.Join(' ', m.Reactions.Select(r => $"{r.Emoji} {r.By.Count:N0}")) : null, channel is null || gone != JabberDeleted.No ? null : m.Replies > 0 ? ChatWords.Replies(m.Replies) : m.ThreadId is null ? EveChatText.MenuThread : EveChatText.Thread);
         return Line(m.Author.Name, text, Say.When(m.CreatedAt), mine, !mine && (m.Everyone || m.Mentions.Any(x => x.Id == s.Me.CharacterId)), Say.Portrait(m.Author.Id),
-            channel is null || gone != JabberDeleted.No ? null : $"chat/{new DmKey(EveThread, s.Id, $"{channel}/{m.ThreadId ?? m.Id}").Id}", under.Length > 0 ? under : null);
+            channel is null || gone != JabberDeleted.No ? null : $"chat/{new DmKey(EveThread, s.Id, $"{channel}/{m.ThreadId ?? m.Id}").Id}", under.Length > 0 ? under : null,
+            gone != JabberDeleted.No || m.Images.Count == 0 ? null : [.. m.Images.Select(i => new ScreenImage($"{s.Id}|{i.Id}", i.Width, i.Height))]);
     }
+
+    /// <summary>⚠️ Its number goes into an address: nothing but what one is made of.</summary>
+    [GeneratedRegex("^[A-Za-z0-9_-]{1,80}$")]
+    private static partial Regex ImageId { get; }
+
+    /// <summary>The server hands it only to somebody signed in there who may read where it was sent, which is the PC and not the phone.</summary>
+    public async Task<byte[]?> ImageAsync(string of, CancellationToken ct) =>
+        of.Split('|') is [var server, var image] && int.TryParse(server, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && ImageId.IsMatch(image) && _eve.SessionOf(id) is { } s
+            ? await s.PictureAsync(new ChatImage(image, "", 0, 0, 0), ct: ct).ConfigureAwait(false) : null;
 
     // ── Answering ────────────────────────────────────────────────────────────
 

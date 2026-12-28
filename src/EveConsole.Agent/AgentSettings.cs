@@ -7,7 +7,8 @@ public enum AgentProviderType  { Claude, OpenAI, Local }
 /// <summary>A voice's engine. LocalServer is any server speaking OpenAI's speech API —
 /// Kokoro-FastAPI, Chatterbox, Orpheus — usually on another machine's GPU.</summary>
 public enum TtsProvider        { None = 0, OpenAi = 2, ElevenLabs = 3, Kokoro = 4, Piper = 5, LocalServer = 6 }
-public enum SpeechInputProvider { None, OpenAiWhisper, LocalWhisper }
+/// <summary>What writes down what is said. OwnServer is any server speaking OpenAI's transcription API.</summary>
+public enum SpeechInputProvider { None, OpenAiWhisper, LocalWhisper, OwnServer }
 public enum VerbositySetting   { Concise, Balanced, Detailed }
 
 public sealed class AgentSettings
@@ -358,6 +359,14 @@ public sealed class AgentSettings
     /// tab. Null only in a file saved before it could be chosen (see NormalizeTranscription).
     /// </summary>
     public string? OpenAiTranscriptionModel { get; set; }
+
+    // Speech input on a server of our own, speaking OpenAI's transcription API.
+    /// <summary>Up to /v1, with or without it: http://gpu-box:8000/v1.</summary>
+    public string SpeechServerUrl    { get; set; } = "";
+    /// <summary>As the server names it; blank for one that has a single model and asks for no name.</summary>
+    public string SpeechServerModel  { get; set; } = "";
+    /// <summary>Only for a server that asks for one.</summary>
+    public string SpeechServerApiKey { get; set; } = "";
 
     /// <summary>
     /// A file from before the transcription model could be chosen: speech input on OpenAI then

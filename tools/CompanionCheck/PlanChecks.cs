@@ -26,6 +26,17 @@ internal static partial class ScreenChecks
         return screen;
     }
 
+    private static async Task PickAsync(PhoneViewModel app, ScreenViewModel screen, int which, string what, Func<PickViewModel, Task>? first = null)
+    {
+        await screen.Picks[which].Open.RunAsync();
+        await SettleAsync();
+        var list = (PickViewModel)app.Screen!;
+        if (first is not null) await first(list);
+        await list.Rows().First(r => r.Title == what).Open.RunAsync();
+        if (app.Screen != screen) throw new InvalidOperationException($"{what} was picked, and the list is still there");
+        await LoadedAsync(screen);
+    }
+
     private static async Task PlansAsync(World w, PhoneViewModel app)
     {
         // ── Skill plans ──
@@ -78,9 +89,23 @@ internal static partial class ScreenChecks
 
         // ── What is worth carrying ──
         var trade = await OnAsync(app, "trade");
-        var from  = await IntoAsync(app, trade, MadeUp.StationName);
-        Check("a place to sell is another than the one to buy", from.Rows().TrueForAll(r => r.Title != MadeUp.StationName) && from.Rows().Count == trade.Rows().Count - 1, from.Said());
-        var carry = await IntoAsync(app, from, MadeUp.OtherName);
+        Check("what is worth carrying asks for both places first", trade is { HasPicks: true, HasChoices: false, Items.Count: 0, Empty.Length: > 0 } && trade.Picks.Select(p => p.Picked).Distinct().Count() == 1, trade.Said());
+        Shot("trade-first");
+        await PickAsync(app, trade, 0, MadeUp.StationName, async list =>
+        {
+            Check("places set up as a market come first in the list", !list.IsFinding && list.Items is [HeadingVm { Text: "Your markets" }, RowVm { Title: MadeUp.StationName }, HeadingVm { Text: "Other stations" }, ..], list.Said());
+            Shot("trade-pick");
+            list.FindText = "sample";
+            await SettleAsync();
+            Check("and one is found by part of its name", list.Rows() is [{ Title: MadeUp.OtherName }], list.Said());
+            list.FindText = "";
+            await SettleAsync();
+        });
+        Check("one of them is not enough", trade.Picks[0].Picked == MadeUp.StationName && trade is { Items.Count: 0, Empty.Length: > 0 }, trade.Said());
+        await PickAsync(app, trade, 1, MadeUp.StationName);
+        Check("nor is the same twice", trade is { Items.Count: 0 } && trade.Empty.Contains("different", StringComparison.Ordinal), trade.Empty);
+        await PickAsync(app, trade, 1, MadeUp.OtherName);
+        var carry = trade;
         Check("what the buy orders there take at a profit", carry.Rows().Exists(r => r.Title == "Pyerite" && r.Row.Value is { Length: > 1 }) && carry.Rows().Exists(r => r.Title == "Morphite" && r.Row.Tone == "warn"), $"{carry.Empty} {carry.Said()}");
         Shot("trade-page");
         await carry.Rows()[0].Open.RunAsync();
@@ -90,6 +115,19 @@ internal static partial class ScreenChecks
         await carry.Choices[1].Choose.RunAsync();
         await LoadedAsync(carry);
         Check("or an own order", carry.Choices[1].IsChosen && carry.Warning.Length == 0, carry.Said());
+        Check("the places stay picked when the app is started again", app.Store.Picks("trade", null) is { Count: 2 }, string.Join(" ", app.Store.Picks("trade", null)));
+
+        // ── More to choose from than fits side by side ──
+        var many = await OnAsync(app, ManyScreen.Name_);
+        Check("many choices are a list to pick from", many is { HasChoices: false, HasPicks: true } && many.Picks[0] is { Picked: "Choice 1", HasName: false } && many.Rows() is [{ Title: "Shows 1" }], many.Said());
+        await PickAsync(app, many, 0, "Choice 9", list =>
+        {
+            Check("with something to find it by, and what is picked marked", list.IsFinding && list.Rows() is [{ Row.Value: "✓" }, { Row.Value: null }, ..], list.Said());
+            Shot("many-pick");
+            return Task.CompletedTask;
+        });
+        Check("and the one picked is shown", many.Picks[0].Picked == "Choice 9" && many.Rows() is [{ Title: "Shows 9" }], many.Said());
+        Shot("many-choices");
 
         // ── What to order again ──
         var standing = await OnAsync(app, "standing");

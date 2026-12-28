@@ -986,7 +986,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
             // answers and hands off if it must.
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(20));
-            await foreach (var chunk in provider.StreamAsync(
+            await foreach (var chunk in provider.WithoutThinking.StreamAsync(
                                ModelRouter.SystemPrompt, [new AgentMessage(MessageRole.User, prompt)],
                                tools: null, onUsage: u => telemetry?.Usage(u), ct: timeout.Token).ConfigureAwait(false))
                 reply.Append(chunk);

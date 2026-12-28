@@ -61,7 +61,7 @@ internal static partial class ScreenChecks
         var settings = new CompanionSettings(errors);
         settings.SetPort(PhoneChecks.FreePort());
         settings.SetEnabled(true);
-        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Services.GetServices<ICompanionScreen>(), errors)
+        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Services.GetServices<ICompanionScreen>().Append(new ManyScreen()), errors)
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, QuestionsAMinute = 10_000, OnlyThisPc = true,
         };
@@ -192,6 +192,7 @@ internal static partial class ScreenChecks
         await NewsChecks.SwitchesAsync(phone, app, Shot);
         await LockAsync(phone, app);
         await LicencesAsync(app);
+        Named<Button>("Leave")?.BringIntoView();   // the last thing on a page longer than the phone
         await TapAsync("Leave");
         Check("disconnecting asks first", app.Screen is ConnectionViewModel { IsAsking: true });
         Check("the back button goes back", app.Back() && app.Screen == overview && !app.Back());

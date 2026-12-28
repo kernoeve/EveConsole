@@ -235,7 +235,7 @@ public sealed class OpenAiTtsService : IDisposable
     /// {"error": {"message": "…"}} — or the answer itself. It ends up in front of the person
     /// setting the voice up: "Voice file 'Taylor' not found." says what to fix, the raw JSON less so.
     /// </summary>
-    private static string Reason(string body)
+    internal static string Reason(string body)
     {
         try
         {

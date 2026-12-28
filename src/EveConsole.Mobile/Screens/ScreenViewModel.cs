@@ -1,4 +1,5 @@
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using EveConsole.Companion;
 using EveConsole.Localization;
 using EveConsole.Services;
@@ -15,6 +16,7 @@ public sealed class ScreenViewModel : PageViewModel
     private readonly string? _page;
     private ScreenReply? _shown;
     private string? _show;
+    private readonly Dictionary<string, string> _picks;
     private string _found = "";
     private int _asked;
     /// <summary>⚠️ Not <see cref="PageViewModel.IsLoading"/>: that stays on while the PC is at it, which is just when to ask again.</summary>
@@ -27,8 +29,9 @@ public sealed class ScreenViewModel : PageViewModel
         _page   = page;
         Title   = name;
         HasBack = page is not null;
+        _picks  = app.Store.Picks(screen, page);
         _clock  = new(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => Tick()) { IsEnabled = false };
-        if (app.Store.Screen(screen, null, page) is { } kept) Show(kept);
+        if (app.Store.Screen(screen, KeptAs, page) is { } kept) Show(kept);
     }
 
     public string Screen { get; }
@@ -38,6 +41,9 @@ public sealed class ScreenViewModel : PageViewModel
     /// <summary>Another answer has come, for what was opened from it.</summary>
     internal event Action? Answered;
     internal ScreenReply? Shown => _shown;
+
+    /// <summary>What it shows, for keeping: each of the choices, and each of what can be picked, has its own.</summary>
+    private string? KeptAs => _picks.Count == 0 ? _show : $"{_show}\n{string.Join('\n', _picks.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}:{p.Value}"))}";
 
     public override void InFront(bool yes)
     {
@@ -57,13 +63,14 @@ public sealed class ScreenViewModel : PageViewModel
     {
         if (App.Client is not { } client || IsRemoved) return;
         var mine = ++_asked;
-        var ask  = new ScreenAsk(_show, _found, _page, fresh);
+        var ask  = new ScreenAsk(_show, _found, _page, fresh, _picks.Count > 0 ? new Dictionary<string, string>(_picks) : null);
+        var kept = KeptAs;
         IsLoading = _isAsking = true;
         try
         {
             var reply = await Task.Run(() => client.ScreenAsync(Screen, ask));
             if (mine != _asked) return;   // something else was chosen since
-            if (_found.Length == 0) App.Store.Keep(Screen, _show, _page, reply);
+            if (_found.Length == 0) App.Store.Keep(Screen, kept, _page, reply);
             Warning = "";
             _due = AppClock.UtcNow + (reply.MoreSoon ? AskSoon : reply.AskAgain is { } seconds and > 0 ? TimeSpan.FromSeconds(seconds) : AskEvery);
             Show(reply);
@@ -97,7 +104,37 @@ public sealed class ScreenViewModel : PageViewModel
             Changed(nameof(HasChoices));
         }
         for (var i = 0; i < choices.Count; i++) (Choices[i].Name, Choices[i].IsChosen) = (choices[i].Name, choices[i].Id == (_show ?? reply.Show));
+        ShowPicks();
         List();
+    }
+
+    private void ShowPicks()
+    {
+        Picks.Clear();
+        if (_shown is not { } reply) return;
+        if (reply.Choices is { Count: > MostChoices } many)
+        {
+            var chosen = _show ?? reply.Show;
+            Picks.Add(new("", many.FirstOrDefault(c => c.Id == chosen)?.Name, () => App.Push(new PickViewModel(App, Title, many, chosen, c => { if (c.Id != chosen) { Turn(c.Id); ShowPicks(); _ = RefreshAsync(); } }))));
+        }
+        foreach (var pick in reply.Picks ?? [])
+        {
+            // What was picked a moment ago, before the PC has said anything to it.
+            var picked = pick.Options.FirstOrDefault(o => o.Id == (_picks.GetValueOrDefault(pick.Id) ?? pick.Picked));
+            Picks.Add(new(pick.Name, picked?.Name, () => App.Push(new PickViewModel(App, pick.Name, pick.Options, picked?.Id, c => Pick(pick.Id, c.Id)))));
+        }
+        Changed(nameof(HasPicks));
+    }
+
+    private void Pick(string what, string id)
+    {
+        if (_picks.GetValueOrDefault(what) == id) return;
+        _picks[what] = id;
+        App.Store.Keep(Screen, _page, _picks);
+        Offset = 0;
+        if (App.Store.Screen(Screen, KeptAs, _page) is { } kept) Show(kept);
+        else { Items.Clear(); (Note, Empty) = ("", ""); ShowPicks(); }
+        _ = RefreshAsync();
     }
 
     private void List()
@@ -129,7 +166,7 @@ public sealed class ScreenViewModel : PageViewModel
         _show  = show;
         Offset = 0;
         // What it last had of that is shown until there is newer.
-        if (App.Store.Screen(Screen, _show, _page) is { } kept) Show(kept);
+        if (App.Store.Screen(Screen, KeptAs, _page) is { } kept) Show(kept);
         else Items.Clear();
     }
 
@@ -145,6 +182,9 @@ public sealed class ScreenViewModel : PageViewModel
         else App.Push(new RowViewModel(App, this, row));
     }
 
+    internal override Task<Bitmap?> PictureAsync(ScreenImage image, bool whole) =>
+        App.Client is { } client ? Pictures.OfAsync(client, Screen, image.Of, whole) : Task.FromResult<Bitmap?>(null);
+
     /// <summary>Does something to a row, asking first where the PC says to. False when it was not done.</summary>
     internal override async Task<bool> ActAsync(string on, RowAction action)
     {
@@ -156,6 +196,7 @@ public sealed class ScreenViewModel : PageViewModel
     {
         var text = Written.Trim();
         if (Write is not { } write || text.Length == 0) return;
+        IsAtEnd = true;   // what one says oneself is seen, however far up one was
         if (await DoAsync(new(_page ?? "", write.Action, text))) Written = "";
     }
 

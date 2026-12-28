@@ -1,4 +1,7 @@
 extern alias phone;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
 using EveConsole.Agent;
 using EveConsole.Companion;
 using EveConsole.Localization;
@@ -35,8 +38,17 @@ internal static partial class ScreenChecks
         await w.Get<IrcService>().StartAsync();
         var chat = w.Get<EveChatService>();
         chat.Start();
-        await UntilAsync(() => chat.Sessions is [{ Link: EveChatLink.Live, State: not null }]);
+        await PhoneChecks.UntilAsync(() => chat.Sessions is [{ Link: EveChatLink.Live, State: not null }]);
         Check("the made-up chat is connected to", chat.Sessions is [{ Link: EveChatLink.Live }]);
+    }
+
+    /// <summary>With more in it than a phone has room for, and a picture, for one that is held in the hand.</summary>
+    internal static async Task TalkForAPhoneAsync(World w)
+    {
+        await StartTalkingAsync(w);
+        for (var i = 1; i <= 25; i++) w.Online.Say(_hall.Id, Ann, $"line {i}");
+        w.Online.Picture = Screenshot(2400, 1350);
+        w.Online.Say(_hall.Id, Ann, "Look at this", images: [w.Online.AddPicture(2400, 1350)]);
     }
 
     private static List<TalkVm> Said(PhoneViewModel app) => [.. ((PageViewModel)app.Screen!).Items.OfType<TalkVm>()];
@@ -63,12 +75,24 @@ internal static partial class ScreenChecks
     private static async Task ItemsAsync(World w, PhoneViewModel app)
     {
         var items = await OnAsync(app, "items");
-        Check("before anything is looked for, the PC's quickbar", items.Items is [HeadingVm { Text: "Quickbar" }, RowVm { Title: "Tritanium" }, HeadingVm { Text: "Ships" }, RowVm { Title: "Rifter" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
+        Check("before anything is looked for, the market's groups", items.Rows() is [{ Title: "Blueprints" }, { Title: "Ships" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
+        Shot("items-browse");
+        await items.Choices[1].Choose.RunAsync();
+        await LoadedAsync(items);
+        Check("or the PC's quickbar, by name", items.Items is [RowVm { Title: "Tritanium" }, HeadingVm { Text: "Ships" }, RowVm { Title: "Rifter" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
+        Shot("items-quickbar");
+        await items.Choices[0].Choose.RunAsync();
+        await LoadedAsync(items);
         items.IsFinding = true;
         items.FindText = "rift";
         await UntilAsync(() => items.Rows() is [{ Title: "Rifter" }, ..]);
         Check("an item is found by part of its name", items.Rows() is [{ Title: "Rifter" }, { Title: "Rifter Blueprint" }], string.Join(" | ", items.Rows().Select(r => r.Title)));
         Shot("items-found");
+
+        var ships = await OpenAsync(app, $"items/g{MadeUp.ShipMarket}");
+        Check("a group shows the groups in it", ships is { Title: "Ships" } && ships.Rows() is [{ Title: "Frigates" }], string.Join(" | ", ships.Rows().Select(r => r.Title)));
+        var frigates = await OpenAsync(app, $"items/g{MadeUp.FrigateMarket}");
+        Check("and then its items", frigates is { Title: "Frigates" } && frigates.Rows() is [{ Title: "Rifter" }], string.Join(" | ", frigates.Rows().Select(r => r.Title)));
 
         var rifter = await OpenAsync(app, "items/587");
         var rows   = rifter.Rows();
@@ -130,7 +154,9 @@ internal static partial class ScreenChecks
         await UntilAsync(() => Said(app).Any(t => t.Text == "good"));
         Check("and what comes in meanwhile shows by itself", Said(app)[^1].Text == "good", Words(app));
 
-        await Said(app)[0].Open.RunAsync();
+        await PicturesAsync(w, app);
+
+        await Said(app).First(t => t.After == "1 reply").Open.RunAsync();
         var thread = (ScreenViewModel)app.Screen!;
         await LoadedAsync(thread);
         Check("a message opens its thread", Said(app).Count == 2 && Said(app)[1].Text == "I am, for one", Words(app));
@@ -150,6 +176,94 @@ internal static partial class ScreenChecks
         await UntilAsync(() => Said(app).Count == 2);
         Check("somebody is written to", Said(app) is [{ Text: "a word, when you have time" }, { IsMine: true, Text: "now is good" }], Words(app));
         app.ShowHome();
+    }
+
+    /// <summary>A screenshot, as large as they come, and what a phone makes of it.</summary>
+    private static byte[] Screenshot(int width, int height)
+    {
+        using var surface = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(width, height, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Opaque));
+        using var paint = new SkiaSharp.SKPaint();
+        paint.Shader = SkiaSharp.SKShader.CreateLinearGradient(new(0, 0), new(width, height), [new(0xFF1B3A5C), new(0xFFB5762A)], SkiaSharp.SKShaderTileMode.Clamp);
+        surface.Canvas.DrawRect(0, 0, width, height, paint);
+        paint.Shader = null;
+        for (var i = 0; i < 60; i++) { paint.Color = new((uint)(0xFF405060 + i * 2503)); surface.Canvas.DrawCircle(width * (i * 37 % 60) / 60f, height * (i * 23 % 60) / 60f, 20 + i, paint); }
+        using var image = surface.Snapshot();
+        using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        return png.ToArray();
+    }
+
+    private static async Task PicturesAsync(World w, PhoneViewModel app)
+    {
+        w.Online.Picture = Screenshot(2400, 1350);
+        w.Online.Say(_hall.Id, Ann, "", images: [w.Online.AddPicture(2400, 1350)]);
+        w.Online.Say(_hall.Id, Ann, "and one that is gone", images: [new("not-there", "image/png", 10, 300, 200)]);
+        await UntilAsync(() => Said(app) is [.., { Images: [{ Picture: not null }] }, { Images: [{ IsFailed: true }] }]);
+        var (shown, lost) = (Said(app)[^2], Said(app)[^1]);
+        Check("a picture is shown in the message, and no word in its place", shown is { HasText: false, Images: [{ Picture.PixelSize: { Width: 960, Height: 540 } }] }, $"{shown.Text} {shown.Images.Count} {shown.Images.FirstOrDefault()?.Picture?.PixelSize}");
+        Check("one that cannot be had says so", lost is { Text: "and one that is gone", Images: [{ IsFailed: true, Picture: null }] }, Words(app));
+        await SettleAsync();
+        Shot("chat-pictures");
+
+        var under = app.Screen;
+        await shown.Images[0].Open.RunAsync();
+        var whole = app.Screen as PictureViewModel;
+        Check("tapped, it is there at once on a screen of its own", whole is { Picture: not null });
+        await UntilAsync(() => whole is { IsLoading: false });
+        Check("and then as large as it was sent", whole?.Picture?.PixelSize.Width == 2400, $"{whole?.Picture?.PixelSize}");
+        await SettleAsync();
+        Shot("chat-picture-whole");
+        var zoom = Named<ZoomPicture>("Picture")!;
+        var all  = zoom.Drawn;
+        Check("all of it is seen", all.Width <= zoom.Bounds.Width + 0.5 && all.Height <= zoom.Bounds.Height + 0.5 && Math.Abs(all.Width / all.Height - 2400.0 / 1350) < 0.01, all.ToString());
+        zoom.ZoomBy(6, all.TopLeft);
+        Check("made larger, what was pointed at stays where it is", (zoom.Drawn.TopLeft - all.TopLeft) is var off && Math.Abs(off.X) < 0.5 && zoom.Drawn.Top <= all.Top + 0.5 && Math.Abs(zoom.Drawn.Width - all.Width * 6) < 0.5, zoom.Drawn.ToString());
+        await SettleAsync();
+        Shot("chat-picture-near");
+        zoom.ZoomBy(0.01, default);
+        Check("and made smaller, it is all there again and no less", zoom is { Zoom: 1 } && zoom.Drawn == all, zoom.Drawn.ToString());
+        Check("the way back is to the conversation", app.Back() && app.Screen == under);
+
+        // ── More than fits ──
+        await SettleAsync();
+        var scroll = _window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "Scroll");
+        double Left() => scroll.Extent.Height - scroll.Viewport.Height - scroll.Offset.Y;
+        for (var i = 0; i < 25; i++) w.Online.Say(_hall.Id, Ann, i % 5 == 0 ? $"line {i}\nand more\nof it" : $"line {i}");
+        await UntilAsync(() => Said(app)[^1].Text == "line 24");
+        await SettleAsync();
+        Check("more is said, and the end of it is what is seen", scroll.Extent.Height > 2000 && Left() < 1, $"{Left()} of {scroll.Extent.Height}");
+        Shot("chat-end");
+        scroll.Offset = new(0, scroll.Offset.Y - 900);
+        await SettleAsync();
+        w.Online.Say(_hall.Id, Ann, "while reading what was before");
+        await UntilAsync(() => Said(app)[^1].Text == "while reading what was before");
+        await SettleAsync();
+        Check("not to somebody who scrolled up", Left() > 500, $"{Left()}");
+        await SayAsync((ScreenViewModel)app.Screen!, "here I am");
+        await UntilAsync(() => Said(app)[^1].Text == "here I am");
+        await SettleAsync();
+        Check("who is back at the end when they say something", Left() < 1, $"{Left()}");
+        var view = _window.GetVisualDescendants().OfType<PhoneView>().First();
+        view.Above(new(0, 500, view.Bounds.Width, view.Bounds.Height - 500));
+        await SettleAsync();
+        var line = Named<TextBox>("Written")!;
+        var foot = line.TranslatePoint(new(0, line.Bounds.Height), view)!.Value.Y;
+        Check("with the keyboard open, the line one writes in is above it, and the end of what was said above that", foot is > 300 and <= 500 && Left() < 1, $"{foot} {Left()}");
+        Shot("chat-keyboard");
+        view.Above(default);
+        await SettleAsync();
+        Check("and down again when it closes", line.TranslatePoint(new(0, line.Bounds.Height), view)!.Value.Y > 650 && Left() < 1);
+        var again = await OpenAsync(app, ((ScreenViewModel)app.Screen!).Path);
+        await SettleAsync();
+        scroll = _window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "Scroll");
+        Check("opened anew, it begins at the end", again.FromEnd && Left() < 1, $"{Left()} of {scroll.Extent.Height}");
+
+        // What a phone asks that is not one of them.
+        var ask = app.Client!;
+        foreach (var of in new[] { "", "1", "1|../messages", "99|abc", "x|abc", "1|not-there" })
+            await PhoneChecks.RefusedAsync($"\"{of}\" for a picture", CompanionProblem.Gone, () => ask.ImageAsync("chat", of, false));
+        await PhoneChecks.RefusedAsync("one of a screen without any", CompanionProblem.Gone, () => ask.ImageAsync("orders", "1|abc", false));
+        var small = Screenshot(400, 300);
+        Check("a small one is sent as it is", ChatPictures.Smaller(small, 960) == small && ChatPictures.Smaller([1, 2, 3], 960) is [1, 2, 3]);
     }
 
     // ── The agent ────────────────────────────────────────────────────────────

@@ -148,6 +148,12 @@
   <data name="Back" xml:space="preserve">
     <value>戻る</value>
   </data>
+  <data name="Picture" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="PictureFailed" xml:space="preserve">
+    <value>画像を読み込めませんでした。タップして再試行。</value>
+  </data>
   <data name="More" xml:space="preserve">
     <value>その他</value>
   </data>
@@ -156,6 +162,9 @@
   </data>
   <data name="Search" xml:space="preserve">
     <value>検索</value>
+  </data>
+  <data name="PickOne" xml:space="preserve">
+    <value>タップして選択</value>
   </data>
   <data name="NothingFound" xml:space="preserve">
     <value>見つかりませんでした。</value>
@@ -186,6 +195,15 @@
   </data>
   <data name="NotifyAlarmsNote" xml:space="preserve">
     <value>「スマホに通知」アクションがあるもの。PC の EVE Console でアラームに追加してください。</value>
+  </data>
+  <data name="NotifyAll" xml:space="preserve">
+    <value>すべてのアラーム</value>
+  </data>
+  <data name="NotifyAllNote" xml:space="preserve">
+    <value>EVE Console で作動したすべてのアラーム（アクションの種類は問いません）。</value>
+  </data>
+  <data name="NotifyChosen" xml:space="preserve">
+    <value>一部のアラームのみ</value>
   </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>自分へのメッセージ</value>
