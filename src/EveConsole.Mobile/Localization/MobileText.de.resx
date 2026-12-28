@@ -136,6 +136,21 @@
   <data name="AddressesLabel" xml:space="preserve">
     <value>Adressen</value>
   </data>
+  <data name="WayLabel" xml:space="preserve">
+    <value>Verbindung jetzt</value>
+  </data>
+  <data name="WayDirect" xml:space="preserve">
+    <value>Direkt, zu Hause oder über dein VPN</value>
+  </data>
+  <data name="WayThrough" xml:space="preserve">
+    <value>Über {0}, verschlüsselt zwischen diesem Handy und dem PC</value>
+  </data>
+  <data name="AwayLabel" xml:space="preserve">
+    <value>Unterwegs</value>
+  </data>
+  <data name="AwayOff" xml:space="preserve">
+    <value>Nur über dein VPN. Für eine Verbindung über einen Server schalte das in EVE Console unter Einstellungen, Handy-App ein.</value>
+  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>EVE-Console-Version</value>
   </data>
@@ -212,7 +227,7 @@
     <value>Direktnachrichten und Chats, die dich erwähnen.</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>Dafür bleibt das Handy mit deinem PC verbunden und zeigt dabei eine kleine stille Benachrichtigung. Sie kommen direkt vom PC, über niemanden sonst.</value>
+    <value>Dafür bleibt das Handy mit deinem PC verbunden und zeigt dabei eine kleine stille Benachrichtigung. Sie kommen vom PC, und niemand sonst kann sie lesen.</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>Dieses Handy lässt keine Benachrichtigungen von EVE Console zu. Erlaube sie in den Einstellungen des Handys und versuche es noch einmal.</value>

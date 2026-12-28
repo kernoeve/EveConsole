@@ -75,6 +75,32 @@ internal static class Notifications
     }
 }
 
+/// <summary>Says so when the phone goes over to another network. ⚠️ On a thread of Android's own.</summary>
+internal sealed class Networks(Action moved) : ConnectivityManager.NetworkCallback
+{
+    private bool _hasBegun;
+
+    // ── For the app itself ──
+
+    private static Networks? _app;
+    public static event Action? Moved;
+
+    /// <summary>From now on, for as long as the process lives. ⚠️ Not with the activity, which comes and goes.</summary>
+    public static void Listen(Context context)
+    {
+        if (_app is not null) return;
+        _app = new(() => Moved?.Invoke());
+        ((ConnectivityManager)context.ApplicationContext!.GetSystemService(Context.ConnectivityService)!).RegisterDefaultNetworkCallback(_app);
+    }
+
+    public override void OnAvailable(Network network)
+    {
+        // The first is the one it began on.
+        if (_hasBegun) moved();
+        _hasBegun = true;
+    }
+}
+
 /// <summary>Keeps the connection to the PC while the app is closed. ⚠️ In the foreground, as Android calls it, with a quiet notification
 /// of its own: anything else is stopped within minutes, and has no network while the phone sleeps.</summary>
 [Service(Exported = false, ForegroundServiceType = ForegroundService.TypeConnectedDevice)]
@@ -121,7 +147,7 @@ public sealed class WatchService : Service
                 StopSelf(_latest);
             });
         });
-        _networks = new(watch);
+        _networks = new(watch.Again);
         Connectivity.RegisterDefaultNetworkCallback(_networks);
         return StartCommandResult.Sticky;
     }
@@ -147,20 +173,6 @@ public sealed class WatchService : Service
         End();
         Clock.Cancel(Look);
         base.OnDestroy();
-    }
-
-    private sealed class Networks(NewsWatch watch) : ConnectivityManager.NetworkCallback
-    {
-        private Network? _was;
-
-        public override void OnAvailable(Network network)
-        {
-            // The first is the one it began on.
-            if (_was is not null && !_was.Equals(network)) watch.Again();
-            _was = network;
-        }
-
-        public override void OnLost(Network network) => _was = network;
     }
 
     public static void Set(Context context, bool on)

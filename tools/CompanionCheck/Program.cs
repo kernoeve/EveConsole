@@ -17,6 +17,8 @@ using Npgsql;
 //    · the key: the same for every process on the database, never in a table the agent may read
 //    · who is answered: a phone on the list, and not one that was taken off, signs with another key, or guesses
 //    · who the phone talks to: nobody without the key from the code, and the right one among several
+//    · from elsewhere, through a server: the same answers, and whoever runs that server can neither read nor change them,
+//      nor pass for the PC
 //    · the Overview: the alerts and figures the PC shows, and an alert dismissed there gone here
 //    · the phone app's own screens, drawn at a phone's size and tapped, against that same server
 //
@@ -26,8 +28,9 @@ using Npgsql;
 //  --serve [address:port ...] checks nothing: it is that server, on this PC only, with a new code printed every few
 //  minutes, and drawn in code.png beside its other files, for a phone app being worked on. An emulated Android phone reaches it at 10.0.2.2:21599.
 //
-//  --part phone|screens|talk runs only that much of it, for running them side by side: the server, the phone app's
-//  screens, or what is said and asked on them. --loud says each check as it is made.
+//  --part phone|away|screens|talk runs only that much of it, for running them side by side: the server, reaching it from
+//  elsewhere, the phone app's screens, or what is said and asked on them. --loud says each check as it is made.
+//  EVECONSOLE_RELAY="http://127.0.0.1:8080/ key" has "away" go through a real server of the online services instead of its own.
 //
 //  SQLite always. PostgreSQL when EVECONSOLE_PG names a server, in a database of its own that is dropped after;
 //  --require-pg makes its absence a failure, and --only-pg leaves SQLite out.
@@ -49,7 +52,7 @@ Directory.CreateDirectory(scratch);
 AppConfig.UseProfile(scratch);
 // Never the database a developer's environment points the app at.
 // ⚠️ Nothing leaves this PC: whatever the made-up web has no answer for ends at a closed port. A phone reaches the PC by its number, past it.
-System.Net.Http.HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:9") { BypassList = [@"^https?://\d+\.\d+\.\d+\.\d+[:/]", @"^https?://localhost[:/]"] };
+System.Net.Http.HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:9") { BypassList = [@"^https?://\d+\.\d+\.\d+\.\d+[:/]", @"^https?://localhost[:/]", @"^ws://127\.0\.0\.1[:/]"] };
 Environment.SetEnvironmentVariable("EVECONSOLE_DB_CONNECTION", null);
 
 try
@@ -82,6 +85,7 @@ static async Task RunAsync(DbBackend engine)
     {
         await using var world = await World.StartAsync();
         if (Checks.Runs("phone")) await PhoneChecks.RunAsync(world);
+        if (Checks.Runs("away"))  await AwayChecks.RunAsync(world);
         if (Checks.Runs("screens") || Checks.Runs("talk")) await ScreenChecks.RunAsync(world);
     }
     catch (Exception ex) { Checks.Check("the check itself", false, ex.ToString()); }
@@ -96,16 +100,31 @@ static async Task ServeAsync(string[] addresses)
     var settings = world.Get<CompanionSettings>();
     settings.SetPort(port);
     settings.SetEnabled(true);
-    using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Get<CompanionNews>(), world.Get<CompanionCompare>(), world.Services.GetServices<ICompanionScreen>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
+    using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Get<CompanionNews>(), world.Get<CompanionCompare>(), world.Get<CompanionAway>(), world.Services.GetServices<ICompanionScreen>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
     server.Start();
     await ScreenChecks.TalkForAPhoneAsync(world);
     var key = CompanionClient.KeyOf(await world.Get<CompanionIdentity>().PublicKeyAsync());
 
-    // A line typed here is an alarm that goes off, one with a "?" at its end one that can be answered, one with a "!" one that only leaves an alert.
+    // Behind a door that can fall silent, as a network that is gone does: "silent" and "speaks", typed here.
+    var door = Environment.GetEnvironmentVariable("EVECONSOLE_DOOR") is { } at ? new AwayChecks.Wifi(port, int.Parse(at)) : null;
+
+    // With EVECONSOLE_RELAY it is reached from elsewhere as well; "away" and "home" typed here take the short way from the phone and give it back.
+    if (Environment.GetEnvironmentVariable("EVECONSOLE_RELAY")?.Split(' ') is [var relayAt, var relayKey])
+    {
+        var prefs = world.Get<AppPreferencesService>();
+        await prefs.SetAsync("online.servers", System.Text.Json.JsonSerializer.Serialize(new[] { new EveConsole.Services.Online.OnlineServer(relayAt, "Example server", "example-client", true) }));
+        await prefs.SetAsync("online.key@" + relayAt, relayKey);
+        await world.Get<CompanionAway>().SetServerAsync(relayAt);
+        new CompanionRelay(server, world.Get<CompanionAway>(), world.Get<CompanionIdentity>(), devices, world.Get<EveConsole.Services.Online.OnlineServers>(), world.Get<AppErrorLogger>()).Start();
+    }
+
+    // Any other line is an alarm that goes off, one with a "?" at its end one that can be answered, one with a "!" one that only leaves an alert.
     _ = Task.Run(async () =>
     {
         while (await Console.In.ReadLineAsync() is { } line)
-            if (line.EndsWith('!')) await NewsChecks.AlertAsync(world, line);
+            if (line is "away" or "home") settings.SetEnabled(line == "home");
+            else if (line is "silent" or "speaks") door?.IsSilent = line == "silent";
+            else if (line.EndsWith('!')) await NewsChecks.AlertAsync(world, line);
             else if (line.Length > 0) await NewsChecks.FireAsync(world, line, line.EndsWith('?') ? new(7, "example", line, 30) : null);
     });
     // Nobody sits in front of it: whoever compares numbers with it is let in.

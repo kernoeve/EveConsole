@@ -20,6 +20,12 @@ internal sealed class AndroidPhone(Context context) : IPhone
     public string Platform => $"Android {Build.VERSION.Release}";
     public string DataFolder => Path.Combine(context.FilesDir!.AbsolutePath, "eveconsole");
 
+    public event Action? Moved
+    {
+        add    { Networks.Listen(context); Networks.Moved += value; }
+        remove => Networks.Moved -= value;
+    }
+
     public Task<string?> ScanAsync(string prompt) => MainActivity.Current?.ScanAsync(prompt) ?? Task.FromResult<string?>(null);
 
     public bool CanLock => ((KeyguardManager)context.GetSystemService(Context.KeyguardService)!).IsDeviceSecure;

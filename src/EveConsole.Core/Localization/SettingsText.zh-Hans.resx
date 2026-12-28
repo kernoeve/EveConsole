@@ -4658,7 +4658,7 @@ iPhone：在 ntfy 应用中添加主题并输入此主题。如果服务器不�
     <value>手机应用</value>
   </data>
   <data name="CompanionNote" xml:space="preserve">
-    <value>让 EVE Console 手机应用通过你的家庭网络或你自己的 VPN 读取这台电脑上的数据。不会经过 eveconsole.com 或任何其他人。这台电脑需要开着，并且 EVE Console 或其后台服务正在运行。</value>
+    <value>让 EVE Console 手机应用通过你的家庭网络或你自己的 VPN 读取这台电脑上的数据。除非你在下面开启，否则不会经过 eveconsole.com 或任何其他人。这台电脑需要开着，并且 EVE Console 或其后台服务正在运行。</value>
   </data>
   <data name="CompanionFirewallNote" xml:space="preserve">
     <value>如果手机无法连接，最可能的原因是这台电脑的防火墙：需要允许 EVE Console 通过专用网络。Windows 首次会询问。</value>
@@ -4734,5 +4734,50 @@ iPhone：在 ntfy 应用中添加主题并输入此主题。如果服务器不�
   </data>
   <data name="CompanionCompareRefused" xml:space="preserve">
     <value>未允许“{0}”连接。</value>
+  </data>
+  <data name="CompanionAwayTitle" xml:space="preserve">
+    <value>外出时</value>
+  </data>
+  <data name="CompanionAwayNote" xml:space="preserve">
+    <value>当手机在家里或通过你的 VPN 都连不上这台电脑时，它会改为通过互联网上的服务器连接。经过的内容在手机和这台电脑之间加密，服务器无法读取。但服务器会知道是哪个角色在使用这个 EVE Console、手机何时连接以及传输了多少数据。只有下面列表中的手机才能连接。这适用于共用此数据库的每台电脑：由负责后台工作的那台来应答。</value>
+  </data>
+  <data name="CompanionAwayEnable" xml:space="preserve">
+    <value>允许手机外出时通过服务器连接</value>
+  </data>
+  <data name="CompanionAwayAdvanced" xml:space="preserve">
+    <value>高级</value>
+  </data>
+  <data name="CompanionAwayServer" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="CompanionAwayServerNote" xml:space="preserve">
+    <value>你自己或军团的服务器在“在线服务”中添加。</value>
+  </data>
+  <data name="CompanionAwayConnected" xml:space="preserve">
+    <value>{1} 已连接到 {0}。每部手机下次在家连接时会得知。</value>
+  </data>
+  <data name="CompanionAwayConnecting" xml:space="preserve">
+    <value>正在连接 {0}…</value>
+  </data>
+  <data name="CompanionAwayUnknown" xml:space="preserve">
+    <value>正在等待负责后台工作的电脑。</value>
+  </data>
+  <data name="CompanionAwayNotSignedIn" xml:space="preserve">
+    <value>请先在“在线服务”中登录 {0}。</value>
+  </data>
+  <data name="CompanionAwayNotOffered" xml:space="preserve">
+    <value>{0} 不提供手机连接。它可能需要更新，或者管理者关闭了此功能。</value>
+  </data>
+  <data name="CompanionAwayNotAllowed" xml:space="preserve">
+    <value>{0} 不允许已登录的角色这样做。</value>
+  </data>
+  <data name="CompanionAwayUsedUp" xml:space="preserve">
+    <value>今天经过 {0} 的数据已达上限。明天会恢复。</value>
+  </data>
+  <data name="CompanionAwayWrongClock" xml:space="preserve">
+    <value>这台电脑的时钟偏差了几分钟。校准后才能使用。</value>
+  </data>
+  <data name="CompanionAwayUnreachable" xml:space="preserve">
+    <value>无法连接 {0}。正在重试。</value>
   </data>
 </root>

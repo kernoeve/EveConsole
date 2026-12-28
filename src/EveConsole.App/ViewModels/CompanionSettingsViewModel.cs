@@ -3,6 +3,7 @@ using System.Reactive;
 using EveConsole.Companion;
 using EveConsole.Localization;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using EveConsole.Services.Pi;
 using ReactiveUI;
 
@@ -10,6 +11,12 @@ namespace EveConsole.ViewModels;
 
 /// <summary>A phone let in, as the list shows it.</summary>
 public sealed record CompanionPhoneVm(string Id, string Name, string Seen);
+
+/// <summary>A server phones can come through, as the list of them shows it.</summary>
+public sealed record AwayServerVm(string Address, string Host, string Name)
+{
+    public override string ToString() => Name.Length > 0 ? $"{Name} ({Host})" : Host;
+}
 
 /// <summary>Settings → Phone App: whether phones can reach this PC, the ones let in, and the code that lets in another.</summary>
 public class CompanionSettingsViewModel : ReactiveObject
@@ -23,16 +30,20 @@ public class CompanionSettingsViewModel : ReactiveObject
     private readonly CompanionIdentity _identity;
     private readonly CompanionDevices  _devices;
     private readonly CompanionCompare  _compare;
+    private readonly CompanionAway     _away;
+    private readonly OnlineServers     _servers;
     /// <summary>That of the code on screen, or null with none.</summary>
     private string? _secret;
 
-    public CompanionSettingsViewModel(CompanionSettings settings, CompanionServer server, CompanionIdentity identity, CompanionDevices devices, CompanionCompare compare)
+    public CompanionSettingsViewModel(CompanionSettings settings, CompanionServer server, CompanionIdentity identity, CompanionDevices devices, CompanionCompare compare, CompanionAway away, OnlineServers servers)
     {
         _settings  = settings;
         _server    = server;
         _identity  = identity;
         _devices   = devices;
         _compare   = compare;
+        _away      = away;
+        _servers   = servers;
         _portText  = settings.Port.ToString();
         _extraText = settings.ExtraAddress;
 
@@ -160,10 +171,113 @@ public class CompanionSettingsViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(Enabled));
         ShowState();
         await TryAsync(ListAsync);
+        await TryAsync(LoadAwayAsync);
+        _ = TryAsync(WatchAwayAsync);
     }
 
     /// <summary>The window closed: a code nobody sees lets nobody in.</summary>
-    public void Close() => _ = TryAsync(HideAsync);
+    public void Close()
+    {
+        _opened++;
+        _ = TryAsync(HideAsync);
+    }
+
+    // ── Away from home ───────────────────────────────────────────────────────
+
+    private int _opened;
+    private bool _isAwayOn;
+    private AwayServerVm? _awayServer;
+
+    public ObservableCollection<AwayServerVm> AwayServers { get; } = [];
+
+    /// <summary>For every PC on this database.</summary>
+    public bool IsAwayOn
+    {
+        get => _isAwayOn;
+        set
+        {
+            if (value == _isAwayOn) return;
+            this.RaiseAndSetIfChanged(ref _isAwayOn, value);
+            _ = TryAsync(KeepAwayAsync);
+        }
+    }
+
+    public AwayServerVm? AwayServer
+    {
+        get => _awayServer;
+        set
+        {
+            // ⚠️ A list being filled says null, which nobody picked.
+            if (value is null || value == _awayServer) return;
+            this.RaiseAndSetIfChanged(ref _awayServer, value);
+            if (_isAwayOn) _ = TryAsync(KeepAwayAsync);
+        }
+    }
+
+    private string _awayStatus = "";
+    public string AwayStatus { get => _awayStatus; private set => this.RaiseAndSetIfChanged(ref _awayStatus, value); }
+
+    private Task _keepingAway = Task.CompletedTask;
+
+    /// <summary>⚠️ One after the other, each with what is chosen by then: on and off again at once has to end as off.</summary>
+    private Task KeepAwayAsync()
+    {
+        AwayStatus = "";
+        return _keepingAway = KeepAsync(_keepingAway);
+
+        async Task KeepAsync(Task before)
+        {
+            await before.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            var address = _isAwayOn ? (_awayServer?.Address ?? OnlineServer.EveConsole.Address) : null;
+            await Task.Run(() => _away.SetServerAsync(address));
+            await ShowAwayAsync();
+        }
+    }
+
+    private async Task LoadAwayAsync()
+    {
+        var (now, servers) = await Task.Run(async () => (await _away.ServerAsync(), await _servers.AllAsync()));
+        List<AwayServerVm> all = [.. servers.Select(s => new AwayServerVm(s.Server.Address, s.Server.Host, s.Server.Name))];
+        // Taken off the list since, it is still the one phones come through.
+        if (now is not null && all.All(s => s.Address != now)) all.Add(new(now, new Uri(now).Authority, ""));
+        AwayServers.Clear();
+        foreach (var server in all) AwayServers.Add(server);
+        _awayServer = all.FirstOrDefault(s => s.Address == (now ?? _awayServer?.Address)) ?? all[0];
+        _isAwayOn   = now is not null;
+        this.RaisePropertyChanged(nameof(AwayServer));
+        this.RaisePropertyChanged(nameof(IsAwayOn));
+        await ShowAwayAsync();
+    }
+
+    /// <summary>While the window is open: it is another process, or another PC, that may be connected.</summary>
+    private async Task WatchAwayAsync()
+    {
+        var opened = ++_opened;
+        while (true)
+        {
+            await Task.Delay(LookEvery);
+            if (_opened != opened) return;
+            if (_isAwayOn) await ShowAwayAsync();
+        }
+    }
+
+    private async Task ShowAwayAsync()
+    {
+        var (state, pc) = await Task.Run(() => _away.StateAsync());
+        var host = _awayServer?.Host ?? "";
+        AwayStatus = !_isAwayOn ? "" : state switch
+        {
+            AwayState.Off or AwayState.Unknown => SettingsText.CompanionAwayUnknown,
+            AwayState.Connected   => string.Format(SettingsText.CompanionAwayConnected, host, pc),
+            AwayState.Connecting  => string.Format(SettingsText.CompanionAwayConnecting, host),
+            AwayState.NotSignedIn => string.Format(SettingsText.CompanionAwayNotSignedIn, host),
+            AwayState.NotOffered  => string.Format(SettingsText.CompanionAwayNotOffered, host),
+            AwayState.NotAllowed  => string.Format(SettingsText.CompanionAwayNotAllowed, host),
+            AwayState.UsedUp      => string.Format(SettingsText.CompanionAwayUsedUp, host),
+            AwayState.WrongClock  => SettingsText.CompanionAwayWrongClock,
+            _                     => string.Format(SettingsText.CompanionAwayUnreachable, host),
+        };
+    }
 
     private async Task ListAsync()
     {

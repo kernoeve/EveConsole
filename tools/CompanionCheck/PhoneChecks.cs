@@ -33,7 +33,7 @@ internal static class PhoneChecks
         var settings = new CompanionSettings(errors);
         Addresses(settings);
 
-        using var server = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Services.GetServices<ICompanionScreen>(), errors)
+        using var server = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Get<CompanionAway>(), w.Services.GetServices<ICompanionScreen>(), errors)
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true,
         };
@@ -109,7 +109,7 @@ internal static class PhoneChecks
             await UntilAsync(() => server.State == LocalServerState.Off);
         }, CompanionProblem.Unreachable);
         await RefusedAsync("turned off", CompanionProblem.Unreachable, () => phone.OverviewAsync(24));
-        using (var second = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true })
+        using (var second = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Get<CompanionAway>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true })
         {
             await server.StopAsync();
             settings.SetEnabled(true);
@@ -202,7 +202,7 @@ internal static class PhoneChecks
         settings.SetEnabled(false);
         await UntilAsync(() => server.State == LocalServerState.Off);
         await server.StopAsync();
-        using var strict = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), RefusalsAMinute = 3 };
+        using var strict = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Get<CompanionAway>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), RefusalsAMinute = 3 };
         settings.SetEnabled(true);
         strict.Start();
         await UntilAsync(() => strict.State == LocalServerState.Running);
@@ -243,15 +243,20 @@ internal static class PhoneChecks
 
     // ── Help ─────────────────────────────────────────────────────────────────
 
-    internal static async Task RefusedAsync(string who, CompanionProblem want, Func<Task> ask)
+    internal static async Task RefusedAsync(string who, CompanionProblem want, Func<Task> ask, CompanionProblem? orElse = null)
     {
         try { await ask(); Check($"{who}: {want}", false, "it was let through"); }
-        catch (CompanionException ex) { Check($"{who}: {want}", ex.Problem == want, $"{ex.Problem}: {ex.Message} {ex.InnerException?.Message}"); }
+        catch (CompanionException ex) { Check($"{who}: {want}", ex.Problem == want || ex.Problem == orElse, $"{ex.Problem}: {ex.Message} {ex.InnerException?.Message}"); }
     }
 
     internal static async Task UntilAsync(Func<bool> is_)
     {
         for (var i = 0; i < 100 && !is_(); i++) await Task.Delay(100);
+    }
+
+    internal static async Task UntilAsync(Func<Task<bool>> is_)
+    {
+        for (var i = 0; i < 100 && !await is_(); i++) await Task.Delay(100);
     }
 
     internal static int FreePort()

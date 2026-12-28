@@ -22,6 +22,12 @@ public sealed record OnlineUpload(string? Id, string? Url, string? Error)
     public bool Ok => Url is not null;
 }
 
+/// <summary>A server that did not take a live connection.</summary>
+public sealed class OnlineRefusedException(HttpStatusCode status, Exception inner) : Exception($"{(int)status}", inner)
+{
+    public HttpStatusCode Status => status;
+}
+
 /// <summary>A call's answer: what was asked for, or why not in words fit to show, and the service's code for it.</summary>
 public sealed record OnlineAnswer<T>(T? Value, string? Error = null, string? Code = null) where T : class
 {
@@ -295,6 +301,37 @@ public class OnlineServices(
         var address = new UriBuilder(new Uri(new Uri(Server.Address), path));
         address.Scheme = address.Scheme == Uri.UriSchemeHttp ? Uri.UriSchemeWs : Uri.UriSchemeWss;
         return await Connector(address.Uri, key, ct);
+    }
+
+    /// <summary>The same with more said than who it is.</summary>
+    /// <exception cref="OnlineRefusedException">The server answered, and it was no.</exception>
+    public async Task<System.Net.WebSockets.WebSocket?> ConnectAsync(string path, IReadOnlyDictionary<string, string> said, CancellationToken ct)
+    {
+        var (_, key) = await ReadAsync(ct);
+        if (key is null) return null;
+        var address = new UriBuilder(new Uri(new Uri(Server.Address), path));
+        address.Scheme = address.Scheme == Uri.UriSchemeHttp ? Uri.UriSchemeWs : Uri.UriSchemeWss;
+        var socket = new System.Net.WebSockets.ClientWebSocket();
+        try
+        {
+            socket.Options.SetRequestHeader("Authorization", "Bearer " + key);
+            socket.Options.SetRequestHeader("User-Agent", "EveConsole/1.0 (EVE Online companion app)");
+            foreach (var (name, value) in said) socket.Options.SetRequestHeader(name, value);
+            socket.Options.CollectHttpResponseDetails = true;
+            // ⚠️ A home router forgets a connection nothing goes over, and neither end is told.
+            socket.Options.KeepAliveInterval = TimeSpan.FromSeconds(40);
+            socket.Options.KeepAliveTimeout  = TimeSpan.FromSeconds(20);
+            await socket.ConnectAsync(address.Uri, ct);
+            return socket;
+        }
+        catch (System.Net.WebSockets.WebSocketException ex) when ((int)socket.HttpStatusCode >= 400)
+        {
+            var status = socket.HttpStatusCode;
+            socket.Dispose();
+            if (status == HttpStatusCode.Unauthorized) await ForgetAsync(key);
+            throw new OnlineRefusedException(status, ex);
+        }
+        catch { socket.Dispose(); throw; }
     }
 
     /// <summary>Makes the live connection. A check puts its own server here.</summary>

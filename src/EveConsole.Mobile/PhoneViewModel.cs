@@ -2,6 +2,7 @@ using System.Globalization;
 using EveConsole.Companion;
 using EveConsole.Localization;
 using EveConsole.Services;
+using Avalonia.Threading;
 
 namespace EveConsole.Mobile;
 
@@ -21,6 +22,7 @@ public sealed class PhoneViewModel : Observable, IDisposable
         Yes = new(() => Answer(true));
         No  = new(() => Answer(false));
         Unlock = new(UnlockAsync);
+        _phone.Moved += OnMoved;
         _isLocked = _store.Lock && _store.Server() is not null;
         if (_store.Server() is { } server) Connect(server);
         else { Speak(_phoneLanguage); _screen = new WelcomeViewModel(this); }
@@ -50,7 +52,11 @@ public sealed class PhoneViewModel : Observable, IDisposable
     public PhoneStore Store => _store;
     public IPhone Phone => _phone;
 
-    public void Dispose() => _client?.Dispose();
+    public void Dispose()
+    {
+        _phone.Moved -= OnMoved;
+        _client?.Dispose();
+    }
 
     // ── Going about ──────────────────────────────────────────────────────────
 
@@ -289,6 +295,8 @@ public sealed class PhoneViewModel : Observable, IDisposable
 
     public void ShowAddress() => Screen = new AddressViewModel(this);
 
+    private void OnMoved() => _client?.Moved();
+
     private void Connect(PairedServer server)
     {
         Clear();
@@ -520,14 +528,13 @@ public sealed class ConfirmViewModel : Observable
 }
 
 /// <summary>The EVE Console this phone belongs to, and the way out.</summary>
-public sealed class ConnectionViewModel : Observable
+public sealed class ConnectionViewModel : Observable, IShown
 {
     public ConnectionViewModel(PhoneViewModel app)
     {
         var info  = app.Client?.Server.Info;
         Name      = info?.Name ?? "";
         Version   = info?.Version ?? "";
-        Addresses = string.Join("\n", info?.Addresses ?? []);
         Back      = new(() => { app.Back(); });
         Leave     = new(async () =>
         {
@@ -536,6 +543,7 @@ public sealed class ConnectionViewModel : Observable
         });
         Stay      = new(() => IsAsking = false);
         _app      = app;
+        _look     = new(TimeSpan.FromSeconds(5), DispatcherPriority.Background, (_, _) => _ = LookAsync()) { IsEnabled = false };
         _wishes   = app.Store.Wishes() ?? new();
         _isLockOn = app.Store.Lock;
         Licences  = new(() => app.Push(new LicencesViewModel(app)));
@@ -610,7 +618,44 @@ public sealed class ConnectionViewModel : Observable
 
     public string Name      { get; }
     public string Version   { get; }
-    public string Addresses { get; }
+    public string Addresses => string.Join("\n", _app.Client?.Server.Info.Addresses ?? []);
+
+    // ── The way there ──
+
+    /// <summary>How it is reached now, and how it would be from somewhere else.</summary>
+    public string Way  => _isLost ? string.Format(MobileText.CannotReach, Name) : _app.Client is { IsAway: true, Server.Info.Away: { } away } ? string.Format(MobileText.WayThrough, new Uri(away.Address).Authority) : MobileText.WayDirect;
+    public string Away => _app.Client?.Server.Info.Away is { } away ? string.Format(MobileText.WayThrough, new Uri(away.Address).Authority) : MobileText.AwayOff;
+
+    private CompanionClient? _shown;
+    public void InFront(bool yes)
+    {
+        if (_shown is { } was) { was.WayChanged -= Moved; was.ServerChanged -= Told; }
+        _shown = yes ? _app.Client : null;
+        _look.IsEnabled = _shown is not null;
+        if (_shown is not { } now) return;
+        now.WayChanged    += Moved;
+        now.ServerChanged += Told;
+        ShowWay();
+        _ = LookAsync();
+    }
+
+    /// <summary>While it is looked at: whoever walks out of the house with it in hand sees it change over.</summary>
+    private readonly DispatcherTimer _look;
+    private bool _isLost, _isLooking;
+    private async Task LookAsync()
+    {
+        if (_isLooking || _shown is not { } client) return;
+        _isLooking = true;
+        var isThere = await Task.Run(() => client.LookAsync());
+        _isLooking = false;
+        if (client != _shown) return;
+        _isLost = !isThere;
+        ShowWay();
+    }
+    private void Moved() => OnUi.Post(ShowWay);
+    private void Told(PairedServer server) => Moved();
+    private void ShowWay() { foreach (var name in new[] { nameof(Way), nameof(Away), nameof(Addresses) }) Changed(name); }
+
     public Tap Back  { get; }
     /// <summary>The first tap says what it does; the second does it.</summary>
     public Tap Leave { get; }

@@ -4661,7 +4661,7 @@ Selon un personnage : calculé d'après ses compétences, son implant et une ins
     <value>Application mobile</value>
   </data>
   <data name="CompanionNote" xml:space="preserve">
-    <value>Permet à l'application mobile EVE Console de lire sur ce PC, par votre réseau domestique ou votre propre VPN. Rien ne passe par eveconsole.com ni par qui que ce soit d'autre. Ce PC doit être allumé, avec EVE Console ou son service d'arrière-plan en marche.</value>
+    <value>Permet à l'application mobile EVE Console de lire sur ce PC, par votre réseau domestique ou votre propre VPN. Rien ne passe par eveconsole.com ni par qui que ce soit d'autre, sauf si vous l'activez plus bas. Ce PC doit être allumé, avec EVE Console ou son service d'arrière-plan en marche.</value>
   </data>
   <data name="CompanionFirewallNote" xml:space="preserve">
     <value>Si un téléphone ne peut pas se connecter, la cause la plus probable est le pare-feu de ce PC : EVE Console doit y être autorisé sur les réseaux privés. Windows pose la question la première fois.</value>
@@ -4737,5 +4737,50 @@ Selon un personnage : calculé d'après ses compétences, son implant et une ins
   </data>
   <data name="CompanionCompareRefused" xml:space="preserve">
     <value>« {0} » n’a pas été autorisé.</value>
+  </data>
+  <data name="CompanionAwayTitle" xml:space="preserve">
+    <value>Hors de chez vous</value>
+  </data>
+  <data name="CompanionAwayNote" xml:space="preserve">
+    <value>Quand un téléphone ne peut joindre ce PC ni chez vous ni par votre VPN, il passe par un serveur sur internet. Ce qui y transite est chiffré entre le téléphone et ce PC, et le serveur ne peut pas le lire. Il sait en revanche quel personnage utilise cet EVE Console, quand un téléphone est connecté et combien de données passent. Seuls les téléphones de la liste ci-dessous peuvent se connecter. Cela vaut pour tous les PC qui partagent cette base de données : c'est celui qui fait le travail d'arrière-plan qui répond.</value>
+  </data>
+  <data name="CompanionAwayEnable" xml:space="preserve">
+    <value>Autoriser les téléphones à passer par un serveur quand ils sont ailleurs</value>
+  </data>
+  <data name="CompanionAwayAdvanced" xml:space="preserve">
+    <value>Avancé</value>
+  </data>
+  <data name="CompanionAwayServer" xml:space="preserve">
+    <value>Serveur</value>
+  </data>
+  <data name="CompanionAwayServerNote" xml:space="preserve">
+    <value>Un serveur à vous ou à votre corporation s'ajoute dans Services en ligne.</value>
+  </data>
+  <data name="CompanionAwayConnected" xml:space="preserve">
+    <value>Connecté à {0} par {1}. Chaque téléphone l'apprend à sa prochaine connexion chez vous.</value>
+  </data>
+  <data name="CompanionAwayConnecting" xml:space="preserve">
+    <value>Connexion à {0}…</value>
+  </data>
+  <data name="CompanionAwayUnknown" xml:space="preserve">
+    <value>En attente du PC qui fait le travail d'arrière-plan.</value>
+  </data>
+  <data name="CompanionAwayNotSignedIn" xml:space="preserve">
+    <value>Connectez-vous d'abord à {0}, dans Services en ligne.</value>
+  </data>
+  <data name="CompanionAwayNotOffered" xml:space="preserve">
+    <value>{0} ne connecte pas les téléphones. Il a peut-être besoin d'une mise à jour, ou son responsable a désactivé cela.</value>
+  </data>
+  <data name="CompanionAwayNotAllowed" xml:space="preserve">
+    <value>{0} ne le permet pas au personnage connecté.</value>
+  </data>
+  <data name="CompanionAwayUsedUp" xml:space="preserve">
+    <value>{0} a transmis tout ce qu'il permet en une journée. Cela reprend demain.</value>
+  </data>
+  <data name="CompanionAwayWrongClock" xml:space="preserve">
+    <value>L'horloge de ce PC est décalée de plusieurs minutes. Réglez-la pour que cela fonctionne.</value>
+  </data>
+  <data name="CompanionAwayUnreachable" xml:space="preserve">
+    <value>{0} est injoignable. Nouvel essai en cours.</value>
   </data>
 </root>

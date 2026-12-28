@@ -28,6 +28,8 @@ internal static partial class ScreenChecks
         public string Name => "Example phone";
         public string Platform => "Android 16";
         public string DataFolder => folder;
+        public event Action? Moved;
+        public void Move() => Moved?.Invoke();
         public Task<string?> ScanAsync(string prompt) => Task.FromResult(InView);
         public bool CanLock { get; set; } = true;
         /// <summary>Whether whoever holds it has the right finger, and how often they were asked for it.</summary>
@@ -61,7 +63,7 @@ internal static partial class ScreenChecks
         var settings = new CompanionSettings(errors);
         settings.SetPort(PhoneChecks.FreePort());
         settings.SetEnabled(true);
-        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Services.GetServices<ICompanionScreen>().Append(new ManyScreen()), errors)
+        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Get<CompanionCompare>(), w.Get<CompanionAway>(), w.Services.GetServices<ICompanionScreen>().Append(new ManyScreen()), errors)
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, QuestionsAMinute = 10_000, OnlyThisPc = true,
         };
@@ -189,6 +191,7 @@ internal static partial class ScreenChecks
         await SettleAsync();
         Check("which PC it is", app.Screen is ConnectionViewModel { Addresses.Length: > 0 } page && page.Name == Environment.MachineName);
         Shot("7-connection");
+        await AwayChecks.PageAsync(w, server, settings, app, overview, Shot);
         await NewsChecks.SwitchesAsync(phone, app, Shot);
         await LockAsync(phone, app);
         await LicencesAsync(app);
@@ -285,6 +288,7 @@ internal static partial class ScreenChecks
     private static async Task LicencesAsync(PhoneViewModel app)
     {
         var settings = app.Screen;
+        Named<Button>("Licences")?.BringIntoView();
         await TapAsync("Licences");
         Check("the licenses of what is in it", app.Screen is LicencesViewModel { Documents.Count: 4 });
         foreach (var document in ((LicencesViewModel)app.Screen!).Documents)

@@ -304,6 +304,28 @@ static partial class Scenarios
         vm.RemoveCommand.Execute(vm.Phones[0]).Subscribe();
         await Ui.Expect(() => vm.Phones.Count == 0, "answering Yes left the phone on the list");
 
+        // From anywhere, through a server: off, then eveconsole.com's own until another is picked, and off again.
+        var away = Ui.Services.GetRequiredService<CompanionAway>();
+        Check.That(!vm.IsAwayOn && vm.AwayStatus.Length == 0 && await away.ServerAsync() is null, "phones may come through a server before anyone said so");
+        Ui.Named<CheckBox>(settings, "CompanionAway")!.IsChecked = true;
+        await Ui.Expect(() => vm.IsAwayOn && vm.AwayStatus.Length > 0, "nothing says how the connection to the server goes");
+        Check.Equal("https://api.eveconsole.com/", await away.ServerAsync(), "the server phones come through");
+        Check.That(vm.AwayServer is { Host: "api.eveconsole.com" } && vm.AwayServers.Count == 1, "the servers to choose from");
+        Ui.Named<Avalonia.Controls.Primitives.ToggleButton>(settings, "CompanionAwayAdvanced")!.IsChecked = true;
+        await Ui.Settle(300);
+        Ui.Shot(settings, "scenario-settings-phone-app-away");
+        await vm.LoadAsync();
+        Check.That(vm.IsAwayOn && vm.AwayServer is not null && await away.ServerAsync() is not null, "opened again, it is off");
+        Ui.Named<CheckBox>(settings, "CompanionAway")!.IsChecked = false;
+        var saved = "";
+        for (var i = 0; i < 50 && saved is not null; i++) { await Ui.Settle(50); saved = await away.ServerAsync(); }
+        Check.That(!vm.IsAwayOn && vm.AwayStatus.Length == 0, "it is still said to be connected");
+        Check.That(saved is null, "turned off, phones may still come through a server");
+        // On and off as fast as it goes, which has to end as it was left.
+        for (var i = 0; i < 5; i++) { vm.IsAwayOn = true; vm.IsAwayOn = false; }
+        await Ui.Settle(800);
+        Check.That(await away.ServerAsync() is null && !vm.IsAwayOn, "on and off at once, it stayed on");
+
         // One without a camera: refused, and let in, by the number both show.
         await Ui.Click(add, "Add a phone, a third time");
         await Ui.Expect(() => vm.HasCode, "no third code came up");

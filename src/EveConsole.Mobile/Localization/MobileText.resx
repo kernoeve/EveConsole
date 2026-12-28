@@ -180,6 +180,26 @@
     <value>Addresses</value>
     <comment>Label: where that PC is on the network.</comment>
   </data>
+  <data name="WayLabel" xml:space="preserve">
+    <value>Connection now</value>
+    <comment>Over how the phone reaches the PC now.</comment>
+  </data>
+  <data name="WayDirect" xml:space="preserve">
+    <value>Direct, at home or over your VPN</value>
+    <comment>The phone reaches the PC with nothing in between.</comment>
+  </data>
+  <data name="WayThrough" xml:space="preserve">
+    <value>Through {0}, encrypted between this phone and the PC</value>
+    <comment>{0} = a server's address.</comment>
+  </data>
+  <data name="AwayLabel" xml:space="preserve">
+    <value>Away from home</value>
+    <comment>Over how the phone reaches the PC from somewhere else.</comment>
+  </data>
+  <data name="AwayOff" xml:space="preserve">
+    <value>Only over your VPN. To connect through a server, turn that on in EVE Console under Settings, Phone App.</value>
+    <comment>Settings and Phone App are names on the PC.</comment>
+  </data>
   <data name="VersionLabel" xml:space="preserve">
     <value>EVE Console version</value>
     <comment>Label: of the EVE Console on that PC.</comment>
@@ -281,7 +301,7 @@
     <comment>Under the switch.</comment>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>The phone stays connected to your PC for these, and shows a small silent notification while it does. They come from the PC, through nobody else.</value>
+    <value>The phone stays connected to your PC for these, and shows a small silent notification while it does. They come from the PC, and nobody else can read them.</value>
     <comment>Under both switches.</comment>
   </data>
   <data name="NotifyRefused" xml:space="preserve">

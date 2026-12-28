@@ -6137,7 +6137,7 @@ From a character: worked out from their skills and implant and from a facility.<
     <comment>Settings tab: the phone app that reads from this PC.</comment>
   </data>
   <data name="CompanionNote" xml:space="preserve">
-    <value>Lets the EVE Console phone app read from this PC, over your home network or your own VPN. Nothing goes through eveconsole.com or anyone else. This PC has to be on, with EVE Console or its background service running.</value>
+    <value>Lets the EVE Console phone app read from this PC, over your home network or your own VPN. Nothing goes through eveconsole.com or anyone else unless you turn that on below. This PC has to be on, with EVE Console or its background service running.</value>
     <comment>What the Phone App settings tab is for.</comment>
   </data>
   <data name="CompanionFirewallNote" xml:space="preserve">
@@ -6239,5 +6239,65 @@ From a character: worked out from their skills and implant and from a facility.<
   <data name="CompanionCompareRefused" xml:space="preserve">
     <value>“{0}” was not let in.</value>
     <comment>{0} is a phone's name.</comment>
+  </data>
+  <data name="CompanionAwayTitle" xml:space="preserve">
+    <value>Away from home</value>
+    <comment>Heading over the switch that lets phones reach this EVE Console through a server.</comment>
+  </data>
+  <data name="CompanionAwayNote" xml:space="preserve">
+    <value>When a phone can't reach this PC at home or over your VPN, it connects through a server on the internet instead. What goes through is encrypted between the phone and this PC, and the server can't read it. It does learn which character runs this EVE Console, when a phone is connected and how much data passes. Only phones on the list below can connect. This applies to every PC that shares this database: the one that does the background work answers.</value>
+    <comment>What that switch does, and what the server in between learns.</comment>
+  </data>
+  <data name="CompanionAwayEnable" xml:space="preserve">
+    <value>Let phones connect through a server when they are away</value>
+    <comment>Switch, off by default.</comment>
+  </data>
+  <data name="CompanionAwayAdvanced" xml:space="preserve">
+    <value>Advanced</value>
+    <comment>Folded away: which server.</comment>
+  </data>
+  <data name="CompanionAwayServer" xml:space="preserve">
+    <value>Server</value>
+    <comment>Before the list of servers to choose from.</comment>
+  </data>
+  <data name="CompanionAwayServerNote" xml:space="preserve">
+    <value>A server of your own or of your corporation is added under Online Services.</value>
+    <comment>Under the list of servers. Online Services is the name of another tab of Settings.</comment>
+  </data>
+  <data name="CompanionAwayConnected" xml:space="preserve">
+    <value>Connected to {0} by {1}. Each phone learns of this the next time it connects at home.</value>
+    <comment>{0} = a server's address, {1} = a PC's name.</comment>
+  </data>
+  <data name="CompanionAwayConnecting" xml:space="preserve">
+    <value>Connecting to {0}…</value>
+    <comment>{0} = a server's address.</comment>
+  </data>
+  <data name="CompanionAwayUnknown" xml:space="preserve">
+    <value>Waiting for the PC that does the background work.</value>
+    <comment>Shown when no PC has said how the connection to the server goes.</comment>
+  </data>
+  <data name="CompanionAwayNotSignedIn" xml:space="preserve">
+    <value>Sign in to {0} first, under Online Services.</value>
+    <comment>{0} = a server's address. Online Services is the name of another tab of Settings.</comment>
+  </data>
+  <data name="CompanionAwayNotOffered" xml:space="preserve">
+    <value>{0} doesn't connect phones. It may need an update, or whoever runs it has turned that off.</value>
+    <comment>{0} = a server's address.</comment>
+  </data>
+  <data name="CompanionAwayNotAllowed" xml:space="preserve">
+    <value>{0} doesn't let the signed-in character do this.</value>
+    <comment>{0} = a server's address.</comment>
+  </data>
+  <data name="CompanionAwayUsedUp" xml:space="preserve">
+    <value>As much as {0} passes on in a day has gone through. It starts again tomorrow.</value>
+    <comment>{0} = a server's address.</comment>
+  </data>
+  <data name="CompanionAwayWrongClock" xml:space="preserve">
+    <value>This PC's clock is off by several minutes. Set it right for this to work.</value>
+    <comment>Shown when the server refuses because the PC's clock is wrong.</comment>
+  </data>
+  <data name="CompanionAwayUnreachable" xml:space="preserve">
+    <value>{0} can't be reached. Trying again.</value>
+    <comment>{0} = a server's address.</comment>
   </data>
 </root>

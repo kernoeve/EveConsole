@@ -4667,7 +4667,7 @@ iPhone: добавьте тему в приложении ntfy и введите
     <value>Приложение для телефона</value>
   </data>
   <data name="CompanionNote" xml:space="preserve">
-    <value>Позволяет приложению EVE Console на телефоне читать данные с этого ПК по домашней сети или через ваш собственный VPN. Ничего не проходит через eveconsole.com или кого-либо ещё. ПК должен быть включён, а EVE Console или его фоновая служба — запущены.</value>
+    <value>Позволяет приложению EVE Console на телефоне читать данные с этого ПК по домашней сети или через ваш собственный VPN. Ничего не проходит через eveconsole.com или кого-либо ещё, пока вы не включите это ниже. ПК должен быть включён, а EVE Console или его фоновая служба — запущены.</value>
   </data>
   <data name="CompanionFirewallNote" xml:space="preserve">
     <value>Если телефон не подключается, скорее всего дело в брандмауэре этого ПК: EVE Console должен быть разрешён в частных сетях. Windows спрашивает об этом в первый раз.</value>
@@ -4743,5 +4743,50 @@ iPhone: добавьте тему в приложении ntfy и введите
   </data>
   <data name="CompanionCompareRefused" xml:space="preserve">
     <value>«{0}» не получил доступ.</value>
+  </data>
+  <data name="CompanionAwayTitle" xml:space="preserve">
+    <value>Вне дома</value>
+  </data>
+  <data name="CompanionAwayNote" xml:space="preserve">
+    <value>Когда телефон не может связаться с этим ПК дома или через ваш VPN, он подключается через сервер в интернете. Всё, что проходит через него, зашифровано между телефоном и этим ПК, и сервер не может это прочитать. Но он узнаёт, какой персонаж использует этот EVE Console, когда телефон подключён и сколько данных передаётся. Подключиться могут только телефоны из списка ниже. Это действует для всех ПК с этой базой данных: отвечает тот, который выполняет фоновую работу.</value>
+  </data>
+  <data name="CompanionAwayEnable" xml:space="preserve">
+    <value>Разрешить телефонам подключаться через сервер, когда они не дома</value>
+  </data>
+  <data name="CompanionAwayAdvanced" xml:space="preserve">
+    <value>Дополнительно</value>
+  </data>
+  <data name="CompanionAwayServer" xml:space="preserve">
+    <value>Сервер</value>
+  </data>
+  <data name="CompanionAwayServerNote" xml:space="preserve">
+    <value>Собственный сервер или сервер корпорации добавляется в разделе «Онлайн-сервисы».</value>
+  </data>
+  <data name="CompanionAwayConnected" xml:space="preserve">
+    <value>{1} подключён к {0}. Каждый телефон узнает об этом при следующем подключении дома.</value>
+  </data>
+  <data name="CompanionAwayConnecting" xml:space="preserve">
+    <value>Подключение к {0}…</value>
+  </data>
+  <data name="CompanionAwayUnknown" xml:space="preserve">
+    <value>Ожидание ПК, который выполняет фоновую работу.</value>
+  </data>
+  <data name="CompanionAwayNotSignedIn" xml:space="preserve">
+    <value>Сначала войдите на {0} в разделе «Онлайн-сервисы».</value>
+  </data>
+  <data name="CompanionAwayNotOffered" xml:space="preserve">
+    <value>{0} не подключает телефоны. Возможно, его нужно обновить или владелец отключил эту функцию.</value>
+  </data>
+  <data name="CompanionAwayNotAllowed" xml:space="preserve">
+    <value>{0} не разрешает это персонажу, под которым выполнен вход.</value>
+  </data>
+  <data name="CompanionAwayUsedUp" xml:space="preserve">
+    <value>{0} уже передал всё, что разрешено за день. Завтра всё заработает снова.</value>
+  </data>
+  <data name="CompanionAwayWrongClock" xml:space="preserve">
+    <value>Часы этого ПК отстают или спешат на несколько минут. Выставьте точное время, чтобы это заработало.</value>
+  </data>
+  <data name="CompanionAwayUnreachable" xml:space="preserve">
+    <value>{0} недоступен. Повторная попытка.</value>
   </data>
 </root>

@@ -54,7 +54,8 @@ public sealed record SessionReply(string Token, ServerInfo Server);
 /// <summary>What a phone keeps up to date about the EVE Console it belongs to.</summary>
 /// <param name="Addresses">Where it is reached now, best first. They change when the PC moves to another network.</param>
 /// <param name="Language">Its interface language, which the texts it sends are in.</param>
-public sealed record ServerInfo(string Name, IReadOnlyList<string> Addresses, string Language, string Version);
+/// <param name="Away">How this phone reaches it from anywhere else, or null when its owner has not turned that on.</param>
+public sealed record ServerInfo(string Name, IReadOnlyList<string> Addresses, string Language, string Version, AwayWay? Away = null);
 
 /// <summary>Why something was refused. <see cref="Error"/> is one of <see cref="CompanionErrors"/>.</summary>
 public sealed record ErrorReply(string Error);

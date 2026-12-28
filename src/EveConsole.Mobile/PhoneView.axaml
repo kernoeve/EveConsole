@@ -536,6 +536,10 @@
                 <TextBlock Name="PcName" Text="{Binding Name}" FontSize="18" TextWrapping="Wrap" />
                 <TextBlock Classes="note" Text="{x:Static loc:MobileText.AddressesLabel}" Margin="0 8 0 0" />
                 <TextBlock Text="{Binding Addresses}" TextWrapping="Wrap" />
+                <TextBlock Classes="note" Text="{x:Static loc:MobileText.WayLabel}" Margin="0 8 0 0" />
+                <TextBlock Name="Way" Text="{Binding Way}" TextWrapping="Wrap" />
+                <TextBlock Classes="note" Text="{x:Static loc:MobileText.AwayLabel}" Margin="0 8 0 0" />
+                <TextBlock Name="Away" Text="{Binding Away}" TextWrapping="Wrap" />
                 <TextBlock Classes="note" Text="{x:Static loc:MobileText.VersionLabel}" Margin="0 8 0 0" />
                 <TextBlock Text="{Binding Version}" />
               </StackPanel>
