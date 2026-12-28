@@ -142,6 +142,8 @@ internal static partial class ScreenChecks
         await UntilAsync(() => Said(app).Any(t => t.Text == "good"));
         Check("and what comes in meanwhile shows by itself", Said(app)[^1].Text == "good", Words(app));
 
+        await PicturesAsync(w, app);
+
         await Said(app)[0].Open.RunAsync();
         var thread = (ScreenViewModel)app.Screen!;
         await LoadedAsync(thread);
@@ -162,6 +164,60 @@ internal static partial class ScreenChecks
         await UntilAsync(() => Said(app).Count == 2);
         Check("somebody is written to", Said(app) is [{ Text: "a word, when you have time" }, { IsMine: true, Text: "now is good" }], Words(app));
         app.ShowHome();
+    }
+
+    /// <summary>A screenshot, as large as they come, and what a phone makes of it.</summary>
+    private static byte[] Screenshot(int width, int height)
+    {
+        using var surface = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(width, height, SkiaSharp.SKColorType.Rgba8888, SkiaSharp.SKAlphaType.Opaque));
+        using var paint = new SkiaSharp.SKPaint();
+        paint.Shader = SkiaSharp.SKShader.CreateLinearGradient(new(0, 0), new(width, height), [new(0xFF1B3A5C), new(0xFFB5762A)], SkiaSharp.SKShaderTileMode.Clamp);
+        surface.Canvas.DrawRect(0, 0, width, height, paint);
+        paint.Shader = null;
+        for (var i = 0; i < 60; i++) { paint.Color = new((uint)(0xFF405060 + i * 2503)); surface.Canvas.DrawCircle(width * (i * 37 % 60) / 60f, height * (i * 23 % 60) / 60f, 20 + i, paint); }
+        using var image = surface.Snapshot();
+        using var png = image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        return png.ToArray();
+    }
+
+    private static async Task PicturesAsync(World w, PhoneViewModel app)
+    {
+        w.Online.Picture = Screenshot(2400, 1350);
+        w.Online.Say(_hall.Id, Ann, "", images: [w.Online.AddPicture(2400, 1350)]);
+        w.Online.Say(_hall.Id, Ann, "and one that is gone", images: [new("not-there", "image/png", 10, 300, 200)]);
+        await UntilAsync(() => Said(app) is [.., { Images: [{ Picture: not null }] }, { Images: [{ IsFailed: true }] }]);
+        var (shown, lost) = (Said(app)[^2], Said(app)[^1]);
+        Check("a picture is shown in the message, and no word in its place", shown is { HasText: false, Images: [{ Picture.PixelSize: { Width: 960, Height: 540 } }] }, $"{shown.Text} {shown.Images.Count} {shown.Images.FirstOrDefault()?.Picture?.PixelSize}");
+        Check("one that cannot be had says so", lost is { Text: "and one that is gone", Images: [{ IsFailed: true, Picture: null }] }, Words(app));
+        await SettleAsync();
+        Shot("chat-pictures");
+
+        var under = app.Screen;
+        await shown.Images[0].Open.RunAsync();
+        var whole = app.Screen as PictureViewModel;
+        Check("tapped, it is there at once on a screen of its own", whole is { Picture: not null });
+        await UntilAsync(() => whole is { IsLoading: false });
+        Check("and then as large as it was sent", whole?.Picture?.PixelSize.Width == 2400, $"{whole?.Picture?.PixelSize}");
+        await SettleAsync();
+        Shot("chat-picture-whole");
+        var zoom = Named<ZoomPicture>("Whole")!;
+        var all  = zoom.Drawn;
+        Check("all of it is seen", all.Width <= zoom.Bounds.Width + 0.5 && all.Height <= zoom.Bounds.Height + 0.5 && Math.Abs(all.Width / all.Height - 2400.0 / 1350) < 0.01, all.ToString());
+        zoom.ZoomBy(6, all.TopLeft);
+        Check("made larger, what was pointed at stays where it is", (zoom.Drawn.TopLeft - all.TopLeft) is var off && Math.Abs(off.X) < 0.5 && zoom.Drawn.Top <= all.Top + 0.5 && Math.Abs(zoom.Drawn.Width - all.Width * 6) < 0.5, zoom.Drawn.ToString());
+        await SettleAsync();
+        Shot("chat-picture-near");
+        zoom.ZoomBy(0.01, default);
+        Check("and made smaller, it is all there again and no less", zoom is { Zoom: 1 } && zoom.Drawn == all, zoom.Drawn.ToString());
+        Check("the way back is to the conversation", app.Back() && app.Screen == under);
+
+        // What a phone asks that is not one of them.
+        var ask = app.Client!;
+        foreach (var of in new[] { "", "1", "1|../messages", "99|abc", "x|abc", "1|not-there" })
+            await PhoneChecks.RefusedAsync($"\"{of}\" for a picture", CompanionProblem.Gone, () => ask.ImageAsync("chat", of, false));
+        await PhoneChecks.RefusedAsync("one of a screen without any", CompanionProblem.Gone, () => ask.ImageAsync("orders", "1|abc", false));
+        var small = Screenshot(400, 300);
+        Check("a small one is sent as it is", ChatPictures.Smaller(small, 960) == small && ChatPictures.Smaller([1, 2, 3], 960) is [1, 2, 3]);
     }
 
     // ── The agent ────────────────────────────────────────────────────────────

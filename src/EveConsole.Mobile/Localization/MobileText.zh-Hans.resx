@@ -148,6 +148,12 @@
   <data name="Back" xml:space="preserve">
     <value>返回</value>
   </data>
+  <data name="Picture" xml:space="preserve">
+    <value>图片</value>
+  </data>
+  <data name="PictureFailed" xml:space="preserve">
+    <value>图片加载失败。点按重试。</value>
+  </data>
   <data name="More" xml:space="preserve">
     <value>更多</value>
   </data>

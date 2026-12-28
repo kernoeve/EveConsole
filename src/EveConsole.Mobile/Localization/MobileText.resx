@@ -196,6 +196,14 @@
     <value>Back</value>
     <comment>Spoken name of the arrow to the page before.</comment>
   </data>
+  <data name="Picture" xml:space="preserve">
+    <value>Picture</value>
+    <comment>Read out for a picture in a chat message.</comment>
+  </data>
+  <data name="PictureFailed" xml:space="preserve">
+    <value>The picture could not be loaded. Tap to try again.</value>
+    <comment>In place of it.</comment>
+  </data>
   <data name="More" xml:space="preserve">
     <value>More</value>
     <comment>The last tab at the bottom of the phone: the menu of every screen. Short.</comment>

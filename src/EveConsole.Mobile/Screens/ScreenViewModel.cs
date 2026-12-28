@@ -1,4 +1,5 @@
 using Avalonia.Threading;
+using Avalonia.Media.Imaging;
 using EveConsole.Companion;
 using EveConsole.Localization;
 using EveConsole.Services;
@@ -180,6 +181,9 @@ public sealed class ScreenViewModel : PageViewModel
         if (row.Opens is { } opens) App.Go(opens, row.Title);
         else App.Push(new RowViewModel(App, this, row));
     }
+
+    internal override Task<Bitmap?> PictureAsync(ScreenImage image, bool whole) =>
+        App.Client is { } client ? Pictures.OfAsync(client, Screen, image.Of, whole) : Task.FromResult<Bitmap?>(null);
 
     /// <summary>Does something to a row, asking first where the PC says to. False when it was not done.</summary>
     internal override async Task<bool> ActAsync(string on, RowAction action)

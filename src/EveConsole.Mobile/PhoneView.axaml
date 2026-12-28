@@ -101,6 +101,13 @@
       <Setter Property="HorizontalContentAlignment" Value="Left" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <Style Selector="Button.picture">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
     <Style Selector="Border.edge"><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="Border.edge.good"><Setter Property="Background" Value="{DynamicResource GoodBrush}" /></Style>
     <Style Selector="Border.edge.warn"><Setter Property="Background" Value="{DynamicResource WarnBrush}" /></Style>
@@ -360,7 +367,22 @@
               <TextBlock Text="{Binding Who}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" />
               <TextBlock Grid.Column="1" Text="{Binding When}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
             </Grid>
-            <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="15" />
+            <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="15" IsVisible="{Binding HasText}" />
+            <ItemsControl Name="Images" ItemsSource="{Binding Images}" IsVisible="{Binding HasImages}" Margin="0 2">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="m:ImageVm">
+                  <Button Name="Image" Classes="picture" Command="{Binding Open}" AutomationProperties.Name="{x:Static loc:MobileText.Picture}">
+                    <m:PictureFrame Of="{Binding Of}">
+                      <Panel>
+                        <Image Source="{Binding Picture}" Stretch="Uniform" />
+                        <TextBlock Classes="note" Text="{x:Static loc:MobileText.PictureFailed}" IsVisible="{Binding IsFailed}" TextAlignment="Center" VerticalAlignment="Center" Margin="8" />
+                      </Panel>
+                    </m:PictureFrame>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <TextBlock Text="{Binding After}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" IsVisible="{Binding HasPlainAfter}" />
             <Button Name="Answers" Classes="answers" Command="{Binding Open}" Content="{Binding After}" IsVisible="{Binding CanOpen}" />
           </StackPanel>
@@ -577,6 +599,17 @@
     </DataTemplate>
 
     <!-- ── The licenses ──────────────────────────────────────────────────── -->
+    <DataTemplate x:DataType="m:PictureViewModel">
+      <Grid Background="Black">
+        <m:ZoomPicture Name="Whole" Source="{Binding Picture}" AutomationProperties.Name="{x:Static loc:MobileText.Picture}" />
+        <Border Background="#80000000" CornerRadius="24" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="4 6">
+          <Button Name="Back" Classes="icon" Command="{Binding Back}" AutomationProperties.Name="{x:Static loc:MobileText.Back}">
+            <Path Data="M20,12 L4,12 M11,5 L4,12 L11,19" Stroke="White" />
+          </Button>
+        </Border>
+        <ProgressBar IsIndeterminate="True" Height="3" MinHeight="3" VerticalAlignment="Top" IsVisible="{Binding IsLoading}" />
+      </Grid>
+    </DataTemplate>
     <DataTemplate x:DataType="m:LicencesViewModel">
       <Grid RowDefinitions="Auto,*">
         <Grid ColumnDefinitions="Auto,*" Margin="4 6">

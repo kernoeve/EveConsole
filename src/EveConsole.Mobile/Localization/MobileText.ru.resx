@@ -148,6 +148,12 @@
   <data name="Back" xml:space="preserve">
     <value>Назад</value>
   </data>
+  <data name="Picture" xml:space="preserve">
+    <value>Изображение</value>
+  </data>
+  <data name="PictureFailed" xml:space="preserve">
+    <value>Не удалось загрузить изображение. Нажмите, чтобы повторить.</value>
+  </data>
   <data name="More" xml:space="preserve">
     <value>Ещё</value>
   </data>

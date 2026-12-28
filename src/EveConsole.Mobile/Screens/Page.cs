@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Avalonia.Media.Imaging;
 using EveConsole.Companion;
 using EveConsole.Localization;
 
@@ -99,6 +100,8 @@ public abstract class PageViewModel : Observable, IShown
     public virtual Task RefreshAsync(bool fresh = false) => Task.CompletedTask;
     public virtual void InFront(bool yes) { }
     internal virtual void Open(ScreenRow row) { }
+    internal virtual Task<Bitmap?> PictureAsync(ScreenImage image, bool whole) => Task.FromResult<Bitmap?>(null);
+    internal void Look(ScreenImage image, Bitmap? small) => App.Push(new PictureViewModel(App, small, () => PictureAsync(image, whole: true)));
     internal abstract Task<bool> ActAsync(string on, RowAction action);
 
     protected void Fail(CompanionException ex)

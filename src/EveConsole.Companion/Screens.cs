@@ -62,10 +62,16 @@ public sealed record ScreenSection(
 /// <param name="Id">What <paramref name="Actions"/> are done to.</param>
 /// <param name="More">What it opens into.</param>
 /// <param name="Opens">A page to ask the PC for: "items/34", or a whole screen: "orders".</param>
+/// <param name="Images">Pictures that go with what was said.</param>
 public sealed record ScreenRow(
     string Title, string? Text = null, string? Value = null, string? Under = null, string? Tone = null, string? Picture = null,
     DateTimeOffset? From = null, DateTimeOffset? Until = null, string? Passed = null,
-    string? Id = null, IReadOnlyList<RowAction>? Actions = null, IReadOnlyList<ScreenSection>? More = null, string? Opens = null);
+    string? Id = null, IReadOnlyList<RowAction>? Actions = null, IReadOnlyList<ScreenSection>? More = null, string? Opens = null, IReadOnlyList<ScreenImage>? Images = null);
+
+/// <summary>A picture only the PC can get at, which the phone asks it for: see <see cref="CompanionApi.Image"/>.</summary>
+/// <param name="Of">Which one, to the screen it is on.</param>
+/// <param name="Width">In pixels, so that there is room for it before it is there.</param>
+public sealed record ScreenImage(string Of, int Width, int Height);
 
 /// <param name="Ask">Asked before it is done, where it should not happen by a stray thumb.</param>
 /// <param name="Quick">On the row itself, as a cross: for being rid of it.</param>

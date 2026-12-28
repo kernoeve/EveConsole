@@ -1,4 +1,5 @@
 using System.Net.Security;
+using SkiaSharp;
 
 namespace EveConsole.Services;
 
@@ -32,6 +33,27 @@ public static class ChatPictures
     public static void AddHosts(Func<IEnumerable<PictureHost>> provider)
     {
         lock (Gate) Providers.Add(provider);
+    }
+
+    /// <summary>Past this many pixels a picture is not taken apart to be made smaller: it would take hundreds of megabytes.</summary>
+    private const long MostPixels = 60_000_000;
+
+    /// <summary>The picture with neither side longer than this, for a phone; as it is when it is small enough already, or cannot be made smaller.</summary>
+    public static byte[] Smaller(byte[] picture, int side)
+    {
+        try
+        {
+            using var data  = SKData.CreateCopy(picture);
+            using var codec = SKCodec.Create(data);
+            if (codec is null || codec.Info is var info && (Math.Max(info.Width, info.Height) <= side || (long)info.Width * info.Height > MostPixels)) return picture;
+            using var whole = SKBitmap.Decode(codec);
+            var scale = (double)side / Math.Max(info.Width, info.Height);
+            using var small = whole?.Resize(new SKImageInfo(Math.Max(1, (int)Math.Round(info.Width * scale)), Math.Max(1, (int)Math.Round(info.Height * scale))), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+            // What can be seen through stays so, which a JPEG cannot.
+            using var made = small?.Encode(whole!.AlphaType == SKAlphaType.Opaque ? SKEncodedImageFormat.Jpeg : SKEncodedImageFormat.Png, 85);
+            return made is not null && made.Size < picture.Length ? made.ToArray() : picture;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return picture; }
     }
 
     /// <summary>A web link whose name says it is a picture (.png, .jpg, .gif, .webp, .bmp).</summary>

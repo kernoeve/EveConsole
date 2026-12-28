@@ -22,6 +22,8 @@ public static class CompanionApi
     public const string DismissAlert = "/v1/alerts/dismiss";
     /// <summary>GET: which screens there are. With an id after it, GET: that screen; POST: something done on it.</summary>
     public const string Screens   = "/v1/screens";
+    /// <summary>GET, after a screen: one of its pictures, "of" which; made small unless "whole".</summary>
+    public const string Image     = "image";
 
     /// <summary>GET: what happened since, waited for. POST: an answer to some of it.</summary>
     public const string News      = "/v1/news";
