@@ -245,7 +245,34 @@
     <value>ID контрактов, если какой-то не сопоставился</value>
   </data>
   <data name="NormallyFilledInAutomaticallyNote" xml:space="preserve">
-    <value>Обычно заполняется автоматически — все контракты, по которым уходит этот заказ, ведь заказ может уйти несколькими контрактами. Добавьте здесь ID, если контракт не удаётся сопоставить, — обычно потому, что его оформили раньше, чем внесли заказ; несколько ID разделяйте запятыми. Если убрать ID, этот контракт будет отвязан.</value>
+    <value>Обычно заполняется автоматически — все контракты, по которым уходит этот заказ, ведь заказ может уйти несколькими контрактами. Контракт с тем же предметом, количеством и ценой сопоставляется, с кем бы он ни был заключён. Если контракт не удаётся сопоставить, найдите его выше или введите здесь его ID; несколько ID разделяйте запятыми. Если убрать ID, этот контракт будет отвязан.</value>
+  </data>
+  <data name="FoundContractHeadline" xml:space="preserve">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="FoundContractFrom" xml:space="preserve">
+    <value>От: {0} · {1} · {2} · контракт {3}</value>
+  </data>
+  <data name="FoundContractTo" xml:space="preserve">
+    <value>Кому: {0} · {1} · {2} · контракт {3}</value>
+  </data>
+  <data name="FoundContractOnOrder" xml:space="preserve">
+    <value>Уже привязан к заказу {0}</value>
+  </data>
+  <data name="FoundContractExact" xml:space="preserve">
+    <value>Предмет, количество и цена те же, что в этом заказе</value>
+  </data>
+  <data name="HintSearchContracts" xml:space="preserve">
+    <value>Поиск по предмету, персонажу, корпорации, названию или номеру…</value>
+  </data>
+  <data name="ReadingContracts" xml:space="preserve">
+    <value>Чтение контрактов…</value>
+  </data>
+  <data name="NoContractsForItem" xml:space="preserve">
+    <value>Контрактов с этим предметом нет. Начните вводить текст, чтобы искать среди остальных.</value>
+  </data>
+  <data name="NoContractsFound" xml:space="preserve">
+    <value>Контракт не найден.</value>
   </data>
   <data name="LabelsLabel" xml:space="preserve">
     <value>Метки</value>

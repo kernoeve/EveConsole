@@ -17,7 +17,10 @@ public record OrderDialogResult(int TypeId, string TypeName, int Units, string B
     /// <summary>Overrides the automatic settled date when the real one differs.</summary>
     string? CompletedOn = null,
     /// <summary>Free tags on the order. Null means "not edited here" and leaves them alone.</summary>
-    IReadOnlyList<string>? Labels = null);
+    IReadOnlyList<string>? Labels = null,
+    /// <summary>An order we buy, so its contract is one made out to us. Told to the dialog, which
+    /// does not change it.</summary>
+    bool IsBuy = false);
 
 /// <summary>An order, and what it takes to show it.</summary>
 /// <param name="TypeName">English; null when the game's data has none.</param>

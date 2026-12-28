@@ -245,7 +245,34 @@
     <value>照合で漏れた契約のID</value>
   </data>
   <data name="NormallyFilledInAutomaticallyNote" xml:space="preserve">
-    <value>通常は自動で入力されます — 1つの注文が複数の契約に分かれることがあるため、この注文を載せたすべての契約が入ります。契約を照合できない場合（たいていは注文を入力する前に契約を作成したため）は、ここにIDを追加してください。複数ある場合はカンマで区切ります。IDを削除すると、その契約は対象から外れます。</value>
+    <value>通常は自動で入力されます — 1つの注文が複数の契約に分かれることがあるため、この注文を載せたすべての契約が入ります。アイテム・数量・価格が同じ契約は、相手が誰であっても照合されます。契約を照合できない場合は、上で検索するか、ここにIDを入力してください。複数ある場合はカンマで区切ります。IDを削除すると、その契約は対象から外れます。</value>
+  </data>
+  <data name="FoundContractHeadline" xml:space="preserve">
+    <value>{0} — {1}</value>
+  </data>
+  <data name="FoundContractFrom" xml:space="preserve">
+    <value>{0}から · {1} · {2} · 契約 {3}</value>
+  </data>
+  <data name="FoundContractTo" xml:space="preserve">
+    <value>{0}宛て · {1} · {2} · 契約 {3}</value>
+  </data>
+  <data name="FoundContractOnOrder" xml:space="preserve">
+    <value>すでに注文 {0} に紐付け済み</value>
+  </data>
+  <data name="FoundContractExact" xml:space="preserve">
+    <value>アイテム・数量・価格がこの注文と一致</value>
+  </data>
+  <data name="HintSearchContracts" xml:space="preserve">
+    <value>アイテム、キャラクター、コーポレーション、タイトル、番号で検索…</value>
+  </data>
+  <data name="ReadingContracts" xml:space="preserve">
+    <value>契約を読み込み中…</value>
+  </data>
+  <data name="NoContractsForItem" xml:space="preserve">
+    <value>このアイテムを含む契約はありません。入力するとほかの契約を検索できます。</value>
+  </data>
+  <data name="NoContractsFound" xml:space="preserve">
+    <value>契約が見つかりません。</value>
   </data>
   <data name="LabelsLabel" xml:space="preserve">
     <value>ラベル</value>

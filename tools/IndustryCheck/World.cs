@@ -371,6 +371,11 @@ sealed class World : IAsyncDisposable
         services.AddSingleton<StandingBuyOrderService>();
         services.AddSingleton<BuildCostService>();
         services.AddSingleton<OrderFulfilmentService>();
+        services.AddSingleton<OrderContractFinder>();
+        services.AddSingleton<ContractNameResolver>();
+        services.AddSingleton<EveConsole.Api.EsiClient>();
+        services.AddSingleton(_ => http.CreateClient("auth"));
+        services.AddSingleton<EveConsole.Auth.EsiAuthService>();
         services.AddSingleton<WorklistMarketAltService>();
         services.AddSingleton<WorklistSettings>();
         services.AddSingleton<WorklistCorpAltService>();

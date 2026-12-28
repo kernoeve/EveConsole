@@ -292,7 +292,7 @@ public class TrackedOrderRowVm : ReactiveObject
         new(TypeId, TypeEnglish, Units, Buyer, string.IsNullOrEmpty(EstDate) ? null : EstDate,
             PurchaseRaw, StatusRaw, IsPriority, BuyerId, BuyerType, ContractIds,
             string.IsNullOrEmpty(CompletedOn) ? null : CompletedOn,
-            LabelList.ToList());
+            LabelList.ToList(), IsBuy);
 }
 
 public record OrderStatusFilter(string Label, string? Value) { public override string ToString() => Label; }
@@ -309,6 +309,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
     }
 
     private readonly TrackedOrderStore _orders;
+    private readonly OrderContractFinder _contracts;
     private readonly GameData _game;
     private readonly EntityBrowserService            _entities;
     private readonly AppErrorLogger                  _errorLogger;
@@ -372,6 +373,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
     private readonly OrderLabelService _labels;
 
     public OrderTrackerViewModel(TrackedOrderStore orders,
+                                 OrderContractFinder contracts,
                                  GameData game,
                                  OrderLabelService labels,
                                  EntityBrowserService entities,
@@ -379,6 +381,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
                                  OrderFulfilmentService? fulfilment = null)
     {
         _orders        = orders;
+        _contracts     = contracts;
         _game          = game;
         _labels        = labels;
         _entities      = entities;
@@ -639,6 +642,17 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
             await LoadAsync();
         }
         catch (Exception ex) { _errorLogger.Log("OrderTrackerViewModel", "Delete", ex); StatusText = AppErrorLogger.Line(CommonText.CouldNotDelete, ex); }
+    }
+
+    /// <summary>The contracts the add/edit dialog searches; none, and logged, when they cannot be read.</summary>
+    public async Task<List<OrderContract>> ContractsAsync(bool incoming)
+    {
+        try { return await _contracts.ListAsync(incoming); }
+        catch (Exception ex)
+        {
+            _errorLogger.Log(nameof(OrderTrackerViewModel), nameof(ContractsAsync), ex);
+            return [];
+        }
     }
 
     /// <summary>Type search for the add/edit dialog: best match first (<see cref="GameData.FindItemsAsync"/>).</summary>
