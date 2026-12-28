@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "EVE Console online services",
-  "version": "0.5.0"
+  "version": "0.6.0"
  },
  "servers": [
   {
@@ -1129,6 +1129,106 @@
       "$ref": "#/components/responses/Refused"
      },
      "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/relay": {
+   "get": {
+    "summary": "An EVE Console waiting for its phones, a WebSocket. README.md says what goes over it",
+    "parameters": [
+     {
+      "name": "X-Relay-Key",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Its public key"
+     },
+     {
+      "name": "X-Relay-Time",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "description": "Now",
+      "in seconds": null
+     },
+     {
+      "name": "X-Relay-Signature",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "What it signed with that key"
+     },
+     {
+      "name": "X-Relay-Phones",
+      "in": "header",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Hashes of its phones' words",
+      "with commas between": null
+     }
+    ],
+    "responses": {
+     "101": {
+      "description": "Connected"
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/relay/{room}": {
+   "get": {
+    "summary": "A phone reaching its EVE Console, a WebSocket. The key is the word that EVE Console gave it",
+    "parameters": [
+     {
+      "name": "room",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The hash of its EVE Console's public key"
+     }
+    ],
+    "responses": {
+     "101": {
+      "description": "Connected"
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
       "$ref": "#/components/responses/Refused"
      }
     }
@@ -2663,7 +2763,8 @@
      "version",
      "protocol",
      "eveClientId",
-     "open"
+     "open",
+     "relay"
     ],
     "properties": {
      "name": {
@@ -2683,6 +2784,10 @@
      "open": {
       "type": "boolean",
       "description": "Whether any EVE character may sign in"
+     },
+     "relay": {
+      "type": "boolean",
+      "description": "Whether phones can reach their EVE Console through this server"
      }
     },
     "additionalProperties": false

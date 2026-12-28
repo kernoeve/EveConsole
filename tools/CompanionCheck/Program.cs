@@ -105,11 +105,22 @@ static async Task ServeAsync(string[] addresses)
     await ScreenChecks.TalkForAPhoneAsync(world);
     var key = CompanionClient.KeyOf(await world.Get<CompanionIdentity>().PublicKeyAsync());
 
-    // A line typed here is an alarm that goes off, one with a "?" at its end one that can be answered, one with a "!" one that only leaves an alert.
+    // With EVECONSOLE_RELAY it is reached from elsewhere as well; "away" and "home" typed here take the short way from the phone and give it back.
+    if (Environment.GetEnvironmentVariable("EVECONSOLE_RELAY")?.Split(' ') is [var relayAt, var relayKey])
+    {
+        var prefs = world.Get<AppPreferencesService>();
+        await prefs.SetAsync("online.servers", System.Text.Json.JsonSerializer.Serialize(new[] { new EveConsole.Services.Online.OnlineServer(relayAt, "Example server", "example-client", true) }));
+        await prefs.SetAsync("online.key@" + relayAt, relayKey);
+        await world.Get<CompanionAway>().SetServerAsync(relayAt);
+        new CompanionRelay(server, world.Get<CompanionAway>(), world.Get<CompanionIdentity>(), devices, world.Get<EveConsole.Services.Online.OnlineServers>(), world.Get<AppErrorLogger>()).Start();
+    }
+
+    // Any other line is an alarm that goes off, one with a "?" at its end one that can be answered, one with a "!" one that only leaves an alert.
     _ = Task.Run(async () =>
     {
         while (await Console.In.ReadLineAsync() is { } line)
-            if (line.EndsWith('!')) await NewsChecks.AlertAsync(world, line);
+            if (line is "away" or "home") settings.SetEnabled(line == "home");
+            else if (line.EndsWith('!')) await NewsChecks.AlertAsync(world, line);
             else if (line.Length > 0) await NewsChecks.FireAsync(world, line, line.EndsWith('?') ? new(7, "example", line, 30) : null);
     });
     // Nobody sits in front of it: whoever compares numbers with it is let in.

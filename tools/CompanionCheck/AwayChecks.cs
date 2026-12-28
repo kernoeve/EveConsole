@@ -186,13 +186,18 @@ internal static class AwayChecks
         Check("told of a way from elsewhere, it says so at once", page.Away == through && page.Way == MobileText.WayDirect, $"{page.Way} | {page.Away}");
         settings.SetEnabled(false);
         await ScreenChecks.UntilAsync(() => server.State == LocalServerState.Off);
-        await overview.RefreshAsync();
+        // With nothing asked: it looks by itself while it is in front.
         await ScreenChecks.UntilAsync(() => page.Way == through);
+        await overview.RefreshAsync();
         Check("away from home nothing is missing but the short way", page.Way == through && !overview.IsRemoved && overview.Warning.Length == 0, $"{page.Way} | {overview.Warning}");
         shot("7-connection-away");
+        await relay.StopAsync();
+        var lost = string.Format(MobileText.CannotReach, page.Name);
+        await ScreenChecks.UntilAsync(() => page.Way == lost);
+        Check("and with neither it says so", page.Way == lost, page.Way);
         settings.SetEnabled(true);
         await ScreenChecks.UntilAsync(() => server.State == LocalServerState.Running);
-        await relay.StopAsync();
+        await ScreenChecks.UntilAsync(() => page.Way == MobileText.WayDirect);
         await away.SetServerAsync(null);
         await overview.RefreshAsync();
         await ScreenChecks.UntilAsync(() => page.Away == MobileText.AwayOff);

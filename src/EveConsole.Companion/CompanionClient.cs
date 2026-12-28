@@ -127,6 +127,22 @@ public sealed class CompanionClient : IDisposable
     /// <summary>It is reached another way than before. On whichever thread found out.</summary>
     public event Action? WayChanged;
 
+    /// <summary>Finds out anew which way it is reached, if at all.</summary>
+    public async Task<bool> LookAsync(CancellationToken ct = default)
+    {
+        Interlocked.Exchange(ref _pickedAt, 0);
+        try
+        {
+            var way = await PickAsync(ct).ConfigureAwait(false);
+            if (Server.Info.Away is null) await HelloAsync(way, ct).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception ex) when (ex is CompanionException or ObjectDisposedException) { return false; }   // the second when it was left meanwhile
+    }
+
+    private static Task HelloAsync(Way way, CancellationToken ct) =>
+        SendAsync<object, HelloReply>(way.Http, HttpMethod.Get, CompanionApi.Hello, null, null, null, CompanionJson.Default.HelloReply, ct);
+
     private async Task<Way> PickAsync(CancellationToken ct)
     {
         if (Server.Info.Away is null) { Picked(_direct); return _direct; }
@@ -180,8 +196,6 @@ public sealed class CompanionClient : IDisposable
         }
 
         static IEnumerable<CompanionException> Problems(Task t) => t.Exception?.InnerExceptions.OfType<CompanionException>() ?? [];
-        static Task HelloAsync(Way way, CancellationToken ct) =>
-            SendAsync<object, HelloReply>(way.Http, HttpMethod.Get, CompanionApi.Hello, null, null, null, CompanionJson.Default.HelloReply, ct);
     }
 
     /// <summary>Has this phone let in, with the code on the PC's screen.</summary>
