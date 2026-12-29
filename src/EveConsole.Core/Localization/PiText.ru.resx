@@ -988,4 +988,70 @@
   <data name="TipLookFor" xml:space="preserve">
     <value>Дважды щёлкните, чтобы искать этот продукт</value>
   </data>
+  <data name="TemplateErrTooLong" xml:space="preserve">
+    <value>Это слишком длинно для шаблона колонии.</value>
+  </data>
+  <data name="TemplateErrNot" xml:space="preserve">
+    <value>Это не шаблон колонии. Скопируйте его из окна шаблонов в игре.</value>
+  </data>
+  <data name="TemplateErrMissing" xml:space="preserve">
+    <value>Шаблон колонии неполный: нет «{0}».</value>
+  </data>
+  <data name="TemplateErrValue" xml:space="preserve">
+    <value>Этот шаблон нельзя использовать: «{0}» не может быть {1}.</value>
+  </data>
+  <data name="TemplateErrPlanet" xml:space="preserve">
+    <value>Этот шаблон рассчитан на тип планеты, которого нет в данных игры ({0}).</value>
+  </data>
+  <data name="TemplateErrStructure" xml:space="preserve">
+    <value>В этом шаблоне есть сооружение, которого не может быть в шаблоне колонии ({0}).</value>
+  </data>
+  <data name="TemplateErrItem" xml:space="preserve">
+    <value>В этом шаблоне есть предмет, который не производится на планетах ({0}).</value>
+  </data>
+  <data name="TemplateErrPin" xml:space="preserve">
+    <value>В этом шаблоне есть связь или маршрут к сооружению {0}, которого в нём нет.</value>
+  </data>
+  <data name="ProblemCpu" xml:space="preserve">
+    <value>ЦПУ: на {0:N0} тФ больше, чем даёт командный центр уровня {1}</value>
+  </data>
+  <data name="ProblemPower" xml:space="preserve">
+    <value>Энергосеть: на {0:N0} МВт больше, чем даёт командный центр уровня {1}</value>
+  </data>
+  <data name="ProblemNotOnPlanet" xml:space="preserve">
+    <value>{0}: нельзя построить на планете этого типа</value>
+  </data>
+  <data name="ProblemNotInGround" xml:space="preserve">
+    <value>{0}: на планетах этого типа нет ресурса «{1}»</value>
+  </data>
+  <data name="ProblemRouteTooLong" xml:space="preserve">
+    <value>{2}: маршрут {0} → {1} проходит через {3} сооружений. Маршруты длиннее {4} игра пропускает.</value>
+  </data>
+  <data name="ProblemRouteOffLinks" xml:space="preserve">
+    <value>{2}: для маршрута {0} → {1} нет связи</value>
+  </data>
+  <data name="ProblemLink" xml:space="preserve">
+    <value>Связь между {0} и {1} слишком мала: маршруты занимают {2}%</value>
+  </data>
+  <data name="ProblemNoRecipe" xml:space="preserve">
+    <value>{0}: не выбрано, что производить</value>
+  </data>
+  <data name="ProblemNoHeads" xml:space="preserve">
+    <value>{0}: нет экстракторных головок</value>
+  </data>
+  <data name="ProblemNoInput" xml:space="preserve">
+    <value>{0}: нет маршрута, по которому поступает {1}</value>
+  </data>
+  <data name="ProblemNoOutput" xml:space="preserve">
+    <value>{0}: нет маршрута, по которому уходит {1}, поэтому всё теряется</value>
+  </data>
+  <data name="ProblemNotLinked" xml:space="preserve">
+    <value>{0} ни с чем не связано</value>
+  </data>
+  <data name="ProblemNoLaunchpad" xml:space="preserve">
+    <value>Нет стартовой площадки, поэтому ничего нельзя привезти или забрать</value>
+  </data>
+  <data name="TemplatePin" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
 </root>

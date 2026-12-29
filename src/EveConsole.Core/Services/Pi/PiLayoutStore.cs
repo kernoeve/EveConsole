@@ -1,3 +1,4 @@
+using System.Globalization;
 using EveConsole.Data;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
@@ -107,7 +108,10 @@ public static class PiLayoutStore
                                             p.ExtractorQtyPerCycle, p.ExtractorHeadCount),
             }).ToList(),
             Routes = routes.OrderBy(r => r.RouteId)
-                .Select(r => new PiLayoutRoute(r.RouteId, r.SourcePinId, r.DestinationPinId, r.ContentTypeId, r.Quantity))
+                .Select(r => new PiLayoutRoute(r.RouteId, r.SourcePinId, r.DestinationPinId, r.ContentTypeId, r.Quantity)
+                {
+                    Waypoints = [.. r.Waypoints.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(w => long.Parse(w, CultureInfo.InvariantCulture))],
+                })
                 .ToList(),
             Links = links.Select(l => new PiLayoutLink(l.SourcePinId, l.DestinationPinId, l.LinkLevel)).ToList(),
         };

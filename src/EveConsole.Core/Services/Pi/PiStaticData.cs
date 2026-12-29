@@ -37,6 +37,9 @@ public sealed record PiPinType(int TypeId, PiPinKind Kind, double Capacity, PiPr
     public double HeadCpu   { get; init; }
     public double HeadPower { get; init; }
 
+    /// <summary>The one planet type it can stand on; 0 when the SDE does not say.</summary>
+    public int PlanetTypeId { get; init; }
+
     /// <summary>Holds goods a hauler can take: storage, launchpad or command center.</summary>
     public bool IsStorage => Kind is PiPinKind.Storage or PiPinKind.Launchpad or PiPinKind.CommandCenter;
 }
@@ -207,6 +210,18 @@ public sealed class PiStaticData
     /// <summary>What a link takes.</summary>
     public PiLinkLoad Link { get; init; } = PiLinkLoad.Default;
 
+    /// <summary>What makes each product.</summary>
+    public IReadOnlyDictionary<int, PiSchematic> SchematicByOutput
+        => _byOutput ??= Schematics.Values.GroupBy(s => s.OutputTypeId).ToDictionary(g => g.Key, g => g.MinBy(s => s.SchematicId)!);
+    private Dictionary<int, PiSchematic>? _byOutput;
+
+    /// <summary>The structure of a kind a planet type has; null when it has none, as most have no high-tech plant.</summary>
+    public int? StructureOn(int planetTypeId, PiPinKind kind, PiProcessorTier tier = PiProcessorTier.None)
+        => (_onPlanet ??= PinTypes.Values.Where(p => p.PlanetTypeId > 0).GroupBy(p => (p.PlanetTypeId, p.Kind, p.ProcessorTier))
+                .ToDictionary(g => g.Key, g => g.Min(p => p.TypeId)))
+            .TryGetValue((planetTypeId, kind, tier), out var type) ? type : null;
+    private Dictionary<(int, PiPinKind, PiProcessorTier), int>? _onPlanet;
+
     public PiPinKind KindOf(int pinTypeId) =>
         PinTypes.TryGetValue(pinTypeId, out var t) ? t.Kind : PiPinKind.Unknown;
 
@@ -235,9 +250,10 @@ public static class PiStaticDataLoader
 
     private const int CpuAttr = 49, PowerAttr = 15, HeadCpuAttr = 1690, HeadPowerAttr = 1691;
     private const int LinkType = 2280;
-    private const int LinkCpuPerKmAttr = 1634, LinkPowerPerKmAttr = 1633, LinkCpuLevelAttr = 1635, LinkPowerLevelAttr = 1636;
+    private const int LinkCpuPerKmAttr = 1634, LinkPowerPerKmAttr = 1633, LinkCpuLevelAttr = 1635, LinkPowerLevelAttr = 1636,
+                      LinkCapacityAttr = 1631;
     private static readonly int[] LoadAttrs =
-        [CpuAttr, PowerAttr, HeadCpuAttr, HeadPowerAttr, PlanetRestrictionAttr, LinkCpuPerKmAttr, LinkPowerPerKmAttr, LinkCpuLevelAttr, LinkPowerLevelAttr];
+        [CpuAttr, PowerAttr, HeadCpuAttr, HeadPowerAttr, PlanetRestrictionAttr, LinkCpuPerKmAttr, LinkPowerPerKmAttr, LinkCpuLevelAttr, LinkPowerLevelAttr, LinkCapacityAttr];
 
     public static async Task<PiStaticData> LoadAsync(AppDbContext db, CancellationToken ct = default)
     {
@@ -305,6 +321,7 @@ public static class PiStaticDataLoader
                 Power     = Load(r.TypeId, PowerAttr),
                 HeadCpu   = Load(r.TypeId, HeadCpuAttr),
                 HeadPower = Load(r.TypeId, HeadPowerAttr),
+                PlanetTypeId = (int)Load(r.TypeId, PlanetRestrictionAttr),
             });
 
         var resources = await db.SdePlanetTypeResources.AsNoTracking().ToListAsync(ct);
@@ -343,7 +360,10 @@ public static class PiStaticDataLoader
             NoiseFactor = noise is > 0 ? noise.Value : PiStaticData.DefaultNoiseFactor,
             Link        = new PiLinkLoad(LinkLoad(CpuAttr, usual.Cpu), LinkLoad(PowerAttr, usual.Power),
                                          LinkLoad(LinkCpuPerKmAttr, usual.CpuPerKm), LinkLoad(LinkPowerPerKmAttr, usual.PowerPerKm),
-                                         LinkLoad(LinkCpuLevelAttr, usual.CpuLevelFactor), LinkLoad(LinkPowerLevelAttr, usual.PowerLevelFactor)),
+                                         LinkLoad(LinkCpuLevelAttr, usual.CpuLevelFactor), LinkLoad(LinkPowerLevelAttr, usual.PowerLevelFactor))
+            {
+                CubicMetresPerHour = LinkLoad(LinkCapacityAttr, usual.CubicMetresPerHour),
+            },
         };
     }
 

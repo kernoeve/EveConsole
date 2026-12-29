@@ -898,4 +898,70 @@
   <data name="TipLookFor" xml:space="preserve">
     <value>Double-cliquez pour chercher ce produit</value>
   </data>
+  <data name="TemplateErrTooLong" xml:space="preserve">
+    <value>C’est beaucoup trop long pour un modèle de colonie.</value>
+  </data>
+  <data name="TemplateErrNot" xml:space="preserve">
+    <value>Ce n’est pas un modèle de colonie. Copiez-en un depuis la fenêtre des modèles du jeu.</value>
+  </data>
+  <data name="TemplateErrMissing" xml:space="preserve">
+    <value>Ce modèle de colonie est incomplet : « {0} » manque.</value>
+  </data>
+  <data name="TemplateErrValue" xml:space="preserve">
+    <value>Ce modèle est inutilisable : « {0} » ne peut pas être {1}.</value>
+  </data>
+  <data name="TemplateErrPlanet" xml:space="preserve">
+    <value>Ce modèle est prévu pour un type de planète absent des données du jeu ({0}).</value>
+  </data>
+  <data name="TemplateErrStructure" xml:space="preserve">
+    <value>Ce modèle contient une structure qui ne peut pas faire partie d’un modèle de colonie ({0}).</value>
+  </data>
+  <data name="TemplateErrItem" xml:space="preserve">
+    <value>Ce modèle contient un objet que les planètes ne produisent pas ({0}).</value>
+  </data>
+  <data name="TemplateErrPin" xml:space="preserve">
+    <value>Ce modèle contient une liaison ou un itinéraire vers la structure {0}, qui n’y figure pas.</value>
+  </data>
+  <data name="ProblemCpu" xml:space="preserve">
+    <value>{0:N0} tf de CPU de plus que n’en fournit le centre de commandement de niveau {1}</value>
+  </data>
+  <data name="ProblemPower" xml:space="preserve">
+    <value>{0:N0} MW de réseau électrique de plus que n’en fournit le centre de commandement de niveau {1}</value>
+  </data>
+  <data name="ProblemNotOnPlanet" xml:space="preserve">
+    <value>{0} ne peut pas être construit sur ce type de planète</value>
+  </data>
+  <data name="ProblemNotInGround" xml:space="preserve">
+    <value>{0} : pas de {1} sur ce type de planète</value>
+  </data>
+  <data name="ProblemRouteTooLong" xml:space="preserve">
+    <value>{2} de {0} à {1} passe par {3} structures. Le jeu ignore les itinéraires qui en comptent plus de {4}.</value>
+  </data>
+  <data name="ProblemRouteOffLinks" xml:space="preserve">
+    <value>{2} de {0} à {1} n’a aucune liaison à suivre</value>
+  </data>
+  <data name="ProblemLink" xml:space="preserve">
+    <value>La liaison entre {0} et {1} est trop petite : ses itinéraires en occupent {2} %</value>
+  </data>
+  <data name="ProblemNoRecipe" xml:space="preserve">
+    <value>{0} : aucun produit choisi</value>
+  </data>
+  <data name="ProblemNoHeads" xml:space="preserve">
+    <value>{0} n’a aucune tête d’extraction</value>
+  </data>
+  <data name="ProblemNoInput" xml:space="preserve">
+    <value>{0} : aucun itinéraire ne lui apporte {1}</value>
+  </data>
+  <data name="ProblemNoOutput" xml:space="preserve">
+    <value>{0} : aucun itinéraire n’emporte {1}, qui est donc perdu</value>
+  </data>
+  <data name="ProblemNotLinked" xml:space="preserve">
+    <value>{0} n’est relié à rien</value>
+  </data>
+  <data name="ProblemNoLaunchpad" xml:space="preserve">
+    <value>Il n’y a pas de rampe de lancement : rien ne peut être apporté ni emporté</value>
+  </data>
+  <data name="TemplatePin" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
 </root>

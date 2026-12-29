@@ -898,4 +898,70 @@
   <data name="TipLookFor" xml:space="preserve">
     <value>Doppelklicken, um nach diesem Produkt zu suchen</value>
   </data>
+  <data name="TemplateErrTooLong" xml:space="preserve">
+    <value>Das ist viel zu lang für eine Kolonievorlage.</value>
+  </data>
+  <data name="TemplateErrNot" xml:space="preserve">
+    <value>Das ist keine Kolonievorlage. Eine Vorlage lässt sich im Vorlagenfenster des Spiels kopieren.</value>
+  </data>
+  <data name="TemplateErrMissing" xml:space="preserve">
+    <value>Das ist keine vollständige Kolonievorlage: „{0}“ fehlt.</value>
+  </data>
+  <data name="TemplateErrValue" xml:space="preserve">
+    <value>Diese Vorlage ist nicht verwendbar: „{0}“ kann nicht {1} sein.</value>
+  </data>
+  <data name="TemplateErrPlanet" xml:space="preserve">
+    <value>Diese Vorlage ist für einen Planetentyp, der nicht in den Spieldaten steht ({0}).</value>
+  </data>
+  <data name="TemplateErrStructure" xml:space="preserve">
+    <value>Diese Vorlage enthält ein Gebäude, das nicht zu einer Kolonievorlage gehören kann ({0}).</value>
+  </data>
+  <data name="TemplateErrItem" xml:space="preserve">
+    <value>Diese Vorlage enthält einen Gegenstand, der auf Planeten nicht hergestellt wird ({0}).</value>
+  </data>
+  <data name="TemplateErrPin" xml:space="preserve">
+    <value>Diese Vorlage hat eine Verbindung oder Route zu Gebäude {0}, das es darin nicht gibt.</value>
+  </data>
+  <data name="ProblemCpu" xml:space="preserve">
+    <value>{0:N0} tf mehr CPU, als Stufe {1} der Kommandozentrale liefert</value>
+  </data>
+  <data name="ProblemPower" xml:space="preserve">
+    <value>{0:N0} MW mehr Energienetz, als Stufe {1} der Kommandozentrale liefert</value>
+  </data>
+  <data name="ProblemNotOnPlanet" xml:space="preserve">
+    <value>{0} kann auf diesem Planetentyp nicht stehen</value>
+  </data>
+  <data name="ProblemNotInGround" xml:space="preserve">
+    <value>{0}: Auf diesem Planetentyp gibt es kein Vorkommen von {1}</value>
+  </data>
+  <data name="ProblemRouteTooLong" xml:space="preserve">
+    <value>{2} von {0} nach {1} läuft über {3} Gebäude. Das Spiel lässt Routen mit mehr als {4} weg.</value>
+  </data>
+  <data name="ProblemRouteOffLinks" xml:space="preserve">
+    <value>{2} von {0} nach {1} hat keine Verbindung, über die es laufen kann</value>
+  </data>
+  <data name="ProblemLink" xml:space="preserve">
+    <value>Die Verbindung zwischen {0} und {1} ist zu klein: Ihre Routen belegen {2} %</value>
+  </data>
+  <data name="ProblemNoRecipe" xml:space="preserve">
+    <value>{0}: Kein Produkt gewählt</value>
+  </data>
+  <data name="ProblemNoHeads" xml:space="preserve">
+    <value>{0} hat keine Extraktorköpfe</value>
+  </data>
+  <data name="ProblemNoInput" xml:space="preserve">
+    <value>{0}: Keine Route liefert {1}</value>
+  </data>
+  <data name="ProblemNoOutput" xml:space="preserve">
+    <value>{0}: Keine Route holt {1} ab, es geht also verloren</value>
+  </data>
+  <data name="ProblemNotLinked" xml:space="preserve">
+    <value>{0} ist mit nichts verbunden</value>
+  </data>
+  <data name="ProblemNoLaunchpad" xml:space="preserve">
+    <value>Es gibt keine Startrampe, also lässt sich nichts bringen oder abholen</value>
+  </data>
+  <data name="TemplatePin" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
 </root>

@@ -119,6 +119,22 @@ public class PiColonyMovement
     public long Added   { get; set; }
 }
 
+/// <summary>A colony template the user keeps, as the text the game copies and pastes. See PiTemplateLibrary.</summary>
+public class PiSavedTemplate
+{
+    public int    Id   { get; set; }
+    public string Name { get; set; } = "";
+    public string Text { get; set; } = "";
+
+    /// <summary>What each extractor head is taken to bring up in an hour; null goes by the user's own colonies.</summary>
+    public double? UnitsPerHeadHour { get; set; }
+    /// <summary>How long its extractors are taken to run before somebody comes back.</summary>
+    public double  ProgramHours     { get; set; } = 72;
+
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
 /// <summary>
 /// The customs or skyhook tax rate a planet actually charges, learned from the most recent tax
 /// entry the journal holds for it. ⚠️ Per PLANET, not per system: null-sec owners set different

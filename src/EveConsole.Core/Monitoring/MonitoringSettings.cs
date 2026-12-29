@@ -336,23 +336,29 @@ public sealed class MonitoringSettings(AppPreferencesService prefs)
         // A check's own made-up EVE logs folder stands in for this computer's: never a real one.
         if (LogsFolderForChecks is { } made)
             return Directory.Exists(Path.Combine(made, subfolder)) ? Path.Combine(made, subfolder) : null;
+        return EveDocuments("logs", subfolder);
+    }
 
+    /// <summary>A folder of the ones the game keeps under "EVE" in the user's documents; null when
+    /// it is in none of the usual places.</summary>
+    public static string? EveDocuments(params string[] inside)
+    {
         var candidates = new List<string>();
 
         var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         if (!string.IsNullOrWhiteSpace(docs))
-            candidates.Add(Path.Combine(docs, "EVE", "logs", subfolder));
+            candidates.Add(Path.Combine([docs, "EVE", .. inside]));
 
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (!string.IsNullOrWhiteSpace(profile))
         {
-            candidates.Add(Path.Combine(profile, "OneDrive", "Documents", "EVE", "logs", subfolder));
-            candidates.Add(Path.Combine(profile, "Documents", "EVE", "logs", subfolder));
+            candidates.Add(Path.Combine([profile, "OneDrive", "Documents", "EVE", .. inside]));
+            candidates.Add(Path.Combine([profile, "Documents", "EVE", .. inside]));
 
             // The Mac client before its native port ran under a Windows layer and kept its
             // "Documents" inside its own drive image; older installs still write there.
-            candidates.Add(Path.Combine(profile, "Library", "Application Support", "EVE Online", "p_drive",
-                                        "User", "My Documents", "EVE", "logs", subfolder));
+            candidates.Add(Path.Combine([profile, "Library", "Application Support", "EVE Online", "p_drive",
+                                         "User", "My Documents", "EVE", .. inside]));
         }
 
         foreach (var c in candidates)

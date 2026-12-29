@@ -853,4 +853,70 @@
   <data name="TipLookFor" xml:space="preserve">
     <value>双击以查找此产品</value>
   </data>
+  <data name="TemplateErrTooLong" xml:space="preserve">
+    <value>对于殖民地模板来说，内容过长。</value>
+  </data>
+  <data name="TemplateErrNot" xml:space="preserve">
+    <value>这不是殖民地模板。请从游戏内的模板窗口中复制。</value>
+  </data>
+  <data name="TemplateErrMissing" xml:space="preserve">
+    <value>殖民地模板不完整：缺少“{0}”。</value>
+  </data>
+  <data name="TemplateErrValue" xml:space="preserve">
+    <value>此模板无法使用：“{0}”不能为 {1}。</value>
+  </data>
+  <data name="TemplateErrPlanet" xml:space="preserve">
+    <value>此模板适用的行星类型不在游戏数据中（{0}）。</value>
+  </data>
+  <data name="TemplateErrStructure" xml:space="preserve">
+    <value>此模板包含不能用于殖民地模板的设施（{0}）。</value>
+  </data>
+  <data name="TemplateErrItem" xml:space="preserve">
+    <value>此模板包含行星无法生产的物品（{0}）。</value>
+  </data>
+  <data name="TemplateErrPin" xml:space="preserve">
+    <value>此模板中有通往设施 {0} 的链接或路线，但其中没有该设施。</value>
+  </data>
+  <data name="ProblemCpu" xml:space="preserve">
+    <value>CPU 超出 {1} 级指挥中心所能提供的 {0:N0} tf</value>
+  </data>
+  <data name="ProblemPower" xml:space="preserve">
+    <value>能量栅格超出 {1} 级指挥中心所能提供的 {0:N0} MW</value>
+  </data>
+  <data name="ProblemNotOnPlanet" xml:space="preserve">
+    <value>{0} 无法建在此类行星上</value>
+  </data>
+  <data name="ProblemNotInGround" xml:space="preserve">
+    <value>{0}：此类行星上没有 {1}</value>
+  </data>
+  <data name="ProblemRouteTooLong" xml:space="preserve">
+    <value>{2} 从 {0} 到 {1} 经过 {3} 个设施。游戏会略去超过 {4} 个设施的路线。</value>
+  </data>
+  <data name="ProblemRouteOffLinks" xml:space="preserve">
+    <value>{2} 从 {0} 到 {1} 没有可用的链接</value>
+  </data>
+  <data name="ProblemLink" xml:space="preserve">
+    <value>{0} 与 {1} 之间的链接容量不足：其路线占用 {2}%</value>
+  </data>
+  <data name="ProblemNoRecipe" xml:space="preserve">
+    <value>{0} 未选择产品</value>
+  </data>
+  <data name="ProblemNoHeads" xml:space="preserve">
+    <value>{0} 没有采集头</value>
+  </data>
+  <data name="ProblemNoInput" xml:space="preserve">
+    <value>{0}：没有运入 {1} 的路线</value>
+  </data>
+  <data name="ProblemNoOutput" xml:space="preserve">
+    <value>{0}：没有运出 {1} 的路线，因此会损失</value>
+  </data>
+  <data name="ProblemNotLinked" xml:space="preserve">
+    <value>{0} 未与任何设施链接</value>
+  </data>
+  <data name="ProblemNoLaunchpad" xml:space="preserve">
+    <value>没有发射台，因此无法运入或运出任何物品</value>
+  </data>
+  <data name="TemplatePin" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
 </root>

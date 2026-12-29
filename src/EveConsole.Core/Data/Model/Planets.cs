@@ -58,5 +58,9 @@ public partial class AppDbContext
             e.HasKey(x => x.PlanetId);
             e.Property(x => x.PlanetId).ValueGeneratedNever();
             e.ToTable("PiPlanetTaxRates"); });
+
+        mb.Entity<PiSavedTemplate>(e => {
+            e.HasKey(x => x.Id);
+            e.ToTable("PiTemplates"); });
     }
 }

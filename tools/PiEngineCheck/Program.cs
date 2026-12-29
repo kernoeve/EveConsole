@@ -3,6 +3,7 @@ using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Pi;
 using EveConsole.Services.Worklist;
+using EveConsole.Tools.PiEngineCheck;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,6 +39,8 @@ using Microsoft.Extensions.DependencyInjection;
 // ⚠️ SQLite, pinned, before anything reads the engine — the database section below must never
 // fall through to a developer machine's PostgreSQL config and touch a real server.
 DbEngine.Pin(DbBackend.Sqlite);
+
+if (args is ["--templates", var folder]) return TemplateChecks.Folder(folder);
 
 var failures = new List<string>();
 var checks   = 0;
@@ -91,6 +94,8 @@ static DateTimeOffset H(DateTimeOffset t, double hours) => t.AddHours(hours);
 
 static PiLayoutPin Pin(long id, int type, Dictionary<int, long>? contents = null) =>
     new() { PinId = id, TypeId = type, Contents = contents ?? [] };
+
+TemplateChecks.Run(Check);
 
 // ── 1. The yield formula against CCP's own example ──────────────────────────────────
 //

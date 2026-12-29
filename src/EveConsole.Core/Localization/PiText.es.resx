@@ -898,4 +898,70 @@
   <data name="TipLookFor" xml:space="preserve">
     <value>Haz doble clic para buscar este producto</value>
   </data>
+  <data name="TemplateErrTooLong" xml:space="preserve">
+    <value>Es demasiado largo para ser una plantilla de colonia.</value>
+  </data>
+  <data name="TemplateErrNot" xml:space="preserve">
+    <value>Eso no es una plantilla de colonia. Copia una desde la ventana de plantillas del juego.</value>
+  </data>
+  <data name="TemplateErrMissing" xml:space="preserve">
+    <value>La plantilla de colonia está incompleta: falta «{0}».</value>
+  </data>
+  <data name="TemplateErrValue" xml:space="preserve">
+    <value>No se puede usar esta plantilla: «{0}» no puede ser {1}.</value>
+  </data>
+  <data name="TemplateErrPlanet" xml:space="preserve">
+    <value>Esta plantilla es para un tipo de planeta que no está en los datos del juego ({0}).</value>
+  </data>
+  <data name="TemplateErrStructure" xml:space="preserve">
+    <value>Esta plantilla tiene una estructura que no puede formar parte de una plantilla de colonia ({0}).</value>
+  </data>
+  <data name="TemplateErrItem" xml:space="preserve">
+    <value>Esta plantilla tiene un objeto que no se produce en los planetas ({0}).</value>
+  </data>
+  <data name="TemplateErrPin" xml:space="preserve">
+    <value>Esta plantilla tiene un enlace o una ruta a la estructura {0}, que no existe en ella.</value>
+  </data>
+  <data name="ProblemCpu" xml:space="preserve">
+    <value>{0:N0} tf más de CPU de los que da el nivel {1} del centro de mando</value>
+  </data>
+  <data name="ProblemPower" xml:space="preserve">
+    <value>{0:N0} MW más de energía de los que da el nivel {1} del centro de mando</value>
+  </data>
+  <data name="ProblemNotOnPlanet" xml:space="preserve">
+    <value>{0} no se puede construir en este tipo de planeta</value>
+  </data>
+  <data name="ProblemNotInGround" xml:space="preserve">
+    <value>{0}: en este tipo de planeta no hay {1}</value>
+  </data>
+  <data name="ProblemRouteTooLong" xml:space="preserve">
+    <value>{2} de {0} a {1} pasa por {3} estructuras. El juego omite las rutas de más de {4}.</value>
+  </data>
+  <data name="ProblemRouteOffLinks" xml:space="preserve">
+    <value>{2} de {0} a {1} no tiene ningún enlace por el que ir</value>
+  </data>
+  <data name="ProblemLink" xml:space="preserve">
+    <value>El enlace entre {0} y {1} es demasiado pequeño: sus rutas ocupan el {2} %</value>
+  </data>
+  <data name="ProblemNoRecipe" xml:space="preserve">
+    <value>{0} no tiene ningún producto elegido</value>
+  </data>
+  <data name="ProblemNoHeads" xml:space="preserve">
+    <value>{0} no tiene cabezales</value>
+  </data>
+  <data name="ProblemNoInput" xml:space="preserve">
+    <value>{0}: ninguna ruta le lleva {1}</value>
+  </data>
+  <data name="ProblemNoOutput" xml:space="preserve">
+    <value>{0}: ninguna ruta se lleva {1}, así que se pierde</value>
+  </data>
+  <data name="ProblemNotLinked" xml:space="preserve">
+    <value>{0} no está enlazado con nada</value>
+  </data>
+  <data name="ProblemNoLaunchpad" xml:space="preserve">
+    <value>No hay plataforma de lanzamiento, así que no se puede traer ni llevar nada</value>
+  </data>
+  <data name="TemplatePin" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
 </root>

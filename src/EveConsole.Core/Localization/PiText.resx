@@ -1196,4 +1196,92 @@
     <value>Double-click to look for this product</value>
     <comment>PI tool, Find planets tab, tooltip on a list of products.</comment>
   </data>
+  <data name="TemplateErrTooLong" xml:space="preserve">
+    <value>That is far too long for a colony template.</value>
+    <comment>PI tool, colony templates: why a pasted text or a file was refused. </comment>
+  </data>
+  <data name="TemplateErrNot" xml:space="preserve">
+    <value>That isn't a colony template. Copy one from the template window in the game.</value>
+    <comment>PI tool, colony templates: why a pasted text or a file was refused. </comment>
+  </data>
+  <data name="TemplateErrMissing" xml:space="preserve">
+    <value>That isn't a complete colony template: "{0}" is missing.</value>
+    <comment>PI tool, colony templates: why a pasted text or a file was refused. {0} is the name of a field in the file, such as "Pln"; do not translate it.</comment>
+  </data>
+  <data name="TemplateErrValue" xml:space="preserve">
+    <value>This template can't be used: "{0}" can't be {1}.</value>
+    <comment>PI tool, colony templates: why a pasted text or a file was refused. {0} is the name of a field in the file, such as "Lv"; {1} is what it says.</comment>
+  </data>
+  <data name="TemplateErrPlanet" xml:space="preserve">
+    <value>This template is for a type of planet that isn't in the game data ({0}).</value>
+    <comment>PI tool, colony templates: why a pasted text or a file was refused. {0} is a number.</comment>
+  </data>
+  <data name="TemplateErrStructure" xml:space="preserve">
+    <value>This template has a structure that can't be part of a colony template ({0}).</value>
+    <comment>PI tool, colony templates: why a pasted text or a file was refused. {0} is a number.</comment>
+  </data>
+  <data name="TemplateErrItem" xml:space="preserve">
+    <value>This template has an item that planets don't make ({0}).</value>
+    <comment>PI tool, colony templates: why a pasted text or a file was refused. {0} is a number.</comment>
+  </data>
+  <data name="TemplateErrPin" xml:space="preserve">
+    <value>This template has a link or a route to structure {0}, and there is no such structure in it.</value>
+    <comment>PI tool, colony templates: why a pasted text or a file was refused. {0} is a number.</comment>
+  </data>
+  <data name="ProblemCpu" xml:space="preserve">
+    <value>{0:N0} tf more CPU than command center level {1} gives</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} is an amount, {1} the command center level.</comment>
+  </data>
+  <data name="ProblemPower" xml:space="preserve">
+    <value>{0:N0} MW more powergrid than command center level {1} gives</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} is an amount, {1} the command center level.</comment>
+  </data>
+  <data name="ProblemNotOnPlanet" xml:space="preserve">
+    <value>{0} can't stand on this type of planet</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} is a structure.</comment>
+  </data>
+  <data name="ProblemNotInGround" xml:space="preserve">
+    <value>{0}: there is no {1} on this type of planet</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} is an extractor, {1} a raw material.</comment>
+  </data>
+  <data name="ProblemRouteTooLong" xml:space="preserve">
+    <value>{2} from {0} to {1} passes {3} structures. The game leaves out a route of more than {4}.</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} and {1} are structures, {2} an item, {3} and {4} numbers.</comment>
+  </data>
+  <data name="ProblemRouteOffLinks" xml:space="preserve">
+    <value>{2} from {0} to {1} has no link to travel along</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} and {1} are structures, {2} an item.</comment>
+  </data>
+  <data name="ProblemLink" xml:space="preserve">
+    <value>The link between {0} and {1} is too small: its routes take {2}% of it</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} and {1} are structures, {2} a percentage over 100.</comment>
+  </data>
+  <data name="ProblemNoRecipe" xml:space="preserve">
+    <value>{0} has nothing chosen to make</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} is a factory or an extractor.</comment>
+  </data>
+  <data name="ProblemNoHeads" xml:space="preserve">
+    <value>{0} has no extractor heads</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} is an extractor.</comment>
+  </data>
+  <data name="ProblemNoInput" xml:space="preserve">
+    <value>{0}: no route brings it {1}</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} is a factory, {1} an item.</comment>
+  </data>
+  <data name="ProblemNoOutput" xml:space="preserve">
+    <value>{0}: no route takes its {1} away, so it is lost</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} is a factory or an extractor, {1} an item.</comment>
+  </data>
+  <data name="ProblemNotLinked" xml:space="preserve">
+    <value>{0} isn't linked to anything</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. {0} is a structure.</comment>
+  </data>
+  <data name="ProblemNoLaunchpad" xml:space="preserve">
+    <value>There is no launchpad, so nothing can be brought in or taken off</value>
+    <comment>PI tool, colony templates: a problem with a template, one line in a list. </comment>
+  </data>
+  <data name="TemplatePin" xml:space="preserve">
+    <value>{0} {1}</value>
+    <comment>PI tool, colony templates: a structure in a template, with its number so that two of a kind can be told apart. {0} is its name, {1} the number.</comment>
+  </data>
 </root>

@@ -853,4 +853,70 @@
   <data name="TipLookFor" xml:space="preserve">
     <value>ダブルクリックでこの製品を検索</value>
   </data>
+  <data name="TemplateErrTooLong" xml:space="preserve">
+    <value>コロニーのテンプレートとしては長すぎます。</value>
+  </data>
+  <data name="TemplateErrNot" xml:space="preserve">
+    <value>コロニーのテンプレートではありません。ゲーム内のテンプレートウィンドウからコピーしてください。</value>
+  </data>
+  <data name="TemplateErrMissing" xml:space="preserve">
+    <value>コロニーのテンプレートが不完全です。「{0}」がありません。</value>
+  </data>
+  <data name="TemplateErrValue" xml:space="preserve">
+    <value>このテンプレートは使用できません。「{0}」を{1}にすることはできません。</value>
+  </data>
+  <data name="TemplateErrPlanet" xml:space="preserve">
+    <value>このテンプレートは、ゲームデータにない惑星タイプ用です（{0}）。</value>
+  </data>
+  <data name="TemplateErrStructure" xml:space="preserve">
+    <value>このテンプレートには、コロニーのテンプレートに含められない施設があります（{0}）。</value>
+  </data>
+  <data name="TemplateErrItem" xml:space="preserve">
+    <value>このテンプレートには、惑星で生産されないアイテムがあります（{0}）。</value>
+  </data>
+  <data name="TemplateErrPin" xml:space="preserve">
+    <value>このテンプレートには施設{0}へのリンクまたはルートがありますが、その施設は含まれていません。</value>
+  </data>
+  <data name="ProblemCpu" xml:space="preserve">
+    <value>CPUが司令基地レベル{1}の供給量を{0:N0} tf超えています</value>
+  </data>
+  <data name="ProblemPower" xml:space="preserve">
+    <value>パワーグリッドが司令基地レベル{1}の供給量を{0:N0} MW超えています</value>
+  </data>
+  <data name="ProblemNotOnPlanet" xml:space="preserve">
+    <value>{0}はこの惑星タイプに建設できません</value>
+  </data>
+  <data name="ProblemNotInGround" xml:space="preserve">
+    <value>{0}：この惑星タイプに{1}はありません</value>
+  </data>
+  <data name="ProblemRouteTooLong" xml:space="preserve">
+    <value>{0}から{1}への{2}は{3}か所の施設を通ります。{4}か所を超えるルートはゲームで省かれます。</value>
+  </data>
+  <data name="ProblemRouteOffLinks" xml:space="preserve">
+    <value>{0}から{1}への{2}が通れるリンクがありません</value>
+  </data>
+  <data name="ProblemLink" xml:space="preserve">
+    <value>{0}と{1}の間のリンクの容量が足りません。ルートが{2}%を使用します</value>
+  </data>
+  <data name="ProblemNoRecipe" xml:space="preserve">
+    <value>{0}の生産品が選ばれていません</value>
+  </data>
+  <data name="ProblemNoHeads" xml:space="preserve">
+    <value>{0}に抽出ヘッドがありません</value>
+  </data>
+  <data name="ProblemNoInput" xml:space="preserve">
+    <value>{0}：{1}を運ぶルートがありません</value>
+  </data>
+  <data name="ProblemNoOutput" xml:space="preserve">
+    <value>{0}：{1}を運び出すルートがないため、失われます</value>
+  </data>
+  <data name="ProblemNotLinked" xml:space="preserve">
+    <value>{0}はどこにもリンクされていません</value>
+  </data>
+  <data name="ProblemNoLaunchpad" xml:space="preserve">
+    <value>発射台がないため、何も搬入・搬出できません</value>
+  </data>
+  <data name="TemplatePin" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
 </root>

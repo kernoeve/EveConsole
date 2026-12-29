@@ -53,6 +53,10 @@ public sealed record PiLayoutPin
 /// <param name="QtyPerCycle">The program's base output; null when ESI did not give one.</param>
 public sealed record PiLayoutExtractor(int? ProductTypeId, int? CycleSeconds, int? QtyPerCycle, int HeadCount);
 
-public sealed record PiLayoutRoute(long RouteId, long SourcePinId, long DestinationPinId, int ContentTypeId, double Quantity);
+public sealed record PiLayoutRoute(long RouteId, long SourcePinId, long DestinationPinId, int ContentTypeId, double Quantity)
+{
+    /// <summary>The pins it passes between its two ends, in order.</summary>
+    public IReadOnlyList<long> Waypoints { get; init; } = [];
+}
 
 public sealed record PiLayoutLink(long SourcePinId, long DestinationPinId, int LinkLevel);
