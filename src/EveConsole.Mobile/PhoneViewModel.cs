@@ -586,6 +586,7 @@ public sealed class ConnectionViewModel : Observable, IShown
     public bool AllAlarms { get => _wishes.AllAlarms; set { if (value != _wishes.AllAlarms) Wish(_wishes with { AllAlarms = value }); } }
     /// <summary>With every alarm wanted there is no choosing among them.</summary>
     public bool CanChooseAlarms => !_wishes.AllAlarms;
+    public bool Alerts   { get => _wishes.Alerts;   set { if (value != _wishes.Alerts)   Wish(_wishes with { Alerts = value }); } }
     public bool Messages { get => _wishes.Messages; set { if (value != _wishes.Messages) Wish(_wishes with { Messages = value }); } }
 
     private string _refused = "";
@@ -606,7 +607,7 @@ public sealed class ConnectionViewModel : Observable, IShown
 
     private void ShowWishes()
     {
-        foreach (var name in new[] { nameof(Alarms), nameof(AllAlarms), nameof(CanChooseAlarms), nameof(Messages) }) Changed(name);
+        foreach (var name in new[] { nameof(Alarms), nameof(AllAlarms), nameof(CanChooseAlarms), nameof(Alerts), nameof(Messages) }) Changed(name);
     }
 
     private async Task AllowAsync()

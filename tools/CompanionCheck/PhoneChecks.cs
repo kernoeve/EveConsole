@@ -101,6 +101,7 @@ internal static class PhoneChecks
         Check("it was seen", await devices.FindAsync(paired.DeviceId) is { LastSeenAt: not null });
 
         await NewsChecks.AskAsync(w, phone);
+        await NewsChecks.AlertsAsync(w, phone);
 
         // ── The server starts again, or another process takes over: the phone's owner notices nothing ──
         await NewsChecks.CutOffAsync(phone, async () =>

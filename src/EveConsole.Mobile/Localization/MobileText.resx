@@ -288,6 +288,10 @@
     <value>Every alarm that goes off in EVE Console, whatever its actions.</value>
     <comment>Under that switch.</comment>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>What comes up under Alerts on the Overview, such as an empty skill queue or jobs to deliver. Choose which in EVE Console on the PC.</value>
+    <comment>Under the switch “Alerts”, in the phone app’s settings.</comment>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>Only some alarms</value>
     <comment>Switch, in place of the one for all of them: those with the action “Notify my phone”.</comment>

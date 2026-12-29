@@ -136,6 +136,125 @@ internal static class NewsChecks
         Check("one that wants no alarms is not woken by the end of one", !messages.IsCompleted);
     }
 
+    internal static async Task JobAsync(World w, int id)
+    {
+        await using var db = await w.OpenAsync();
+        db.EsiIndustryJobs.Add(new IndustryJob { JobId = id, OwnerType = "character", OwnerId = World.Pilot, InstallerId = World.Pilot, ActivityId = 1, Status = "ready", StartDate = AppClock.UtcNow.AddDays(-1), EndDate = AppClock.UtcNow.AddHours(-1) });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>These, or every one that waits.</summary>
+    internal static async Task DeliverAsync(World w, params int[] ids)
+    {
+        await using var db = await w.OpenAsync();
+        await db.EsiIndustryJobs.Where(j => ids.Length > 0 ? ids.Contains(j.JobId) : j.Status == "ready" || j.Status == "active").ExecuteDeleteAsync();
+    }
+
+    /// <summary>What comes up on the Overview by itself.</summary>
+    public static async Task AlertsAsync(World w, CompanionClient phone)
+    {
+        var alerts = w.Get<CompanionAlerts>();
+        var prefs  = w.Get<AppPreferencesService>();
+        var want   = new NotifyWishes(Alerts: true);
+        const string Jobs = "overview:jobs-ready", Attack = "overview:structure-Attacked:1099000000001";
+        Task JobAsync(int id) => NewsChecks.JobAsync(w, id);
+        Task DeliverAsync(params int[] ids) => NewsChecks.DeliverAsync(w, ids);
+        const int First = 990_000_001, Second = 990_000_002;
+
+        // The made-up ones wait to be delivered too: out of the way for as long as this counts them.
+        async Task SetAsideAsync(string from, string to)
+        {
+            await using var db = await w.OpenAsync();
+            await db.EsiIndustryJobs.Where(j => j.Status == from).ExecuteUpdateAsync(j => j.SetProperty(x => x.Status, to));
+        }
+        await SetAsideAsync("ready", "ready-aside");
+        await SetAsideAsync("active", "active-aside");
+
+        await JobAsync(First);
+        await prefs.SetAsync(CompanionAlerts.Key, null);
+        Check("what is there when it begins is no news", await alerts.LookAsync() is { There: [], Over: [] });
+        await DeliverAsync(First);
+        Check("nor is its end", await alerts.LookAsync() is { There: [], Over: [] });
+        await JobAsync(First);
+        var one = await alerts.LookAsync();
+        Check("a job that has finished since is", one.There is [{ IsNew: true, Item: { Id: Jobs, Kind: NewsKinds.Alert, Title.Length: > 0, Opens: "jobs", Answer: null } }], string.Join(" | ", one.There));
+        var still = await alerts.LookAsync();
+        Check("and only once", still.There is [{ IsNew: false }] && still.There[0].Item.At == one.There[0].Item.At);
+        await JobAsync(Second);
+        var two = await alerts.LookAsync();
+        Check("one more is news again", two.There is [{ IsNew: true, Item.Id: Jobs }] && two.There[0].Item.Text != one.There[0].Item.Text, string.Join(" | ", two.There));
+        await DeliverAsync(Second);
+        var fewer = await alerts.LookAsync();
+        Check("one fewer is none, and says how many are left", fewer is { There: [{ IsNew: false }], Over: [] } && fewer.There[0].Item.Text == one.There[0].Item.Text);
+
+        // As the phones get it: from this PC, then from another on the database.
+        CompanionNews Pc() => new(w.Get<ClientSignals>(), w.Get<EveConsole.Services.Jabber.JabberService>(), w.Get<EveConsole.Services.Irc.IrcService>(), w.Get<EveChatService>(),
+            w.Get<EveConsole.Services.Messages.DirectMessagesService>(), w.Get<AlarmActionRunner>(), alerts, w.Get<AppErrorLogger>()) { LookEvery = TimeSpan.FromMilliseconds(100) };
+        var (here, there, wait) = (Pc(), Pc(), TimeSpan.FromSeconds(10));
+        var place = (await here.SinceAsync(null, want, wait, default)).Next;
+        var open  = here.SinceAsync(place, want, wait, default);
+        await Task.Delay(400);
+        Check("a phone is not told of what came before it asked", !open.IsCompleted);
+        await JobAsync(Second);
+        var told = await open;
+        Check("and of the next at once", told is { Items: [{ Id: Jobs }], Over: null }, string.Join(" | ", told.Items));
+        open = there.SinceAsync(told.Next, want, TimeSpan.FromSeconds(1), default);
+        Check("another PC does not tell it again", await open is { Items: [], Over: null });
+        var late = await there.SinceAsync(place, want, wait, default);
+        Check("but tells one that has not heard of it", late.Items is [{ Id: Jobs }], string.Join(" | ", late.Items));
+        var others = here.SinceAsync(told.Next, Both, TimeSpan.FromSeconds(1), default);
+        await DeliverAsync(First, Second);
+        var over = await there.SinceAsync(told.Next, want, wait, default);
+        Check("with the jobs delivered it is taken back", over is { Items: [], Over: [Jobs] }, string.Join(" ", over.Over ?? []));
+        Check("by either PC, whichever saw it first", await here.SinceAsync(told.Next, want, wait, default) is { Items: [], Over: [Jobs] });
+        await Task.Delay(300);
+        Check("and once", await there.SinceAsync(over.Next, want, TimeSpan.FromSeconds(1), default) is { Items: [], Over: null } && await here.SinceAsync(over.Next, want, TimeSpan.FromSeconds(1), default) is { Items: [], Over: null });
+        Check("which is nothing to a phone that wants no alerts", await others is { Items: [], Over: null });
+
+        var began = (await phone.NewsAsync(null, want with { Alerts = false })).Next;
+        await JobAsync(First);
+        Check("a phone gets it by asking for it", (await phone.NewsAsync(began, want).WaitAsync(TimeSpan.FromSeconds(10))).Items is [{ Id: Jobs, Kind: NewsKinds.Alert }]);
+        await DeliverAsync(First);
+        await SetAsideAsync("ready-aside", "ready");
+        await SetAsideAsync("active-aside", "active");
+
+        // What happens one after the other to one thing.
+        await using (var db = await w.OpenAsync())
+        {
+            await db.Corporations.Where(c => c.StructureAlerts).ExecuteUpdateAsync(c => c.SetProperty(x => x.StructureAlerts, false));
+            db.Corporations.Add(new Corporation { Id = 98_099_001, Name = "Example Holding", StructureAlerts = true });
+            db.EsiCorpStructures.Add(new CorpStructure { StructureId = 1_099_000_000_001, CorporationId = 98_099_001, Name = "Example Keep", TypeId = 35832, SystemId = 30_000_142 });
+            await db.SaveChangesAsync();
+        }
+        async Task NoteAsync(long id, string type)
+        {
+            await using var db = await w.OpenAsync();
+            db.EsiNotifications.Add(new CharacterNotification { CharacterId = World.Pilot, NotificationId = id, Type = type, Timestamp = AppClock.UtcNow.AddSeconds(id - 880_000_010), Text = "structureID: 1099000000001\nshieldPercentage: 50.0\n" });
+            await db.SaveChangesAsync();
+        }
+        await alerts.LookAsync();
+        await NoteAsync(880_000_001, "StructureUnderAttack");
+        var hit = await alerts.LookAsync();
+        Check("a structure under attack is news", hit.There.Any(f => f is { IsNew: true, Item: { Id: Attack, Opens: "structures" } }), string.Join(" | ", hit.There));
+        await NoteAsync(880_000_002, "StructureUnderAttack");
+        Check("a second word of the same attack is not", (await alerts.LookAsync()).There.All(f => !f.IsNew));
+        await NoteAsync(880_000_003, "StructureLostShields");
+        Check("its shields gone is", (await alerts.LookAsync()).There.Any(f => f is { IsNew: true, Item.Id: Attack }));
+
+        // What cannot be looked up is not over.
+        await using (var db = await w.OpenAsync())
+        {
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "EsiCorpStructures" RENAME TO "EsiCorpStructuresAway" """);
+            var without = await alerts.LookAsync();
+            await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "EsiCorpStructuresAway" RENAME TO "EsiCorpStructures" """);
+            Check("one that cannot be looked up is not taken back", without.There.All(f => f.Item.Id != Attack) && without.Over.All(o => o.Id != Attack));
+            Check("and is no news when it can", (await alerts.LookAsync()).There.Any(f => f is { IsNew: false, Item.Id: Attack }));
+            await db.AppErrors.Where(x => x.Source == nameof(OverviewAlerts)).ExecuteDeleteAsync();
+        }
+        await prefs.SetAsync(CompanionAlerts.Key, "{}");
+        Check("what another version kept is begun anew", await alerts.LookAsync() is { There: [], Over: [] });
+    }
+
     /// <summary>With the server turned off, or the phone off the list, in the middle of a question.</summary>
     public static async Task CutOffAsync(CompanionClient phone, Func<Task> cut, CompanionProblem want)
     {
@@ -244,8 +363,12 @@ internal static class NewsChecks
         await ScreenChecks.UntilAsync(() => phone.Watched.Count > 2);
         Check("with every alarm wanted there are none to choose among", !page.CanChooseAlarms && app.Store.Wishes() is { AllAlarms: true, Messages: true });
         shot("7-notify-all");
+        page.Alerts = true;
+        await ScreenChecks.UntilAsync(() => phone.Watched.Count > 3);
+        Check("the Overview's alerts are a choice of their own", app.Store.Wishes() is { Alerts: true, AllAlarms: true, Messages: true });
         page.AllAlarms = false;
         page.Alarms = false;
+        page.Alerts = false;
         page.Messages = false;
         await ScreenChecks.UntilAsync(() => phone.Watched[^1] == false);
         Check("and stopped with the last of them", phone.Watched[^1] == false && app.Store.Wishes() is { Any: false });

@@ -217,6 +217,9 @@
   <data name="NotifyAllNote" xml:space="preserve">
     <value>Jeder Alarm, der in EVE Console auslöst, egal welche Aktionen er hat.</value>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>Was unter „Warnungen“ in der Übersicht auftaucht, etwa eine leere Skill-Warteschlange oder abzuliefernde Aufträge. Welche das sind, wählst du in EVE Console auf dem PC.</value>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>Nur bestimmte Alarme</value>
   </data>

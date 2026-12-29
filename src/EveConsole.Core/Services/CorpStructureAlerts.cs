@@ -17,7 +17,13 @@ public enum CorpStructureAlertKind { Fuel, Attacked, FitMissing, FitWrong, AmmoL
 /// </summary>
 public sealed record CorpStructureAlert(
     CorpStructureAlertKind Kind, long CorporationId, long? StructureId, string Message,
-    IReadOnlyList<(long CharacterId, long NotificationId)> Notifications);
+    IReadOnlyList<(long CharacterId, long NotificationId)> Notifications)
+{
+    /// <summary>How many structures it stands for.</summary>
+    public int Count { get; init; } = 1;
+    /// <summary>How far an attack has come: what the newest notification says.</summary>
+    public string State { get; init; } = "";
+}
 
 /// <summary>
 /// The structure alerts: fuel running out, attacks, and structures that do not carry the fit set
@@ -168,7 +174,7 @@ public static partial class CorpStructureAlerts
         if (hits.Count == 0) return;
         if (hits.Count > NamedAtMost)
         {
-            into.Add(new CorpStructureAlert(kind, corpId, null, many(hits.Count), []));
+            into.Add(new CorpStructureAlert(kind, corpId, null, many(hits.Count), []) { Count = hits.Count });
             return;
         }
         foreach (var i in hits) into.Add(new CorpStructureAlert(kind, corpId, i.Id, one(i), []));
@@ -291,7 +297,7 @@ public static partial class CorpStructureAlerts
                               Pct(f, "shieldPercentage", 1), Pct(f, "armorPercentage", 1), Pct(f, "hullPercentage", 1), ago),
             };
             result.Add(new CorpStructureAlert(CorpStructureAlertKind.Attacked, newest.CorpId, g.Key, message,
-                [.. g.Select(h => (h.CharacterId, h.NotificationId)).Distinct()]));
+                [.. g.Select(h => (h.CharacterId, h.NotificationId)).Distinct()]) { State = newest.Type });
         }
         return [.. result.OrderByDescending(a => hits.Where(h => h.Key == a.StructureId).Max(h => h.At))];
     }

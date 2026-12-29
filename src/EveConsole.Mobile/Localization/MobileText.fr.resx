@@ -217,6 +217,9 @@
   <data name="NotifyAllNote" xml:space="preserve">
     <value>Chaque alarme qui se déclenche dans EVE Console, quelles que soient ses actions.</value>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>Ce qui apparaît sous « Alertes » dans la vue d’ensemble, comme une file de compétences vide ou des travaux à livrer. Choisissez lesquelles dans EVE Console sur le PC.</value>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>Seulement certaines alarmes</value>
   </data>

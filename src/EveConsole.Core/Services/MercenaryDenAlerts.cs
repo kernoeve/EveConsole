@@ -15,7 +15,11 @@ public enum MercenaryDenAlertKind { Anarchy, Attacked, Reinforced, NewOperation 
 /// </summary>
 public sealed record MercenaryDenAlert(
     MercenaryDenAlertKind Kind, long CharacterId, long? DenId, string Message,
-    IReadOnlyList<(long CharacterId, long NotificationId)> Notifications);
+    IReadOnlyList<(long CharacterId, long NotificationId)> Notifications)
+{
+    /// <summary>How far an attack has come, or which operation it is; "" for anarchy.</summary>
+    public string State { get; init; } = "";
+}
 
 /// <summary>
 /// The mercenary den alerts, for the user's characters' own dens: anarchy at or above the level
@@ -47,7 +51,7 @@ public static class MercenaryDenAlerts
             foreach (var d in dens.Where(d => d.ReinforcedUntil is { } r && r > now))
                 result.Add(new MercenaryDenAlert(MercenaryDenAlertKind.Reinforced, d.CharacterId, d.DenId,
                     string.Format(OverviewText.AlertDenReinforced, Name(d), PiFormat.When(d.ReinforcedUntil!.Value),
-                        PiFormat.Relative(d.ReinforcedUntil.Value, now)), []));
+                        PiFormat.Relative(d.ReinforcedUntil.Value, now)), []) { State = nameof(MercenaryDenAlertKind.Reinforced) });
 
         var types = new List<string>();
         if (s.DenAttacked) types.AddRange(AttackTypes);
@@ -101,7 +105,10 @@ public static class MercenaryDenAlerts
                 _                        => (MercenaryDenAlertKind.Attacked,     string.Format(OverviewText.AlertDenAttacked, name, ago)),
             };
             result.Add(new MercenaryDenAlert(kind, newest.n.CharacterId, den?.DenId, message,
-                [.. g.Select(x => (x.n.CharacterId, x.n.NotificationId)).Distinct()]));
+                [.. g.Select(x => (x.n.CharacterId, x.n.NotificationId)).Distinct()])
+            {
+                State = kind == MercenaryDenAlertKind.NewOperation ? newest.n.NotificationId.ToString(System.Globalization.CultureInfo.InvariantCulture) : kind.ToString(),
+            });
         }
         return result;
     }

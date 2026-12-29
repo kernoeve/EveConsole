@@ -217,6 +217,9 @@
   <data name="NotifyAllNote" xml:space="preserve">
     <value>EVE Console で作動したすべてのアラーム（アクションの種類は問いません）。</value>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>空のスキルキューや納品待ちのジョブなど、概要の「アラート」に出てくるもの。どれを出すかは PC の EVE Console で選べます。</value>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>一部のアラームのみ</value>
   </data>

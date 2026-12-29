@@ -17,6 +17,8 @@ public sealed record NewsAnswer(string Id);
 public static class NewsKinds
 {
     public const string Alarm   = "alarm";
+    /// <summary>Come up on the Overview: an empty skill queue, jobs to deliver.</summary>
+    public const string Alert   = "alert";
     /// <summary>To this person, or naming them.</summary>
     public const string Message = "message";
 }

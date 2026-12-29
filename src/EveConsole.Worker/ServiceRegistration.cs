@@ -260,6 +260,7 @@ public static class ServiceRegistration
         services.AddSingleton<CompanionDevices>();
         services.AddSingleton<CompanionSettings>();
         services.AddSingleton<CompanionFeed>();
+        services.AddSingleton<CompanionAlerts>();
         services.AddSingleton<CompanionNews>();
         services.AddSingleton<CompanionCompare>();
         services.AddSingleton<CompanionAway>();
