@@ -5,7 +5,7 @@ using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Online;
 using EveConsole.Services.WebStore;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

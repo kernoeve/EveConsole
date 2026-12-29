@@ -4,7 +4,7 @@ using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Connector;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

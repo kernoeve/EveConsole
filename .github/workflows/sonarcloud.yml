@@ -49,6 +49,7 @@ jobs:
       actions: read
     outputs:
       run: ${{ steps.due.outputs.run }}
+      analyze: ${{ steps.due.outputs.analyze }}
     steps:
       - id: due
         env:
@@ -56,6 +57,7 @@ jobs:
           FROM: ${{ github.event.pull_request.head.repo.full_name }}:${{ github.head_ref }}
         run: |
           run=true
+          analyze=true
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
             # The commit measured last, by a run that finished: a failed night is tried again the next.
             last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sonarcloud.yml/runs?branch=develop&status=success&per_page=20" \
@@ -64,9 +66,12 @@ jobs:
           elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             [ "$FROM" = "$GITHUB_REPOSITORY:develop" ] || run=false
           elif [ "$GITHUB_REF" != refs/heads/develop ]; then
-            run=false   # started by hand on another branch: the same
+            # Started by hand on another branch: the same, but the Linux half runs, which sends nothing anywhere, so a
+            # change to how coverage is recorded can be tried before it is merged.
+            analyze=false
           fi
-          echo "run=$run" | tee -a "$GITHUB_OUTPUT"
+          [ "$run" = true ] || analyze=false
+          { echo "run=$run"; echo "analyze=$analyze"; } | tee -a "$GITHUB_OUTPUT"
 
   # ⚠️ The Linux desktop's own code (its sound server, X errors, talk keys) runs only on Linux: measured on Windows
   # alone, every line of it counted as never run. So the checks that reach it run here under coverage too, and the
@@ -114,6 +119,8 @@ jobs:
       - name: Build the app and the checks
         run: |
           dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release
+          # Before the checks take their copy of it: the report cannot hold every name the XAML compiler makes.
+          pwsh -NoProfile -File .github/scripts/printable-names.ps1 bin/Release/net10.0/EveConsole.dll
           # The libraries the checks share, before the checks: --no-dependencies builds none of them.
           dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
           dotnet build tools/FakeVoice/FakeVoice.csproj -c Release --no-dependencies
@@ -151,7 +158,8 @@ jobs:
 
   analyze:
     # The PR build runs these checks on Windows, so they are measured there too.
-    needs: linux-coverage
+    needs: [due, linux-coverage]
+    if: needs.due.outputs.analyze == 'true'
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -203,6 +211,8 @@ jobs:
         run: |
           dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Before the checks take their copy of it: the report cannot hold every name the XAML compiler makes.
+          .github/scripts/printable-names.ps1 bin/Release/net10.0/EveConsole.dll
           # The libraries the checks share, before the checks: --no-dependencies builds none of them.
           dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

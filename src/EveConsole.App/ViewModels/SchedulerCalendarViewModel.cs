@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reactive;
 using EveConsole.Localization;
 using EveConsole.Models;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

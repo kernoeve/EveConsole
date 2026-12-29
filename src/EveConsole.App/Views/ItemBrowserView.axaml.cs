@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using EveConsole.ViewModels;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;

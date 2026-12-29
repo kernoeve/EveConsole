@@ -1,0 +1,259 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             x:Class="EveConsole.Views.PiPlannerView"
+             x:DataType="vm:PiPlannerViewModel">
+  <!-- Its styles are those of the Planetary Industry tool it is a tab of. -->
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,3*,Auto,2*" Margin="0 8 0 0">
+    <TextBlock Grid.Row="0" Text="{x:Static loc:PiText.PlannerIntro}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+
+    <!-- How the colonies are run, and where they may stand. -->
+    <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="6" Margin="0 8 0 0">
+      <TextBlock Classes="label" Text="{x:Static loc:PiText.PlannerEvery}" />
+      <NumericUpDown x:Name="PlannerEveryBox" Value="{Binding Every}" Minimum="1" Maximum="30" Increment="1" FormatString="0.#" Width="110" ToolTip.Tip="{x:Static loc:PiText.TipPlannerEvery}" />
+      <CheckBox x:Name="PlannerInputsBox" IsChecked="{Binding MakeInputs}" Content="{x:Static loc:PiText.PlannerMakeInputs}" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipPlannerMakeInputs}" />
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="12 0 0 0" DataContext="{Binding Finder}" x:DataType="vm:PiFinderViewModel" ToolTip.Tip="{x:Static loc:PiText.TipPlannerWhere}">
+        <TextBlock Classes="label" Text="{x:Static loc:PiText.FinderWhere}" />
+        <ComboBox ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" IsTextSearchEnabled="True" MinWidth="170" FontSize="12" />
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding AroundSystem}">
+          <TextBlock Classes="value" Text="{Binding SystemText}" FontWeight="SemiBold" />
+          <Panel>
+            <TextBox x:Name="PlannerSystemBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:PiText.FinderSystemHint}" Width="150" FontSize="12">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding TakeFirstCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+            <Popup IsOpen="{Binding ShowSuggestions}" PlacementTarget="{Binding #PlannerSystemBox}" Placement="BottomEdgeAlignedLeft">
+              <Border MaxHeight="220" Width="300" Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="3">
+                <ListBox ItemsSource="{Binding Suggestions}" SelectedItem="{Binding Suggested}" Background="Transparent" FontSize="12">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SystemSearchResult">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Border>
+            </Popup>
+          </Panel>
+          <TextBlock Classes="label" Text="{x:Static loc:PiText.FinderJumps}" />
+          <NumericUpDown Value="{Binding Jumps}" Minimum="0" Maximum="20" Increment="1" FormatString="0" Width="110" />
+        </StackPanel>
+      </StackPanel>
+    </WrapPanel>
+
+    <!-- What to make: one at a time, or what the Worklist or a production plan takes. -->
+    <WrapPanel Grid.Row="2" ItemSpacing="8" LineSpacing="6" Margin="0 8 0 0">
+      <ComboBox x:Name="PlannerProductBox" ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" PlaceholderText="{x:Static loc:PiText.FinderProduct}" IsTextSearchEnabled="True" MinWidth="220" FontSize="12" />
+      <NumericUpDown x:Name="PlannerAmountBox" Value="{Binding Amount}" Minimum="1" Maximum="10000000" Increment="100" FormatString="N0" Width="140" />
+      <TextBlock Classes="label" Text="{x:Static loc:PiText.PlannerPerDay}" />
+      <Button Content="{x:Static loc:PiText.PlannerAdd}" Command="{Binding AddCommand}" Padding="12 4" FontSize="12" />
+      <TextBlock Classes="label" Text="{x:Static loc:PiText.PlannerWithin}" Margin="16 0 0 0" />
+      <NumericUpDown Value="{Binding Within}" Minimum="1" Maximum="365" Increment="1" FormatString="0" Width="115" />
+      <Button Content="{x:Static loc:PiText.PlannerFromWorklist}" Command="{Binding WorklistCommand}" IsEnabled="{Binding !IsBusy}" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipPlannerFromWorklist}" />
+      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSavedPlans}">
+        <ComboBox x:Name="PlannerPlanBox" ItemsSource="{Binding SavedPlans}" SelectedItem="{Binding SavedPlan}" PlaceholderText="{x:Static loc:PiText.PlannerPlanHint}" MinWidth="170" FontSize="12" />
+        <Button Content="{x:Static loc:PiText.PlannerFromPlan}" Command="{Binding PlanCommand}" IsEnabled="{Binding !IsBusy}" Padding="12 4" FontSize="12" />
+      </StackPanel>
+    </WrapPanel>
+
+    <DockPanel Grid.Row="3" Margin="0 8 0 4">
+      <TextBlock x:Name="PlannerStatus" DockPanel.Dock="Right" Text="{Binding Status}" Classes="label" Margin="12 0 0 0" />
+      <TextBlock x:Name="PlannerSummary" Text="{Binding Summary}" Classes="value" TextWrapping="Wrap" />
+    </DockPanel>
+
+    <DockPanel Grid.Row="4">
+      <DockPanel DockPanel.Dock="Top" Margin="0 0 0 4">
+        <Button DockPanel.Dock="Right" Content="{x:Static loc:PiText.TemplateCopy}" Click="OnCopyClick" IsEnabled="{Binding HasColony}" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipPlannerCopy}" />
+        <TextBlock Classes="heading" Text="{x:Static loc:PiText.PlannerColonies}" VerticalAlignment="Center" />
+      </DockPanel>
+      <DataGrid x:Name="PlannerColoniesGrid" ItemsSource="{Binding Colonies}" SelectedItem="{Binding Colony}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent" CanUserReorderColumns="False" SelectionMode="Single">
+        <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColCharacter}" Width="120" SortMemberPath="Character"
+                                    ClipboardContentBinding="{Binding Character}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding Character}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Character}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColPlanet}" Width="130" SortMemberPath="PlanetName"
+                                    ClipboardContentBinding="{Binding PlanetName}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding PlanetName}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PlanetName}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColType}" Width="80" SortMemberPath="PlanetType"
+                                    ClipboardContentBinding="{Binding PlanetType}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding PlanetType}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColTemplate}" Width="*" SortMemberPath="TemplateName"
+                                    ClipboardContentBinding="{Binding TemplateName}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding TemplateName}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TemplateName}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColCc}" Width="45" SortMemberPath="CcLevel"
+                                    ClipboardContentBinding="{Binding CcLevel}" CellStyleClasses="num">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding CcLevel}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColExports}" Width="2*" SortMemberPath="MakesText"
+                                    ClipboardContentBinding="{Binding MakesText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding MakesText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MakesText}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColImports}" Width="2*" SortMemberPath="TakesText"
+                                    ClipboardContentBinding="{Binding TakesText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding TakesText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TakesText}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColRuns}" Width="65" SortMemberPath="Runs"
+                                    ClipboardContentBinding="{Binding RunsText}" CellStyleClasses="num">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding RunsText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColProfit}" Width="90" SortMemberPath="Profit"
+                                    ClipboardContentBinding="{Binding ProfitText}" CellStyleClasses="num">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding ProfitText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding EstimateTip}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColAlone}" Width="*" SortMemberPath="AloneSort"
+                                    ClipboardContentBinding="{Binding AloneText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerColonyRow">
+                  <TextBlock Text="{Binding AloneText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" Foreground="{Binding AloneColor}" ToolTip.Tip="{Binding AloneTip}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </DockPanel>
+
+    <GridSplitter Grid.Row="5" Height="6" ResizeDirection="Rows" Background="Transparent" />
+
+    <Grid Grid.Row="6" ColumnDefinitions="*,1.4*" ColumnSpacing="14">
+      <DockPanel Grid.Column="0">
+        <DockPanel DockPanel.Dock="Top" Margin="0 0 0 4">
+          <Button DockPanel.Dock="Right" Content="{x:Static loc:PiText.PlannerClear}" Command="{Binding ClearCommand}" Padding="10 3" FontSize="11" />
+          <TextBlock Classes="heading" Text="{x:Static loc:PiText.PlannerWanted}" VerticalAlignment="Center" />
+        </DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,135,90,90,90,26" ColumnSpacing="6" Margin="0 0 12 2">
+          <TextBlock Grid.Column="1" Classes="label" Text="{x:Static loc:PiText.ColWantedPerDay}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="2" Classes="label" Text="{x:Static loc:PiText.ColYourColonies}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="3" Classes="label" Text="{x:Static loc:PiText.ColThisPlan}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="4" Classes="label" Text="{x:Static loc:PiText.ColMissing}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+        </Grid>
+        <ScrollViewer>
+          <ItemsControl x:Name="PlannerWantedList" ItemsSource="{Binding Wanted}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PiPlannerWantRow">
+                <StackPanel Margin="0 0 12 4">
+                  <Grid ColumnDefinitions="*,135,90,90,90,26" ColumnSpacing="6">
+                    <TextBlock Classes="value" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <NumericUpDown Grid.Column="1" Value="{Binding PerDay}" Minimum="1" Maximum="10000000" Increment="100" FormatString="N0" FontSize="11" />
+                    <TextBlock Grid.Column="2" Classes="value" Text="{Binding ColoniesText}" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Classes="value" Text="{Binding PlannedText}" TextAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Classes="value" Text="{Binding MissingText}" Foreground="{DynamicResource WarnBrush}" TextAlignment="Right" VerticalAlignment="Center" />
+                    <Button Grid.Column="5" Content="✕" Click="OnRemoveClick" Padding="5 0" FontSize="10" Background="Transparent" VerticalAlignment="Center"
+                            ToolTip.Tip="{x:Static loc:PiText.TemplateRemove}" AutomationProperties.Name="{x:Static loc:PiText.TemplateRemove}" />
+                  </Grid>
+                  <TextBlock Text="{Binding WhyText}" IsVisible="{Binding IsShort}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+
+      <DockPanel Grid.Column="1">
+        <TextBlock DockPanel.Dock="Top" Classes="heading" Text="{x:Static loc:PiText.PlannerInputs}" Margin="0 4 0 6" />
+        <DataGrid x:Name="PlannerInputsGrid" ItemsSource="{Binding Inputs}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                  Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent" CanUserReorderColumns="False" SelectionMode="Single">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerInputRow" Header="{x:Static loc:PiText.ColItem}" Width="*" SortMemberPath="Name"
+                                    ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerInputRow">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerInputRow" Header="{x:Static loc:PiText.ColNeededPerDay}" Width="100" SortMemberPath="PerDay"
+                                    ClipboardContentBinding="{Binding PerDayText}" CellStyleClasses="num">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerInputRow">
+                  <TextBlock Text="{Binding PerDayText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerInputRow" Header="{x:Static loc:PiText.ColYourColonies}" Width="100" SortMemberPath="FromColonies"
+                                    ClipboardContentBinding="{Binding ColoniesText}" CellStyleClasses="num">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerInputRow">
+                  <TextBlock Text="{Binding ColoniesText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerInputRow" Header="{x:Static loc:PiText.ColThisPlan}" Width="75" SortMemberPath="Planned"
+                                    ClipboardContentBinding="{Binding PlannedText}" CellStyleClasses="num">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerInputRow">
+                  <TextBlock Text="{Binding PlannedText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerInputRow" Header="{x:Static loc:PiText.ColBuyPerVisit}" Width="105" SortMemberPath="PerVisit"
+                                    ClipboardContentBinding="{Binding PerVisitText}" CellStyleClasses="num">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerInputRow">
+                  <TextBlock Text="{Binding PerVisitText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerInputRow" Header="{x:Static loc:PiText.ColBuyCost}" Width="85" SortMemberPath="Cost"
+                                    ClipboardContentBinding="{Binding CostText}" CellStyleClasses="num">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerInputRow">
+                  <TextBlock Text="{Binding CostText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiPlannerInputRow" Header="{x:Static loc:PiText.ColProblems}" Width="1.4*" SortMemberPath="WhyText"
+                                    ClipboardContentBinding="{Binding WhyText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiPlannerInputRow">
+                  <TextBlock Text="{Binding WhyText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource WarnBrush}" ToolTip.Tip="{Binding WhyText}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+    </Grid>
+  </Grid>
+</UserControl>

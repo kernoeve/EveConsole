@@ -1,6 +1,6 @@
 using System.Reactive;
 using Avalonia.Media;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

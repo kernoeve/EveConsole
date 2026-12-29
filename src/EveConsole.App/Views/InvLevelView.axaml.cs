@@ -174,8 +174,9 @@ public partial class InvLevelView : UserControl
     /// whichever groups they are.</summary>
     private void OnGridSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (DataContext is InvLevelViewModel vm)
-            vm.SelectedItemRows = MainGrid.SelectedItems.OfType<InvItemRow>().ToList();
+        if (DataContext is not InvLevelViewModel vm) return;
+        vm.SelectedItemRows   = MainGrid.SelectedItems.OfType<InvItemRow>().ToList();
+        vm.SelectedHeaderRows = MainGrid.SelectedItems.OfType<InvHeaderRow>().ToList();
     }
 
     /// <summary>A right-click on a row that is not among those highlighted acts on that row; on
@@ -196,6 +197,12 @@ public partial class InvLevelView : UserControl
 
     private void OnOpenGroupLocation(object? sender, RoutedEventArgs e)
         => ((sender as Control)?.DataContext as InvGroupRow)?.OpenLocation();
+
+    /// <summary>What a group or a collection is short of, to the production queue, from its own menu.</summary>
+    private void OnQueueMissing(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is InvHeaderRow header) (DataContext as InvLevelViewModel)?.QueueMissing(header);
+    }
 
     /// <summary>A group's or a collection's shortfall to the clipboard as multibuy text: what it
     /// lacks of each item to reach its target.</summary>

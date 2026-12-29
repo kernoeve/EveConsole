@@ -898,4 +898,376 @@
   <data name="TipLookFor" xml:space="preserve">
     <value>Doppelklicken, um nach diesem Produkt zu suchen</value>
   </data>
+  <data name="TemplateErrTooLong" xml:space="preserve">
+    <value>Das ist viel zu lang für eine Kolonievorlage.</value>
+  </data>
+  <data name="TemplateErrNot" xml:space="preserve">
+    <value>Das ist keine Kolonievorlage. Eine Vorlage lässt sich im Vorlagenfenster des Spiels kopieren.</value>
+  </data>
+  <data name="TemplateErrMissing" xml:space="preserve">
+    <value>Das ist keine vollständige Kolonievorlage: „{0}“ fehlt.</value>
+  </data>
+  <data name="TemplateErrValue" xml:space="preserve">
+    <value>Diese Vorlage ist nicht verwendbar: „{0}“ kann nicht {1} sein.</value>
+  </data>
+  <data name="TemplateErrPlanet" xml:space="preserve">
+    <value>Diese Vorlage ist für einen Planetentyp, der nicht in den Spieldaten steht ({0}).</value>
+  </data>
+  <data name="TemplateErrStructure" xml:space="preserve">
+    <value>Diese Vorlage enthält ein Gebäude, das nicht zu einer Kolonievorlage gehören kann ({0}).</value>
+  </data>
+  <data name="TemplateErrItem" xml:space="preserve">
+    <value>Diese Vorlage enthält einen Gegenstand, der auf Planeten nicht hergestellt wird ({0}).</value>
+  </data>
+  <data name="TemplateErrPin" xml:space="preserve">
+    <value>Diese Vorlage hat eine Verbindung oder Route zu Gebäude {0}, das es darin nicht gibt.</value>
+  </data>
+  <data name="ProblemCpu" xml:space="preserve">
+    <value>{0:N0} tf mehr CPU, als Stufe {1} der Kommandozentrale liefert</value>
+  </data>
+  <data name="ProblemPower" xml:space="preserve">
+    <value>{0:N0} MW mehr Energienetz, als Stufe {1} der Kommandozentrale liefert</value>
+  </data>
+  <data name="ProblemNotOnPlanet" xml:space="preserve">
+    <value>{0} kann auf diesem Planetentyp nicht stehen</value>
+  </data>
+  <data name="ProblemNotInGround" xml:space="preserve">
+    <value>{0}: Auf diesem Planetentyp gibt es kein Vorkommen von {1}</value>
+  </data>
+  <data name="ProblemRouteTooLong" xml:space="preserve">
+    <value>{2} von {0} nach {1} läuft über {3} Gebäude. Das Spiel lässt Routen mit mehr als {4} weg.</value>
+  </data>
+  <data name="ProblemRouteOffLinks" xml:space="preserve">
+    <value>{2} von {0} nach {1} hat keine Verbindung, über die es laufen kann</value>
+  </data>
+  <data name="ProblemLink" xml:space="preserve">
+    <value>Die Verbindung zwischen {0} und {1} ist zu klein: Ihre Routen belegen {2} %</value>
+  </data>
+  <data name="ProblemNoRecipe" xml:space="preserve">
+    <value>{0}: Kein Produkt gewählt</value>
+  </data>
+  <data name="ProblemNoHeads" xml:space="preserve">
+    <value>{0} hat keine Extraktorköpfe</value>
+  </data>
+  <data name="ProblemNoInput" xml:space="preserve">
+    <value>{0}: Keine Route liefert {1}</value>
+  </data>
+  <data name="ProblemNoOutput" xml:space="preserve">
+    <value>{0}: Keine Route holt {1} ab, es geht also verloren</value>
+  </data>
+  <data name="ProblemNotLinked" xml:space="preserve">
+    <value>{0} ist mit nichts verbunden</value>
+  </data>
+  <data name="ProblemNoLaunchpad" xml:space="preserve">
+    <value>Es gibt keine Startrampe, also lässt sich nichts bringen oder abholen</value>
+  </data>
+  <data name="TemplatePin" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="TabTemplates" xml:space="preserve">
+    <value>Vorlagen</value>
+  </data>
+  <data name="TemplatesIntro" xml:space="preserve">
+    <value>Anlagen, nach denen sich eine Kolonie bauen lässt. Füge eine im Spiel kopierte Vorlage ein, importiere vom Spiel gespeicherte Dateien oder übernimm eine deiner Kolonien im Reiter Kolonie.</value>
+  </data>
+  <data name="TemplateNew" xml:space="preserve">
+    <value>Neu</value>
+  </data>
+  <data name="TemplatePaste" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="TemplateImport" xml:space="preserve">
+    <value>Importieren…</value>
+  </data>
+  <data name="TemplateCopy" xml:space="preserve">
+    <value>Für das Spiel kopieren</value>
+  </data>
+  <data name="TemplateSave" xml:space="preserve">
+    <value>In Datei speichern…</value>
+  </data>
+  <data name="TemplateDuplicate" xml:space="preserve">
+    <value>Duplizieren</value>
+  </data>
+  <data name="TemplateDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="TemplateUndo" xml:space="preserve">
+    <value>Rückgängig</value>
+  </data>
+  <data name="TemplateNewName" xml:space="preserve">
+    <value>Neue Vorlage</value>
+  </data>
+  <data name="TemplateDuplicateName" xml:space="preserve">
+    <value>{0} (Kopie)</value>
+  </data>
+  <data name="TemplateColonyCopy" xml:space="preserve">
+    <value>Als Vorlage kopieren</value>
+  </data>
+  <data name="TipTemplateColonyCopy" xml:space="preserve">
+    <value>Kopiert die Anlage dieser Kolonie, um im Spiel eine gleiche zu bauen</value>
+  </data>
+  <data name="TemplateColonyKeep" xml:space="preserve">
+    <value>Zu den Vorlagen</value>
+  </data>
+  <data name="TemplateColonyName" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="TemplateCopied" xml:space="preserve">
+    <value>Kopiert. Lade sie im Vorlagenfenster des Spiels aus der Zwischenablage.</value>
+  </data>
+  <data name="TemplateGameNote" xml:space="preserve">
+    <value>Setze im Spiel zuerst die Kommandozentrale. Extraktorköpfe müssen eventuell von Hand platziert werden, und bei jedem Extraktor ist das Programm zu starten.</value>
+  </data>
+  <data name="TemplatesCountOne" xml:space="preserve">
+    <value>{0} Vorlage</value>
+  </data>
+  <data name="TemplatesCountOther" xml:space="preserve">
+    <value>{0} Vorlagen</value>
+  </data>
+  <data name="TemplateRefused" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="TemplateClipboardEmpty" xml:space="preserve">
+    <value>In der Zwischenablage ist kein Text.</value>
+  </data>
+  <data name="TemplateDeleteConfirm" xml:space="preserve">
+    <value>Vorlage {0} löschen?</value>
+  </data>
+  <data name="ColTemplate" xml:space="preserve">
+    <value>Vorlage</value>
+  </data>
+  <data name="ColCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="ColPower" xml:space="preserve">
+    <value>Energienetz</value>
+  </data>
+  <data name="ColAlone" xml:space="preserve">
+    <value>Läuft allein</value>
+  </data>
+  <data name="ColProblems" xml:space="preserve">
+    <value>Probleme</value>
+  </data>
+  <data name="AloneExtractors" xml:space="preserve">
+    <value>{0}, bis die Extraktoren stoppen</value>
+  </data>
+  <data name="AloneInput" xml:space="preserve">
+    <value>{0}, bis ein Rohstoff ausgeht</value>
+  </data>
+  <data name="AloneFull" xml:space="preserve">
+    <value>{0}, bis das Lager voll ist</value>
+  </data>
+  <data name="AloneLonger" xml:space="preserve">
+    <value>Mehr als 30 Tage</value>
+  </data>
+  <data name="TemplateEstimate" xml:space="preserve">
+    <value>Geschätzt: Was Extraktoren fördern, hängt vom Planeten und vom Standort der Köpfe ab.</value>
+  </data>
+  <data name="TemplateName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TemplatePlanet" xml:space="preserve">
+    <value>Planetentyp</value>
+  </data>
+  <data name="TemplateLevel" xml:space="preserve">
+    <value>Stufe der Kommandozentrale</value>
+  </data>
+  <data name="TemplateDiameter" xml:space="preserve">
+    <value>Planetendurchmesser (km)</value>
+  </data>
+  <data name="TipTemplateDiameter" xml:space="preserve">
+    <value>Je größer der Planet, desto mehr CPU und Energienetz brauchen die Verbindungen</value>
+  </data>
+  <data name="TemplateUnits" xml:space="preserve">
+    <value>Einheiten je Kopf und Stunde</value>
+  </data>
+  <data name="TipTemplateUnits" xml:space="preserve">
+    <value>Deine Extraktoren fördern im Schnitt {0}; das gilt, solange hier nichts steht</value>
+  </data>
+  <data name="TipTemplateUnitsNone" xml:space="preserve">
+    <value>Solange hier nichts steht, gelten grob {0}, da keine deiner Kolonien einen Extraktor zum Vergleich hat</value>
+  </data>
+  <data name="TemplateProgram" xml:space="preserve">
+    <value>Extraktorprogramm (Stunden)</value>
+  </data>
+  <data name="TemplateMapHint" xml:space="preserve">
+    <value>Klicke ein Gebäude oder eine Verbindung an, um sie auszuwählen. Ziehe ein Gebäude, um es zu verschieben.</value>
+  </data>
+  <data name="TemplateLinking" xml:space="preserve">
+    <value>Gebäude verbinden</value>
+  </data>
+  <data name="TipTemplateLinking" xml:space="preserve">
+    <value>Solange dies aktiv ist, verbindet ein Klick auf ein anderes Gebäude es mit dem ausgewählten oder entfernt ihre Verbindung</value>
+  </data>
+  <data name="TemplateAddStructure" xml:space="preserve">
+    <value>Hinzufügen:</value>
+  </data>
+  <data name="TipTemplateAdd" xml:space="preserve">
+    <value>{0}: wird neben dem ausgewählten Gebäude gebaut und mit ihm verbunden</value>
+  </data>
+  <data name="TemplateReroute" xml:space="preserve">
+    <value>Alle Routen einrichten</value>
+  </data>
+  <data name="TipTemplateReroute" xml:space="preserve">
+    <value>Ersetzt alle Routen: Jede Fabrik bekommt ihre Rohstoffe auf dem kürzesten Weg, und was übrig bleibt, geht zu einer Startrampe</value>
+  </data>
+  <data name="TemplateMakes" xml:space="preserve">
+    <value>Produziert</value>
+  </data>
+  <data name="TemplateHeads" xml:space="preserve">
+    <value>Extraktorköpfe</value>
+  </data>
+  <data name="TemplateRemove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="TemplateRoutes" xml:space="preserve">
+    <value>Routen</value>
+  </data>
+  <data name="RouteIn" xml:space="preserve">
+    <value>{0} × {1} von {2}</value>
+  </data>
+  <data name="RouteOut" xml:space="preserve">
+    <value>{0} × {1} zu {2}</value>
+  </data>
+  <data name="TemplateSend" xml:space="preserve">
+    <value>Sende</value>
+  </data>
+  <data name="TemplateSendTo" xml:space="preserve">
+    <value>zu</value>
+  </data>
+  <data name="TemplateAddRoute" xml:space="preserve">
+    <value>Route anlegen</value>
+  </data>
+  <data name="LinkBetween" xml:space="preserve">
+    <value>Verbindung zwischen {0} und {1}</value>
+  </data>
+  <data name="LinkLevel" xml:space="preserve">
+    <value>Stufe</value>
+  </data>
+  <data name="LinkLoad" xml:space="preserve">
+    <value>{0} % der Kapazität belegt</value>
+  </data>
+  <data name="TemplatePickOne" xml:space="preserve">
+    <value>Wähle ein Gebäude oder eine Verbindung aus, um sie zu ändern.</value>
+  </data>
+  <data name="TemplateCpu" xml:space="preserve">
+    <value>CPU: {0:N0} von {1:N0} tf ({2} %)</value>
+  </data>
+  <data name="TemplatePower" xml:space="preserve">
+    <value>Energienetz: {0:N0} von {1:N0} MW ({2} %)</value>
+  </data>
+  <data name="TipTemplateProfit" xml:space="preserve">
+    <value>Tagesproduktion zum Marktpreis abzüglich Rohstoffen und {0} % Zoll auf beides</value>
+  </data>
+  <data name="TemplateNoProblems" xml:space="preserve">
+    <value>Alles in Ordnung.</value>
+  </data>
+  <data name="TabPlanner" xml:space="preserve">
+    <value>Planer</value>
+  </data>
+  <data name="PlannerIntro" xml:space="preserve">
+    <value>Füllt freie Kolonieplätze mit deinen Vorlagen, um herzustellen, was du möchtest. Es sind nur Vorschläge: Im Spiel, in der Arbeitsliste und in deinen Plänen ändert sich nichts.</value>
+  </data>
+  <data name="PlannerPerDay" xml:space="preserve">
+    <value>pro Tag</value>
+  </data>
+  <data name="PlannerAdd" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="PlannerFromWorklist" xml:space="preserve">
+    <value>Aus der Arbeitsliste</value>
+  </data>
+  <data name="TipPlannerFromWorklist" xml:space="preserve">
+    <value>Was die Arbeitsliste gerade kaufen muss und auf Planeten hergestellt wird, verteilt auf die hier eingestellten Tage</value>
+  </data>
+  <data name="PlannerPlanHint" xml:space="preserve">
+    <value>Gespeicherter Produktionsplan</value>
+  </data>
+  <data name="PlannerFromPlan" xml:space="preserve">
+    <value>Aus dem Plan hinzufügen</value>
+  </data>
+  <data name="PlannerWithin" xml:space="preserve">
+    <value>Benötigt in (Tage)</value>
+  </data>
+  <data name="PlannerEvery" xml:space="preserve">
+    <value>Ich logge mich ein alle (Tage)</value>
+  </data>
+  <data name="TipPlannerEvery" xml:space="preserve">
+    <value>So lange laufen die Extraktorprogramme, höchstens zwei Wochen. Eine Kolonie, die nicht so lange durchhält, steht bis zum nächsten Besuch still.</value>
+  </data>
+  <data name="PlannerMakeInputs" xml:space="preserve">
+    <value>Auch die Vorprodukte herstellen</value>
+  </data>
+  <data name="TipPlannerMakeInputs" xml:space="preserve">
+    <value>Was die geplanten Fabriken brauchen, wird vor weiteren Mengen des Produkts eingeplant. Ohne diese Option muss es gekauft werden.</value>
+  </data>
+  <data name="TipPlannerWhere" xml:space="preserve">
+    <value>Die Planeten, die infrage kommen: derselbe Bereich wie unter „Planeten finden“</value>
+  </data>
+  <data name="PlannerClear" xml:space="preserve">
+    <value>Leeren</value>
+  </data>
+  <data name="PlannerWanted" xml:space="preserve">
+    <value>Gewünscht</value>
+  </data>
+  <data name="ColWantedPerDay" xml:space="preserve">
+    <value>Gewünscht pro Tag</value>
+  </data>
+  <data name="ColThisPlan" xml:space="preserve">
+    <value>Dieser Plan</value>
+  </data>
+  <data name="PlannerColonies" xml:space="preserve">
+    <value>Zu errichtende Kolonien</value>
+  </data>
+  <data name="ColRuns" xml:space="preserve">
+    <value>Läuft</value>
+  </data>
+  <data name="PlannerInputs" xml:space="preserve">
+    <value>Fabriken brauchen</value>
+  </data>
+  <data name="ColNeededPerDay" xml:space="preserve">
+    <value>Bedarf pro Tag</value>
+  </data>
+  <data name="ColBuyPerVisit" xml:space="preserve">
+    <value>Zu kaufen pro Besuch</value>
+  </data>
+  <data name="ColBuyCost" xml:space="preserve">
+    <value>Kosten pro Tag</value>
+  </data>
+  <data name="PlannerNoTemplate" xml:space="preserve">
+    <value>Keine Vorlage stellt es her</value>
+  </data>
+  <data name="PlannerNoPlanet" xml:space="preserve">
+    <value>Kein Planet hier eignet sich für eine passende Vorlage</value>
+  </data>
+  <data name="PlannerSkills" xml:space="preserve">
+    <value>Command Center Upgrades ist zu niedrig</value>
+  </data>
+  <data name="PlannerNoSlots" xml:space="preserve">
+    <value>Keine Kolonieplätze mehr frei</value>
+  </data>
+  <data name="PlannerNothing" xml:space="preserve">
+    <value>Füge hinzu, was du herstellen möchtest.</value>
+  </data>
+  <data name="PlannerNoTemplates" xml:space="preserve">
+    <value>Es gibt noch keine Vorlagen. Füge welche auf der Registerkarte „Vorlagen“ hinzu.</value>
+  </data>
+  <data name="PlannerNoneNeeded" xml:space="preserve">
+    <value>Nichts davon wird auf Planeten hergestellt.</value>
+  </data>
+  <data name="PlannerWorking" xml:space="preserve">
+    <value>Wird berechnet …</value>
+  </data>
+  <data name="TipPlannerStops" xml:space="preserve">
+    <value>Steht vor dem nächsten Besuch still</value>
+  </data>
+  <data name="TipPlannerCopy" xml:space="preserve">
+    <value>Die Vorlage für diesen Planeten: sein Typ, seine Größe und die dort nötige Stufe des Kommandozentrums</value>
+  </data>
+  <data name="PlannerSummaryOne" xml:space="preserve">
+    <value>{0} Kolonie zu errichten · noch freie Plätze: {1} · {2} pro Tag, geschätzt</value>
+  </data>
+  <data name="PlannerSummaryOther" xml:space="preserve">
+    <value>{0} Kolonien zu errichten · noch freie Plätze: {1} · {2} pro Tag, geschätzt</value>
+  </data>
 </root>

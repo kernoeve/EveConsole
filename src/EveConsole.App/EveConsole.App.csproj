@@ -59,7 +59,7 @@
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
-    <PackageReference Include="ReactiveUI.Avalonia" Version="12.0.3" />
+    <PackageReference Include="ReactiveUI.Avalonia.Reactive" Version="12.1.9" />
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
     <!-- Avalonia's own colour picker, pinned to the same version as the rest of Avalonia.
          Added for the "Custom" option on ColorField; the curated palette covers the common
@@ -115,7 +115,7 @@
     </None>
   </ItemGroup>
 
-  <!-- SkiaSharp 3's Windows packages carry debug symbols for the native libraries, 100 MB of them, and a publish takes
+  <!-- SkiaSharp's Windows packages carry debug symbols for the native libraries, 100 MB of them, and a publish takes
        them along. Nothing here reads them. -->
   <Target Name="LeaveOutNativeSymbols" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>

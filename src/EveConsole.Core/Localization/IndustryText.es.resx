@@ -421,6 +421,21 @@
   <data name="OppsMenuAddQueue" xml:space="preserve">
     <value>Añadir a la cola de la calculadora de producción</value>
   </data>
+  <data name="MenuAddMissingQueue" xml:space="preserve">
+    <value>Añadir lo que falta a la cola de la calculadora de producción</value>
+  </data>
+  <data name="TipAddMissingQueue" xml:space="preserve">
+    <value>Cada objeto por debajo de su nivel, con la cantidad que falta. Si ya está en la cola, se ajusta a esa cantidad.</value>
+  </data>
+  <data name="ToastNothingMissing" xml:space="preserve">
+    <value>No falta nada</value>
+  </data>
+  <data name="ToastQueuedResetOne" xml:space="preserve">
+    <value>{0} objeto ya estaba en la cola: ajustado a lo que falta</value>
+  </data>
+  <data name="ToastQueuedResetOther" xml:space="preserve">
+    <value>{0} objetos ya estaban en la cola: ajustados a lo que falta</value>
+  </data>
   <data name="OppsToastQueuedOne" xml:space="preserve">
     <value>{0} objeto añadido a la cola de producción</value>
   </data>

@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Views;
 

@@ -8,7 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using EveConsole.Models;
 using EveConsole.ViewModels;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Views;
 

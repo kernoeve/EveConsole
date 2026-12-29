@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

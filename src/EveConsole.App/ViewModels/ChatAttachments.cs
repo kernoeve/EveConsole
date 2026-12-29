@@ -3,7 +3,7 @@ using System.Globalization;
 using Avalonia.Media.Imaging;
 using EveConsole.Localization;
 using EveConsole.Services.Online;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

@@ -26,10 +26,20 @@ public partial class PlanetaryIndustryView : UserControl
     private async void OnCopyBringClick(object? sender, RoutedEventArgs e) => await CopyAsync((DataContext as PlanetaryIndustryViewModel)?.Visits.BringLines);
     private async void OnCopyFetchClick(object? sender, RoutedEventArgs e) => await CopyAsync((DataContext as PlanetaryIndustryViewModel)?.Visits.FetchLines);
 
-    private async Task CopyAsync(string? lines)
+    private async void OnCopyColonyClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is PlanetaryIndustryViewModel vm) await CopyAsync(await vm.TemplateTextAsync(), PiText.TemplateCopied);
+    }
+
+    private async void OnKeepColonyClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is PlanetaryIndustryViewModel vm) await vm.KeepAsTemplateAsync();
+    }
+
+    private async Task CopyAsync(string? lines, string? said = null)
     {
         if (string.IsNullOrEmpty(lines) || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
         await clipboard.SetTextAsync(lines);
-        _ = MainWindow.From(this)?.ShowToastAsync(PiText.VisitsCopied);
+        _ = MainWindow.From(this)?.ShowToastAsync(said ?? PiText.VisitsCopied);
     }
 }

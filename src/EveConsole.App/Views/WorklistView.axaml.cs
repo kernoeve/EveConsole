@@ -6,7 +6,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.Services;

@@ -8,7 +8,7 @@ using EveConsole.Alarms;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Online;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
@@ -1270,7 +1270,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             if (Fields.FirstOrDefault(f => f.Name == field.ShowIfField) is not { } choice) continue;
             choice.WhenAnyValue(c => c.Text, c => c.Flag).Subscribe(v =>
             {
-                var value = choice.IsBoolean ? (v.Item2 ? "true" : "false") : v.Item1;
+                var value = choice.IsBoolean ? (v.Property2 ? "true" : "false") : v.Property1;
                 field.Applies = field.ShowIfValues!.Contains(value, StringComparer.OrdinalIgnoreCase);
             });
         }

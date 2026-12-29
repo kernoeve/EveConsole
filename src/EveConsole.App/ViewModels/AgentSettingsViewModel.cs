@@ -1,6 +1,6 @@
 using EveConsole.Agent;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using System.Reactive.Linq;
 using System.Text.Json;
 using System.Windows.Input;

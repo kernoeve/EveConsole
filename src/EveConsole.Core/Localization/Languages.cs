@@ -217,7 +217,11 @@ public static class Languages
         // its default face for a family it cannot find, and that face has none of these.
         int sample = Active.Code switch { "ja" => 'あ', "ko" => '한', _ => '中' };
         foreach (var family in Active.Fonts)
-            if (SKTypeface.FromFamilyName(family) is { } face && face.GetGlyph(sample) != 0) return face;
+        {
+            if (SKTypeface.FromFamilyName(family) is not { } face) continue;
+            using var font = new SKFont(face);
+            if (font.ContainsGlyph(sample)) return face;
+        }
 
         return SKFontManager.Default.MatchCharacter(null, SKFontStyle.Normal, [Active.Code], sample);
     }

@@ -5,7 +5,7 @@ using System.Text.Json;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Online;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

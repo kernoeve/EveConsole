@@ -7,7 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole;

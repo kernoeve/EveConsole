@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Collections;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 using EveConsole.Models;
 

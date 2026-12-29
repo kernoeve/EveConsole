@@ -1,6 +1,6 @@
 using EveConsole.Localization;
 using EveConsole.Services.Pi;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

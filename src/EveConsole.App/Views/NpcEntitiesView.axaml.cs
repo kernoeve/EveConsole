@@ -1,4 +1,4 @@
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using EveConsole.ViewModels;
 
 namespace EveConsole.Views;

@@ -2,7 +2,7 @@ using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using EveConsole.ViewModels;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Views;
 
@@ -24,9 +24,8 @@ public partial class WorkspaceView : UserControl
     {
         InitializeComponent();
         // Two halves while the right side holds a tab, one side otherwise.
-        this.GetObservable(DataContextProperty)
-            .Select(dc => dc is TabWorkspace ws ? ws.WhenAnyValue(x => x.IsSplit) : Observable.Return(false))
-            .Switch()
+        Observable.Switch(this.GetObservable(DataContextProperty)
+            .Select(dc => dc is TabWorkspace ws ? ws.WhenAnyValue(x => x.IsSplit) : Observable.Return(false)))
             .Subscribe(split =>
             {
                 Sides.ColumnDefinitions[1].Width = split ? new GridLength(1, GridUnitType.Star) : new GridLength(0);

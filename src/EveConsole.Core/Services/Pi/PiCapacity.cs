@@ -6,6 +6,9 @@ public sealed record PiLinkLoad(double Cpu, double Power, double CpuPerKm, doubl
 {
     /// <summary>The SDE's figures, for a database without them.</summary>
     public static readonly PiLinkLoad Default = new(15, 10, 0.2, 0.15, 1.4, 1.2);
+
+    /// <summary>What a link that has not been upgraded carries.</summary>
+    public double CubicMetresPerHour { get; init; } = 1_250;
 }
 
 /// <summary>

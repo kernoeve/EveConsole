@@ -1,10 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Input;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Avalonia.Threading;
 using Avalonia.Interactivity;
 using EveConsole.ViewModels;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Services;
 
 namespace EveConsole.Views;

@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using EveConsole.Hosting;
 using EveConsole.Localization;
 using EveConsole.Services;

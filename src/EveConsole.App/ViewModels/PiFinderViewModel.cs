@@ -5,7 +5,7 @@ using Avalonia.Media;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Pi;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 
@@ -135,6 +135,11 @@ public sealed class PiFinderViewModel : ReactiveObject
 
     // ── What was found ───────────────────────────────────────────────────────
 
+    /// <summary>Every system of the area with its planets, whatever is looked for in it.</summary>
+    public IReadOnlyList<PiFinderSystem> Area => _area;
+    /// <summary>Another area has been read.</summary>
+    public event Action? AreaRead;
+
     public BulkObservableCollection<PiFinderSystemRow>  Systems  { get; } = [];
     public BulkObservableCollection<PiFinderPlanetRow>  Planets  { get; } = [];
     public BulkObservableCollection<PiFinderProductRow> MadeHere { get; } = [];
@@ -230,6 +235,7 @@ public sealed class PiFinderViewModel : ReactiveObject
             if (mine != _asked) return;
             _area = area;
             Show();
+            AreaRead?.Invoke();
         }
         catch (Exception ex) { if (mine == _asked) Failed("Search", ex); }
     }

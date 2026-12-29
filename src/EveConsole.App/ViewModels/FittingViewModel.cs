@@ -10,7 +10,7 @@ using EveConsole.Services;
 using EveConsole.Services.Online;
 using EveConsole.Services.Fitting;
 using EveConsole.Services.Skills;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

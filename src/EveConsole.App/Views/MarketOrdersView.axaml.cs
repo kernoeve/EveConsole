@@ -6,7 +6,7 @@ using Avalonia.VisualTree;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.ViewModels;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 
 namespace EveConsole.Views;
 

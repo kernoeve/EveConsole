@@ -36,7 +36,7 @@ static partial class Scenarios
         var previews = 0;
         vm.PreviewChanged += (_, _) => previews++;
         TokenVm Token(string key) => vm.Groups.SelectMany(g => g.Tokens).Single(t => t.Key == key);
-        static async Task<bool> Can(ReactiveUI.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> c) => await c.CanExecute.FirstAsync();
+        static async Task<bool> Can(ReactiveUI.Reactive.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> c) => await c.CanExecute.FirstAsync();
 
         // The theme worn, built in: shown, not edited.
         Check.That(vm.Selected is { Key: "dark", IsOwn: false } && vm.IsBuiltIn && vm.IsWorn, $"the editor opened on {vm.Selected?.Key}, not the dark theme worn");

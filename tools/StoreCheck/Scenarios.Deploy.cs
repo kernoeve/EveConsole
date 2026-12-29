@@ -22,7 +22,7 @@ sealed partial class Scenarios
         var releases = backends.Releases;
         AppLog.ByDesign.Add(("a deploy refused by the made-up Cloudflare", e => e.Source == nameof(CloudflareDeployService)));
 
-        async Task Run(ReactiveUI.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> command, string what)
+        async Task Run(ReactiveUI.Reactive.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> command, string what)
         {
             await Ui.Wait(command.Execute().ToTask(), what, 30);
             await Ui.Settle(200);

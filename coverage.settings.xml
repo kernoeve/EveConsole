@@ -21,6 +21,12 @@
         <Source>.*\.Designer\.cs$</Source>
       </Exclude>
     </Sources>
+    <Functions>
+      <!-- What Avalonia's XAML compiler makes for all views together. Nobody wrote it, so it is not measured. -->
+      <Exclude>
+        <Function>^CompiledAvaloniaXaml\..*</Function>
+      </Exclude>
+    </Functions>
     <Attributes>
       <Exclude>
         <Attribute>^System\.Diagnostics\.CodeAnalysis\.ExcludeFromCodeCoverageAttribute$</Attribute>

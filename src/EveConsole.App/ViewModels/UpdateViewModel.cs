@@ -2,7 +2,7 @@ using System.Reactive;
 using System.Reactive.Linq;
 using System.Reflection;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using Velopack;
 using EveConsole.Localization;
 

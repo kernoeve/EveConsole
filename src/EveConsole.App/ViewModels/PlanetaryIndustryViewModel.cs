@@ -9,7 +9,7 @@ using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 
@@ -33,7 +33,9 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     public const int TabVisits     = 1;
     public const int TabColony     = 2;
     public const int TabFinder     = 3;
-    public const int TabCharacters = 4;
+    public const int TabTemplates  = 4;
+    public const int TabPlanner    = 5;
+    public const int TabCharacters = 6;
 
     private readonly PiService      _pi;
     private readonly AppErrorLogger _errorLogger;
@@ -58,6 +60,12 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
 
     /// <summary>The Find planets tab.</summary>
     public PiFinderViewModel Finder { get; }
+
+    /// <summary>The Templates tab.</summary>
+    public PiTemplatesViewModel Templates { get; }
+
+    /// <summary>The Planner tab.</summary>
+    public PiPlannerViewModel Planner { get; }
 
     private PiColonyRowVm? _selected;
     public PiColonyRowVm? Selected
@@ -84,6 +92,8 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
         {
             this.RaiseAndSetIfChanged(ref _selectedTabIndex, value);
             if (value == TabFinder) _ = Finder.ShownAsync();
+            if (value == TabTemplates) _ = Templates.ShownAsync();
+            if (value == TabPlanner) _ = Planner.ShownAsync();
         }
     }
 
@@ -108,11 +118,13 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     /// interval. Wired by the main window; <see cref="EsiPolled"/> is called when it has.</summary>
     public Action? AskEsi { get; set; }
 
-    public PlanetaryIndustryViewModel(PiService pi, PiVisitService visits, PiPlanetFinderService finder, GameData game, AppErrorLogger errorLogger)
+    public PlanetaryIndustryViewModel(PiService pi, PiVisitService visits, PiPlanetFinderService finder, PiTemplateLibrary templates, PiPlannerService planner, GameData game, AppErrorLogger errorLogger)
     {
         _pi          = pi;
         Visits       = new PiVisitsViewModel(visits, errorLogger);
         Finder       = new PiFinderViewModel(finder, game, errorLogger);
+        Templates    = new PiTemplatesViewModel(templates, pi, errorLogger);
+        Planner      = new PiPlannerViewModel(planner, Finder, pi, errorLogger);
         _errorLogger = errorLogger;
 
         RefreshCommand      = ReactiveCommand.CreateFromTask(RefreshNowAsync);
@@ -172,6 +184,18 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
         else _pending = (ch, planet);
         _ = RefreshAsync();
     }
+
+    /// <summary>The colony on the Colony tab, kept as a template and shown on that tab.</summary>
+    public async Task KeepAsTemplateAsync()
+    {
+        if (_detail is not { } d) return;
+        await Templates.AddColonyAsync(d.CharacterId, d.PlanetId, d.TemplateName);
+        SelectedTabIndex = TabTemplates;
+    }
+
+    /// <summary>The same colony as the text the game takes; null when there is none.</summary>
+    public async Task<string?> TemplateTextAsync()
+        => _detail is { } d ? await Templates.ColonyTextAsync(d.CharacterId, d.PlanetId, d.TemplateName) : null;
 
     public void ShowCharacters()
     {
@@ -637,6 +661,8 @@ public sealed class PiColonyDetailVm
     public string AgeText     { get; }
     public IBrush AgeColor    { get; }
     public string CommandCenterText { get; }
+    /// <summary>What it is called as a template: what it makes, and the planet's type.</summary>
+    public string TemplateName { get; }
 
     /// <summary>CPU and powergrid used and spare, and which runs out first; empty before the SDE
     /// has the figures.</summary>
@@ -678,6 +704,7 @@ public sealed class PiColonyDetailVm
         var c = row.Colony;
         var f = c.Forecast;
         var now = row.Attention.Now;
+        TemplateName = row.ExportsText.Length > 0 ? string.Format(PiText.TemplateColonyName, row.ExportsText, row.PlanetType) : row.PlanetType;
         string Name(int typeId) => PiNames.Type(typeId, names.GetValueOrDefault(typeId));
 
         CharacterId = c.CharacterId;

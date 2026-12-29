@@ -5,7 +5,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using EveConsole.Localization;
 using EveConsole.ViewModels;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Views;
 
@@ -29,9 +29,8 @@ public partial class ToolPaneView : UserControl
         // next view model of the same kind, only its DataContext changed, and a tool's view isn't
         // made to be handed another copy of the tool. Emptying it first asks for this tab's own.
         PaneContent.ContentTemplate = new KeptViews(PaneContent, () => _showing);
-        this.GetObservable(DataContextProperty)
-            .Select(dc => dc is ToolPane pane ? pane.WhenAnyValue(p => p.SelectedTab) : Observable.Return<ToolTab?>(null))
-            .Switch()
+        Observable.Switch(this.GetObservable(DataContextProperty)
+            .Select(dc => dc is ToolPane pane ? pane.WhenAnyValue(p => p.SelectedTab) : Observable.Return<ToolTab?>(null)))
             .DistinctUntilChanged()
             .Subscribe(tab =>
             {

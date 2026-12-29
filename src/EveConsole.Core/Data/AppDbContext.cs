@@ -68,6 +68,7 @@ public partial class AppDbContext : DbContext
     public DbSet<PlanetaryLink>              EsiPlanetaryLinks       => Set<PlanetaryLink>();
     public DbSet<PiColonyMovement>           PiColonyMovements       => Set<PiColonyMovement>();
     public DbSet<PiPlanetTaxRate>            PiPlanetTaxRates        => Set<PiPlanetTaxRate>();
+    public DbSet<PiSavedTemplate>            PiTemplates             => Set<PiSavedTemplate>();
     public DbSet<AgentResearch>              EsiAgentResearch        => Set<AgentResearch>();
     public DbSet<LoyaltyPoint>               EsiLoyaltyPoints        => Set<LoyaltyPoint>();
     public DbSet<NpcCorpProfile>             EsiNpcCorpProfiles      => Set<NpcCorpProfile>();

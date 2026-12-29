@@ -525,6 +525,7 @@ static partial class Use
         Check.That(!detail.HasCapacity && detail.StorageAhead.Text.Length > 0, $"the colony without the structures' figures: '{detail.CpuText}', storage '{detail.StorageAhead.Text}'");
         await PiVisitsAsync(vm, t.View);
         await PiFinderAsync(vm, t.View);
+        await PiPlannerAsync(vm, t.View);
 
         vm.ShowCharacters();
         await Ui.Expect(() => vm.Characters.Any(c => c.CharacterId == FakeWorld.AlphaId), "the characters tab does not list Pilot Alpha", 20);
@@ -675,6 +676,7 @@ static partial class Use
                 await Ui.Settle(300);
                 Ui.Shot(shown, "pi-storage-ahead");
             }
+            await PiTemplatesAsync(vm, view);
         }
 
         W.Alpha.Colonies.Remove(known);

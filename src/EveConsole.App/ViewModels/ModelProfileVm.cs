@@ -5,7 +5,7 @@ using System.Windows.Input;
 using EveConsole.Agent;
 using EveConsole.Agent.Providers;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;

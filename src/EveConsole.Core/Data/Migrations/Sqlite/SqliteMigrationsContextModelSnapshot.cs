@@ -5808,6 +5808,37 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("PiPlanetTaxRates", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.PiSavedTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("ProgramHours")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("UnitsPerHeadHour")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PiTemplates", (string)null);
+                });
+
             modelBuilder.Entity("EveConsole.Models.PlanetaryColony", b =>
                 {
                     b.Property<long>("CharacterId")

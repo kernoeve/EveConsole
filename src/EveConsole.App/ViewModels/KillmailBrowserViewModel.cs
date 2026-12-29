@@ -5,7 +5,7 @@ using System.Reactive.Linq;
 using Avalonia.Media.Imaging;
 using EveConsole.Models;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using Avalonia.Media;
 using EveConsole.Localization;
 
@@ -432,7 +432,7 @@ public sealed class KillmailCharacterOption
 /// <summary>A screen whose killmail rows open their system on the map: the row's template is shared by two.</summary>
 public interface IOpensSystemMap
 {
-    ReactiveUI.ReactiveCommand<int, System.Reactive.Unit> OpenSystemMapCommand { get; }
+    ReactiveUI.Reactive.ReactiveCommand<int, System.Reactive.Unit> OpenSystemMapCommand { get; }
 }
 
 // ── Main ViewModel ────────────────────────────────────────────────────────────
@@ -551,9 +551,9 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
     public string StatusText   { get => _statusText;   private set => this.RaiseAndSetIfChanged(ref _statusText,   value); }
     public IBrush StatusColor  { get => _statusColor;  private set => this.RaiseAndSetIfChanged(ref _statusColor,  value); }
 
-    public ReactiveUI.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> RefreshCommand      { get; }
-    public ReactiveUI.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> ClearFiltersCommand { get; }
-    public ReactiveUI.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> LoadMoreCommand     { get; }
+    public ReactiveUI.Reactive.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> RefreshCommand      { get; }
+    public ReactiveUI.Reactive.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> ClearFiltersCommand { get; }
+    public ReactiveUI.Reactive.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> LoadMoreCommand     { get; }
 
     /// <summary>Set by MainWindowViewModel — opens the Item Browser tool and selects the
     /// given type id, same wiring as ProductionCalculatorViewModel/
@@ -562,8 +562,8 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
 
     /// <summary>Set by the shell so a system name opens that system on the Universe map.</summary>
     public Action<int>? NavigateToSystemAction { get; set; }
-    public ReactiveUI.ReactiveCommand<int, System.Reactive.Unit> OpenInItemBrowserCommand { get; }
-    public ReactiveUI.ReactiveCommand<int, System.Reactive.Unit> OpenSystemMapCommand     { get; }
+    public ReactiveUI.Reactive.ReactiveCommand<int, System.Reactive.Unit> OpenInItemBrowserCommand { get; }
+    public ReactiveUI.Reactive.ReactiveCommand<int, System.Reactive.Unit> OpenSystemMapCommand     { get; }
 
     // Paging — the underlying table can now hold 100K+ rows (zKillboard backfill/firehose),
     // so the browser loads a page at a time instead of one hard-capped query.
@@ -585,17 +585,17 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
         foreach (var c in characters) InsertSorted(new KillmailCharacterOption(c));
         characters.CollectionChanged += OnSourceCharsChanged;
 
-        RefreshCommand = ReactiveUI.ReactiveCommand.CreateFromTask(LoadAsync);
+        RefreshCommand = ReactiveUI.Reactive.ReactiveCommand.CreateFromTask(LoadAsync);
         RefreshCommand.ThrownExceptions.Subscribe(_ => { });
 
-        LoadMoreCommand = ReactiveUI.ReactiveCommand.CreateFromTask(LoadMoreAsync,
+        LoadMoreCommand = ReactiveUI.Reactive.ReactiveCommand.CreateFromTask(LoadMoreAsync,
             this.WhenAnyValue(x => x.HasMore, x => x.IsLoadingMore, (more, loading) => more && !loading));
         LoadMoreCommand.ThrownExceptions.Subscribe(_ => { });
 
-        OpenInItemBrowserCommand = ReactiveUI.ReactiveCommand.Create<int>(typeId => NavigateToItemAction?.Invoke(typeId));
-        OpenSystemMapCommand     = ReactiveUI.ReactiveCommand.Create<int>(id => { if (id > 0) NavigateToSystemAction?.Invoke(id); });
+        OpenInItemBrowserCommand = ReactiveUI.Reactive.ReactiveCommand.Create<int>(typeId => NavigateToItemAction?.Invoke(typeId));
+        OpenSystemMapCommand     = ReactiveUI.Reactive.ReactiveCommand.Create<int>(id => { if (id > 0) NavigateToSystemAction?.Invoke(id); });
 
-        ClearFiltersCommand = ReactiveUI.ReactiveCommand.Create(() =>
+        ClearFiltersCommand = ReactiveUI.Reactive.ReactiveCommand.Create(() =>
         {
             FilterFrom   = null;
             FilterThru   = null;

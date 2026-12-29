@@ -7,7 +7,7 @@ using Avalonia.Input.Platform;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.ViewModels;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Services;
 
 namespace EveConsole.Views;

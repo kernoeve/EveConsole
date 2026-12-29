@@ -7,7 +7,7 @@ using LiveChartsCore.Kernel;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
 using LiveChartsCore.SkiaSharpView.Painting;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using SkiaSharp;
 using EveConsole.Localization;
 

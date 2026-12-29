@@ -7,7 +7,7 @@ using EveConsole.Localization;
 using EveConsole.Monitoring;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

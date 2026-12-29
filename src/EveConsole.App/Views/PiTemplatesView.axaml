@@ -1,0 +1,286 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
+             x:Class="EveConsole.Views.PiTemplatesView"
+             x:DataType="vm:PiTemplatesViewModel">
+  <!-- Its styles are those of the Planetary Industry tool it is a tab of. -->
+  <Grid RowDefinitions="Auto,Auto,*,Auto,3*" Margin="0 8 0 0">
+    <TextBlock Grid.Row="0" Text="{x:Static loc:PiText.TemplatesIntro}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+
+    <DockPanel Grid.Row="1" Margin="0 8 0 4">
+      <TextBlock x:Name="TemplatesStatus" DockPanel.Dock="Right" Text="{Binding Status}" Classes="label" Margin="12 0 0 0" TextWrapping="Wrap" MaxWidth="420" />
+      <WrapPanel ItemSpacing="6" LineSpacing="6">
+        <Button Content="{x:Static loc:PiText.TemplateNew}" Command="{Binding NewCommand}" Padding="12 4" FontSize="12" />
+        <Button Content="{x:Static loc:PiText.TemplatePaste}" Click="OnPasteClick" Padding="12 4" FontSize="12" />
+        <Button Content="{x:Static loc:PiText.TemplateImport}" Click="OnImportClick" Padding="12 4" FontSize="12" />
+        <Button Content="{x:Static loc:PiText.TemplateCopy}" Click="OnCopyClick" IsEnabled="{Binding HasSelection}" Padding="12 4" FontSize="12" Margin="12 0 0 0" />
+        <Button Content="{x:Static loc:PiText.TemplateSave}" Click="OnSaveClick" IsEnabled="{Binding HasSelection}" Padding="12 4" FontSize="12" />
+        <Button Content="{x:Static loc:PiText.TemplateDuplicate}" Command="{Binding DuplicateCommand}" Padding="12 4" FontSize="12" Margin="12 0 0 0" />
+        <Button Content="{x:Static loc:PiText.TemplateDelete}" Command="{Binding DeleteCommand}" Padding="12 4" FontSize="12" />
+      </WrapPanel>
+    </DockPanel>
+
+    <DataGrid Grid.Row="2" x:Name="TemplatesGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+              Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent" CanUserReorderColumns="False" SelectionMode="Single" MinHeight="90">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColTemplate}" Width="2*" SortMemberPath="Name"
+                                ClipboardContentBinding="{Binding Name}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColType}" Width="90" SortMemberPath="PlanetType"
+                                ClipboardContentBinding="{Binding PlanetType}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding PlanetType}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColCc}" Width="50" SortMemberPath="CcLevel"
+                                ClipboardContentBinding="{Binding CcLevel}" CellStyleClasses="num">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding CcLevel}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColExports}" Width="2*" SortMemberPath="MakesText"
+                                ClipboardContentBinding="{Binding MakesText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding MakesText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MakesText}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColImports}" Width="2*" SortMemberPath="TakesText"
+                                ClipboardContentBinding="{Binding TakesText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding TakesText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TakesText}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColCpu}" Width="65" SortMemberPath="Cpu"
+                                ClipboardContentBinding="{Binding CpuText}" CellStyleClasses="num">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding CpuText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" Foreground="{Binding CpuColor}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColPower}" Width="85" SortMemberPath="Power"
+                                ClipboardContentBinding="{Binding PowerText}" CellStyleClasses="num">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding PowerText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" Foreground="{Binding PowerColor}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColProfit}" Width="100" SortMemberPath="Profit"
+                                ClipboardContentBinding="{Binding ProfitText}" CellStyleClasses="num">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding ProfitText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding EstimateTip}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColAlone}" Width="2*" SortMemberPath="AloneSort"
+                                ClipboardContentBinding="{Binding AloneText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding AloneText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding AloneText}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColProblems}" Width="75" SortMemberPath="Problems"
+                                ClipboardContentBinding="{Binding ProblemsText}" CellStyleClasses="num">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:PiTemplateRow">
+              <TextBlock Text="{Binding ProblemsText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" Foreground="{Binding ProblemsColor}" ToolTip.Tip="{Binding ProblemsTip}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <GridSplitter Grid.Row="3" Height="6" ResizeDirection="Rows" Background="Transparent" />
+
+    <ScrollViewer Grid.Row="4" HorizontalScrollBarVisibility="Disabled">
+      <ContentControl Content="{Binding Editor}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:PiTemplateEditor">
+            <StackPanel Spacing="8" Margin="0 4 10 8">
+
+              <!-- What holds for the whole template. -->
+              <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateName}" />
+                <TextBox x:Name="TemplateNameBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" MaxLength="100" Width="230" FontSize="12" />
+                <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplatePlanet}" />
+                <ComboBox x:Name="TemplatePlanetBox" ItemsSource="{Binding PlanetTypes}" SelectedItem="{Binding PlanetType}" MinWidth="120" FontSize="12" />
+                <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateLevel}" />
+                <NumericUpDown Value="{Binding Level}" Minimum="0" Maximum="5" Increment="1" FormatString="0" Width="105" />
+                <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateDiameter}" />
+                <NumericUpDown Value="{Binding Diameter}" Minimum="100" Maximum="1000000" Increment="500" FormatString="0.#" Width="135" ToolTip.Tip="{x:Static loc:PiText.TipTemplateDiameter}" />
+                <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateUnits}" />
+                <NumericUpDown x:Name="TemplateUnitsBox" Value="{Binding Units}" PlaceholderText="{Binding UnitsHint}" Minimum="0" Maximum="1000000" Increment="50" FormatString="0.#" Width="125" ToolTip.Tip="{Binding UnitsTip}" />
+                <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateProgram}" />
+                <NumericUpDown Value="{Binding Program}" Minimum="1" Maximum="336" Increment="12" FormatString="0.#" Width="115" />
+              </WrapPanel>
+
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <StackPanel Grid.Column="0" Spacing="6" Width="{Binding FrameWidth}">
+                  <!-- Links first, then the structures over them. -->
+                  <Border Height="{Binding FrameHeight}" ClipToBounds="True" Background="{DynamicResource SurfacePanelBrush}"
+                          BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="6">
+                    <Panel x:Name="TemplateMap">
+                      <ItemsControl ItemsSource="{Binding Links}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:PiTemplateMapLink">
+                            <Panel PointerPressed="OnLinkPressed" ToolTip.Tip="{Binding Tip}" Cursor="Hand">
+                              <!-- Wider than it looks, so that it can be hit. -->
+                              <Line StartPoint="{Binding From}" EndPoint="{Binding To}" StrokeThickness="12" Stroke="Transparent" />
+                              <Line StartPoint="{Binding From}" EndPoint="{Binding To}" StrokeThickness="{Binding Thickness}" Stroke="{Binding Color}" />
+                            </Panel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <ItemsControl ItemsSource="{Binding Pins}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.Styles>
+                          <Style Selector="ContentPresenter" x:DataType="vm:PiTemplateMapPin">
+                            <Setter Property="Canvas.Left" Value="{Binding X}" />
+                            <Setter Property="Canvas.Top"  Value="{Binding Y}" />
+                          </Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:PiTemplateMapPin">
+                            <Border Width="{Binding Size}" Height="{Binding Size}" CornerRadius="{Binding Corner}" Background="{DynamicResource SurfaceRaisedBrush}"
+                                    BorderBrush="{Binding Ring}" BorderThickness="{Binding Thickness}" ToolTip.Tip="{Binding Tip}" Cursor="Hand"
+                                    PointerPressed="OnPinPressed" PointerMoved="OnPinMoved" PointerReleased="OnPinReleased">
+                              <views:TypeIcon TypeId="{Binding IconTypeId}" Margin="4" IsHitTestVisible="False" />
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Panel>
+                  </Border>
+
+                  <WrapPanel ItemSpacing="6" LineSpacing="6">
+                    <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateAddStructure}" />
+                    <ItemsControl x:Name="TemplateKinds" ItemsSource="{Binding Kinds}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PiTemplateKind">
+                          <Button Click="OnBuildClick" Padding="3" ToolTip.Tip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}">
+                            <views:TypeIcon TypeId="{Binding TypeId}" Width="24" Height="24" />
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ToggleButton Content="{x:Static loc:PiText.TemplateLinking}" IsChecked="{Binding Linking}" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipTemplateLinking}" />
+                    <Button Content="{x:Static loc:PiText.TemplateReroute}" Command="{Binding RerouteCommand}" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipTemplateReroute}" />
+                    <Button Content="{x:Static loc:PiText.TemplateUndo}" Command="{Binding UndoCommand}" Padding="12 4" FontSize="12" />
+                  </WrapPanel>
+                  <TextBlock Text="{x:Static loc:PiText.TemplateMapHint}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static loc:PiText.TemplateGameNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Spacing="8" MinWidth="240">
+                  <!-- What it comes to. -->
+                  <Border Classes="section">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="value" Text="{Binding CpuText}" Foreground="{Binding CpuColor}" />
+                      <TextBlock Classes="value" Text="{Binding PowerText}" Foreground="{Binding PowerColor}" />
+                      <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,4,Auto,Auto,4,Auto" Margin="0 4 0 0">
+                        <TextBlock Grid.Row="0" Classes="label" Text="{x:Static loc:PiText.EconProfit}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Classes="value" Text="{Binding ProfitText}" Foreground="{Binding ProfitColor}" ToolTip.Tip="{Binding ProfitTip}" />
+                        <TextBlock Grid.Row="2" Classes="label" Text="{x:Static loc:PiText.ColExports}" VerticalAlignment="Top" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Classes="value" Text="{Binding MakesText}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="3" Classes="label" Text="{x:Static loc:PiText.ColImports}" VerticalAlignment="Top" Margin="0 4 0 0" IsVisible="{Binding HasTakes}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Classes="value" Text="{Binding TakesText}" TextWrapping="Wrap" Margin="0 4 0 0" IsVisible="{Binding HasTakes}" />
+                        <TextBlock Grid.Row="5" Classes="label" Text="{x:Static loc:PiText.ColAlone}" VerticalAlignment="Top" />
+                        <TextBlock Grid.Row="5" Grid.Column="2" Classes="value" Text="{Binding AloneText}" TextWrapping="Wrap" />
+                      </Grid>
+                      <TextBlock Text="{x:Static loc:PiText.TemplateEstimate}" IsVisible="{Binding IsEstimate}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+
+                  <!-- What is wrong with it. -->
+                  <Border Classes="section">
+                    <StackPanel Spacing="3">
+                      <TextBlock Classes="heading" Text="{x:Static loc:PiText.ColProblems}" />
+                      <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateNoProblems}" IsVisible="{Binding NoProblems}" />
+                      <ScrollViewer MaxHeight="140">
+                        <ItemsControl x:Name="TemplateProblems" ItemsSource="{Binding Problems}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PiPeriodLineVm">
+                              <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontSize="11" TextWrapping="Wrap" Margin="0 0 12 2" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </ScrollViewer>
+                    </StackPanel>
+                  </Border>
+
+                  <!-- The structure or link selected. -->
+                  <Border Classes="section">
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplatePickOne}" IsVisible="{Binding HasNeither}" />
+                      <DockPanel IsVisible="{Binding !HasNeither}">
+                        <Button DockPanel.Dock="Right" Content="{x:Static loc:PiText.TemplateRemove}" Command="{Binding RemoveCommand}" Padding="10 3" FontSize="11" VerticalAlignment="Top" />
+                        <TextBlock x:Name="TemplateSelected" Classes="heading" Text="{Binding SelectedName}" TextWrapping="Wrap" />
+                      </DockPanel>
+
+                      <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding HasProducts}">
+                        <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateMakes}" />
+                        <ComboBox x:Name="TemplateProductBox" ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" IsTextSearchEnabled="True" MinWidth="200" FontSize="12" />
+                        <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateHeads}" IsVisible="{Binding HasHeads}" />
+                        <NumericUpDown Value="{Binding Heads}" Minimum="0" Maximum="10" Increment="1" FormatString="0" Width="105" IsVisible="{Binding HasHeads}" />
+                      </WrapPanel>
+
+                      <StackPanel Spacing="3" IsVisible="{Binding HasPin}">
+                        <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateRoutes}" />
+                        <ScrollViewer MaxHeight="180">
+                          <ItemsControl x:Name="TemplateRoutesList" ItemsSource="{Binding Routes}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:PiTemplateRouteRow">
+                                <DockPanel Margin="0 0 12 1">
+                                  <Button DockPanel.Dock="Right" Content="✕" Click="OnRemoveRouteClick" Padding="5 0" FontSize="10" Background="Transparent"
+                                          ToolTip.Tip="{x:Static loc:PiText.TemplateRemove}" AutomationProperties.Name="{x:Static loc:PiText.TemplateRemove}" />
+                                  <TextBlock Text="{Binding Text}" ToolTip.Tip="{Binding Tip}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </DockPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </ScrollViewer>
+                        <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding HasSendItems}" Margin="0 4 0 0">
+                          <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateSend}" />
+                          <ComboBox ItemsSource="{Binding SendItems}" SelectedItem="{Binding SendItem}" MinWidth="130" FontSize="11" />
+                          <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateSendTo}" />
+                          <ComboBox ItemsSource="{Binding SendTargets}" SelectedItem="{Binding SendTo}" MinWidth="150" FontSize="11" />
+                          <Button Content="{x:Static loc:PiText.TemplateAddRoute}" Command="{Binding AddRouteCommand}" Padding="10 3" FontSize="11" />
+                        </WrapPanel>
+                      </StackPanel>
+
+                      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasLink}">
+                        <TextBlock Classes="label" Text="{x:Static loc:PiText.LinkLevel}" />
+                        <NumericUpDown Value="{Binding LinkLevel}" Minimum="0" Maximum="10" Increment="1" FormatString="0" Width="105" />
+                        <TextBlock Classes="value" Text="{Binding LinkLoadText}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

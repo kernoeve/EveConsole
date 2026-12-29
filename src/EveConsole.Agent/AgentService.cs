@@ -4,7 +4,7 @@ using EveConsole.Agent.Tools;
 using EveConsole.Agent.Tools.Actions;
 using EveConsole.Agent.Tools.Data;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Agent;
 

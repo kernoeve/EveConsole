@@ -5923,6 +5923,39 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.ToTable("PiPlanetTaxRates", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.PiSavedTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("ProgramHours")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double?>("UnitsPerHeadHour")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PiTemplates", (string)null);
+                });
+
             modelBuilder.Entity("EveConsole.Models.PlanetaryColony", b =>
                 {
                     b.Property<long>("CharacterId")

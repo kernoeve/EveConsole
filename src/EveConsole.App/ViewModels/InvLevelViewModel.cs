@@ -9,7 +9,7 @@ using Avalonia.Media;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
@@ -138,6 +138,9 @@ public abstract class InvHeaderRow : ReactiveObject
     /// </summary>
     public virtual string ShoppingList() => InvGroupRow.FormatShoppingList(_coverItems);
 
+    /// <summary>Every item under this header.</summary>
+    public virtual IEnumerable<InvItemRow> Items => _coverItems;
+
     public void SetCover(IReadOnlyCollection<InvItemRow> items)
     {
         _coverItems   = items;
@@ -259,6 +262,7 @@ public class InvGroupRow : InvHeaderRow
     /// <remarks>From <see cref="AllItems"/> rather than the last roll-up, so an item added a moment
     /// ago is on the list before the next refresh.</remarks>
     public override string ShoppingList() => FormatShoppingList(AllItems);
+    public override IEnumerable<InvItemRow> Items => AllItems;
 
     public static string FormatShoppingList(IEnumerable<InvItemRow> items) =>
         MultibuyText.Format(items
@@ -812,6 +816,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
             this.RaiseAndSetIfChanged(ref _selectedRow, value);
             this.RaisePropertyChanged(nameof(IsItemRowSelected));
             this.RaisePropertyChanged(nameof(AreItemRowsSelected));
+            this.RaisePropertyChanged(nameof(AreRowsSelected));
         }
     }
     public bool IsItemRowSelected => _selectedRow is InvItemRow;
@@ -826,9 +831,24 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
         {
             _selectedItemRows = value;
             this.RaisePropertyChanged(nameof(AreItemRowsSelected));
+            this.RaisePropertyChanged(nameof(AreRowsSelected));
         }
     }
     public bool AreItemRowsSelected => _selectedItemRows.Count > 0 || _selectedRow is InvItemRow;
+
+    private IReadOnlyList<InvHeaderRow> _selectedHeaderRows = [];
+    /// <summary>The highlighted groups and collections, set by the view as the items are. Each stands for everything
+    /// under it where what is missing is asked for.</summary>
+    public IReadOnlyList<InvHeaderRow> SelectedHeaderRows
+    {
+        get => _selectedHeaderRows;
+        set
+        {
+            _selectedHeaderRows = value;
+            this.RaisePropertyChanged(nameof(AreRowsSelected));
+        }
+    }
+    public bool AreRowsSelected => AreItemRowsSelected || _selectedHeaderRows.Count > 0 || _selectedRow is InvHeaderRow;
 
     /// <summary>The highlighted items' types, once each; the current row when the view has not
     /// said.</summary>
@@ -836,6 +856,27 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
         _selectedItemRows.Count > 0 ? [.. _selectedItemRows.Select(r => r.TypeId).Distinct()]
         : _selectedRow is InvItemRow item ? [item.TypeId]
         : [];
+
+    /// <summary>
+    /// How many are missing of each item that is under its level, once for each item. ⚠️ One short in two groups is
+    /// missing in both places: the two are added together, as the shopping list does. The same row reached twice, by
+    /// itself and through its group, is one row.
+    /// </summary>
+    internal static List<(int TypeId, long Missing)> Missing(IEnumerable<InvItemRow> items) =>
+        [.. items.DistinctBy(i => i.ItemId).Where(i => i.Diff < 0)
+            .GroupBy(i => i.TypeId).Select(g => (g.Key, g.Sum(i => -i.Diff)))];
+
+    private void QueueSelectedMissing()
+    {
+        List<InvItemRow>   items   = _selectedItemRows.Count > 0 || _selectedHeaderRows.Count > 0 ? [.. _selectedItemRows]
+                                   : _selectedRow is InvItemRow item ? [item] : [];
+        List<InvHeaderRow> headers = _selectedItemRows.Count > 0 || _selectedHeaderRows.Count > 0 ? [.. _selectedHeaderRows]
+                                   : _selectedRow is InvHeaderRow header ? [header] : [];
+        AddMissingToProductionQueue?.Invoke(Missing(items.Concat(headers.SelectMany(h => h.Items))));
+    }
+
+    /// <summary>What a group or a collection is short of, to the production queue.</summary>
+    public void QueueMissing(InvHeaderRow header) => AddMissingToProductionQueue?.Invoke(Missing(header.Items));
 
     private string _statusText = CommonText.Loading;
     public string StatusText
@@ -855,6 +896,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
     public ReactiveCommand<Unit, Unit> OpenInItemBrowserCommand     { get; }
     public ReactiveCommand<Unit, Unit> AddToStandingBuyOrdersCommand { get; }
     public ReactiveCommand<Unit, Unit> AddToProductionQueueCommand   { get; }
+    public ReactiveCommand<Unit, Unit> AddMissingToProductionQueueCommand { get; }
 
     // ── Dialog delegates ──────────────────────────────────────────────────────
     public Func<IReadOnlyList<CollectionOption>, Task<InvGroupDialogResult?>>?              ShowAddGroupDialog        { get; set; }
@@ -951,6 +993,8 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
         AddToProductionQueueCommand = ReactiveCommand.Create(
             () => { if (SelectedTypeIds() is { Count: > 0 } ids) AddToProductionQueue?.Invoke(ids); },
             this.WhenAnyValue(x => x.AreItemRowsSelected));
+        AddMissingToProductionQueueCommand = ReactiveCommand.Create(QueueSelectedMissing,
+            this.WhenAnyValue(x => x.AreRowsSelected));
 
         // ⚠️ Gated and labelled. Off until the tool is opened, because every view model is
         // built at launch; labelled because the error log otherwise cannot tell one periodic
@@ -1423,6 +1467,10 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
 
     /// <summary>Puts an item in the Production Calculator's queue, after what is there. Wired by the main window.</summary>
     public Action<IReadOnlyList<int>>? AddToProductionQueue { get; set; }
+
+    /// <summary>Puts items in the Production Calculator's queue at how many are missing; an empty list is told of too, so
+    /// it can be said that nothing is. Wired by the main window.</summary>
+    public Action<IReadOnlyList<(int TypeId, long Missing)>>? AddMissingToProductionQueue { get; set; }
 
     private void OpenSelectedInItemBrowser()
     {

@@ -9,7 +9,7 @@ using EveConsole.Services;
 using EveConsole.Services.Online;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Views;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

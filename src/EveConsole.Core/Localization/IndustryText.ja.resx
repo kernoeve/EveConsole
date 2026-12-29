@@ -421,6 +421,18 @@
   <data name="OppsMenuAddQueue" xml:space="preserve">
     <value>生産計算機のキューに追加</value>
   </data>
+  <data name="MenuAddMissingQueue" xml:space="preserve">
+    <value>不足分を生産計算機のキューに追加</value>
+  </data>
+  <data name="TipAddMissingQueue" xml:space="preserve">
+    <value>目標を下回る各アイテムを、不足している数量で追加します。すでにキューにあるものは、その数量に設定されます。</value>
+  </data>
+  <data name="ToastNothingMissing" xml:space="preserve">
+    <value>不足しているものはありません</value>
+  </data>
+  <data name="ToastQueuedResetOther" xml:space="preserve">
+    <value>すでにキューにある {0} 個のアイテムを不足分の数量に設定しました</value>
+  </data>
   <data name="OppsToastQueuedOther" xml:space="preserve">
     <value>{0} 個のアイテムを生産キューに追加しました</value>
   </data>

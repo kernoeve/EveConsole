@@ -224,8 +224,8 @@ public class App : Application
 
         // Installed here, before any view model exists: ObserveOn captures the scheduler when a
         // subscription is created, so anything wired earlier would never be measured.
-        ReactiveUI.RxSchedulers.MainThreadScheduler =
-            new TimedMainThreadScheduler(ReactiveUI.RxSchedulers.MainThreadScheduler, errorLogger);
+        ReactiveUI.Reactive.RxSchedulers.MainThreadScheduler =
+            new TimedMainThreadScheduler(ReactiveUI.Reactive.RxSchedulers.MainThreadScheduler, errorLogger);
 
         // The one that can actually prevent a crash. AppDomain.UnhandledException below only
         // observes — the process still dies. An async void event handler that throws posts to

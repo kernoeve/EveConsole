@@ -3,7 +3,8 @@ using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Avalonia;
 using Avalonia.Headless;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Primitives.Reactive.Concurrency;
 using EveConsole.Api;
 using EveConsole.Localization;
 using EveConsole.Models;
@@ -26,7 +27,7 @@ public static class Headless
             .UseReactiveUI(_ => { })
             // ⚠️ By hand: the checks before this one started ReactiveUI with no window, and it takes no scheduler after that.
             // Without it the finder searches on a thread of its own, over the list being read here.
-            .AfterSetup(_ => ReactiveUI.RxSchedulers.MainThreadScheduler = AvaloniaScheduler.Instance);
+            .AfterSetup(_ => ReactiveUI.Reactive.RxSchedulers.MainThreadScheduler = AvaloniaScheduler.Instance);
 }
 
 /// <summary>
