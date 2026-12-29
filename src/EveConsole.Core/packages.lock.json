@@ -212,16 +212,16 @@
       },
       "ReactiveUI.Reactive": {
         "type": "Direct",
-        "requested": "[28.0.0, )",
-        "resolved": "28.0.0",
-        "contentHash": "nI0x8pxET6rQ/BbVqQojkvmibmcPbQDTYrk76Mj3cGpAqKk7fNsAzttW9bNlAgSwRxuf8YBkJWxXg/B+M9OkRw==",
+        "requested": "[28.1.0, )",
+        "resolved": "28.1.0",
+        "contentHash": "nsQB0y3dFtxsJJkEmVBuBa1qe5UETXErqM00wIu4MnBwFw1JapspSJWDqqPtForqkDzTcHSYX/KD/UgBdL1now==",
         "dependencies": {
-          "ReactiveUI.Binding.Reactive": "12.1.0",
-          "ReactiveUI.Core": "28.0.0",
-          "ReactiveUI.Primitives": "10.2.3",
-          "ReactiveUI.Primitives.Reactive": "10.2.3",
-          "ReactiveUI.SourceGenerators": "7.1.0",
-          "Splat": "22.0.1",
+          "ReactiveUI.Binding.Reactive": "12.2.0",
+          "ReactiveUI.Core": "28.1.0",
+          "ReactiveUI.Primitives": "10.4.0",
+          "ReactiveUI.Primitives.Reactive": "10.4.0",
+          "ReactiveUI.SourceGenerators": "7.2.0",
+          "Splat": "22.1.0",
           "System.Reactive": "7.0.0"
         }
       },
@@ -876,59 +876,59 @@
       },
       "ReactiveUI.Binding.Reactive": {
         "type": "Transitive",
-        "resolved": "12.1.0",
-        "contentHash": "mqtAqqTE99bTIdBiUSgvomZKl3AQlCsxi7JkfkTQkFj01nWLpVD2KXU4rCq/bh/x/P71kG4axLKr1PkU24+3FQ==",
+        "resolved": "12.2.0",
+        "contentHash": "o12ppgiIkOuMBJ3295uwD3MILDWUzaJwAXzIcf9Kl5khgqBqc4z7gHJyOZT8hBCJdRXJhStSsla3lkS6jGGTxQ==",
         "dependencies": {
-          "ReactiveUI.Primitives.Reactive": "10.2.3",
-          "Splat": "22.0.1",
+          "ReactiveUI.Primitives.Reactive": "10.4.0",
+          "Splat": "22.1.0",
           "System.Reactive": "7.0.0"
         }
       },
       "ReactiveUI.Core": {
         "type": "Transitive",
-        "resolved": "28.0.0",
-        "contentHash": "VOxr4Rkzi/t5AzmAad1I6TGOSEIodLfEARFFAf57GTVHgAQqT3xO6UScD4tyvpwJMVqFH92e0cB4mhbPvv2fjQ==",
+        "resolved": "28.1.0",
+        "contentHash": "AgueWQoZ2wh13imue7EgGYBERercA1XBj/h9j+97iGjqtxh3EINvkbFzEx/iZN6Mb1r6TZjei9FtBd1ts8+X9g==",
         "dependencies": {
-          "ReactiveUI.Primitives": "10.2.3",
-          "ReactiveUI.SourceGenerators": "7.1.0",
-          "Splat": "22.0.1"
+          "ReactiveUI.Primitives": "10.4.0",
+          "ReactiveUI.SourceGenerators": "7.2.0",
+          "Splat": "22.1.0"
         }
       },
       "ReactiveUI.Disposables": {
         "type": "Transitive",
-        "resolved": "10.2.3",
-        "contentHash": "Jc7Naxmg1a6raeVFw6vZcmuKZVShYo5NvpLBXVWswgwGQ2frbTcX447p4Hm1MmfMPVJ3vaIJmNzTcQZncUf50A=="
+        "resolved": "10.4.0",
+        "contentHash": "EeLQiK8v95MV89NZiO7CTGgA5r1XWAd78tT/hSOrwMgAxWL51fAshCmX3QoOH102t3qTiVyMq2hN5fd9xtLb5g=="
       },
       "ReactiveUI.Primitives": {
         "type": "Transitive",
-        "resolved": "10.2.3",
-        "contentHash": "9SOkSnCRgGczbbxvHcI3398j5lu/tzb9R7bLEI7XI8KmCfthZGgiOlABUx/YpxLbyXN9ZrWRKVJilXgKJjVnmQ==",
+        "resolved": "10.4.0",
+        "contentHash": "UEwBF/V4nkL2i7+EOtm6o0+YBDLAme4IfUQiXLkIr2tBYfiSWoZvakZnuMS7WPLRchdSFfSz8V3Zmta2AeqJdw==",
         "dependencies": {
-          "ReactiveUI.Disposables": "10.2.3",
-          "ReactiveUI.Primitives.Core": "10.2.3"
+          "ReactiveUI.Disposables": "10.4.0",
+          "ReactiveUI.Primitives.Core": "10.4.0"
         }
       },
       "ReactiveUI.Primitives.Core": {
         "type": "Transitive",
-        "resolved": "10.2.3",
-        "contentHash": "CHAzW+vj+cbT5qbajS0zNwjMWIZHWhZ4HL4mOe90olAsy0y48CWkGAHtamUGSobw9CdqAVadCQhY4xbBo+h9BQ==",
+        "resolved": "10.4.0",
+        "contentHash": "dBz6UtJjCbBPk8oZ1YJLWR+CW2IFtMgAuPrkO0Es2qxbMr0giKb0xmuxXGDRzqNi8AUz03BpqKnNmdm/DBpDKA==",
         "dependencies": {
-          "ReactiveUI.Disposables": "10.2.3"
+          "ReactiveUI.Disposables": "10.4.0"
         }
       },
       "ReactiveUI.Primitives.Reactive": {
         "type": "Transitive",
-        "resolved": "10.2.3",
-        "contentHash": "Q/Iq0qVcDaX4a6TnM7JL/DgUMnFaltG+LevmlkB9Bx63ZoehDcmaC3efdf6x3qFh2SsSii8PUiuS9L7Vc3NXKA==",
+        "resolved": "10.4.0",
+        "contentHash": "CczbaISkCJMAVLYsHWNsu7YAWgC9L2iunI81++ALkqgOfn1HLoMsQ8o10DzJFGzcXH3VJ3ZBUIUnVMtqiqUphg==",
         "dependencies": {
-          "ReactiveUI.Primitives.Core": "10.2.3",
+          "ReactiveUI.Primitives.Core": "10.4.0",
           "System.Reactive": "7.0.0"
         }
       },
       "ReactiveUI.SourceGenerators": {
         "type": "Transitive",
-        "resolved": "7.1.0",
-        "contentHash": "zcL3bjFUohBwQ2gkN7LHulHr/fRsph4lGwRlJOiiq8LIGuI6JNVNa/q8jGtgCW2mrrDvWsC6dujQjmW2J2qeUw=="
+        "resolved": "7.2.0",
+        "contentHash": "SiU9CuyomTMdPSPOH7Xgynjk9VldSPe0NKS8U32YGM7yfLai3QXdhgL5HwSHZqWdcDFTNOcQ99KzpzVNwZfx2Q=="
       },
       "SkiaSharp.NativeAssets.macOS": {
         "type": "Transitive",
@@ -942,38 +942,38 @@
       },
       "Splat": {
         "type": "Transitive",
-        "resolved": "22.0.1",
-        "contentHash": "vGwTeTDtdHeDRZiBTQdIbHmofdIWe63RvCHp1iII4NJ7yPJ5yEwGeS48eFjTzGN8p4BQKvL7RFw47Re+9iWERw==",
+        "resolved": "22.1.0",
+        "contentHash": "Czwmv4ZK+SEkWp/zVsdWKN+2eRx7ftV+zf6r6u3WTSalzcEhhYhjJWNoWUBCwcffDvy4NWpvwe5K9qggMyT9Bg==",
         "dependencies": {
-          "ReactiveUI.Disposables": "10.0.0",
-          "Splat.Builder": "22.0.1",
-          "Splat.Logging": "22.0.1"
+          "ReactiveUI.Disposables": "10.4.0",
+          "Splat.Builder": "22.1.0",
+          "Splat.Logging": "22.1.0"
         }
       },
       "Splat.Builder": {
         "type": "Transitive",
-        "resolved": "22.0.1",
-        "contentHash": "Zk8j2efaHWwkq69HezYez1GWGW/Gj+HdyfY9RvKHel6xpIUQdwFL5BavB+juegFgubFKYenWJL5vnlSLIZWDmA==",
+        "resolved": "22.1.0",
+        "contentHash": "uvUJA/Bq4pWYRg9818VS3v+6Oqm7aN2zHcTZsgK38O+1+HMkbzgf1ZzD3Zm9Ho5LzRw8dR01/UoEHHmWfxqkwQ==",
         "dependencies": {
-          "ReactiveUI.Disposables": "10.0.0",
-          "Splat.Core": "22.0.1"
+          "ReactiveUI.Disposables": "10.4.0",
+          "Splat.Core": "22.1.0"
         }
       },
       "Splat.Core": {
         "type": "Transitive",
-        "resolved": "22.0.1",
-        "contentHash": "iwP6ANVrp1/vdjPhGOMfOPykuN1HrJu4rKeKPxeuhI5/Qz5SbPrFjbg3pKfppaSdzN4GhGut95T9vxx7+LQfmw==",
+        "resolved": "22.1.0",
+        "contentHash": "pXSyD5YDfAuJQDj/PE8he7szBb5lFp8dHbrsRcf2bMMGFF/SFD28oklijBT/W+VXJblrNkEtoq2IOsWHIlI7FQ==",
         "dependencies": {
-          "ReactiveUI.Disposables": "10.0.0"
+          "ReactiveUI.Disposables": "10.4.0"
         }
       },
       "Splat.Logging": {
         "type": "Transitive",
-        "resolved": "22.0.1",
-        "contentHash": "lNANSHlv4zBk+fckdrC94F5LJgXiWVFAJ81J+SI5pLO57K+dTy3h00kfr2CmJb4iPuFMuLTtwCHA1c7em950fQ==",
+        "resolved": "22.1.0",
+        "contentHash": "x3+OISTT0HXYaEbZ3gReJtJFxiBnV+cVZxJnY6NFU2MazxaB79TCHd8AYNtCpGYhvc1BX33Vyvn4H08yQ3Ii8Q==",
         "dependencies": {
-          "ReactiveUI.Disposables": "10.0.0",
-          "Splat.Core": "22.0.1"
+          "ReactiveUI.Disposables": "10.4.0",
+          "Splat.Core": "22.1.0"
         }
       },
       "SQLitePCLRaw.bundle_e_sqlite3": {
