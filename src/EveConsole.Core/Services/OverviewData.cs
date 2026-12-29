@@ -20,7 +20,7 @@ public sealed record OverviewActivity(
 /// Owners are pairs of "character" or "corporation" and an id. Each group of them is one query, not one each: run one after
 /// another, thirty-odd owners took seconds on a database busy with everything else the app reads as it starts.
 /// </remarks>
-public sealed class OverviewData(IDbContextFactory<AppDbContext> dbFactory)
+public sealed class OverviewData(IDbContextFactory<AppDbContext> dbFactory, ClientSignals signals)
 {
     // ── Owners ────────────────────────────────────────────────────────────────
 
@@ -347,12 +347,5 @@ public sealed class OverviewData(IDbContextFactory<AppDbContext> dbFactory)
             .ToListAsync(ct).ConfigureAwait(false);
     }
 
-    public async Task DismissAlarmAlertAsync(long id, CancellationToken ct = default)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
-        await db.Database.ExecuteSqlAsync($"""
-            UPDATE "AlarmAlerts" SET "Dismissed" = TRUE, "DismissedAt" = {AppClock.UtcNow}
-            WHERE "Id" = {id}
-            """, ct).ConfigureAwait(false);
-    }
+    public Task DismissAlarmAlertAsync(long id, CancellationToken ct = default) => AlarmsOver.DismissAlertAsync(dbFactory, signals, id, ct);
 }

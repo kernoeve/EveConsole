@@ -217,6 +217,9 @@
   <data name="NotifyAllNote" xml:space="preserve">
     <value>EVE Console 中触发的每个警报，无论它有哪些动作。</value>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>概览中“提醒”下出现的内容，例如技能队列为空或有作业待交付。可在电脑上的 EVE Console 中选择显示哪些。</value>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>仅部分警报</value>
   </data>
@@ -276,5 +279,23 @@
   </data>
   <data name="Licences" xml:space="preserve">
     <value>许可证</value>
+  </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>手机应用 {0} 版已发布。</value>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>由浏览器下载。打开文件即可覆盖安装，连接会保留。</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>没有可用的浏览器。地址：{0}</value>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>检查新版本</value>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>应用打开时，每天向 GitHub 查询一次。</value>
   </data>
 </root>

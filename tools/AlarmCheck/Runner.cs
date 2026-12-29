@@ -261,13 +261,15 @@ internal static class RunnerChecks
     {
         var full = new AlarmSignal
         {
-            AlarmId = 7, Name = "Client Alarm", Summary = "it happened", SoundKey = "chime-soft", SoundVolume = 30,
+            AlarmId = 7, EventId = 77, Name = "Client Alarm", Summary = "it happened", SoundKey = "chime-soft", SoundVolume = 30,
             DialogTitle = "Look", DialogBody = "here", DirectText = "Spoken now", SpeakText = "Quoted", AgentText = "Tell them",
         };
         var before = (Announced.Count, Agent.Count, _players, AlarmSoundService.LastError);
         await Runner.HandleSignalAsync(JsonSerializer.Serialize(full));
         Pump(() => Dialogs.Count > 0);
-        Check("client: the dialog is raised with the alarm's words", Dialogs.Count == 1 && Dialogs[0] is ("Look", "here", null, null), $"{Dialogs.Count}");
+        Check("client: the dialog is raised with the alarm's words", Dialogs.Count == 1 && Dialogs[0] is ("Look", "here", null, not null), $"{Dialogs.Count}");
+        await Dialogs[0].Ack!();
+        Check("client: the dialog closed, it is said to be seen to", LastSignal() is { Kind: AlarmSignal.OverKind, EventId: 77, ScopeKey: null });
         Check("client: the voice says the direct line and the quoted one", Announced.Skip(before.Item1).SequenceEqual(["Quoted", "Spoken now"]), string.Join(" | ", Announced));
         Check("client: the agent is told", Agent.Skip(before.Item2).SequenceEqual(["Tell them"]), string.Join(" | ", Agent));
         Check("client: the sound is played, or why not is said",
@@ -332,6 +334,8 @@ internal static class RunnerChecks
         var snooze = await _w.ReadAsync(db => db.AlarmSnoozes.AsNoTracking().FirstOrDefaultAsync(x => x.AlarmId == alarm.Id && x.ScopeKey == ack.ScopeKey));
         Check("ack: acknowledging writes the snooze for its episode",
             snooze is not null && snooze.Episode == ack.Episode && Math.Abs((snooze.Until - DateTimeOffset.UtcNow.AddMinutes(20)).TotalSeconds) < 30, $"{snooze?.Until}");
+
+        Check("ack: and says so, for the phones", LastSignal() is { Kind: AlarmSignal.OverKind } over && over.AlarmId == alarm.Id && over.ScopeKey == ack.ScopeKey && over.Episode == ack.Episode);
 
         // A word typed in the chat answers whatever is waiting, and the line being spoken is cut off.
         var stops = _speechStopped;

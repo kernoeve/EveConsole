@@ -9,7 +9,7 @@ namespace EveConsole.Services;
 public sealed record AlarmList(List<Alarm> Alarms, List<AlarmEvent> Events, List<AlarmAlert> Alerts);
 
 /// <summary>The alarms the Alarms tool makes and changes. What a change means to the checks running is <see cref="AlarmService"/>'s to be told.</summary>
-public sealed class AlarmStore(IDbContextFactory<AppDbContext> dbFactory, AlarmPoster poster)
+public sealed class AlarmStore(IDbContextFactory<AppDbContext> dbFactory, AlarmPoster poster, ClientSignals signals)
 {
     public async Task<AlarmList> LoadAsync(CancellationToken ct = default)
     {
@@ -171,15 +171,7 @@ public sealed class AlarmStore(IDbContextFactory<AppDbContext> dbFactory, AlarmP
         return await db.Alarms.Where(a => a.Id == id).ExecuteUpdateAsync(s => s.SetProperty(a => a.Enabled, enabled), ct).ConfigureAwait(false) > 0;
     }
 
-    public async Task DismissAlertAsync(long id, CancellationToken ct = default)
-    {
-        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
-        // ⚠️ A time, never its text: the column is a timestamp on PostgreSQL, which refuses text for one.
-        DateTimeOffset? now = AppClock.UtcNow;
-        await db.AlarmAlerts.Where(a => a.Id == id)
-            .ExecuteUpdateAsync(s => s.SetProperty(a => a.Dismissed, true).SetProperty(a => a.DismissedAt, now), ct)
-            .ConfigureAwait(false);
-    }
+    public Task DismissAlertAsync(long id, CancellationToken ct = default) => AlarmsOver.DismissAlertAsync(dbFactory, signals, id, ct);
 
     /// <summary>The service's own tick: anything lower would be a promise it cannot keep.</summary>
     private const int MinPollSeconds = 2;

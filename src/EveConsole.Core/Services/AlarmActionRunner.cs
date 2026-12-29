@@ -123,6 +123,7 @@ public sealed class AlarmActionRunner
         var signal = new AlarmSignal
         {
             AlarmId = alarm.Id,
+            EventId = evt.Id,
             Name    = alarm.Name,
             Summary = stage is null ? evt.Summary : string.Join("; ", matches.Take(3).Select(m => m.Summary)),
         };
@@ -298,7 +299,7 @@ public sealed class AlarmActionRunner
 
     private Task PublishForPhonesAsync(AlarmSignal of, CancellationToken ct) => ct.IsCancellationRequested ? Task.CompletedTask : _signals.PublishAsync(JsonSerializer.Serialize(new AlarmSignal
     {
-        Kind = AlarmSignal.PhonesKind, AlarmId = of.AlarmId, Name = of.Name, AnyTitle = of.AnyTitle, AnyBody = of.AnyBody,
+        Kind = AlarmSignal.PhonesKind, AlarmId = of.AlarmId, EventId = of.EventId, Name = of.Name, AnyTitle = of.AnyTitle, AnyBody = of.AnyBody,
         ScopeKey = of.ScopeKey, Episode = of.Episode, SnoozeMinutes = of.SnoozeMinutes, ConditionType = of.ConditionType,
     }), ct);
 
@@ -363,7 +364,8 @@ public sealed class AlarmActionRunner
 
         if (s.DialogTitle is not null && ShowDialogCallback is { } show)
         {
-            Func<Task>? onAcknowledge = ack is not null ? () => AcknowledgeAsync(ack, CancellationToken.None) : null;
+            // An ordinary alarm's window only closes, and has been read by then.
+            Func<Task>? onAcknowledge = ack is not null ? () => AcknowledgeAsync(ack, CancellationToken.None) : () => AlarmsOver.SayAsync(_signals, s.EventId);
             UiThread.Post(() =>
             {
                 try { show(s.DialogTitle, s.DialogBody ?? "", s.DialogButton, onAcknowledge); }
@@ -414,6 +416,7 @@ public sealed class AlarmActionRunner
         {
             await WriteSnoozeAsync(ack.AlarmId, ack.ScopeKey, ack.Episode,
                                    AppClock.UtcNow.AddMinutes(Math.Max(1, ack.SnoozeMinutes)), ct);
+            await AlarmsOver.SayAsync(_signals, ack.AlarmId, ack.ScopeKey, ack.Episode);
             return true;
         }
         catch (Exception ex)
@@ -498,6 +501,7 @@ public sealed class AlarmActionRunner
                         await WriteSnoozeAsync(alarm.Id, r.ScopeKey, r.Episode, r.Until, ct);
                         written.Add((alarm.Id, r.ScopeKey));
                         rang |= r.Ringing;
+                        if (r.Ringing) await AlarmsOver.SayAsync(_signals, alarm.Id, r.ScopeKey, r.Episode);
                     }
                 }
             }
@@ -642,6 +646,8 @@ public sealed class AlarmActionRunner
                 {
                     holds = _registry.Find(kv.Value.ConditionType) is { } condition
                          && await condition.StillHoldsAsync(kv.Key.AlarmId, kv.Key.ScopeKey, kv.Value.Episode, _dbFactory, CancellationToken.None);
+                    // It ended of itself, docked say: the phones hear of it from here, as the window does.
+                    if (!holds) await AlarmsOver.SayAsync(_signals, kv.Key.AlarmId, kv.Key.ScopeKey, kv.Value.Episode);
                 }
                 catch (Exception ex) { _errors.Log("AlarmActionRunner", $"checking alarm {kv.Key.AlarmId} still holds", ex); }
 

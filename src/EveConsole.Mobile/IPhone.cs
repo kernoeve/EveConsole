@@ -17,6 +17,9 @@ public interface IPhone
     /// <summary>What the camera read, or null when the user gave up.</summary>
     Task<string?> ScanAsync(string prompt);
 
+    /// <summary>In the phone's browser. False when it has none.</summary>
+    bool OpenPage(Uri address);
+
     /// <summary>It is on another network than before, or on one again. From whichever thread.</summary>
     event Action? Moved;
 
@@ -37,4 +40,6 @@ public interface IPhone
     void Watch(bool on);
     /// <summary>From whichever thread.</summary>
     void Notify(NewsItem news);
+    /// <summary>Takes back what it said about this, if it still stands there. From whichever thread.</summary>
+    void TakeBack(string newsId);
 }

@@ -268,6 +268,19 @@
                 </StackPanel>
               </Border>
 
+              <Border Classes="card" IsVisible="{Binding Updates.IsNews}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                  <StackPanel Margin="14 12 0 0" Spacing="4">
+                    <TextBlock Name="UpdateNews" Text="{Binding Updates.Text}" TextWrapping="Wrap" />
+                    <TextBlock Classes="note" Text="{x:Static loc:MobileText.UpdateHow}" />
+                  </StackPanel>
+                  <Button Name="UpdateLater" Grid.Column="1" Classes="icon" VerticalAlignment="Top" Command="{Binding Updates.Later}" AutomationProperties.Name="{x:Static loc:MobileText.Dismiss}">
+                    <Path Data="M6,6 L18,18 M18,6 L6,18" />
+                  </Button>
+                  <Button Name="UpdateNow" Grid.Row="1" Grid.ColumnSpan="2" Classes="main" Margin="14 12" HorizontalAlignment="Stretch" Content="{x:Static loc:MobileText.UpdateDownload}" Command="{Binding Updates.Download}" />
+                </Grid>
+              </Border>
+
               <TextBlock Classes="note" Text="{x:Static loc:MobileText.NoCharacters}" IsVisible="{Binding NoCharacters}" />
 
               <TextBlock Classes="heading" Text="{x:Static loc:MobileText.Alerts}" IsVisible="{Binding HasFigures}" />
@@ -565,6 +578,14 @@
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto">
                   <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
+                    <TextBlock Text="{x:Static loc:MobileText.Alerts}" />
+                    <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyAlertsNote}" />
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="1" Name="NotifyAlerts" IsChecked="{Binding Alerts}" OnContent="" OffContent="" MinHeight="48" MinWidth="48"
+                                AutomationProperties.Name="{x:Static loc:MobileText.Alerts}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
                     <TextBlock Text="{x:Static loc:MobileText.NotifyMessages}" />
                     <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyMessagesNote}" />
                   </StackPanel>
@@ -586,13 +607,28 @@
               </Grid>
             </Border>
             <Border Classes="card" Padding="14 8">
-              <Grid ColumnDefinitions="*,Auto">
-                <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
-                  <TextBlock Classes="note" Text="{x:Static loc:MobileText.AppVersionLabel}" />
-                  <TextBlock Text="{Binding AppVersion}" />
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
+                    <TextBlock Classes="note" Text="{x:Static loc:MobileText.AppVersionLabel}" />
+                    <TextBlock Text="{Binding AppVersion}" />
+                  </StackPanel>
+                  <Button Name="Licences" Grid.Column="1" Classes="quiet" Content="{x:Static loc:MobileText.Licences}" Command="{Binding Licences}" />
+                </Grid>
+                <StackPanel Spacing="8" Margin="0 0 0 8" IsVisible="{Binding Updates.IsOut}">
+                  <TextBlock Name="UpdateOut" Text="{Binding Updates.Text}" TextWrapping="Wrap" />
+                  <TextBlock Classes="note" Text="{x:Static loc:MobileText.UpdateHow}" />
+                  <Button Name="UpdateGet" Classes="main" HorizontalAlignment="Stretch" Content="{x:Static loc:MobileText.UpdateDownload}" Command="{Binding Updates.Download}" />
                 </StackPanel>
-                <Button Name="Licences" Grid.Column="1" Classes="quiet" Content="{x:Static loc:MobileText.Licences}" Command="{Binding Licences}" />
-              </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
+                    <TextBlock Text="{x:Static loc:MobileText.UpdateSwitch}" />
+                    <TextBlock Classes="note" Text="{x:Static loc:MobileText.UpdateSwitchNote}" />
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="1" Name="UpdateSwitch" IsChecked="{Binding Updates.IsOn}" OnContent="" OffContent="" MinHeight="48" MinWidth="48"
+                                AutomationProperties.Name="{x:Static loc:MobileText.UpdateSwitch}" />
+                </Grid>
+              </StackPanel>
             </Border>
             <Button Name="Leave" Content="{x:Static loc:MobileText.Leave}" Command="{Binding Leave}" HorizontalAlignment="Stretch" Margin="0 12 0 0"
                     Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}" />

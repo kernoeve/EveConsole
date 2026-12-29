@@ -31,6 +31,9 @@ internal static partial class ScreenChecks
         public event Action? Moved;
         public void Move() => Moved?.Invoke();
         public Task<string?> ScanAsync(string prompt) => Task.FromResult(InView);
+        public List<Uri> Opened { get; } = [];
+        public bool HasBrowser { get; set; } = true;
+        public bool OpenPage(Uri address) { Opened.Add(address); return HasBrowser; }
         public bool CanLock { get; set; } = true;
         /// <summary>Whether whoever holds it has the right finger, and how often they were asked for it.</summary>
         public bool IsOwner { get; set; }
@@ -44,6 +47,8 @@ internal static partial class ScreenChecks
         public void Watch(bool on) => Watched.Add(on);
         public System.Collections.Concurrent.ConcurrentQueue<Companion.NewsItem> Told { get; } = new();
         public void Notify(Companion.NewsItem news) => Told.Enqueue(news);
+        public System.Collections.Concurrent.ConcurrentQueue<string> TakenBack { get; } = new();
+        public void TakeBack(string newsId) => TakenBack.Enqueue(newsId);
     }
 
     private static class Entry
@@ -98,6 +103,7 @@ internal static partial class ScreenChecks
 
         using var phoneKey = new PhoneKey();
         var phone = new FakePhone(Path.Combine(AppConfig.AppDataDir, "phone"), phoneKey);
+        UpdateChecks.StandIn();
         var app   = new PhoneViewModel(phone);
         _window = new Window { Width = 390, Height = 844, Content = new PhoneView { DataContext = app } };
         _window.Show();
@@ -152,6 +158,7 @@ internal static partial class ScreenChecks
             app.ShowHome();
         }
         if (!Runs("screens")) { app.Dispose(); _window.Close(); return; }
+        await UpdateChecks.RunAsync(phone, app, async name => { Named<Button>(name)?.BringIntoView(); await SettleAsync(); await TapAsync(name); }, SettleAsync, Shot);
         await TourAsync(w, app);
         await PlansAsync(w, app);
         await PlacesAsync(w, app);
@@ -205,7 +212,8 @@ internal static partial class ScreenChecks
         Check("taken off the PC's list, it says so", overview.IsRemoved && overview.Warning == MobileText.ProblemRemoved, overview.Warning);
         Shot("8-removed");
         await TapAsync("StartOver");
-        Check("and starts over, with nothing kept", app.Screen is WelcomeViewModel && Directory.GetFiles(phone.DataFolder).Length == 0);
+        // But for whether the app itself is looked after, which is nothing of that PC's.
+        Check("and starts over, with nothing kept", app.Screen is WelcomeViewModel && Directory.GetFiles(phone.DataFolder).Select(Path.GetFileName).SequenceEqual(["updates"]), string.Join(" ", Directory.GetFiles(phone.DataFolder)));
 
         // ── Leaving by itself ──
         phone.InView = (await CodeAsync()).ToText();

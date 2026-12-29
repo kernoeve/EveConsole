@@ -191,7 +191,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
                 older?.Cancel();
             }
             NewsReply reply;
-            try { reply = await news.SinceAsync(Asked(q["since"]), new(q["alarms"] == "1", q["messages"] == "1", q["all"] == "1"), NewsWait, stop.Token).ConfigureAwait(false); }
+            try { reply = await news.SinceAsync(Asked(q["since"]), new(q["alarms"] == "1", q["messages"] == "1", q["all"] == "1", q["alerts"] == "1"), NewsWait, stop.Token).ConfigureAwait(false); }
             finally { lock (_open) if (_open.GetValueOrDefault(device.Id) == stop) _open.Remove(device.Id); }
             // Minutes have passed: a phone taken off the list meanwhile is told nothing more.
             if (await devices.FindAsync(device.Id, http.RequestAborted).ConfigureAwait(false) is null) throw new RefusedException(CompanionErrors.UnknownDevice);

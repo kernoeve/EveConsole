@@ -288,6 +288,10 @@
     <value>Every alarm that goes off in EVE Console, whatever its actions.</value>
     <comment>Under that switch.</comment>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>What comes up under Alerts on the Overview, such as an empty skill queue or jobs to deliver. Choose which in EVE Console on the PC.</value>
+    <comment>Under the switch “Alerts”, in the phone app’s settings.</comment>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>Only some alarms</value>
     <comment>Switch, in place of the one for all of them: those with the action “Notify my phone”.</comment>
@@ -367,5 +371,29 @@
   <data name="Licences" xml:space="preserve">
     <value>Licenses</value>
     <comment>Button and page title: the licenses of the software in the app.</comment>
+  </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>Version {0} of the phone app is out.</value>
+    <comment>{0}: a version, such as 1.0.2.</comment>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>Your browser downloads it. Open the file to install it over this one; you stay connected.</value>
+    <comment>Under UpdateOut.</comment>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Download</value>
+    <comment>Button under UpdateOut: opens the browser.</comment>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>No browser to open it with. It is at {0}</value>
+    <comment>{0}: a web address.</comment>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>Look for new versions</value>
+    <comment>A switch in the phone app's settings.</comment>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>Asks GitHub once a day, while the app is open.</value>
+    <comment>Under that switch.</comment>
   </data>
 </root>

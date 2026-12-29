@@ -217,6 +217,9 @@
   <data name="NotifyAllNote" xml:space="preserve">
     <value>EVE Console で作動したすべてのアラーム（アクションの種類は問いません）。</value>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>空のスキルキューや納品待ちのジョブなど、概要の「アラート」に出てくるもの。どれを出すかは PC の EVE Console で選べます。</value>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>一部のアラームのみ</value>
   </data>
@@ -276,5 +279,23 @@
   </data>
   <data name="Licences" xml:space="preserve">
     <value>ライセンス</value>
+  </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>スマホアプリのバージョン {0} が公開されました。</value>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>ブラウザーがダウンロードします。ファイルを開くと上書きインストールされ、接続はそのまま残ります。</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>開けるブラウザーがありません。こちらにあります: {0}</value>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>新しいバージョンを確認する</value>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>アプリを開いているときに、1日1回 GitHub に問い合わせます。</value>
   </data>
 </root>

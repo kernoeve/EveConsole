@@ -119,13 +119,22 @@ static async Task ServeAsync(string[] addresses)
     }
 
     // Any other line is an alarm that goes off, one with a "?" at its end one that can be answered, one with a "!" one that only leaves an alert.
+    // "seen": somebody at the PC sees to the last of each. "job": one more is finished, "delivered": all of them are.
     _ = Task.Run(async () =>
     {
+        EveConsole.Models.AlarmAck? asked = null;
         while (await Console.In.ReadLineAsync() is { } line)
             if (line is "away" or "home") settings.SetEnabled(line == "home");
             else if (line is "silent" or "speaks") door?.IsSilent = line == "silent";
+            else if (line == "seen")
+            {
+                if (asked is not null) await world.Get<AlarmActionRunner>().AcknowledgeAsync(asked);
+                if (await world.Get<OverviewData>().AlarmAlertsAsync() is [var newest, ..]) await world.Get<OverviewData>().DismissAlarmAlertAsync(newest.Id);
+            }
+            else if (line == "job") await NewsChecks.JobAsync(world, 990_000_000 + Random.Shared.Next(1_000_000));
+            else if (line == "delivered") await NewsChecks.DeliverAsync(world);
             else if (line.EndsWith('!')) await NewsChecks.AlertAsync(world, line);
-            else if (line.Length > 0) await NewsChecks.FireAsync(world, line, line.EndsWith('?') ? new(7, "example", line, 30) : null);
+            else if (line.Length > 0) await NewsChecks.FireAsync(world, line, line.EndsWith('?') ? asked = new(7, "example", line, 30) : null);
     });
     // Nobody sits in front of it: whoever compares numbers with it is let in.
     var secret = "";

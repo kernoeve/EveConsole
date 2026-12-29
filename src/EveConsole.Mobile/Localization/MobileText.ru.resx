@@ -217,6 +217,9 @@
   <data name="NotifyAllNote" xml:space="preserve">
     <value>Каждая тревога, сработавшая в EVE Console, какие бы действия у неё ни были.</value>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>То, что появляется в разделе «Оповещения» в обзоре: например, пустая очередь навыков или работы, готовые к сдаче. Какие именно, выберите в EVE Console на ПК.</value>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>Только некоторые тревоги</value>
   </data>
@@ -276,5 +279,23 @@
   </data>
   <data name="Licences" xml:space="preserve">
     <value>Лицензии</value>
+  </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>Вышла версия {0} приложения для телефона.</value>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>Её скачает браузер. Откройте файл, чтобы установить её поверх этой; подключение сохранится.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>Нет браузера, чтобы открыть её. Адрес: {0}</value>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>Проверять новые версии</value>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>Раз в день спрашивает GitHub, пока приложение открыто.</value>
   </data>
 </root>

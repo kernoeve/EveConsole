@@ -28,6 +28,8 @@ internal static class Notifications
     {
         var all = Of(context);
         all.CreateNotificationChannel(new NotificationChannel(NewsKinds.Alarm, MobileText.NotifyAlarms, NotificationImportance.High));
+        // Heard, but not laid over what is on the screen: none of these is a matter of minutes.
+        all.CreateNotificationChannel(new NotificationChannel(NewsKinds.Alert, MobileText.Alerts, NotificationImportance.Default));
         all.CreateNotificationChannel(new NotificationChannel(NewsKinds.Message, MobileText.NotifyMessages, NotificationImportance.High));
         all.CreateNotificationChannel(new NotificationChannel(WatchChannel, MobileText.Connection, NotificationImportance.Min));
         return all;
@@ -47,14 +49,14 @@ internal static class Notifications
 
     public static void Show(Context context, NewsItem news)
     {
-        var made = new Notification.Builder(context, news.Kind == NewsKinds.Message ? NewsKinds.Message : NewsKinds.Alarm)
+        var made = new Notification.Builder(context, news.Kind is NewsKinds.Message or NewsKinds.Alert ? news.Kind : NewsKinds.Alarm)
             .SetSmallIcon(Resource.Drawable.notify)!
             .SetContentTitle(news.Title)!
             .SetContentText(news.Text)!
             .SetStyle(new Notification.BigTextStyle().BigText(news.Text))!
             .SetWhen(news.At.ToUnixTimeMilliseconds())!
             .SetShowWhen(true)!
-            .SetCategory(news.Kind == NewsKinds.Message ? Notification.CategoryMessage : Notification.CategoryAlarm)!
+            .SetCategory(news.Kind switch { NewsKinds.Message => Notification.CategoryMessage, NewsKinds.Alert => Notification.CategoryStatus, _ => Notification.CategoryAlarm })!
             .SetContentIntent(Open(context, news.Opens ?? ""))!
             .SetAutoCancel(true)!;
         if (news.Answer is { } answer)

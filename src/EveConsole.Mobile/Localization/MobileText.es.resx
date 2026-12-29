@@ -217,6 +217,9 @@
   <data name="NotifyAllNote" xml:space="preserve">
     <value>Cada alarma que salta en EVE Console, sean cuales sean sus acciones.</value>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>Lo que aparece en Alertas, en el resumen, como una cola de habilidades vacía o trabajos por entregar. Elige cuáles en EVE Console, en el PC.</value>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>Solo algunas alarmas</value>
   </data>
@@ -276,5 +279,23 @@
   </data>
   <data name="Licences" xml:space="preserve">
     <value>Licencias</value>
+  </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>Ya está disponible la versión {0} de la app del móvil.</value>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>La descarga tu navegador. Abre el archivo para instalarla sobre esta; seguirás conectado.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Descargar</value>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>No hay ningún navegador para abrirla. Está en {0}</value>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>Buscar versiones nuevas</value>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>Pregunta a GitHub una vez al día, con la app abierta.</value>
   </data>
 </root>

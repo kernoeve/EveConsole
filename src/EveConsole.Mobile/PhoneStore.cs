@@ -33,6 +33,11 @@ public sealed class PhoneStore(string folder)
         }
     }
 
+    /// <summary>⚠️ Not a .json: about the app and not about the EVE Console, so it stays when that is forgotten.</summary>
+    private const string UpdatesFile = "updates";
+    public UpdateState Updates() => Read(UpdatesFile, MobileJson.Default.UpdateState) ?? new();
+    public void Keep(UpdateState updates) => Write(UpdatesFile, updates, MobileJson.Default.UpdateState);
+
     public OverviewReply? Overview(int hours) => Read(OverviewFile(hours), CompanionJson.Default.OverviewReply);
     public void Keep(OverviewReply overview) => Write(OverviewFile(overview.Hours), overview, CompanionJson.Default.OverviewReply);
     private static string OverviewFile(int hours) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"overview-{hours}.json");

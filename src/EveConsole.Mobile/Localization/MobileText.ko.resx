@@ -217,6 +217,9 @@
   <data name="NotifyAllNote" xml:space="preserve">
     <value>EVE Console에서 울리는 모든 알람입니다. 동작 종류는 상관없습니다.</value>
   </data>
+  <data name="NotifyAlertsNote" xml:space="preserve">
+    <value>빈 스킬 대기열이나 납품할 작업처럼 개요의 “경보”에 나타나는 항목입니다. 어떤 항목을 표시할지는 PC의 EVE Console에서 선택하세요.</value>
+  </data>
   <data name="NotifyChosen" xml:space="preserve">
     <value>일부 알람만</value>
   </data>
@@ -276,5 +279,23 @@
   </data>
   <data name="Licences" xml:space="preserve">
     <value>라이선스</value>
+  </data>
+  <data name="UpdateOut" xml:space="preserve">
+    <value>휴대폰 앱 {0} 버전이 나왔습니다.</value>
+  </data>
+  <data name="UpdateHow" xml:space="preserve">
+    <value>브라우저가 내려받습니다. 파일을 열어 지금 앱 위에 설치하세요. 연결은 그대로 유지됩니다.</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>내려받기</value>
+  </data>
+  <data name="UpdateNoBrowser" xml:space="preserve">
+    <value>열 수 있는 브라우저가 없습니다. 주소: {0}</value>
+  </data>
+  <data name="UpdateSwitch" xml:space="preserve">
+    <value>새 버전 확인</value>
+  </data>
+  <data name="UpdateSwitchNote" xml:space="preserve">
+    <value>앱이 열려 있을 때 하루에 한 번 GitHub에 확인합니다.</value>
   </data>
 </root>

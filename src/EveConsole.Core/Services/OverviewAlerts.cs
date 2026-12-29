@@ -24,6 +24,14 @@ public sealed record OverviewAlert(string Message, OverviewAlertPlace Place = Ov
     public long? StructureId   { get; init; }
     public long? DenId         { get; init; }
 
+    /// <summary>What it is about, the same from one look to the next while its words change; "" for one that is news some other way:
+    /// an alarm, a message. Several alerts may share one.</summary>
+    public string Topic { get; init; } = "";
+    /// <summary>How many it stands for. More of them than before is news.</summary>
+    public long   Count { get; init; } = 1;
+    /// <summary>For one that is news by what has happened and not by how many there are: another of these is.</summary>
+    public string State { get; init; } = "";
+
     /// <summary>What <see cref="OverviewAlerts.DismissAsync"/> takes to be rid of it, or null when only seeing to it is.</summary>
     public string? DismissKey  { get; init; }
 }
@@ -38,11 +46,15 @@ public sealed class OverviewAlerts(
 {
     private const string AlarmKey = "alarm", NotificationKey = "notif", StructureKey = "structure", DenKey = "den";
 
+    /// <summary>Whether that is the key of an alert an alarm left.</summary>
+    public static bool IsAlarm(string? dismissKey) => dismissKey?.StartsWith(AlarmKey + ":", StringComparison.Ordinal) == true;
+
     /// <summary>
     /// Every alert there is, the user's own alarms first. A group that fails is logged and left out; the rest are still shown.
     /// </summary>
     /// <param name="characterIds">The characters still signed in: <see cref="OverviewData.OwnersAsync"/>.</param>
-    public async Task<List<OverviewAlert>> EvaluateAsync(List<long> characterIds, AlertSettings on, CancellationToken ct = default)
+    /// <param name="failed">Told when a group is left out: what is missing then is not over.</param>
+    public async Task<List<OverviewAlert>> EvaluateAsync(List<long> characterIds, AlertSettings on, Action? failed = null, CancellationToken ct = default)
     {
         // The alarms' unconditionally: unlike the rest there is nothing to switch on, because the user asked for each of
         // these when they built the alarm.
@@ -60,12 +72,12 @@ public sealed class OverviewAlerts(
         // Running jobs in a facility with no rig bonus for them. Active only — a finished job cannot be moved, so
         // flagging it is noise rather than a task.
         await AddAsync(on.UnriggedIndustryJobs, "unrigged jobs", async () => Count(await facilities.CountUnriggedRunningAsync().ConfigureAwait(false),
-            nameof(OverviewText.AlertUnriggedJobsOther), OverviewAlertPlace.IndustryJobs)).ConfigureAwait(false);
+            nameof(OverviewText.AlertUnriggedJobsOther), OverviewAlertPlace.IndustryJobs, "jobs-unrigged")).ConfigureAwait(false);
 
         // Jobs finished and waiting to be delivered — the output is sitting there and the slot is held until someone
         // collects.
         await AddAsync(on.IndustryJobsReady, "industry jobs ready", async () => Count(await data.JobsReadyAsync(ct).ConfigureAwait(false),
-            nameof(OverviewText.AlertJobsReadyOther), OverviewAlertPlace.IndustryJobs)).ConfigureAwait(false);
+            nameof(OverviewText.AlertJobsReadyOther), OverviewAlertPlace.IndustryJobs, "jobs-ready")).ConfigureAwait(false);
 
         await AddAsync(on.OutstandingContracts || on.ExpiringContracts, "contracts", () => ContractsAsync(on, now, ct)).ConfigureAwait(false);
 
@@ -74,7 +86,7 @@ public sealed class OverviewAlerts(
         // marks it read everywhere when opened. Only characters still here: a removed character's headers may linger until
         // the next cleanup.
         await AddAsync(on.UnreadMail, "unread mail", async () => Count(await data.UnreadMailAsync(ct).ConfigureAwait(false),
-            nameof(OverviewText.AlertUnreadMailOther), OverviewAlertPlace.Mail)).ConfigureAwait(false);
+            nameof(OverviewText.AlertUnreadMailOther), OverviewAlertPlace.Mail, "mail")).ConfigureAwait(false);
 
         // Direct messages waiting to be read, from every service. Opening the conversation is what clears this.
         await AddAsync(true, "unread direct messages", async () => Count(await data.UnreadDirectMessagesAsync(ct).ConfigureAwait(false),
@@ -90,6 +102,7 @@ public sealed class OverviewAlerts(
             "structures", async () => (await data.StructureAlertsAsync(on).ConfigureAwait(false)).Select(a => new OverviewAlert(a.Message, OverviewAlertPlace.CorpStructures)
             {
                 CorporationId = a.CorporationId, StructureId = a.StructureId, DismissKey = Key(StructureKey, a.Notifications),
+                Topic = Inv($"structure-{a.Kind}:{(a.Kind == CorpStructureAlertKind.Attacked ? a.StructureId : a.CorporationId)}"), Count = a.Count, State = a.State,
             })).ConfigureAwait(false);
 
         // Mercenary dens — anarchy, attacks and new operations — on the user's characters' own dens.
@@ -97,6 +110,7 @@ public sealed class OverviewAlerts(
             "mercenary dens", async () => (await data.DenAlertsAsync(on).ConfigureAwait(false)).Select(a => new OverviewAlert(a.Message, OverviewAlertPlace.MercenaryDens)
             {
                 DenId = a.DenId, DismissKey = Key(DenKey, a.Notifications),
+                Topic = Inv($"den-{(a.Kind == MercenaryDenAlertKind.Reinforced ? MercenaryDenAlertKind.Attacked : a.Kind)}:{a.DenId ?? -a.CharacterId}"), State = a.State,
             })).ConfigureAwait(false);
 
         await AddAsync(on.PiExtractors || on.PiStorage || on.PiInputs || on.PiFreeSlots, "planetary industry", () => PlanetsAsync(on, ct)).ConfigureAwait(false);
@@ -107,7 +121,7 @@ public sealed class OverviewAlerts(
             if (!wanted) return;
             try { alerts.AddRange(await find().ConfigureAwait(false)); }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch (Exception ex) { errors.Log(nameof(OverviewAlerts), what, ex); }
+            catch (Exception ex) { errors.Log(nameof(OverviewAlerts), what, ex); failed?.Invoke(); }
         }
     }
 
@@ -173,11 +187,11 @@ public sealed class OverviewAlerts(
             var finishes = queues[ch.Id].Select(q => q.FinishDate).ToList();
             if (finishes.Count == 0)
             {
-                if (on.SkillQueueEmpty) Add(string.Format(OverviewText.AlertSkillQueueEmpty, ch.Name));
+                if (on.SkillQueueEmpty) Add("empty", string.Format(OverviewText.AlertSkillQueueEmpty, ch.Name));
                 continue;
             }
 
-            if (on.SkillQueuePaused && !finishes.Any(f => f > now)) Add(string.Format(OverviewText.AlertSkillQueuePaused, ch.Name));
+            if (on.SkillQueuePaused && !finishes.Any(f => f > now)) Add("paused", string.Format(OverviewText.AlertSkillQueuePaused, ch.Name));
 
             if (on.SkillQueueEmptyInDays && finishes.Max() is { } last && last <= now.AddDays(warnDays))
             {
@@ -185,10 +199,10 @@ public sealed class OverviewAlerts(
                 var when = left.TotalDays >= 1
                     ? string.Format(OverviewText.DurationDaysHours, (int)left.TotalDays, left.Hours)
                     : string.Format(OverviewText.DurationHoursMinutes, left.Hours, left.Minutes);
-                Add(string.Format(OverviewText.AlertSkillQueueEnds, ch.Name, when, warnDays));
+                Add("ends", string.Format(OverviewText.AlertSkillQueueEnds, ch.Name, when, warnDays));
             }
 
-            void Add(string message) => alerts.Add(new(message, OverviewAlertPlace.Skills) { CharacterId = ch.Id, CharacterName = ch.Name });
+            void Add(string what, string message) => alerts.Add(new(message, OverviewAlertPlace.Skills) { CharacterId = ch.Id, CharacterName = ch.Name, Topic = Inv($"skills-{what}:{ch.Id}") });
         }
         return alerts;
     }
@@ -208,6 +222,7 @@ public sealed class OverviewAlerts(
                 x.Notification.Timestamp.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), x.Deadline!.Value.ToLocalTime(), (int)(x.Deadline.Value - now).TotalDays))
             {
                 DismissKey = Key(NotificationKey, [(x.Notification.CharacterId, x.Notification.NotificationId)]),
+                Topic = Inv($"asset-safety:{x.Notification.CharacterId}"), State = Inv($"{x.Notification.NotificationId}"),
             });
     }
 
@@ -217,7 +232,7 @@ public sealed class OverviewAlerts(
         var inactive = 0;
         foreach (var corporationId in await data.StandingProjectCorporationsAsync(ct).ConfigureAwait(false))
             inactive += await corpActivity.CountInactiveStandingProjectsAsync(corporationId, ct).ConfigureAwait(false);
-        return Count(inactive, nameof(OverviewText.AlertInactiveProjectsOther), OverviewAlertPlace.StandingProjects);
+        return Count(inactive, nameof(OverviewText.AlertInactiveProjectsOther), OverviewAlertPlace.StandingProjects, "projects");
     }
 
     /// <summary>Standing buy orders that are missing, outbid, nearly exhausted or nearly expired.</summary>
@@ -238,7 +253,7 @@ public sealed class OverviewAlerts(
         ];
         var reasons = found.Where(f => f.Orders > 0).Select(f => Counted(f.Family, f.Orders)).ToList();
         return reasons.Count == 0 ? []
-            : [new(string.Format(OverviewText.AlertStandingBuyOrders, string.Join(CommonText.ListSeparator, reasons)), OverviewAlertPlace.StandingBuyOrders)];
+            : [new(string.Format(OverviewText.AlertStandingBuyOrders, string.Join(CommonText.ListSeparator, reasons)), OverviewAlertPlace.StandingBuyOrders) { Topic = "standing-orders", Count = found.Sum(f => f.Orders) }];
     }
 
     /// <summary>
@@ -250,9 +265,9 @@ public sealed class OverviewAlerts(
         var (mine, active) = await data.LiveContractsAsync(now, ct).ConfigureAwait(false);
         var alerts = new List<OverviewAlert>();
         if (on.OutstandingContracts)
-            alerts.AddRange(Count(active.Count(c => c.AssigneeId is { } to && mine.Contains(to)), nameof(OverviewText.AlertContractsToYouOther), OverviewAlertPlace.Contracts));
+            alerts.AddRange(Count(active.Count(c => c.AssigneeId is { } to && mine.Contains(to)), nameof(OverviewText.AlertContractsToYouOther), OverviewAlertPlace.Contracts, "contracts-to-you"));
         if (on.ExpiringContracts)
-            alerts.AddRange(Count(active.Count(Expiring), nameof(OverviewText.AlertContractsExpiringOther), OverviewAlertPlace.Contracts));
+            alerts.AddRange(Count(active.Count(Expiring), nameof(OverviewText.AlertContractsExpiringOther), OverviewAlertPlace.Contracts, "contracts-expiring"));
         return alerts;
 
         bool Expiring(LiveContract c)
@@ -277,13 +292,13 @@ public sealed class OverviewAlerts(
         var judged   = colonies.Select(c => (C: c, A: PiColonyAttention.For(c.Forecast, limits))).OrderBy(x => x.A.NextActionAt ?? DateTimeOffset.MaxValue).ToList();
 
         if (on.PiExtractors)
-            Add(x => x.A.ExtractorsStopped || x.A.ExtractorsStopping, a => a.ExtractorsStopped, a => a.ExtractorsStopAt,
+            Add("pi-extractors", x => x.A.ExtractorsStopped || x.A.ExtractorsStopping, a => a.ExtractorsStopped, a => a.ExtractorsStopAt,
                 OverviewText.AlertPiExtractorsStopped, OverviewText.AlertPiExtractorsStopping, nameof(OverviewText.AlertPiExtractorsManyOther));
         if (on.PiStorage)
-            Add(x => x.A.StorageFull || x.A.StorageFilling, a => a.StorageFull, a => a.StorageFullAt,
+            Add("pi-storage", x => x.A.StorageFull || x.A.StorageFilling, a => a.StorageFull, a => a.StorageFullAt,
                 OverviewText.AlertPiStorageFull, OverviewText.AlertPiStorageFilling, nameof(OverviewText.AlertPiStorageManyOther));
         if (on.PiInputs)
-            Add(x => x.C.Forecast.Kind == PiColonyKind.Factory && (x.A.InputsOut || x.A.InputsLow), a => a.InputsOut, a => a.InputsRunOutAt,
+            Add("pi-inputs", x => x.C.Forecast.Kind == PiColonyKind.Factory && (x.A.InputsOut || x.A.InputsLow), a => a.InputsOut, a => a.InputsRunOutAt,
                 OverviewText.AlertPiInputsOut, OverviewText.AlertPiInputsLow, nameof(OverviewText.AlertPiInputsManyOther));
 
         if (on.PiFreeSlots)
@@ -292,28 +307,30 @@ public sealed class OverviewAlerts(
             if (free is [var one])
                 alerts.Add(new(Plurals.Format(OverviewText.ResourceManager, nameof(OverviewText.AlertPiFreeSlotsOther), one.ColoniesFree, one.Name), OverviewAlertPlace.PiCharacters)
                 {
-                    CharacterId = one.CharacterId, CharacterName = one.Name,
+                    CharacterId = one.CharacterId, CharacterName = one.Name, Topic = "pi-slots",
                 });
-            else alerts.AddRange(Count(free.Count, nameof(OverviewText.AlertPiFreeSlotsCharsOther), OverviewAlertPlace.PiCharacters));
+            else alerts.AddRange(Count(free.Count, nameof(OverviewText.AlertPiFreeSlotsCharsOther), OverviewAlertPlace.PiCharacters, "pi-slots"));
         }
         return alerts;
 
-        void Add(Func<(PiColonyStatus C, PiColonyAttention A), bool> hit, Func<PiColonyAttention, bool> already, Func<PiColonyAttention, DateTimeOffset?> at,
+        void Add(string topic, Func<(PiColonyStatus C, PiColonyAttention A), bool> hit, Func<PiColonyAttention, bool> already, Func<PiColonyAttention, DateTimeOffset?> at,
                  string now, string soon, string manyFamily)
         {
             var hits = judged.Where(hit).ToList();
-            if (hits is not [var (c, a)]) { alerts.AddRange(Count(hits.Count, manyFamily, OverviewAlertPlace.Pi)); return; }
+            if (hits is not [var (c, a)]) { alerts.AddRange(Count(hits.Count, manyFamily, OverviewAlertPlace.Pi, topic)); return; }
             alerts.Add(new(already(a) ? string.Format(now, c.CharacterName, PiNames.Planet(c))
                                       : string.Format(soon, c.CharacterName, PiNames.Planet(c), PiFormat.Duration(at(a)!.Value - a.Now)), OverviewAlertPlace.Pi)
             {
-                CharacterId = c.CharacterId, CharacterName = c.CharacterName, PlanetId = c.PlanetId,
+                CharacterId = c.CharacterId, CharacterName = c.CharacterName, PlanetId = c.PlanetId, Topic = topic,
             });
         }
     }
 
     // ── Words ────────────────────────────────────────────────────────────────
 
-    private static IEnumerable<OverviewAlert> Count(int n, string family, OverviewAlertPlace place) => n > 0 ? [new(Counted(family, n), place)] : [];
+    private static IEnumerable<OverviewAlert> Count(int n, string family, OverviewAlertPlace place, string topic = "") => n > 0 ? [new(Counted(family, n), place) { Topic = topic, Count = n }] : [];
+
+    private static string Inv(FormattableString text) => FormattableString.Invariant(text);
 
     /// <summary>A counted phrase, in the form <paramref name="n"/> needs. The family is named by its Other entry, as
     /// <see cref="Plurals"/> names them.</summary>

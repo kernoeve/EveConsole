@@ -312,7 +312,7 @@ public sealed class CompanionClient : IDisposable
         stop.CancelAfter(CompanionApi.LongestWait + TimeSpan.FromMinutes(1));
         try
         {
-            return await AskAsync<object, NewsReply>(HttpMethod.Get, $"{CompanionApi.News}?alarms={(about.Alarms ? 1 : 0)}&messages={(about.Messages ? 1 : 0)}&all={(about.AllAlarms ? 1 : 0)}{(since is null ? "" : "&since=" + Uri.EscapeDataString(since))}",
+            return await AskAsync<object, NewsReply>(HttpMethod.Get, $"{CompanionApi.News}?alarms={(about.Alarms ? 1 : 0)}&messages={(about.Messages ? 1 : 0)}&all={(about.AllAlarms ? 1 : 0)}&alerts={(about.Alerts ? 1 : 0)}{(since is null ? "" : "&since=" + Uri.EscapeDataString(since))}",
                 null, null, CompanionJson.Default.NewsReply, stop.Token, patient: true).ConfigureAwait(false);
         }
         catch (OperationCanceledException ex) when (!ct.IsCancellationRequested) { throw new CompanionException(CompanionProblem.Unreachable, inner: ex); }
