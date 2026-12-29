@@ -5,7 +5,7 @@ using System.Reactive.Linq;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
@@ -839,6 +839,32 @@ public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         var names = await _service.BuildableNamesAsync(ids);
         var added = await QueueItemsAsync([.. ids.Where(names.ContainsKey).Select(id => (id, names[id]))], replace: false);
         return (added, ids.Count - names.Count);
+    }
+
+    /// <summary>
+    /// Items at how many of each are missing somewhere. ⚠️ One already queued is set to that number, not raised by it: the
+    /// same shortage sent twice is still one shortage. Those nothing makes are left out and counted.
+    /// </summary>
+    public async Task<(int Added, int Reset, int NotBuilt)> QueueMissingAsync(IReadOnlyList<(int TypeId, long Missing)> missing)
+    {
+        var names = await _service.BuildableNamesAsync([.. missing.Select(m => m.TypeId)]);
+        var (added, reset, changed) = (0, 0, false);
+        foreach (var (typeId, count) in missing)
+        {
+            if (count <= 0 || !names.TryGetValue(typeId, out var name)) continue;
+            var quantity = (int)Math.Min(count, int.MaxValue);
+            if (Queue.FirstOrDefault(q => q.TypeId == typeId) is not { } queued)
+            {
+                await QueueItemsAsync([(typeId, name)], replace: false);
+                queued = Queue.First(q => q.TypeId == typeId);
+                added++;
+            }
+            else reset++;
+            changed |= queued.Quantity != quantity;
+            queued.Quantity = quantity;
+        }
+        if (changed && Plan is not null) IsStale = true;
+        return (added, reset, missing.Count(m => !names.ContainsKey(m.TypeId)));
     }
 
     private void Remove(ProductionQueueVm item) => Queue.Remove(item);

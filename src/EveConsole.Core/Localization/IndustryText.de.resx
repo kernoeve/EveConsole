@@ -421,6 +421,21 @@
   <data name="OppsMenuAddQueue" xml:space="preserve">
     <value>Zur Produktionsrechner-Warteschlange hinzufügen</value>
   </data>
+  <data name="MenuAddMissingQueue" xml:space="preserve">
+    <value>Fehlende zur Produktionsrechner-Warteschlange hinzufügen</value>
+  </data>
+  <data name="TipAddMissingQueue" xml:space="preserve">
+    <value>Jeder Gegenstand unter seinem Bestand, in der fehlenden Menge. Steht er schon in der Warteschlange, wird er auf diese Menge gesetzt.</value>
+  </data>
+  <data name="ToastNothingMissing" xml:space="preserve">
+    <value>Es fehlt nichts</value>
+  </data>
+  <data name="ToastQueuedResetOne" xml:space="preserve">
+    <value>{0} Gegenstand war schon in der Warteschlange und steht jetzt auf der fehlenden Menge</value>
+  </data>
+  <data name="ToastQueuedResetOther" xml:space="preserve">
+    <value>{0} Gegenstände waren schon in der Warteschlange und stehen jetzt auf der fehlenden Menge</value>
+  </data>
   <data name="OppsToastQueuedOne" xml:space="preserve">
     <value>{0} Gegenstand zur Produktionswarteschlange hinzugefügt</value>
   </data>

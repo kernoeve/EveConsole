@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
+using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Tools.FakeEsi;
@@ -248,6 +249,8 @@ static partial class Use
             await Ui.Expect(() => row?.AssetsQty == Owned(type), $"type {type}: on hand in assets {row?.AssetsQty}, not {Owned(type)}", 15);
         }
 
+        await InvMissingAsync(vm, group, Collection()!);
+
         // Exported, as Export does once the view has a file.
         using var exported = new MemoryStream();
         if (collectionId is int cid)
@@ -282,6 +285,72 @@ static partial class Use
         await Ui.Expect(() => vm.GridRows.OfType<InvGroupRow>().All(g => g.GroupName != "Harness build stock"), "the deleted group is still listed");
 
         await InvCollectionsAsync(vm, group);
+    }
+
+    // Add Missing to Production Calc Queue: from the highlighted rows, a group and a collection. The component is 35
+    // short, the hauler exactly at its level, and the mineral short but nothing makes it. Sent twice it is still 35, and
+    // short in a second group as well it is both together.
+    private static async Task InvMissingAsync(InvLevelViewModel vm, InvGroupRow group, InvCollectionRow collection)
+    {
+        var calc = ((MainWindowViewModel)Ui.Main.DataContext!).ProductionCalcVm;
+        await Ui.Wait(calc.ClearQueueCommand.Execute().ToTask(), "clearing the production queue");
+        InvItemRow Row(int type) => group.AllItems.First(i => i.TypeId == type);
+        var before = group.AllItems.ToDictionary(i => i.TypeId, i => i.TargetQty);
+        static string Toast() => Ui.Named<TextBlock>(Ui.Main, "AppToastText")?.Text ?? "";
+        string Queued() => string.Join(", ", calc.Queue.Select(q => $"{q.TypeId}x{q.Quantity}"));
+
+        Row(FakeWorld.Hauler).TargetQty = 1;
+        Row(FakeWorld.Hauler).TargetQty = (int)Math.Max(1, Row(FakeWorld.Hauler).Available);
+        Row(FakeWorld.Part).TargetQty = (int)Row(FakeWorld.Part).Available + 35;
+        Row(FakeWorld.MinA).TargetQty = (int)Row(FakeWorld.MinA).Available + 10;
+        var haulers = Math.Max(0, -Row(FakeWorld.Hauler).Diff);   // none, or the one a level can't go below
+
+        var wanted = $"{FakeWorld.Part}x35" + (haulers > 0 ? $", {FakeWorld.Hauler}x{haulers}" : "");
+        vm.QueueMissing(group);
+        await Ui.Expect(() => Queued() == wanted, $"what the group is short of was queued as {Queued()}, not {wanted}");
+        await Ui.Expect(() => Toast().Contains(Plurals.Format(IndustryText.ResourceManager, nameof(IndustryText.ToastNotBuildableOther), 1), StringComparison.Ordinal),
+            $"the message does not say one was left out: '{Toast()}'");
+
+        calc.Queue[0].Quantity = 7;
+        vm.SelectedHeaderRows = [];
+        vm.SelectedItemRows   = [Row(FakeWorld.Part)];
+        await Ui.Wait(vm.AddMissingToProductionQueueCommand.Execute().ToTask(), "adding what the highlighted item is missing");
+        await Ui.Expect(() => Queued() == wanted, $"an item already queued became {Queued()}, not {wanted}");
+        await Ui.Expect(() => Toast() == Plurals.Format(IndustryText.ResourceManager, nameof(IndustryText.ToastQueuedResetOther), 1), $"the message for one already queued: '{Toast()}'");
+
+        vm.ShowAddGroupDialog = _ => Task.FromResult<InvGroupDialogResult?>(new(
+            "Harness second place", "Everywhere", null, "", IncludeAssets: true, IncludeIndustryJobs: false, IncludeMarketBuyOrders: false,
+            IncludeContractsBuying: false, PackagedOnly: false, Multiplier: 1, collection.CollectionId, IncludeMarketSellOrders: false));
+        await Ui.Wait(vm.AddGroupCommand.Execute().ToTask(), "adding a group for a second place");
+        if (await GroupRowAsync(vm, "Harness second place") is not { } second) return;
+        vm.ShowAddItemDialog = () => Task.FromResult<AddItemDialogResult?>(new(FakeWorld.Part, "Test Component", 1));
+        await Ui.Wait(second.AddItemCommand.Execute().ToTask(), "adding the component to the second place");
+        await Ui.Expect(() => second.AllItems.Count == 1, "the second place has no item");
+        second.AllItems[0].TargetQty = (int)second.AllItems[0].Available + 5;
+        // The group and one of its own rows highlighted together: the row counts once.
+        vm.SelectedItemRows   = [Row(FakeWorld.Part)];
+        vm.SelectedHeaderRows = [group, second];
+        await Ui.Wait(vm.AddMissingToProductionQueueCommand.Execute().ToTask(), "adding what both groups are missing");
+        await Ui.Expect(() => calc.Queue.FirstOrDefault(q => q.TypeId == FakeWorld.Part)?.Quantity == 40, $"35 and 5 missing in two groups were queued as {Queued()}");
+        calc.Queue[0].Quantity = 1;
+        vm.QueueMissing(collection);
+        await Ui.Expect(() => calc.Queue.FirstOrDefault(q => q.TypeId == FakeWorld.Part)?.Quantity == 40, $"35 and 5 missing in a collection were queued as {Queued()}");
+
+        second.AllItems[0].TargetQty = (int)Math.Max(1, second.AllItems[0].Available);
+        if (second.AllItems[0].Diff >= 0)
+        {
+            var kept = Queued();
+            vm.QueueMissing(second);
+            await Ui.Expect(() => Toast() == IndustryText.ToastNothingMissing, $"with nothing missing the message is '{Toast()}'");
+            Check.Equal(kept, Queued(), "the queue after a group with nothing missing");
+        }
+
+        vm.ShowConfirm = _ => Task.FromResult(true);
+        await Ui.Wait(second.DeleteCommand.Execute().ToTask(), "deleting the second place");
+        foreach (var (type, target) in before) Row(type).TargetQty = target;
+        vm.SelectedItemRows = [];
+        vm.SelectedHeaderRows = [];
+        await Ui.Wait(calc.ClearQueueCommand.Execute().ToTask(), "clearing the production queue again");
     }
 
     // A second collection: renamed, exported, a group made in it, opened and closed whole, the

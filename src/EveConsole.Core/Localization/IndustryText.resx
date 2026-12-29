@@ -560,6 +560,26 @@
     <value>Add to Production Calc Queue</value>
     <comment>Industry Ops grids, right-click: add the highlighted items to the Production Calculator's queue, staying here.</comment>
   </data>
+  <data name="MenuAddMissingQueue" xml:space="preserve">
+    <value>Add Missing to Production Calc Queue</value>
+    <comment>Inventory Levels, right-click and the menu of a group or category: puts how many are missing of each item below its level into the Production Calculator's queue.</comment>
+  </data>
+  <data name="TipAddMissingQueue" xml:space="preserve">
+    <value>Each item below its level, at how many are missing. One already in the queue is set to that number.</value>
+    <comment>Tooltip of Add Missing to Production Calc Queue.</comment>
+  </data>
+  <data name="ToastNothingMissing" xml:space="preserve">
+    <value>Nothing is missing</value>
+    <comment>Message shown for a moment after Add Missing to Production Calc Queue when every item is at its level. The queue is left as it was.</comment>
+  </data>
+  <data name="ToastQueuedResetOne" xml:space="preserve">
+    <value>{0} item already queued, set to what is missing</value>
+    <comment>Message shown for a moment after Add Missing to Production Calc Queue: how many items were in the queue already, their quantity now what is missing. {0} how many.</comment>
+  </data>
+  <data name="ToastQueuedResetOther" xml:space="preserve">
+    <value>{0} items already queued, set to what is missing</value>
+    <comment>Message shown for a moment after Add Missing to Production Calc Queue: how many items were in the queue already, their quantity now what is missing. {0} how many.</comment>
+  </data>
   <data name="OppsToastQueuedOne" xml:space="preserve">
     <value>{0} item added to the production queue</value>
     <comment>Industry Ops: message shown for a moment after Add to Production Calc Queue. {0} how many.</comment>

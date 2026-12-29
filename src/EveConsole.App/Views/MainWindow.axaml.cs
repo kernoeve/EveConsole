@@ -11,12 +11,12 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Views;
 
@@ -558,6 +558,35 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 }
             });
         vm.AddToProductionQueue = AddToProduction;
+
+        // The same at how many of each are missing, from the inventory levels.
+        vm.WhenMade<InvLevelViewModel>(x => x.AddMissingToProductionQueue = missing =>
+            OnUi.Post(async () =>
+            {
+                try
+                {
+                    if (missing.Count == 0)
+                    {
+                        _ = ShowToastAsync(EveConsole.Localization.IndustryText.ToastNothingMissing);
+                        return;
+                    }
+                    var (added, reset, notBuilt) = await vm.ProductionCalcVm.QueueMissingAsync(missing);
+                    if (added + reset > 0) vm.OpenToolInBackground("prod_calc");
+                    var words = EveConsole.Localization.IndustryText.ResourceManager;
+                    var parts = new List<string>();
+                    if (added > 0)
+                        parts.Add(EveConsole.Localization.Plurals.Format(words, nameof(EveConsole.Localization.IndustryText.OppsToastQueuedOther), added));
+                    if (reset > 0)
+                        parts.Add(EveConsole.Localization.Plurals.Format(words, nameof(EveConsole.Localization.IndustryText.ToastQueuedResetOther), reset));
+                    if (notBuilt > 0)
+                        parts.Add(EveConsole.Localization.Plurals.Format(words, nameof(EveConsole.Localization.IndustryText.ToastNotBuildableOther), notBuilt));
+                    _ = ShowToastAsync(string.Join("\n", parts));
+                }
+                catch (Exception ex)
+                {
+                    _ = ShowToastAsync(string.Format(EveConsole.Localization.CommonText.ErrorWithMessage, ex.Message));
+                }
+            }));
         vm.WhenMade<InvLevelViewModel>(x => x.AddToProductionQueue = AddToProduction);
         vm.WhenMade<ItemBrowserViewModel>(x => x.AddToProductionQueue = AddToProduction);
 

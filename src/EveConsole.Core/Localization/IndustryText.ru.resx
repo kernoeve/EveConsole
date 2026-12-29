@@ -421,6 +421,27 @@
   <data name="OppsMenuAddQueue" xml:space="preserve">
     <value>Добавить в очередь калькулятора производства</value>
   </data>
+  <data name="MenuAddMissingQueue" xml:space="preserve">
+    <value>Добавить недостающее в очередь калькулятора производства</value>
+  </data>
+  <data name="TipAddMissingQueue" xml:space="preserve">
+    <value>Каждый предмет ниже своего уровня — в недостающем количестве. Если он уже в очереди, количество станет таким.</value>
+  </data>
+  <data name="ToastNothingMissing" xml:space="preserve">
+    <value>Ничего не недостаёт</value>
+  </data>
+  <data name="ToastQueuedResetOne" xml:space="preserve">
+    <value>{0} предмет уже был в очереди: установлено недостающее количество</value>
+  </data>
+  <data name="ToastQueuedResetFew" xml:space="preserve">
+    <value>{0} предмета уже было в очереди: установлено недостающее количество</value>
+  </data>
+  <data name="ToastQueuedResetMany" xml:space="preserve">
+    <value>{0} предметов уже было в очереди: установлено недостающее количество</value>
+  </data>
+  <data name="ToastQueuedResetOther" xml:space="preserve">
+    <value>{0} предмета уже было в очереди: установлено недостающее количество</value>
+  </data>
   <data name="OppsToastQueuedOne" xml:space="preserve">
     <value>{0} предмет добавлен в очередь производства</value>
   </data>

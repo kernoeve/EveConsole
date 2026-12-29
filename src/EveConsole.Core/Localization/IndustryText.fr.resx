@@ -421,6 +421,21 @@
   <data name="OppsMenuAddQueue" xml:space="preserve">
     <value>Ajouter à la file du calculateur de production</value>
   </data>
+  <data name="MenuAddMissingQueue" xml:space="preserve">
+    <value>Ajouter ce qui manque à la file du calculateur de production</value>
+  </data>
+  <data name="TipAddMissingQueue" xml:space="preserve">
+    <value>Chaque objet sous son niveau, en quantité manquante. S’il est déjà dans la file, il est mis à cette quantité.</value>
+  </data>
+  <data name="ToastNothingMissing" xml:space="preserve">
+    <value>Il ne manque rien</value>
+  </data>
+  <data name="ToastQueuedResetOne" xml:space="preserve">
+    <value>{0} objet déjà dans la file, mis à la quantité manquante</value>
+  </data>
+  <data name="ToastQueuedResetOther" xml:space="preserve">
+    <value>{0} objets déjà dans la file, mis à la quantité manquante</value>
+  </data>
   <data name="OppsToastQueuedOne" xml:space="preserve">
     <value>{0} objet ajouté à la file de production</value>
   </data>

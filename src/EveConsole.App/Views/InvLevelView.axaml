@@ -114,6 +114,10 @@
           <MenuItem Header="{x:Static loc:IndustryText.OppsMenuAddQueue}"
                     Command="{Binding AddToProductionQueueCommand}"
                     IsEnabled="{Binding AreItemRowsSelected}" />
+          <MenuItem Header="{x:Static loc:IndustryText.MenuAddMissingQueue}"
+                    Command="{Binding AddMissingToProductionQueueCommand}"
+                    IsEnabled="{Binding AreRowsSelected}"
+                    ToolTip.Tip="{x:Static loc:IndustryText.TipAddMissingQueue}" />
           <Separator />
           <MenuItem Header="{x:Static loc:AssetsText.MenuAddItemsFromFit}"
                     Command="{Binding AddFromFitCommand}" />
@@ -224,6 +228,9 @@
                         <MenuFlyout Placement="BottomEdgeAlignedLeft">
                           <MenuItem Header="{x:Static loc:AssetsText.TipExpandAllGroups}"   Command="{Binding ExpandAllCommand}" />
                           <MenuItem Header="{x:Static loc:AssetsText.TipCollapseAllGroups}" Command="{Binding CollapseAllCommand}" />
+                          <Separator />
+                          <MenuItem Header="{x:Static loc:IndustryText.MenuAddMissingQueue}" Click="OnQueueMissing"
+                                    ToolTip.Tip="{x:Static loc:IndustryText.TipAddMissingQueue}" />
                           <Separator IsVisible="{Binding !IsSynthetic}" />
                           <MenuItem Header="{x:Static loc:AssetsText.Rename}" Command="{Binding RenameCommand}" IsVisible="{Binding !IsSynthetic}" />
                           <MenuItem Header="{x:Static loc:AssetsText.Export}" Command="{Binding ExportCommand}" IsVisible="{Binding !IsSynthetic}"
@@ -261,6 +268,9 @@
                         <MenuFlyout Placement="BottomEdgeAlignedLeft">
                           <MenuItem Header="{x:Static loc:AssetsText.InvMenuAddItem}" Command="{Binding AddItemCommand}" />
                           <MenuItem Header="{x:Static loc:AssetsText.Edit}"           Command="{Binding EditCommand}" />
+                          <Separator />
+                          <MenuItem Header="{x:Static loc:IndustryText.MenuAddMissingQueue}" Click="OnQueueMissing"
+                                    ToolTip.Tip="{x:Static loc:IndustryText.TipAddMissingQueue}" />
                           <Separator />
                           <MenuItem Header="{x:Static loc:AssetsText.Delete}"         Command="{Binding DeleteCommand}"
                                     Foreground="{DynamicResource BadBrush}" />

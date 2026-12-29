@@ -421,6 +421,18 @@
   <data name="OppsMenuAddQueue" xml:space="preserve">
     <value>생산 계산기 대기열에 추가</value>
   </data>
+  <data name="MenuAddMissingQueue" xml:space="preserve">
+    <value>부족한 만큼 생산 계산기 대기열에 추가</value>
+  </data>
+  <data name="TipAddMissingQueue" xml:space="preserve">
+    <value>목표보다 적은 각 아이템을 부족한 수량만큼 추가합니다. 이미 대기열에 있으면 그 수량으로 맞춥니다.</value>
+  </data>
+  <data name="ToastNothingMissing" xml:space="preserve">
+    <value>부족한 것이 없습니다</value>
+  </data>
+  <data name="ToastQueuedResetOther" xml:space="preserve">
+    <value>이미 대기열에 있던 아이템 {0}개를 부족한 수량으로 맞췄습니다</value>
+  </data>
   <data name="OppsToastQueuedOther" xml:space="preserve">
     <value>아이템 {0}개를 생산 대기열에 추가했습니다</value>
   </data>
