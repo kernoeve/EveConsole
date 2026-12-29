@@ -43,6 +43,8 @@ public static class UiState
     public const string PiVisitDays          = "pi.visit_days";
     /// <summary>The last search on the Find planets tab: product, region, system, jumps, complete only.</summary>
     public const string PiFinder             = "pi.finder";
+    /// <summary>The last plan asked for on the Planner tab: days between visits, days to spread over, inputs too; then what to make.</summary>
+    public const string PiPlanner            = "pi.planner";
     /// <summary>Whose skill plans were shown last, and which plan.</summary>
     public const string SkillPlansCharacter  = "skills.character";
     public const string SkillPlansPlan       = "skills.plan";

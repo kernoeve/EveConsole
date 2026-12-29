@@ -1117,4 +1117,109 @@
   <data name="TemplateNoProblems" xml:space="preserve">
     <value>문제가 없습니다.</value>
   </data>
+  <data name="TabPlanner" xml:space="preserve">
+    <value>플래너</value>
+  </data>
+  <data name="PlannerIntro" xml:space="preserve">
+    <value>보관한 템플릿으로 빈 식민지 슬롯을 채워 원하는 것을 만드는 계획을 세웁니다. 제안만 할 뿐, 게임과 작업 목록, 생산 계획은 바꾸지 않습니다.</value>
+  </data>
+  <data name="PlannerPerDay" xml:space="preserve">
+    <value>개/일</value>
+  </data>
+  <data name="PlannerAdd" xml:space="preserve">
+    <value>추가</value>
+  </data>
+  <data name="PlannerFromWorklist" xml:space="preserve">
+    <value>작업 목록에서</value>
+  </data>
+  <data name="TipPlannerFromWorklist" xml:space="preserve">
+    <value>작업 목록에서 지금 사야 하는 것 가운데 행성에서 만드는 것을 여기 설정한 일수로 나눕니다</value>
+  </data>
+  <data name="PlannerPlanHint" xml:space="preserve">
+    <value>저장한 생산 계획</value>
+  </data>
+  <data name="PlannerFromPlan" xml:space="preserve">
+    <value>계획에서 추가</value>
+  </data>
+  <data name="PlannerWithin" xml:space="preserve">
+    <value>필요 기간(일)</value>
+  </data>
+  <data name="PlannerEvery" xml:space="preserve">
+    <value>접속 간격(일)</value>
+  </data>
+  <data name="TipPlannerEvery" xml:space="preserve">
+    <value>추출기 프로그램은 이 길이로 설정됩니다(최대 2주). 그만큼 버티지 못하는 식민지는 다음 방문까지 멈춥니다.</value>
+  </data>
+  <data name="PlannerMakeInputs" xml:space="preserve">
+    <value>재료도 만들기</value>
+  </data>
+  <data name="TipPlannerMakeInputs" xml:space="preserve">
+    <value>계획한 공장에 필요한 재료를 제품을 더 늘리기 전에 먼저 계획합니다. 끄면 구매해야 합니다.</value>
+  </data>
+  <data name="TipPlannerWhere" xml:space="preserve">
+    <value>선택할 수 있는 행성: 행성 찾기 탭과 같은 범위입니다</value>
+  </data>
+  <data name="PlannerClear" xml:space="preserve">
+    <value>비우기</value>
+  </data>
+  <data name="PlannerWanted" xml:space="preserve">
+    <value>필요한 것</value>
+  </data>
+  <data name="ColWantedPerDay" xml:space="preserve">
+    <value>하루 필요량</value>
+  </data>
+  <data name="ColThisPlan" xml:space="preserve">
+    <value>이 계획</value>
+  </data>
+  <data name="PlannerColonies" xml:space="preserve">
+    <value>세울 식민지</value>
+  </data>
+  <data name="ColRuns" xml:space="preserve">
+    <value>가동</value>
+  </data>
+  <data name="PlannerInputs" xml:space="preserve">
+    <value>공장에 필요한 것</value>
+  </data>
+  <data name="ColNeededPerDay" xml:space="preserve">
+    <value>하루 필요량</value>
+  </data>
+  <data name="ColBuyPerVisit" xml:space="preserve">
+    <value>방문마다 구매할 양</value>
+  </data>
+  <data name="ColBuyCost" xml:space="preserve">
+    <value>하루 비용</value>
+  </data>
+  <data name="PlannerNoTemplate" xml:space="preserve">
+    <value>만드는 템플릿이 없음</value>
+  </data>
+  <data name="PlannerNoPlanet" xml:space="preserve">
+    <value>이 범위에는 해당 템플릿을 세울 행성이 없음</value>
+  </data>
+  <data name="PlannerSkills" xml:space="preserve">
+    <value>Command Center Upgrades 레벨이 낮음</value>
+  </data>
+  <data name="PlannerNoSlots" xml:space="preserve">
+    <value>남은 식민지 슬롯이 없음</value>
+  </data>
+  <data name="PlannerNothing" xml:space="preserve">
+    <value>만들고 싶은 것을 추가하세요.</value>
+  </data>
+  <data name="PlannerNoTemplates" xml:space="preserve">
+    <value>아직 템플릿이 없습니다. 템플릿 탭에서 추가하세요.</value>
+  </data>
+  <data name="PlannerNoneNeeded" xml:space="preserve">
+    <value>필요한 것 가운데 행성에서 만드는 것이 없습니다.</value>
+  </data>
+  <data name="PlannerWorking" xml:space="preserve">
+    <value>계산 중…</value>
+  </data>
+  <data name="TipPlannerStops" xml:space="preserve">
+    <value>다음 방문 전에 멈춤</value>
+  </data>
+  <data name="TipPlannerCopy" xml:space="preserve">
+    <value>이 행성에 맞춘 템플릿: 유형, 크기, 필요한 통제센터 레벨</value>
+  </data>
+  <data name="PlannerSummaryOther" xml:space="preserve">
+    <value>세울 식민지 {0}개 · 남은 빈 슬롯: {1} · 하루 {2}(추정)</value>
+  </data>
 </root>

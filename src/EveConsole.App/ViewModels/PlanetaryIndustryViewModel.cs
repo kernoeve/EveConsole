@@ -34,7 +34,8 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     public const int TabColony     = 2;
     public const int TabFinder     = 3;
     public const int TabTemplates  = 4;
-    public const int TabCharacters = 5;
+    public const int TabPlanner    = 5;
+    public const int TabCharacters = 6;
 
     private readonly PiService      _pi;
     private readonly AppErrorLogger _errorLogger;
@@ -63,6 +64,9 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     /// <summary>The Templates tab.</summary>
     public PiTemplatesViewModel Templates { get; }
 
+    /// <summary>The Planner tab.</summary>
+    public PiPlannerViewModel Planner { get; }
+
     private PiColonyRowVm? _selected;
     public PiColonyRowVm? Selected
     {
@@ -89,6 +93,7 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
             this.RaiseAndSetIfChanged(ref _selectedTabIndex, value);
             if (value == TabFinder) _ = Finder.ShownAsync();
             if (value == TabTemplates) _ = Templates.ShownAsync();
+            if (value == TabPlanner) _ = Planner.ShownAsync();
         }
     }
 
@@ -113,12 +118,13 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     /// interval. Wired by the main window; <see cref="EsiPolled"/> is called when it has.</summary>
     public Action? AskEsi { get; set; }
 
-    public PlanetaryIndustryViewModel(PiService pi, PiVisitService visits, PiPlanetFinderService finder, PiTemplateLibrary templates, GameData game, AppErrorLogger errorLogger)
+    public PlanetaryIndustryViewModel(PiService pi, PiVisitService visits, PiPlanetFinderService finder, PiTemplateLibrary templates, PiPlannerService planner, GameData game, AppErrorLogger errorLogger)
     {
         _pi          = pi;
         Visits       = new PiVisitsViewModel(visits, errorLogger);
         Finder       = new PiFinderViewModel(finder, game, errorLogger);
         Templates    = new PiTemplatesViewModel(templates, pi, errorLogger);
+        Planner      = new PiPlannerViewModel(planner, Finder, pi, errorLogger);
         _errorLogger = errorLogger;
 
         RefreshCommand      = ReactiveCommand.CreateFromTask(RefreshNowAsync);

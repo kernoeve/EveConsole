@@ -1021,6 +1021,10 @@
       <views:PiTemplatesView DataContext="{Binding Templates}" />
     </TabItem>
 
+    <TabItem Header="{x:Static loc:PiText.TabPlanner}">
+      <views:PiPlannerView DataContext="{Binding Planner}" />
+    </TabItem>
+
     <TabItem Header="{x:Static loc:PiText.TabCharacters}">
       <Grid RowDefinitions="Auto,*" Margin="0 8 0 0">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0 0 0 8">

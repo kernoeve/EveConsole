@@ -1162,4 +1162,112 @@
   <data name="TemplateNoProblems" xml:space="preserve">
     <value>No tiene ningún problema.</value>
   </data>
+  <data name="TabPlanner" xml:space="preserve">
+    <value>Planificador</value>
+  </data>
+  <data name="PlannerIntro" xml:space="preserve">
+    <value>Llena los huecos de colonia libres con tus plantillas para fabricar lo que quieras. Solo son sugerencias: no cambia nada en el juego, en la lista de tareas ni en tus planes.</value>
+  </data>
+  <data name="PlannerPerDay" xml:space="preserve">
+    <value>al día</value>
+  </data>
+  <data name="PlannerAdd" xml:space="preserve">
+    <value>Añadir</value>
+  </data>
+  <data name="PlannerFromWorklist" xml:space="preserve">
+    <value>De la lista de tareas</value>
+  </data>
+  <data name="TipPlannerFromWorklist" xml:space="preserve">
+    <value>Lo que la lista de tareas tiene que comprar ahora y se fabrica en planetas, repartido entre los días indicados aquí</value>
+  </data>
+  <data name="PlannerPlanHint" xml:space="preserve">
+    <value>Plan de producción guardado</value>
+  </data>
+  <data name="PlannerFromPlan" xml:space="preserve">
+    <value>Añadir del plan</value>
+  </data>
+  <data name="PlannerWithin" xml:space="preserve">
+    <value>Se necesita en (días)</value>
+  </data>
+  <data name="PlannerEvery" xml:space="preserve">
+    <value>Entro cada (días)</value>
+  </data>
+  <data name="TipPlannerEvery" xml:space="preserve">
+    <value>Los programas de los extractores duran esto, dos semanas como máximo. Una colonia que no aguanta tanto se queda parada hasta la siguiente visita.</value>
+  </data>
+  <data name="PlannerMakeInputs" xml:space="preserve">
+    <value>Fabricar también los materiales</value>
+  </data>
+  <data name="TipPlannerMakeInputs" xml:space="preserve">
+    <value>Lo que necesitan las fábricas planificadas se planifica antes que más cantidad del producto. Sin esto hay que comprarlo.</value>
+  </data>
+  <data name="TipPlannerWhere" xml:space="preserve">
+    <value>Los planetas entre los que elegir: la misma zona que en la pestaña Buscar planetas</value>
+  </data>
+  <data name="PlannerClear" xml:space="preserve">
+    <value>Vaciar</value>
+  </data>
+  <data name="PlannerWanted" xml:space="preserve">
+    <value>Se quiere</value>
+  </data>
+  <data name="ColWantedPerDay" xml:space="preserve">
+    <value>Se quiere al día</value>
+  </data>
+  <data name="ColThisPlan" xml:space="preserve">
+    <value>Este plan</value>
+  </data>
+  <data name="PlannerColonies" xml:space="preserve">
+    <value>Colonias por establecer</value>
+  </data>
+  <data name="ColRuns" xml:space="preserve">
+    <value>Funciona</value>
+  </data>
+  <data name="PlannerInputs" xml:space="preserve">
+    <value>Las fábricas necesitan</value>
+  </data>
+  <data name="ColNeededPerDay" xml:space="preserve">
+    <value>Necesario al día</value>
+  </data>
+  <data name="ColBuyPerVisit" xml:space="preserve">
+    <value>Por comprar en cada visita</value>
+  </data>
+  <data name="ColBuyCost" xml:space="preserve">
+    <value>Coste al día</value>
+  </data>
+  <data name="PlannerNoTemplate" xml:space="preserve">
+    <value>Ninguna plantilla lo fabrica</value>
+  </data>
+  <data name="PlannerNoPlanet" xml:space="preserve">
+    <value>Ningún planeta de aquí admite una plantilla que lo fabrique</value>
+  </data>
+  <data name="PlannerSkills" xml:space="preserve">
+    <value>Command Center Upgrades es demasiado bajo</value>
+  </data>
+  <data name="PlannerNoSlots" xml:space="preserve">
+    <value>No quedan huecos de colonia</value>
+  </data>
+  <data name="PlannerNothing" xml:space="preserve">
+    <value>Añade lo que quieras fabricar.</value>
+  </data>
+  <data name="PlannerNoTemplates" xml:space="preserve">
+    <value>Aún no hay plantillas. Añade alguna en la pestaña Plantillas.</value>
+  </data>
+  <data name="PlannerNoneNeeded" xml:space="preserve">
+    <value>Nada de lo que necesita se fabrica en planetas.</value>
+  </data>
+  <data name="PlannerWorking" xml:space="preserve">
+    <value>Calculando…</value>
+  </data>
+  <data name="TipPlannerStops" xml:space="preserve">
+    <value>Se queda parada antes de la siguiente visita</value>
+  </data>
+  <data name="TipPlannerCopy" xml:space="preserve">
+    <value>La plantilla para este planeta: su tipo, su tamaño y el nivel de centro de mando que necesita allí</value>
+  </data>
+  <data name="PlannerSummaryOne" xml:space="preserve">
+    <value>{0} colonia por establecer · huecos libres que quedan: {1} · {2} al día, estimado</value>
+  </data>
+  <data name="PlannerSummaryOther" xml:space="preserve">
+    <value>{0} colonias por establecer · huecos libres que quedan: {1} · {2} al día, estimado</value>
+  </data>
 </root>

@@ -1548,4 +1548,148 @@
     <value>Nothing is wrong with it.</value>
     <comment>PI tool, Templates tab (colony layouts copied to and from the game): where problems are listed.</comment>
   </data>
+  <data name="TabPlanner" xml:space="preserve">
+    <value>Planner</value>
+    <comment>Planetary Industry: the tab that suggests colonies to set up.</comment>
+  </data>
+  <data name="PlannerIntro" xml:space="preserve">
+    <value>Fills free colony slots to make what you want, from the templates you keep. It only suggests: nothing is changed in the game, on the Worklist or in your plans.</value>
+    <comment>Explains the Planner tab, above it. Worklist is the tool of that name.</comment>
+  </data>
+  <data name="PlannerPerDay" xml:space="preserve">
+    <value>a day</value>
+    <comment>After the box for how many units a day to make.</comment>
+  </data>
+  <data name="PlannerAdd" xml:space="preserve">
+    <value>Add</value>
+    <comment>Button: adds the product chosen to what the plan is to make.</comment>
+  </data>
+  <data name="PlannerFromWorklist" xml:space="preserve">
+    <value>From the Worklist</value>
+    <comment>Button: adds what the Worklist has to buy that is made on planets.</comment>
+  </data>
+  <data name="TipPlannerFromWorklist" xml:space="preserve">
+    <value>What the Worklist has to buy now that is made on planets, spread over the days set here</value>
+    <comment>Tooltip of From the Worklist.</comment>
+  </data>
+  <data name="PlannerPlanHint" xml:space="preserve">
+    <value>Saved production plan</value>
+    <comment>Shown in the empty list of the Production Calculator's saved plans.</comment>
+  </data>
+  <data name="PlannerFromPlan" xml:space="preserve">
+    <value>Add from the plan</value>
+    <comment>Button: adds what the saved production plan chosen beside it takes that is made on planets.</comment>
+  </data>
+  <data name="PlannerWithin" xml:space="preserve">
+    <value>Needed within (days)</value>
+    <comment>Before the number of days the amounts from the Worklist or a production plan are spread over.</comment>
+  </data>
+  <data name="PlannerEvery" xml:space="preserve">
+    <value>I log in every (days)</value>
+    <comment>Before the number of days between two visits to the colonies.</comment>
+  </data>
+  <data name="TipPlannerEvery" xml:space="preserve">
+    <value>Extractor programs are as long as this, at most two weeks. A colony that doesn't last as long stands still until the next visit.</value>
+    <comment>Tooltip of the days between two visits.</comment>
+  </data>
+  <data name="PlannerMakeInputs" xml:space="preserve">
+    <value>Make the inputs too</value>
+    <comment>Tick box: plan colonies for what the planned factories take as well.</comment>
+  </data>
+  <data name="TipPlannerMakeInputs" xml:space="preserve">
+    <value>What the planned factories take is planned for before any more of the product. Without this it has to be bought.</value>
+    <comment>Tooltip of Make the inputs too.</comment>
+  </data>
+  <data name="TipPlannerWhere" xml:space="preserve">
+    <value>The planets to choose from: the same area as on Find planets</value>
+    <comment>Tooltip of the area; Find planets is another tab.</comment>
+  </data>
+  <data name="PlannerClear" xml:space="preserve">
+    <value>Clear</value>
+    <comment>Button: takes everything off the list of what to make.</comment>
+  </data>
+  <data name="PlannerWanted" xml:space="preserve">
+    <value>Wanted</value>
+    <comment>Heading of the list of what the plan is to make.</comment>
+  </data>
+  <data name="ColWantedPerDay" xml:space="preserve">
+    <value>Wanted a day</value>
+    <comment>Column: units a day to make, which can be typed over.</comment>
+  </data>
+  <data name="ColThisPlan" xml:space="preserve">
+    <value>This plan</value>
+    <comment>Column: units a day the colonies of the plan make.</comment>
+  </data>
+  <data name="PlannerColonies" xml:space="preserve">
+    <value>Colonies to set up</value>
+    <comment>Heading of the list of colonies the plan suggests.</comment>
+  </data>
+  <data name="ColRuns" xml:space="preserve">
+    <value>Runs</value>
+    <comment>Column: how much of the time a planned colony runs, in per cent.</comment>
+  </data>
+  <data name="PlannerInputs" xml:space="preserve">
+    <value>Factories need</value>
+    <comment>Heading of the list of what the planned factories take.</comment>
+  </data>
+  <data name="ColNeededPerDay" xml:space="preserve">
+    <value>Needed a day</value>
+    <comment>Column: units a day the planned factories take.</comment>
+  </data>
+  <data name="ColBuyPerVisit" xml:space="preserve">
+    <value>To buy per visit</value>
+    <comment>Column: units to buy for the days between two visits, as no colony makes them.</comment>
+  </data>
+  <data name="ColBuyCost" xml:space="preserve">
+    <value>Cost a day</value>
+    <comment>Column: what those units cost at market price, a day.</comment>
+  </data>
+  <data name="PlannerNoTemplate" xml:space="preserve">
+    <value>No template makes it</value>
+    <comment>Why a product is missing from the plan: nothing on the Templates tab makes it.</comment>
+  </data>
+  <data name="PlannerNoPlanet" xml:space="preserve">
+    <value>No planet here can hold a template that makes it</value>
+    <comment>Why a product is missing: the planets of the area lack the raw material, or have a colony of each character already.</comment>
+  </data>
+  <data name="PlannerSkills" xml:space="preserve">
+    <value>Command Center Upgrades is too low</value>
+    <comment>Why a product is missing: no character with a free slot has the skill Command Center Upgrades high enough.</comment>
+  </data>
+  <data name="PlannerNoSlots" xml:space="preserve">
+    <value>No colony slots are left</value>
+    <comment>Why a product is missing: every character has as many colonies as allowed.</comment>
+  </data>
+  <data name="PlannerNothing" xml:space="preserve">
+    <value>Add what you want to make.</value>
+    <comment>Shown while nothing is on the list of what to make.</comment>
+  </data>
+  <data name="PlannerNoTemplates" xml:space="preserve">
+    <value>There are no templates yet. Add some on the Templates tab.</value>
+    <comment>Shown when the library is empty.</comment>
+  </data>
+  <data name="PlannerNoneNeeded" xml:space="preserve">
+    <value>Nothing it needs is made on planets.</value>
+    <comment>Shown after From the Worklist or Add from the plan when there was nothing to add.</comment>
+  </data>
+  <data name="PlannerWorking" xml:space="preserve">
+    <value>Working it out…</value>
+    <comment>Shown while the Worklist or a production plan is read.</comment>
+  </data>
+  <data name="TipPlannerStops" xml:space="preserve">
+    <value>Stands still before the next visit</value>
+    <comment>Tooltip on a planned colony whose input or storage does not last from one visit to the next.</comment>
+  </data>
+  <data name="TipPlannerCopy" xml:space="preserve">
+    <value>The template for this planet: its type, its size and the command center level it takes there</value>
+    <comment>Tooltip of Copy for the game on the Planner tab.</comment>
+  </data>
+  <data name="PlannerSummaryOne" xml:space="preserve">
+    <value>{0} colony to set up · free slots left: {1} · {2} a day, estimated</value>
+    <comment>The plan in a line. {0} colonies, {1} free colony slots then left, {2} profit in ISK.</comment>
+  </data>
+  <data name="PlannerSummaryOther" xml:space="preserve">
+    <value>{0} colonies to set up · free slots left: {1} · {2} a day, estimated</value>
+    <comment>The plan in a line. {0} colonies, {1} free colony slots then left, {2} profit in ISK.</comment>
+  </data>
 </root>

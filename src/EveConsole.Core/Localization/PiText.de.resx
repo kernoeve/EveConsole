@@ -1162,4 +1162,112 @@
   <data name="TemplateNoProblems" xml:space="preserve">
     <value>Alles in Ordnung.</value>
   </data>
+  <data name="TabPlanner" xml:space="preserve">
+    <value>Planer</value>
+  </data>
+  <data name="PlannerIntro" xml:space="preserve">
+    <value>Füllt freie Kolonieplätze mit deinen Vorlagen, um herzustellen, was du möchtest. Es sind nur Vorschläge: Im Spiel, in der Arbeitsliste und in deinen Plänen ändert sich nichts.</value>
+  </data>
+  <data name="PlannerPerDay" xml:space="preserve">
+    <value>pro Tag</value>
+  </data>
+  <data name="PlannerAdd" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="PlannerFromWorklist" xml:space="preserve">
+    <value>Aus der Arbeitsliste</value>
+  </data>
+  <data name="TipPlannerFromWorklist" xml:space="preserve">
+    <value>Was die Arbeitsliste gerade kaufen muss und auf Planeten hergestellt wird, verteilt auf die hier eingestellten Tage</value>
+  </data>
+  <data name="PlannerPlanHint" xml:space="preserve">
+    <value>Gespeicherter Produktionsplan</value>
+  </data>
+  <data name="PlannerFromPlan" xml:space="preserve">
+    <value>Aus dem Plan hinzufügen</value>
+  </data>
+  <data name="PlannerWithin" xml:space="preserve">
+    <value>Benötigt in (Tage)</value>
+  </data>
+  <data name="PlannerEvery" xml:space="preserve">
+    <value>Ich logge mich ein alle (Tage)</value>
+  </data>
+  <data name="TipPlannerEvery" xml:space="preserve">
+    <value>So lange laufen die Extraktorprogramme, höchstens zwei Wochen. Eine Kolonie, die nicht so lange durchhält, steht bis zum nächsten Besuch still.</value>
+  </data>
+  <data name="PlannerMakeInputs" xml:space="preserve">
+    <value>Auch die Vorprodukte herstellen</value>
+  </data>
+  <data name="TipPlannerMakeInputs" xml:space="preserve">
+    <value>Was die geplanten Fabriken brauchen, wird vor weiteren Mengen des Produkts eingeplant. Ohne diese Option muss es gekauft werden.</value>
+  </data>
+  <data name="TipPlannerWhere" xml:space="preserve">
+    <value>Die Planeten, die infrage kommen: derselbe Bereich wie unter „Planeten finden“</value>
+  </data>
+  <data name="PlannerClear" xml:space="preserve">
+    <value>Leeren</value>
+  </data>
+  <data name="PlannerWanted" xml:space="preserve">
+    <value>Gewünscht</value>
+  </data>
+  <data name="ColWantedPerDay" xml:space="preserve">
+    <value>Gewünscht pro Tag</value>
+  </data>
+  <data name="ColThisPlan" xml:space="preserve">
+    <value>Dieser Plan</value>
+  </data>
+  <data name="PlannerColonies" xml:space="preserve">
+    <value>Zu errichtende Kolonien</value>
+  </data>
+  <data name="ColRuns" xml:space="preserve">
+    <value>Läuft</value>
+  </data>
+  <data name="PlannerInputs" xml:space="preserve">
+    <value>Fabriken brauchen</value>
+  </data>
+  <data name="ColNeededPerDay" xml:space="preserve">
+    <value>Bedarf pro Tag</value>
+  </data>
+  <data name="ColBuyPerVisit" xml:space="preserve">
+    <value>Zu kaufen pro Besuch</value>
+  </data>
+  <data name="ColBuyCost" xml:space="preserve">
+    <value>Kosten pro Tag</value>
+  </data>
+  <data name="PlannerNoTemplate" xml:space="preserve">
+    <value>Keine Vorlage stellt es her</value>
+  </data>
+  <data name="PlannerNoPlanet" xml:space="preserve">
+    <value>Kein Planet hier eignet sich für eine passende Vorlage</value>
+  </data>
+  <data name="PlannerSkills" xml:space="preserve">
+    <value>Command Center Upgrades ist zu niedrig</value>
+  </data>
+  <data name="PlannerNoSlots" xml:space="preserve">
+    <value>Keine Kolonieplätze mehr frei</value>
+  </data>
+  <data name="PlannerNothing" xml:space="preserve">
+    <value>Füge hinzu, was du herstellen möchtest.</value>
+  </data>
+  <data name="PlannerNoTemplates" xml:space="preserve">
+    <value>Es gibt noch keine Vorlagen. Füge welche auf der Registerkarte „Vorlagen“ hinzu.</value>
+  </data>
+  <data name="PlannerNoneNeeded" xml:space="preserve">
+    <value>Nichts davon wird auf Planeten hergestellt.</value>
+  </data>
+  <data name="PlannerWorking" xml:space="preserve">
+    <value>Wird berechnet …</value>
+  </data>
+  <data name="TipPlannerStops" xml:space="preserve">
+    <value>Steht vor dem nächsten Besuch still</value>
+  </data>
+  <data name="TipPlannerCopy" xml:space="preserve">
+    <value>Die Vorlage für diesen Planeten: sein Typ, seine Größe und die dort nötige Stufe des Kommandozentrums</value>
+  </data>
+  <data name="PlannerSummaryOne" xml:space="preserve">
+    <value>{0} Kolonie zu errichten · noch freie Plätze: {1} · {2} pro Tag, geschätzt</value>
+  </data>
+  <data name="PlannerSummaryOther" xml:space="preserve">
+    <value>{0} Kolonien zu errichten · noch freie Plätze: {1} · {2} pro Tag, geschätzt</value>
+  </data>
 </root>

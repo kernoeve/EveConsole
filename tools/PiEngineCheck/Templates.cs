@@ -255,6 +255,7 @@ internal static partial class TemplateChecks
         Is("and makes the last of it, with the raw it cannot use", true, w.Forecast.Exports.Any(x => x.TypeId == Mechanical));
 
         Edits(check, sd, on);
+        Plans(check, sd, on);
 
         PiTemplate Tail(int factories)
         {

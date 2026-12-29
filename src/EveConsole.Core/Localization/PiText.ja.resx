@@ -1117,4 +1117,109 @@
   <data name="TemplateNoProblems" xml:space="preserve">
     <value>問題はありません。</value>
   </data>
+  <data name="TabPlanner" xml:space="preserve">
+    <value>プランナー</value>
+  </data>
+  <data name="PlannerIntro" xml:space="preserve">
+    <value>保存したテンプレートで空いているコロニー枠を埋め、必要なものを作る計画を立てます。提案するだけで、ゲーム内やワークリスト、生産計画は変更しません。</value>
+  </data>
+  <data name="PlannerPerDay" xml:space="preserve">
+    <value>個／日</value>
+  </data>
+  <data name="PlannerAdd" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="PlannerFromWorklist" xml:space="preserve">
+    <value>ワークリストから</value>
+  </data>
+  <data name="TipPlannerFromWorklist" xml:space="preserve">
+    <value>ワークリストで今購入が必要なもののうち惑星で作れるものを、ここで設定した日数に割り振ります</value>
+  </data>
+  <data name="PlannerPlanHint" xml:space="preserve">
+    <value>保存した生産計画</value>
+  </data>
+  <data name="PlannerFromPlan" xml:space="preserve">
+    <value>計画から追加</value>
+  </data>
+  <data name="PlannerWithin" xml:space="preserve">
+    <value>必要な期間（日）</value>
+  </data>
+  <data name="PlannerEvery" xml:space="preserve">
+    <value>ログイン間隔（日）</value>
+  </data>
+  <data name="TipPlannerEvery" xml:space="preserve">
+    <value>エクストラクターのプログラムはこの長さになります（最長2週間）。それまでもたないコロニーは次の訪問まで停止します。</value>
+  </data>
+  <data name="PlannerMakeInputs" xml:space="preserve">
+    <value>材料も作る</value>
+  </data>
+  <data name="TipPlannerMakeInputs" xml:space="preserve">
+    <value>計画した工場に必要な材料を、製品を増やすより先に計画します。オフの場合は購入が必要です。</value>
+  </data>
+  <data name="TipPlannerWhere" xml:space="preserve">
+    <value>候補にする惑星。「惑星を探す」タブと同じ範囲です</value>
+  </data>
+  <data name="PlannerClear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="PlannerWanted" xml:space="preserve">
+    <value>必要なもの</value>
+  </data>
+  <data name="ColWantedPerDay" xml:space="preserve">
+    <value>必要数／日</value>
+  </data>
+  <data name="ColThisPlan" xml:space="preserve">
+    <value>この計画</value>
+  </data>
+  <data name="PlannerColonies" xml:space="preserve">
+    <value>設立するコロニー</value>
+  </data>
+  <data name="ColRuns" xml:space="preserve">
+    <value>稼働</value>
+  </data>
+  <data name="PlannerInputs" xml:space="preserve">
+    <value>工場に必要なもの</value>
+  </data>
+  <data name="ColNeededPerDay" xml:space="preserve">
+    <value>必要数／日</value>
+  </data>
+  <data name="ColBuyPerVisit" xml:space="preserve">
+    <value>訪問ごとの購入数</value>
+  </data>
+  <data name="ColBuyCost" xml:space="preserve">
+    <value>費用／日</value>
+  </data>
+  <data name="PlannerNoTemplate" xml:space="preserve">
+    <value>作れるテンプレートがありません</value>
+  </data>
+  <data name="PlannerNoPlanet" xml:space="preserve">
+    <value>この範囲に、作れるテンプレートを置ける惑星がありません</value>
+  </data>
+  <data name="PlannerSkills" xml:space="preserve">
+    <value>Command Center Upgradesのレベルが足りません</value>
+  </data>
+  <data name="PlannerNoSlots" xml:space="preserve">
+    <value>コロニー枠が残っていません</value>
+  </data>
+  <data name="PlannerNothing" xml:space="preserve">
+    <value>作りたいものを追加してください。</value>
+  </data>
+  <data name="PlannerNoTemplates" xml:space="preserve">
+    <value>テンプレートがまだありません。テンプレートタブで追加してください。</value>
+  </data>
+  <data name="PlannerNoneNeeded" xml:space="preserve">
+    <value>必要なもののうち惑星で作るものはありません。</value>
+  </data>
+  <data name="PlannerWorking" xml:space="preserve">
+    <value>計算中…</value>
+  </data>
+  <data name="TipPlannerStops" xml:space="preserve">
+    <value>次の訪問より前に止まります</value>
+  </data>
+  <data name="TipPlannerCopy" xml:space="preserve">
+    <value>この惑星用のテンプレート（種類、大きさ、必要な司令基地のレベルに合わせたもの）</value>
+  </data>
+  <data name="PlannerSummaryOther" xml:space="preserve">
+    <value>設立するコロニー：{0} · 残りの空き枠：{1} · 1日あたり{2}（推定）</value>
+  </data>
 </root>

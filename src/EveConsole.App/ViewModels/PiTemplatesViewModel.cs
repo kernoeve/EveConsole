@@ -249,8 +249,7 @@ public sealed class PiTemplateRow : ReactiveObject
 internal static class PiTemplateWording
 {
     public static string PerDay(IEnumerable<(int TypeId, double PerDay)> flows, PiTemplateContext c)
-        => string.Join(CommonText.ListSeparator, flows.OrderByDescending(x => x.PerDay)
-            .Select(x => string.Format(PiText.QuantityOf, x.PerDay.ToString(x.PerDay >= 100 ? "N0" : "N1"), c.Name(x.TypeId))));
+        => PiPlannerWording.PerDay(flows, c.Name);
 
     public static string Alone(PiTemplateFigures f) => f.Until == PiAloneUntil.Longer ? PiText.AloneLonger
         : string.Format(f.Until switch

@@ -1117,4 +1117,109 @@
   <data name="TemplateNoProblems" xml:space="preserve">
     <value>没有问题。</value>
   </data>
+  <data name="TabPlanner" xml:space="preserve">
+    <value>规划器</value>
+  </data>
+  <data name="PlannerIntro" xml:space="preserve">
+    <value>用你保存的模板填满空闲的殖民地名额，生产你想要的东西。这里只提供建议：不会更改游戏、工作清单或你的计划。</value>
+  </data>
+  <data name="PlannerPerDay" xml:space="preserve">
+    <value>个/天</value>
+  </data>
+  <data name="PlannerAdd" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="PlannerFromWorklist" xml:space="preserve">
+    <value>从工作清单添加</value>
+  </data>
+  <data name="TipPlannerFromWorklist" xml:space="preserve">
+    <value>工作清单当前需要购买且可在行星上生产的物品，按此处设置的天数分摊</value>
+  </data>
+  <data name="PlannerPlanHint" xml:space="preserve">
+    <value>已保存的生产计划</value>
+  </data>
+  <data name="PlannerFromPlan" xml:space="preserve">
+    <value>从计划添加</value>
+  </data>
+  <data name="PlannerWithin" xml:space="preserve">
+    <value>需要期限（天）</value>
+  </data>
+  <data name="PlannerEvery" xml:space="preserve">
+    <value>登录间隔（天）</value>
+  </data>
+  <data name="TipPlannerEvery" xml:space="preserve">
+    <value>采集器程序的时长与此相同，最长两周。撑不到这么久的殖民地会停工，直到下次访问。</value>
+  </data>
+  <data name="PlannerMakeInputs" xml:space="preserve">
+    <value>同时生产原料</value>
+  </data>
+  <data name="TipPlannerMakeInputs" xml:space="preserve">
+    <value>先规划工厂所需的原料，再增加产品产量。不勾选则需要购买原料。</value>
+  </data>
+  <data name="TipPlannerWhere" xml:space="preserve">
+    <value>可选的行星：与“寻找行星”标签页的范围相同</value>
+  </data>
+  <data name="PlannerClear" xml:space="preserve">
+    <value>清空</value>
+  </data>
+  <data name="PlannerWanted" xml:space="preserve">
+    <value>需求</value>
+  </data>
+  <data name="ColWantedPerDay" xml:space="preserve">
+    <value>每日需求</value>
+  </data>
+  <data name="ColThisPlan" xml:space="preserve">
+    <value>本计划</value>
+  </data>
+  <data name="PlannerColonies" xml:space="preserve">
+    <value>待建立的殖民地</value>
+  </data>
+  <data name="ColRuns" xml:space="preserve">
+    <value>运行</value>
+  </data>
+  <data name="PlannerInputs" xml:space="preserve">
+    <value>工厂需要</value>
+  </data>
+  <data name="ColNeededPerDay" xml:space="preserve">
+    <value>每日需要</value>
+  </data>
+  <data name="ColBuyPerVisit" xml:space="preserve">
+    <value>每次访问需购买</value>
+  </data>
+  <data name="ColBuyCost" xml:space="preserve">
+    <value>每日花费</value>
+  </data>
+  <data name="PlannerNoTemplate" xml:space="preserve">
+    <value>没有模板能生产</value>
+  </data>
+  <data name="PlannerNoPlanet" xml:space="preserve">
+    <value>这里没有行星能容纳可生产它的模板</value>
+  </data>
+  <data name="PlannerSkills" xml:space="preserve">
+    <value>Command Center Upgrades 等级不足</value>
+  </data>
+  <data name="PlannerNoSlots" xml:space="preserve">
+    <value>没有剩余的殖民地名额</value>
+  </data>
+  <data name="PlannerNothing" xml:space="preserve">
+    <value>添加你想生产的东西。</value>
+  </data>
+  <data name="PlannerNoTemplates" xml:space="preserve">
+    <value>还没有模板。请在模板标签页中添加。</value>
+  </data>
+  <data name="PlannerNoneNeeded" xml:space="preserve">
+    <value>所需物品中没有在行星上生产的。</value>
+  </data>
+  <data name="PlannerWorking" xml:space="preserve">
+    <value>正在计算……</value>
+  </data>
+  <data name="TipPlannerStops" xml:space="preserve">
+    <value>会在下次访问前停工</value>
+  </data>
+  <data name="TipPlannerCopy" xml:space="preserve">
+    <value>适用于该行星的模板：其类型、大小以及所需的指挥中心等级</value>
+  </data>
+  <data name="PlannerSummaryOther" xml:space="preserve">
+    <value>待建立殖民地 {0} 个 · 剩余空闲名额：{1} · 每天 {2}（估算）</value>
+  </data>
 </root>

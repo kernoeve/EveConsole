@@ -1258,4 +1258,118 @@
   <data name="TemplateNoProblems" xml:space="preserve">
     <value>Проблем нет.</value>
   </data>
+  <data name="TabPlanner" xml:space="preserve">
+    <value>Планировщик</value>
+  </data>
+  <data name="PlannerIntro" xml:space="preserve">
+    <value>Заполняет свободные места под колонии вашими шаблонами, чтобы производить нужное. Это только предложения: в игре, в списке задач и в ваших планах ничего не меняется.</value>
+  </data>
+  <data name="PlannerPerDay" xml:space="preserve">
+    <value>в день</value>
+  </data>
+  <data name="PlannerAdd" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
+  <data name="PlannerFromWorklist" xml:space="preserve">
+    <value>Из списка задач</value>
+  </data>
+  <data name="TipPlannerFromWorklist" xml:space="preserve">
+    <value>То, что по списку задач нужно купить сейчас и что производится на планетах, с распределением на указанное здесь число дней</value>
+  </data>
+  <data name="PlannerPlanHint" xml:space="preserve">
+    <value>Сохранённый план производства</value>
+  </data>
+  <data name="PlannerFromPlan" xml:space="preserve">
+    <value>Добавить из плана</value>
+  </data>
+  <data name="PlannerWithin" xml:space="preserve">
+    <value>Нужно за (дней)</value>
+  </data>
+  <data name="PlannerEvery" xml:space="preserve">
+    <value>Захожу в игру каждые (дней)</value>
+  </data>
+  <data name="TipPlannerEvery" xml:space="preserve">
+    <value>Программы экстракторов длятся столько же, но не больше двух недель. Колония, которой не хватает на этот срок, простаивает до следующего посещения.</value>
+  </data>
+  <data name="PlannerMakeInputs" xml:space="preserve">
+    <value>Производить и сырьё</value>
+  </data>
+  <data name="TipPlannerMakeInputs" xml:space="preserve">
+    <value>То, что нужно запланированным заводам, планируется раньше, чем дополнительное количество продукта. Без этого сырьё придётся покупать.</value>
+  </data>
+  <data name="TipPlannerWhere" xml:space="preserve">
+    <value>Планеты, из которых можно выбирать: та же область, что и на вкладке «Поиск планет»</value>
+  </data>
+  <data name="PlannerClear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="PlannerWanted" xml:space="preserve">
+    <value>Нужно</value>
+  </data>
+  <data name="ColWantedPerDay" xml:space="preserve">
+    <value>Нужно в день</value>
+  </data>
+  <data name="ColThisPlan" xml:space="preserve">
+    <value>Этот план</value>
+  </data>
+  <data name="PlannerColonies" xml:space="preserve">
+    <value>Колонии, которые нужно основать</value>
+  </data>
+  <data name="ColRuns" xml:space="preserve">
+    <value>Работает</value>
+  </data>
+  <data name="PlannerInputs" xml:space="preserve">
+    <value>Нужно заводам</value>
+  </data>
+  <data name="ColNeededPerDay" xml:space="preserve">
+    <value>Нужно в день</value>
+  </data>
+  <data name="ColBuyPerVisit" xml:space="preserve">
+    <value>Покупать к посещению</value>
+  </data>
+  <data name="ColBuyCost" xml:space="preserve">
+    <value>Стоимость в день</value>
+  </data>
+  <data name="PlannerNoTemplate" xml:space="preserve">
+    <value>Ни один шаблон это не производит</value>
+  </data>
+  <data name="PlannerNoPlanet" xml:space="preserve">
+    <value>Здесь нет планеты под шаблон, который это производит</value>
+  </data>
+  <data name="PlannerSkills" xml:space="preserve">
+    <value>Недостаточный уровень Command Center Upgrades</value>
+  </data>
+  <data name="PlannerNoSlots" xml:space="preserve">
+    <value>Свободных мест под колонии не осталось</value>
+  </data>
+  <data name="PlannerNothing" xml:space="preserve">
+    <value>Добавьте то, что хотите производить.</value>
+  </data>
+  <data name="PlannerNoTemplates" xml:space="preserve">
+    <value>Шаблонов пока нет. Добавьте их на вкладке шаблонов.</value>
+  </data>
+  <data name="PlannerNoneNeeded" xml:space="preserve">
+    <value>Ничего из нужного не производится на планетах.</value>
+  </data>
+  <data name="PlannerWorking" xml:space="preserve">
+    <value>Рассчитывается…</value>
+  </data>
+  <data name="TipPlannerStops" xml:space="preserve">
+    <value>Остановится до следующего посещения</value>
+  </data>
+  <data name="TipPlannerCopy" xml:space="preserve">
+    <value>Шаблон для этой планеты: её тип, размер и нужный там уровень командного центра</value>
+  </data>
+  <data name="PlannerSummaryOne" xml:space="preserve">
+    <value>{0} колония к основанию · останется свободных мест: {1} · {2} в день, оценка</value>
+  </data>
+  <data name="PlannerSummaryFew" xml:space="preserve">
+    <value>{0} колонии к основанию · останется свободных мест: {1} · {2} в день, оценка</value>
+  </data>
+  <data name="PlannerSummaryMany" xml:space="preserve">
+    <value>{0} колоний к основанию · останется свободных мест: {1} · {2} в день, оценка</value>
+  </data>
+  <data name="PlannerSummaryOther" xml:space="preserve">
+    <value>{0} колонии к основанию · останется свободных мест: {1} · {2} в день, оценка</value>
+  </data>
 </root>

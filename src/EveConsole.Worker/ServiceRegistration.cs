@@ -205,6 +205,7 @@ public static class ServiceRegistration
         services.AddSingleton<EveConsole.Services.Pi.PiVisitService>();
         services.AddSingleton<EveConsole.Services.Pi.PiPlanetFinderService>();
         services.AddSingleton<EveConsole.Services.Pi.PiTemplateLibrary>();
+        services.AddSingleton<EveConsole.Services.Pi.PiPlannerService>();
         services.AddSingleton<PollingState>();
         services.AddSingleton<StructureLookup>();
         services.AddSingleton<SkillsFeed>();
