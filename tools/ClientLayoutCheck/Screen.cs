@@ -4,7 +4,8 @@ using System.Reactive.Threading.Tasks;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Media;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Primitives.Reactive.Concurrency;
 using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
@@ -25,7 +26,7 @@ public static class LayoutsHeadless
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true })
             .UseReactiveUI(_ => { })
             // ⚠️ By hand: the checks before this one started ReactiveUI with no window, and it takes no scheduler after that.
-            .AfterSetup(_ => ReactiveUI.RxSchedulers.MainThreadScheduler = AvaloniaScheduler.Instance);
+            .AfterSetup(_ => ReactiveUI.Reactive.RxSchedulers.MainThreadScheduler = AvaloniaScheduler.Instance);
 }
 
 /// <summary>

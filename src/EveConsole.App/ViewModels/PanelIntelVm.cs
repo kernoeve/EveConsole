@@ -7,7 +7,7 @@ using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Services.Intel;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Services;
 
 namespace EveConsole.ViewModels;

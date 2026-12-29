@@ -6,7 +6,7 @@ using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using EveConsole.Services.Polling;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Services;
 

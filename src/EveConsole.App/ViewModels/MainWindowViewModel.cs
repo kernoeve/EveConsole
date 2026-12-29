@@ -11,7 +11,7 @@ using EveConsole.Monitoring;
 using EveConsole.Localization;
 using EveConsole.Services;
 using Microsoft.Extensions.DependencyInjection;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using Avalonia.Media;
 
 namespace EveConsole.ViewModels;

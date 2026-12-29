@@ -1,5 +1,5 @@
 using System.Reactive;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;

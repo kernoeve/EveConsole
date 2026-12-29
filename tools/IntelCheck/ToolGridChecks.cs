@@ -9,7 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.Localization;

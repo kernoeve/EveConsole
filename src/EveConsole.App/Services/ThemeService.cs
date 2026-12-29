@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
 using EveConsole.Localization;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Services;
 

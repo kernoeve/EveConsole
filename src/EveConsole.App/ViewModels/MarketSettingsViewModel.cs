@@ -6,7 +6,7 @@ using System.Reactive.Linq;
 using EveConsole.Api;
 using EveConsole.Models;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
@@ -612,11 +612,10 @@ public class MarketSettingsViewModel : ReactiveObject
             command.ThrownExceptions.Subscribe(ex => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
 
         // Auto-resolve location name 600 ms after the user stops typing an ID.
-        this.WhenAnyValue(x => x.Selected)
+        Observable.Switch(this.WhenAnyValue(x => x.Selected)
             .Select(s => s is null
                 ? Observable.Return("")
-                : s.WhenAnyValue(x => x.LocationIdText))
-            .Switch()
+                : s.WhenAnyValue(x => x.LocationIdText)))
             .Throttle(TimeSpan.FromMilliseconds(600))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(id => { _ = LookupLocationAsync(); });

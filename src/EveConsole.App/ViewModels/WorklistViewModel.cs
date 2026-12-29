@@ -4,7 +4,7 @@ using EveConsole.Services;
 using System.Reactive;
 using Avalonia.Collections;
 using EveConsole.Services.Worklist;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using Avalonia.Media;
 using EveConsole.Localization;
 

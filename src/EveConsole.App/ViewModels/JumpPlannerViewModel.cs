@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Reactive;
 using EveConsole.Controls;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;

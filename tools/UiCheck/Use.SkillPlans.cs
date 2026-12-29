@@ -128,7 +128,7 @@ static partial class Use
     private static string Plan(SkillPlansViewModel vm) => string.Join(' ', Rows(vm).Select(r => $"{r.Skill.SkillId}.{r.Level}"));
     private static async Task<SkillTargetVm?> Find(SkillPlansViewModel vm, string name) => (await vm.Populator(name, CancellationToken.None)).OfType<SkillTargetVm>().FirstOrDefault();
 
-    private static async Task Pick(SkillPlansViewModel vm, int skill, int level, ReactiveUI.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> then)
+    private static async Task Pick(SkillPlansViewModel vm, int skill, int level, ReactiveUI.Reactive.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> then)
     {
         vm.Row = Rows(vm).First(r => r.Skill == new SkillLevel(skill, level));
         await Ui.Wait(then.Execute().ToTask(), $"a click with {skill}.{level} picked");

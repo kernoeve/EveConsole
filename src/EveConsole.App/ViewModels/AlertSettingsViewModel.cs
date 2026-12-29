@@ -1,4 +1,4 @@
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;

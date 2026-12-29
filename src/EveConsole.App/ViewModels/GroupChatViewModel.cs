@@ -8,6 +8,7 @@ using EveConsole.Services.Jabber;
 using EveConsole.Services.Mumble;
 using EveConsole.Services.Online;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

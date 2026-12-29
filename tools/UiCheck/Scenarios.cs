@@ -108,7 +108,7 @@ static partial class Scenarios
             await OnUi.InvokeAsync(() => Note(ways[1]));
             await OnUi.InvokeAsync(async () => { await Task.Yield(); Note(ways[2]); });
             UiThread.Post(() => Note(ways[3]));
-            ReactiveUI.RxSchedulers.MainThreadScheduler.Schedule(0, (_, _) => { Note(ways[4]); return System.Reactive.Disposables.Disposable.Empty; });
+            ReactiveUI.Reactive.RxSchedulers.MainThreadScheduler.Schedule(0, (_, _) => { Note(ways[4]); return System.Reactive.Disposables.Disposable.Empty; });
             Note("the build after posting");
         });
 

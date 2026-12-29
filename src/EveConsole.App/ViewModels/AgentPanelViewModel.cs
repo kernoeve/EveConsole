@@ -6,7 +6,7 @@ using EveConsole.Agent;
 using EveConsole.Agent.Tools.Actions;
 using EveConsole.Models;
 using EveConsole.Services;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;

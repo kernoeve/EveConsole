@@ -148,7 +148,7 @@ public static class SystemIndexReport
             paint.StrokeWidth = 5;
             canvas.DrawLine(x, mid, x + Swatch, mid, paint);
             paint.Color = new SKColor(220, 220, 232);
-            canvas.DrawText(s.Name, x + Swatch + AfterSwatch, mid + legendFont.Size * 0.36f, legendFont, paint);
+            canvas.DrawText(s.Name, x + Swatch + AfterSwatch, mid + legendFont.Size * 0.36f, SKTextAlign.Left, legendFont, paint);
         }
 
         var any = false;
@@ -158,7 +158,7 @@ public static class SystemIndexReport
             var y = legendH + Pad + i / Across * (PanelH + TitleH + Pad);
 
             paint.Color = SKColors.White;
-            canvas.DrawText(ActivityName(acts[i]), x + 8, y + 26, titleFont, paint);
+            canvas.DrawText(ActivityName(acts[i]), x + 8, y + 26, SKTextAlign.Left, titleFont, paint);
 
             if (Chart(acts[i], systems, daily, labels, separators, textSize: 20) is not { } chart) continue;
             any = true;
@@ -184,7 +184,7 @@ public static class SystemIndexReport
             using var stream = new MemoryStream();
             sk.SaveImage(stream, SKEncodedImageFormat.Png);
             using var panel = SKBitmap.Decode(stream.ToArray());
-            canvas.DrawBitmap(panel, x, y + TitleH);
+            canvas.DrawBitmap(panel, x, y + TitleH, SKSamplingOptions.Default);
         }
 
         if (!any) return null;
@@ -240,7 +240,7 @@ public static class SystemIndexReport
         void Right(string s, float right, float y, SKFont f, SKColor colour)
         {
             fill.Color = colour;
-            canvas.DrawText(s, right - ParkCompareReport.Measure(f, s), y + f.Size * 0.36f, f, fill);
+            canvas.DrawText(s, right - ParkCompareReport.Measure(f, s), y + f.Size * 0.36f, SKTextAlign.Left, f, fill);
         }
         void Rule(float y, byte alpha)
         {
@@ -257,14 +257,14 @@ public static class SystemIndexReport
         }
 
         fill.Color = ParkCompareReport.HeadText;
-        canvas.DrawText(systemHeader, Pad + Cell, Pad + HeadH / 2 + head.Size * 0.36f, head, fill);
+        canvas.DrawText(systemHeader, Pad + Cell, Pad + HeadH / 2 + head.Size * 0.36f, SKTextAlign.Left, head, fill);
         Rule(Pad + HeadH, 255);
 
         for (var s = 0; s < systems.Count; s++)
         {
             var top = Pad + HeadH + s * RowH;
             fill.Color = ParkCompareReport.HeadText;
-            canvas.DrawText(systems[s], Pad + Cell, top + RowH / 2 + strong.Size * 0.36f, strong, fill);
+            canvas.DrawText(systems[s], Pad + Cell, top + RowH / 2 + strong.Size * 0.36f, SKTextAlign.Left, strong, fill);
 
             for (var a = 0; a < activities.Count; a++)
             {

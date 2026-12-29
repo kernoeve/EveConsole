@@ -9,7 +9,7 @@ using EveConsole.Monitoring;
 using EveConsole.Services;
 using EveConsole.Services.Jabber;
 using Microsoft.Extensions.DependencyInjection;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using Avalonia.Media;
 using EveConsole.Alarms;
 using EveConsole.Api;

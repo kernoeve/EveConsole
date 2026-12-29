@@ -9,7 +9,7 @@ using Avalonia.VisualTree;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.ViewModels;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Services;
 
 namespace EveConsole.Views;

@@ -1,6 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.Globalization;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Localization;

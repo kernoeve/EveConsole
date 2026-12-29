@@ -1,6 +1,6 @@
 using System.Windows.Input;
 using EveConsole.Agent;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;

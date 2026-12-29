@@ -63,6 +63,16 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'ReactiveUI*'
         update-types: ['version-update:semver-major']
+      # ⚠️ The Avalonia half of ReactiveUI is numbered after Avalonia, and one of its minor versions can
+      # bring a new ReactiveUI major along (12.1 brought 28): patch updates only.
+      - dependency-name: 'ReactiveUI.Avalonia*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # ⚠️ SkiaSharp and HarfBuzzSharp: Avalonia is built against one major and brings its own native
+      # libraries for Linux, so the four packages named in EveConsole.Core.csproj move together, by hand.
+      - dependency-name: 'SkiaSharp*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'HarfBuzzSharp*'
+        update-types: ['version-update:semver-major']
       - dependency-name: 'Markdig'
         update-types: ['version-update:semver-major']
       # ⚠️ KokoroSharp is 0.x, where a minor version can break the API (0.8 removed

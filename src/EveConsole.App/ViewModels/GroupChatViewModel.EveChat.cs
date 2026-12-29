@@ -5,7 +5,7 @@ using EveConsole.Services;
 using EveConsole.Services.Jabber;
 using EveConsole.Services.Messages;
 using EveConsole.Services.Online;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

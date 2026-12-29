@@ -4,7 +4,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using EveConsole.Services;
 using EveConsole.Services.Online;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Views;
 

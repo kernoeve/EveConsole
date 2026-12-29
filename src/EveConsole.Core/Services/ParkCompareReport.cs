@@ -487,7 +487,7 @@ public static class ParkCompareReport
         void Write(string s, float x, float y, SKFont f, SKColor colour)
         {
             fill.Color = colour;
-            canvas.DrawText(s, x, y + f.Size * 0.36f, f, fill);
+            canvas.DrawText(s, x, y + f.Size * 0.36f, SKTextAlign.Left, f, fill);
         }
         void WriteRight(string s, float right, float y, SKFont f, SKColor colour) => Write(s, right - Measure(f, s), y, f, colour);
         void Rule(float y, byte alpha)

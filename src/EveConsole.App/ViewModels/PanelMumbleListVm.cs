@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Services.Mumble;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Services;
 
 namespace EveConsole.ViewModels;

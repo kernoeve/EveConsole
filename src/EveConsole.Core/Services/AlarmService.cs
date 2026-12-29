@@ -5,7 +5,7 @@ using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Services;
 

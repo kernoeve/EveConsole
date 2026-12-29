@@ -2,7 +2,7 @@ using System.Reactive.Threading.Tasks;
 using System.Text;
 using Avalonia;
 using Avalonia.Headless;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using EveConsole.Api;
 using EveConsole.Localization;
 using EveConsole.Models;

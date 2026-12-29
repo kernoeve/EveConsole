@@ -2,7 +2,7 @@ using System.Globalization;
 using EveConsole.Data;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.Services;
 

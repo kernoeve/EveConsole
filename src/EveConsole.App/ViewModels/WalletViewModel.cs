@@ -6,7 +6,7 @@ using EveConsole.Services;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using SkiaSharp;
 using Avalonia.Media;
 using EveConsole.Localization;

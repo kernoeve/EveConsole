@@ -138,7 +138,7 @@ static partial class Chat
         }
     }
 
-    private static Task Exec(ReactiveUI.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> command, string what) =>
+    private static Task Exec(ReactiveUI.Reactive.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> command, string what) =>
         Ui.Wait(command.Execute().ToTask(), what);
 
     // ── Adding the server, trusting it, the tree ─────────────────────────────

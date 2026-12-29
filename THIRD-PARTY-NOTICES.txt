@@ -45,31 +45,26 @@ PACKAGES
     Copyright (c) 2024 Michael Conrad (authors: MichaCo)
     Source: http://dnsclient.michaco.net/
 
-* DynamicData 9.4.31
-    License: MIT, text [MIT] below
-    Copyright (c) Roland Pheasant 2011-2026
-    Source: https://github.com/reactiveui/DynamicData
-
-* HarfBuzzSharp 8.3.1.5, SkiaSharp 3.119.4, SkiaSharp.HarfBuzz 3.119.4
+* HarfBuzzSharp 15.0.0.100, SkiaSharp 4.159.0, SkiaSharp.HarfBuzz 4.159.0
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://go.microsoft.com/fwlink/?linkid=868515
 
-* HarfBuzzSharp.NativeAssets.Linux 8.3.1.3, SkiaSharp.NativeAssets.Linux 3.119.4
+* HarfBuzzSharp.NativeAssets.Linux 15.0.0.100, SkiaSharp.NativeAssets.Linux 4.159.0
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://go.microsoft.com/fwlink/?linkid=868515
     Linux only.
     More notices: licenses/SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt
 
-* HarfBuzzSharp.NativeAssets.macOS 8.3.1.5, SkiaSharp.NativeAssets.macOS 3.119.4
+* HarfBuzzSharp.NativeAssets.macOS 15.0.0.100, SkiaSharp.NativeAssets.macOS 4.159.0
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://go.microsoft.com/fwlink/?linkid=868515
     macOS only.
     More notices: licenses/SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt
 
-* HarfBuzzSharp.NativeAssets.Win32 8.3.1.5, SkiaSharp.NativeAssets.Win32 3.119.4
+* HarfBuzzSharp.NativeAssets.Win32 15.0.0.100, SkiaSharp.NativeAssets.Win32 4.159.0
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://go.microsoft.com/fwlink/?linkid=868515
@@ -231,15 +226,27 @@ PACKAGES
     Source: https://github.com/csukuangfj/PortAudioSharp2
     The package names no license; its project is Apache-2.0.
 
-* ReactiveUI 23.2.28
+* ReactiveUI.Avalonia.Reactive 12.1.9
+    License: MIT, text [MIT] below
+    Copyright (c) 2019-2026 ReactiveUI and Avalonia Teams, and Contributors
+    Source: https://reactiveui.net/
+
+* ReactiveUI.Binding.Avalonia.Reactive 12.1.0, ReactiveUI.Binding.Reactive 12.1.0,
+  ReactiveUI.SourceGenerators 7.1.0
+    License: MIT, text [MIT] below
+    Copyright (c) 2026 ReactiveUI and Contributors (authors: Glenn Watson)
+    Source: https://github.com/reactiveui/ReactiveUI.Binding.SourceGenerators
+
+* ReactiveUI.Core, ReactiveUI.Reactive 28.0.0
     License: MIT, text [MIT] below
     Copyright (c) .NET Foundation and Contributors
     Source: https://reactiveui.net/
 
-* ReactiveUI.Avalonia 12.0.3
+* ReactiveUI.Disposables, ReactiveUI.Primitives, ReactiveUI.Primitives.Avalonia.Reactive,
+  ReactiveUI.Primitives.Core, ReactiveUI.Primitives.Reactive 10.2.3
     License: MIT, text [MIT] below
-    Copyright (c) 2019-2026 ReactiveUI and Avalonia Teams, and Contributors
-    Source: https://reactiveui.net/
+    Copyright (c) ReactiveUI Association Inc 2026
+    Source: https://github.com/reactiveui/Primitives
 
 * SharpCompress 0.50.12
     License: MIT, text [MIT] below
@@ -253,7 +260,7 @@ PACKAGES
     The .NET wrapper and its C layer. The native library is WebRTC's audio processing, listed under
       "Inside the packages".
 
-* Splat, Splat.Builder, Splat.Core, Splat.Logging 19.4.1
+* Splat, Splat.Builder, Splat.Core, Splat.Logging 22.0.1
     License: MIT, text [MIT] below
     Copyright (c) .NET Foundation and Contributors
     Source: https://github.com/reactiveui/splat/
@@ -270,12 +277,12 @@ PACKAGES
     Source: https://dot.net/
     More notices: licenses/System.Numerics.Tensors-THIRD-PARTY-NOTICES.txt
 
-* System.Reactive 6.1.0
+* System.Reactive 7.0.0
     License: MIT, text [MIT] below
     Copyright (c) .NET Foundation and Contributors.
     Source: https://github.com/dotnet/reactive
 
-* Tmds.DBus.Protocol 0.94.1
+* Tmds.DBus.Protocol 0.94.2
     License: MIT, text [MIT] below
     Tom Deseyn
     Source: https://github.com/tmds/Tmds.DBus.git

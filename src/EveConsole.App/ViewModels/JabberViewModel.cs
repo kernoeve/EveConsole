@@ -6,6 +6,7 @@ using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Jabber;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

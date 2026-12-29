@@ -11,7 +11,7 @@ using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using SkiaSharp;
 using EveConsole.Localization;
 
@@ -1608,7 +1608,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
         this.WhenAnyValue(x => x.SelectedTop10Year, x => x.SelectedTop10Month)
             .Skip(1)
-            .Where(t => SelectedCorp is not null && t.Item2 is not null)
+            .Where(t => SelectedCorp is not null && t.Property2 is not null)
             .Subscribe(t =>
             {
                 _top10Cts.Cancel();
@@ -1619,7 +1619,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
         this.WhenAnyValue(x => x.SelectedSummaryYear, x => x.SelectedSummaryMonth)
             .Skip(1)
-            .Where(t => SelectedCorp is not null && t.Item2 is not null)
+            .Where(t => SelectedCorp is not null && t.Property2 is not null)
             .Subscribe(t =>
             {
                 _summaryCts?.Cancel();

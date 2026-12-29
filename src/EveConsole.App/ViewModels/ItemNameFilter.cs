@@ -1,7 +1,7 @@
 using System.Globalization;
 using Avalonia.Collections;
 using EveConsole.Localization;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace EveConsole.ViewModels;
 

@@ -69,7 +69,7 @@ sealed partial class Scenarios
 
     private static Task Exec(System.Windows.Input.ICommand command)
     {
-        if (command is ReactiveUI.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> rc)
+        if (command is ReactiveUI.Reactive.ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> rc)
             return System.Reactive.Threading.Tasks.TaskObservableExtensions.ToTask(rc.Execute());
         command.Execute(null);
         return Task.CompletedTask;

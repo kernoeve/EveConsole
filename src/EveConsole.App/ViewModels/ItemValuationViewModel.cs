@@ -5,7 +5,7 @@ using Avalonia.Media;
 using EveConsole.Models;
 using EveConsole.Services;
 using Avalonia.Media.Imaging;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
