@@ -223,6 +223,12 @@
   <data name="NotifyChosen" xml:space="preserve">
     <value>Только некоторые тревоги</value>
   </data>
+  <data name="NotifyHide" xml:space="preserve">
+    <value>Скрыть уведомление о подключении…</value>
+  </data>
+  <data name="NotifyHideNote" xml:space="preserve">
+    <value>Android показывает его, пока приложение подключено. На открывшейся странице выключите «Подключение»: всё, что выбрано здесь, будет приходить по-прежнему.</value>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>Сообщения мне</value>
   </data>
@@ -230,7 +236,7 @@
     <value>Личные сообщения и упоминания в чате.</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>Для этого телефон остаётся подключённым к ПК и показывает небольшое беззвучное уведомление. Они приходят с ПК, и никто другой не может их прочитать.</value>
+    <value>Для этого телефон остаётся подключённым к ПК. Они приходят с ПК, и никто другой не может их прочитать.</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>Этот телефон не разрешает уведомления от EVE Console. Разрешите их в настройках телефона и попробуйте снова.</value>

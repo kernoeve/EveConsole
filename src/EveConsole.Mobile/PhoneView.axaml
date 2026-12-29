@@ -596,6 +596,10 @@
             </Border>
             <TextBlock Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" Text="{Binding Refused}" IsVisible="{Binding Refused, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyNote}" />
+            <StackPanel IsVisible="{Binding CanHideWatching}" Spacing="6">
+              <Button Name="HideWatching" Classes="quiet" Content="{x:Static loc:MobileText.NotifyHide}" Command="{Binding HideWatching}" HorizontalAlignment="Stretch" />
+              <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyHideNote}" />
+            </StackPanel>
             <Border Classes="card" Padding="14 8" IsVisible="{Binding CanLock}">
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">

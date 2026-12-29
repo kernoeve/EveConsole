@@ -45,6 +45,10 @@ internal static partial class ScreenChecks
         public Task<bool> AllowNotifyAsync() => Task.FromResult(CanNotify = Allows);
         public List<bool> Watched { get; } = [];
         public void Watch(bool on) => Watched.Add(on);
+        public bool HidesWatching { get; set; }
+        public bool ShowsWatching => CanNotify && !HidesWatching;
+        public int  WatchingOpened { get; private set; }
+        public void OpenWatching() => WatchingOpened++;
         public System.Collections.Concurrent.ConcurrentQueue<Companion.NewsItem> Told { get; } = new();
         public void Notify(Companion.NewsItem news) => Told.Enqueue(news);
         public System.Collections.Concurrent.ConcurrentQueue<string> TakenBack { get; } = new();

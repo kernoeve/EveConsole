@@ -35,6 +35,20 @@ internal static class Notifications
         return all;
     }
 
+    // ⚠️ Android wants one for as long as the connection is kept, and makes it louder than the least again where the app asks
+    // for that. Only the phone's owner can hide it, and then the connection is kept all the same.
+    public static bool ShowsConnection(Context context) => Allowed(context) && Of(context).GetNotificationChannel(WatchChannel)?.Importance != NotificationImportance.None;
+
+    public static void OpenConnection(Context context)
+    {
+        WithChannels(context);
+        using var intent = new Intent(global::Android.Provider.Settings.ActionChannelNotificationSettings);
+        intent.PutExtra(global::Android.Provider.Settings.ExtraAppPackage, context.PackageName);
+        intent.PutExtra(global::Android.Provider.Settings.ExtraChannelId, WatchChannel);
+        intent.AddFlags(ActivityFlags.NewTask);
+        context.StartActivity(intent);
+    }
+
     public static Notification Connected(Context context, string pc)
     {
         WithChannels(context);

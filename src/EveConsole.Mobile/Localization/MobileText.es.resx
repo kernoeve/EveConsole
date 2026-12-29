@@ -223,6 +223,12 @@
   <data name="NotifyChosen" xml:space="preserve">
     <value>Solo algunas alarmas</value>
   </data>
+  <data name="NotifyHide" xml:space="preserve">
+    <value>Ocultar la notificación de conexión…</value>
+  </data>
+  <data name="NotifyHideNote" xml:space="preserve">
+    <value>Android muestra una mientras la aplicación sigue conectada. Desactiva «Conexión» en la página que se abre: todo lo que elijas aquí seguirá llegando.</value>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>Mensajes para mí</value>
   </data>
@@ -230,7 +236,7 @@
     <value>Mensajes directos y chats que te mencionan.</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>Para ello, el teléfono sigue conectado a tu PC y muestra mientras tanto una pequeña notificación silenciosa. Vienen del PC y nadie más puede leerlas.</value>
+    <value>Para ello, el teléfono sigue conectado a tu PC. Vienen del PC y nadie más puede leerlas.</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>Este teléfono no permite notificaciones de EVE Console. Permítelas en los ajustes del teléfono e inténtalo de nuevo.</value>

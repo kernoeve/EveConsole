@@ -42,6 +42,8 @@ internal sealed class AndroidPhone(Context context) : IPhone
     public bool CanNotify => Notifications.Allowed(context);
     public async Task<bool> AllowNotifyAsync() => MainActivity.Current is { } window && await window.AllowNotifyAsync();
     public void Watch(bool on) => WatchService.Set(context, on);
+    public bool ShowsWatching => Notifications.ShowsConnection(context);
+    public void OpenWatching() => Notifications.OpenConnection(context);
     public void Notify(NewsItem news) => Notifications.Show(context, news);
     public void TakeBack(string newsId) => Notifications.Clear(context, newsId);
 }

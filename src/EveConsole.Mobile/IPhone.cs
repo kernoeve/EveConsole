@@ -38,6 +38,10 @@ public interface IPhone
     Task<bool> AllowNotifyAsync();
     /// <summary>Keeps <see cref="NewsWatch"/> going while the app is not open, or no longer. Asked again, it begins anew.</summary>
     void Watch(bool on);
+    /// <summary>Whether the phone shows a notification of its own for as long as that goes on.</summary>
+    bool ShowsWatching { get; }
+    /// <summary>Opens the phone's own page where its owner can have that one hidden. No app may do it for them.</summary>
+    void OpenWatching();
     /// <summary>From whichever thread.</summary>
     void Notify(NewsItem news);
     /// <summary>Takes back what it said about this, if it still stands there. From whichever thread.</summary>
