@@ -22,12 +22,8 @@
       </Exclude>
     </Sources>
     <Functions>
-      <!-- ⚠️ Avalonia's XAML compiler gives the helpers it generates names with control characters in them (one per
-           number: the eighth view's holds a character 8), and the report is XML, which cannot carry those: with one of
-           them recorded, "dotnet-coverage merge" stops at "hexadecimal value 0x01, is an invalid character" and there
-           is no report at all. Nobody wrote that code, so it is not measured. -->
+      <!-- What Avalonia's XAML compiler makes for all views together. Nobody wrote it, so it is not measured. -->
       <Exclude>
-        <Function>[\x00-\x1F]</Function>
         <Function>^CompiledAvaloniaXaml\..*</Function>
       </Exclude>
     </Functions>

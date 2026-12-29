@@ -119,6 +119,8 @@ jobs:
       - name: Build the app and the checks
         run: |
           dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release
+          # Before the checks take their copy of it: the report cannot hold every name the XAML compiler makes.
+          pwsh -NoProfile -File .github/scripts/printable-names.ps1 bin/Release/net10.0/EveConsole.dll
           # The libraries the checks share, before the checks: --no-dependencies builds none of them.
           dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
           dotnet build tools/FakeVoice/FakeVoice.csproj -c Release --no-dependencies
@@ -209,6 +211,8 @@ jobs:
         run: |
           dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Before the checks take their copy of it: the report cannot hold every name the XAML compiler makes.
+          .github/scripts/printable-names.ps1 bin/Release/net10.0/EveConsole.dll
           # The libraries the checks share, before the checks: --no-dependencies builds none of them.
           dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
