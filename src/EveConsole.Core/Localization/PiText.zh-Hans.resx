@@ -919,4 +919,202 @@
   <data name="TemplatePin" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
+  <data name="TabTemplates" xml:space="preserve">
+    <value>模板</value>
+  </data>
+  <data name="TemplatesIntro" xml:space="preserve">
+    <value>用于建造殖民地的布局。粘贴在游戏中复制的模板、导入游戏保存的文件，或从“殖民地”选项卡添加你自己的殖民地。</value>
+  </data>
+  <data name="TemplateNew" xml:space="preserve">
+    <value>新建</value>
+  </data>
+  <data name="TemplatePaste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="TemplateImport" xml:space="preserve">
+    <value>导入…</value>
+  </data>
+  <data name="TemplateCopy" xml:space="preserve">
+    <value>复制到游戏</value>
+  </data>
+  <data name="TemplateSave" xml:space="preserve">
+    <value>保存到文件…</value>
+  </data>
+  <data name="TemplateDuplicate" xml:space="preserve">
+    <value>复制一份</value>
+  </data>
+  <data name="TemplateDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="TemplateUndo" xml:space="preserve">
+    <value>撤销</value>
+  </data>
+  <data name="TemplateNewName" xml:space="preserve">
+    <value>新模板</value>
+  </data>
+  <data name="TemplateDuplicateName" xml:space="preserve">
+    <value>{0}（副本）</value>
+  </data>
+  <data name="TemplateColonyCopy" xml:space="preserve">
+    <value>复制为模板</value>
+  </data>
+  <data name="TipTemplateColonyCopy" xml:space="preserve">
+    <value>复制此殖民地的布局，以便在游戏中建造相同的殖民地</value>
+  </data>
+  <data name="TemplateColonyKeep" xml:space="preserve">
+    <value>添加到模板</value>
+  </data>
+  <data name="TemplateColonyName" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="TemplateCopied" xml:space="preserve">
+    <value>已复制。请在游戏的模板窗口中从剪贴板加载。</value>
+  </data>
+  <data name="TemplateGameNote" xml:space="preserve">
+    <value>在游戏中请先放置指挥中心。采集头可能需要手动放置，并且每个采集器都需要启动程序。</value>
+  </data>
+  <data name="TemplatesCountOne" xml:space="preserve">
+    <value>{0} 个模板</value>
+  </data>
+  <data name="TemplatesCountOther" xml:space="preserve">
+    <value>{0} 个模板</value>
+  </data>
+  <data name="TemplateRefused" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="TemplateClipboardEmpty" xml:space="preserve">
+    <value>剪贴板中没有文本。</value>
+  </data>
+  <data name="TemplateDeleteConfirm" xml:space="preserve">
+    <value>要删除模板“{0}”吗？</value>
+  </data>
+  <data name="ColTemplate" xml:space="preserve">
+    <value>模板</value>
+  </data>
+  <data name="ColCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="ColPower" xml:space="preserve">
+    <value>能量栅格</value>
+  </data>
+  <data name="ColAlone" xml:space="preserve">
+    <value>可无人值守</value>
+  </data>
+  <data name="ColProblems" xml:space="preserve">
+    <value>问题</value>
+  </data>
+  <data name="AloneExtractors" xml:space="preserve">
+    <value>{0}，直到采集器停止</value>
+  </data>
+  <data name="AloneInput" xml:space="preserve">
+    <value>{0}，直到原料耗尽</value>
+  </data>
+  <data name="AloneFull" xml:space="preserve">
+    <value>{0}，直到仓库已满</value>
+  </data>
+  <data name="AloneLonger" xml:space="preserve">
+    <value>30 天以上</value>
+  </data>
+  <data name="TemplateEstimate" xml:space="preserve">
+    <value>估算值：采集器的产量取决于行星和采集头的位置。</value>
+  </data>
+  <data name="TemplateName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="TemplatePlanet" xml:space="preserve">
+    <value>行星类型</value>
+  </data>
+  <data name="TemplateLevel" xml:space="preserve">
+    <value>指挥中心等级</value>
+  </data>
+  <data name="TemplateDiameter" xml:space="preserve">
+    <value>行星直径（km）</value>
+  </data>
+  <data name="TipTemplateDiameter" xml:space="preserve">
+    <value>行星越大，链接占用的 CPU 和能量栅格越多</value>
+  </data>
+  <data name="TemplateUnits" xml:space="preserve">
+    <value>每个采集头每小时产量</value>
+  </data>
+  <data name="TipTemplateUnits" xml:space="preserve">
+    <value>你的采集器平均产量为 {0}，留空时使用该值</value>
+  </data>
+  <data name="TipTemplateUnitsNone" xml:space="preserve">
+    <value>留空时使用粗略值 {0}，因为你的殖民地中没有可供参考的采集器</value>
+  </data>
+  <data name="TemplateProgram" xml:space="preserve">
+    <value>采集程序（小时）</value>
+  </data>
+  <data name="TemplateMapHint" xml:space="preserve">
+    <value>单击设施或链接可将其选中，拖动设施可移动。</value>
+  </data>
+  <data name="TemplateLinking" xml:space="preserve">
+    <value>链接设施</value>
+  </data>
+  <data name="TipTemplateLinking" xml:space="preserve">
+    <value>开启时，单击另一设施会将其与所选设施链接；若已有链接则将其移除</value>
+  </data>
+  <data name="TemplateAddStructure" xml:space="preserve">
+    <value>添加：</value>
+  </data>
+  <data name="TipTemplateAdd" xml:space="preserve">
+    <value>{0}：添加到所选设施旁边并与其链接</value>
+  </data>
+  <data name="TemplateReroute" xml:space="preserve">
+    <value>设置所有路线</value>
+  </data>
+  <data name="TipTemplateReroute" xml:space="preserve">
+    <value>替换所有路线：每个工厂以最短路径获得原料，剩余物品送往发射台</value>
+  </data>
+  <data name="TemplateMakes" xml:space="preserve">
+    <value>生产</value>
+  </data>
+  <data name="TemplateHeads" xml:space="preserve">
+    <value>采集头</value>
+  </data>
+  <data name="TemplateRemove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="TemplateRoutes" xml:space="preserve">
+    <value>路线</value>
+  </data>
+  <data name="RouteIn" xml:space="preserve">
+    <value>{0} × {1}，来自 {2}</value>
+  </data>
+  <data name="RouteOut" xml:space="preserve">
+    <value>{0} × {1}，送往 {2}</value>
+  </data>
+  <data name="TemplateSend" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="TemplateSendTo" xml:space="preserve">
+    <value>到</value>
+  </data>
+  <data name="TemplateAddRoute" xml:space="preserve">
+    <value>添加路线</value>
+  </data>
+  <data name="LinkBetween" xml:space="preserve">
+    <value>{0} 与 {1} 之间的链接</value>
+  </data>
+  <data name="LinkLevel" xml:space="preserve">
+    <value>等级</value>
+  </data>
+  <data name="LinkLoad" xml:space="preserve">
+    <value>已使用 {0}% 的容量</value>
+  </data>
+  <data name="TemplatePickOne" xml:space="preserve">
+    <value>选择设施或链接以进行更改。</value>
+  </data>
+  <data name="TemplateCpu" xml:space="preserve">
+    <value>CPU：{0:N0} / {1:N0} tf（{2}%）</value>
+  </data>
+  <data name="TemplatePower" xml:space="preserve">
+    <value>能量栅格：{0:N0} / {1:N0} MW（{2}%）</value>
+  </data>
+  <data name="TipTemplateProfit" xml:space="preserve">
+    <value>一天产出的市价，减去原料成本及两者各 {0}% 的关税</value>
+  </data>
+  <data name="TemplateNoProblems" xml:space="preserve">
+    <value>没有问题。</value>
+  </data>
 </root>

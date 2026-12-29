@@ -1054,4 +1054,208 @@
   <data name="TemplatePin" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
+  <data name="TabTemplates" xml:space="preserve">
+    <value>Шаблоны</value>
+  </data>
+  <data name="TemplatesIntro" xml:space="preserve">
+    <value>Схемы, по которым строится колония. Вставьте скопированную в игре, импортируйте сохранённые игрой файлы или добавьте одну из своих колоний на вкладке «Колония».</value>
+  </data>
+  <data name="TemplateNew" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="TemplatePaste" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="TemplateImport" xml:space="preserve">
+    <value>Импорт…</value>
+  </data>
+  <data name="TemplateCopy" xml:space="preserve">
+    <value>Копировать для игры</value>
+  </data>
+  <data name="TemplateSave" xml:space="preserve">
+    <value>Сохранить в файл…</value>
+  </data>
+  <data name="TemplateDuplicate" xml:space="preserve">
+    <value>Дублировать</value>
+  </data>
+  <data name="TemplateDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="TemplateUndo" xml:space="preserve">
+    <value>Отменить</value>
+  </data>
+  <data name="TemplateNewName" xml:space="preserve">
+    <value>Новый шаблон</value>
+  </data>
+  <data name="TemplateDuplicateName" xml:space="preserve">
+    <value>{0} (копия)</value>
+  </data>
+  <data name="TemplateColonyCopy" xml:space="preserve">
+    <value>Копировать как шаблон</value>
+  </data>
+  <data name="TipTemplateColonyCopy" xml:space="preserve">
+    <value>Копирует схему этой колонии, чтобы построить в игре такую же</value>
+  </data>
+  <data name="TemplateColonyKeep" xml:space="preserve">
+    <value>Добавить в шаблоны</value>
+  </data>
+  <data name="TemplateColonyName" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="TemplateCopied" xml:space="preserve">
+    <value>Скопировано. Загрузите его из буфера обмена в окне шаблонов игры.</value>
+  </data>
+  <data name="TemplateGameNote" xml:space="preserve">
+    <value>В игре сначала установите командный центр. Экстракторные головки, возможно, придётся разместить вручную, и у каждого экстрактора нужно запустить программу.</value>
+  </data>
+  <data name="TemplatesCountOne" xml:space="preserve">
+    <value>{0} шаблон</value>
+  </data>
+  <data name="TemplatesCountFew" xml:space="preserve">
+    <value>{0} шаблона</value>
+  </data>
+  <data name="TemplatesCountMany" xml:space="preserve">
+    <value>{0} шаблонов</value>
+  </data>
+  <data name="TemplatesCountOther" xml:space="preserve">
+    <value>{0} шаблона</value>
+  </data>
+  <data name="TemplateRefused" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="TemplateClipboardEmpty" xml:space="preserve">
+    <value>В буфере обмена нет текста.</value>
+  </data>
+  <data name="TemplateDeleteConfirm" xml:space="preserve">
+    <value>Удалить шаблон «{0}»?</value>
+  </data>
+  <data name="ColTemplate" xml:space="preserve">
+    <value>Шаблон</value>
+  </data>
+  <data name="ColCpu" xml:space="preserve">
+    <value>ЦПУ</value>
+  </data>
+  <data name="ColPower" xml:space="preserve">
+    <value>Энергосеть</value>
+  </data>
+  <data name="ColAlone" xml:space="preserve">
+    <value>Без присмотра</value>
+  </data>
+  <data name="ColProblems" xml:space="preserve">
+    <value>Проблемы</value>
+  </data>
+  <data name="AloneExtractors" xml:space="preserve">
+    <value>{0}, до остановки экстракторов</value>
+  </data>
+  <data name="AloneInput" xml:space="preserve">
+    <value>{0}, пока не кончится сырьё</value>
+  </data>
+  <data name="AloneFull" xml:space="preserve">
+    <value>{0}, пока не заполнится хранилище</value>
+  </data>
+  <data name="AloneLonger" xml:space="preserve">
+    <value>Более 30 дней</value>
+  </data>
+  <data name="TemplateEstimate" xml:space="preserve">
+    <value>Оценка: добыча экстракторов зависит от планеты и расположения головок.</value>
+  </data>
+  <data name="TemplateName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="TemplatePlanet" xml:space="preserve">
+    <value>Тип планеты</value>
+  </data>
+  <data name="TemplateLevel" xml:space="preserve">
+    <value>Уровень командного центра</value>
+  </data>
+  <data name="TemplateDiameter" xml:space="preserve">
+    <value>Диаметр планеты (км)</value>
+  </data>
+  <data name="TipTemplateDiameter" xml:space="preserve">
+    <value>Чем больше планета, тем больше ЦПУ и энергосети занимают связи</value>
+  </data>
+  <data name="TemplateUnits" xml:space="preserve">
+    <value>Единиц на головку в час</value>
+  </data>
+  <data name="TipTemplateUnits" xml:space="preserve">
+    <value>Ваши экстракторы в среднем добывают {0}; это значение берётся, пока поле пусто</value>
+  </data>
+  <data name="TipTemplateUnitsNone" xml:space="preserve">
+    <value>Пока поле пусто, берётся примерно {0}: ни в одной вашей колонии нет экстрактора для сравнения</value>
+  </data>
+  <data name="TemplateProgram" xml:space="preserve">
+    <value>Программа добычи (часы)</value>
+  </data>
+  <data name="TemplateMapHint" xml:space="preserve">
+    <value>Щёлкните сооружение или связь, чтобы выбрать. Перетащите сооружение, чтобы переместить.</value>
+  </data>
+  <data name="TemplateLinking" xml:space="preserve">
+    <value>Связать сооружения</value>
+  </data>
+  <data name="TipTemplateLinking" xml:space="preserve">
+    <value>Пока включено, щелчок по другому сооружению связывает его с выбранным или удаляет их связь</value>
+  </data>
+  <data name="TemplateAddStructure" xml:space="preserve">
+    <value>Добавить:</value>
+  </data>
+  <data name="TipTemplateAdd" xml:space="preserve">
+    <value>{0}: появится рядом с выбранным сооружением и будет связано с ним</value>
+  </data>
+  <data name="TemplateReroute" xml:space="preserve">
+    <value>Настроить все маршруты</value>
+  </data>
+  <data name="TipTemplateReroute" xml:space="preserve">
+    <value>Заменяет все маршруты: каждая фабрика получает сырьё кратчайшим путём, а остаток уходит на стартовую площадку</value>
+  </data>
+  <data name="TemplateMakes" xml:space="preserve">
+    <value>Производит</value>
+  </data>
+  <data name="TemplateHeads" xml:space="preserve">
+    <value>Экстракторные головки</value>
+  </data>
+  <data name="TemplateRemove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="TemplateRoutes" xml:space="preserve">
+    <value>Маршруты</value>
+  </data>
+  <data name="RouteIn" xml:space="preserve">
+    <value>{0} × {1} от: {2}</value>
+  </data>
+  <data name="RouteOut" xml:space="preserve">
+    <value>{0} × {1} в: {2}</value>
+  </data>
+  <data name="TemplateSend" xml:space="preserve">
+    <value>Отправлять</value>
+  </data>
+  <data name="TemplateSendTo" xml:space="preserve">
+    <value>в</value>
+  </data>
+  <data name="TemplateAddRoute" xml:space="preserve">
+    <value>Добавить маршрут</value>
+  </data>
+  <data name="LinkBetween" xml:space="preserve">
+    <value>Связь между {0} и {1}</value>
+  </data>
+  <data name="LinkLevel" xml:space="preserve">
+    <value>Уровень</value>
+  </data>
+  <data name="LinkLoad" xml:space="preserve">
+    <value>Занято {0}% пропускной способности</value>
+  </data>
+  <data name="TemplatePickOne" xml:space="preserve">
+    <value>Выберите сооружение или связь, чтобы изменить.</value>
+  </data>
+  <data name="TemplateCpu" xml:space="preserve">
+    <value>ЦПУ: {0:N0} из {1:N0} тФ ({2}%)</value>
+  </data>
+  <data name="TemplatePower" xml:space="preserve">
+    <value>Энергосеть: {0:N0} из {1:N0} МВт ({2}%)</value>
+  </data>
+  <data name="TipTemplateProfit" xml:space="preserve">
+    <value>Дневная продукция по рыночной цене за вычетом сырья и таможенного налога {0}% на то и другое</value>
+  </data>
+  <data name="TemplateNoProblems" xml:space="preserve">
+    <value>Проблем нет.</value>
+  </data>
 </root>

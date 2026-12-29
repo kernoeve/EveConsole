@@ -675,6 +675,7 @@ static partial class Use
                 await Ui.Settle(300);
                 Ui.Shot(shown, "pi-storage-ahead");
             }
+            await PiTemplatesAsync(vm, view);
         }
 
         W.Alpha.Colonies.Remove(known);

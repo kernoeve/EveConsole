@@ -529,6 +529,10 @@
                 <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" />
                 <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding AgeText}" FontSize="11" Foreground="{Binding AgeColor}" TextWrapping="Wrap" />
+                <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="0 8 0 0">
+                  <Button Content="{x:Static loc:PiText.TemplateColonyCopy}" Click="OnCopyColonyClick" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipTemplateColonyCopy}" />
+                  <Button Content="{x:Static loc:PiText.TemplateColonyKeep}" Click="OnKeepColonyClick" Padding="12 4" FontSize="12" />
+                </WrapPanel>
               </StackPanel>
 
               <!-- Links first, then the structures over them, each placed by the map's own sums. -->
@@ -1013,6 +1017,10 @@
     </TabItem>
 
     <!-- ══ Characters ═════════════════════════════════════════════════════════ -->
+    <TabItem Header="{x:Static loc:PiText.TabTemplates}">
+      <views:PiTemplatesView DataContext="{Binding Templates}" />
+    </TabItem>
+
     <TabItem Header="{x:Static loc:PiText.TabCharacters}">
       <Grid RowDefinitions="Auto,*" Margin="0 8 0 0">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0 0 0 8">

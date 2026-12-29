@@ -1284,4 +1284,268 @@
     <value>{0} {1}</value>
     <comment>PI tool, colony templates: a structure in a template, with its number so that two of a kind can be told apart. {0} is its name, {1} the number.</comment>
   </data>
+  <data name="TabTemplates" xml:space="preserve">
+    <value>Templates</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): the tab.</comment>
+  </data>
+  <data name="TemplatesIntro" xml:space="preserve">
+    <value>Layouts to build a colony from. Paste one copied in the game, import files the game has saved, or add one of your own colonies from the Colony tab.</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): under the tab.</comment>
+  </data>
+  <data name="TemplateNew" xml:space="preserve">
+    <value>New</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TemplatePaste" xml:space="preserve">
+    <value>Paste</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TemplateImport" xml:space="preserve">
+    <value>Import…</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TemplateCopy" xml:space="preserve">
+    <value>Copy for the game</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TemplateSave" xml:space="preserve">
+    <value>Save to file…</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TemplateDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TemplateDelete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TemplateUndo" xml:space="preserve">
+    <value>Undo</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TemplateNewName" xml:space="preserve">
+    <value>New template</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): what a new one is called.</comment>
+  </data>
+  <data name="TemplateDuplicateName" xml:space="preserve">
+    <value>{0} (copy)</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): what a copy is called; {0} is the name of the first.</comment>
+  </data>
+  <data name="TemplateColonyCopy" xml:space="preserve">
+    <value>Copy as template</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button on the Colony tab.</comment>
+  </data>
+  <data name="TipTemplateColonyCopy" xml:space="preserve">
+    <value>Copies this colony's layout, to build another like it in the game</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): tooltip.</comment>
+  </data>
+  <data name="TemplateColonyKeep" xml:space="preserve">
+    <value>Add to templates</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button on the Colony tab.</comment>
+  </data>
+  <data name="TemplateColonyName" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): what a copied colony is called: {0} what it makes, {1} the planet.</comment>
+  </data>
+  <data name="TemplateCopied" xml:space="preserve">
+    <value>Copied. Load it from the clipboard in the game's template window.</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): message.</comment>
+  </data>
+  <data name="TemplateGameNote" xml:space="preserve">
+    <value>In the game, set down the command center first. Extractor heads may have to be placed by hand, and every extractor needs its program started.</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): under the editor.</comment>
+  </data>
+  <data name="TemplatesCountOne" xml:space="preserve">
+    <value>{0} template</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): how many.</comment>
+  </data>
+  <data name="TemplatesCountOther" xml:space="preserve">
+    <value>{0} templates</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): how many.</comment>
+  </data>
+  <data name="TemplateRefused" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): a file that could not be used: {0} its name, {1} why.</comment>
+  </data>
+  <data name="TemplateClipboardEmpty" xml:space="preserve">
+    <value>There is no text on the clipboard.</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): message.</comment>
+  </data>
+  <data name="TemplateDeleteConfirm" xml:space="preserve">
+    <value>Delete the template {0}?</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): question. {0} is its name.</comment>
+  </data>
+  <data name="ColTemplate" xml:space="preserve">
+    <value>Template</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): column.</comment>
+  </data>
+  <data name="ColCpu" xml:space="preserve">
+    <value>CPU</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): column: share of the CPU used.</comment>
+  </data>
+  <data name="ColPower" xml:space="preserve">
+    <value>Powergrid</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): column: share of the powergrid used.</comment>
+  </data>
+  <data name="ColAlone" xml:space="preserve">
+    <value>Can be left</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): column: how long a colony can be left alone.</comment>
+  </data>
+  <data name="ColProblems" xml:space="preserve">
+    <value>Problems</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): column: how many problems.</comment>
+  </data>
+  <data name="AloneExtractors" xml:space="preserve">
+    <value>{0}, until its extractors stop</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): {0} is a length of time.</comment>
+  </data>
+  <data name="AloneInput" xml:space="preserve">
+    <value>{0}, until an input runs out</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): {0} is a length of time.</comment>
+  </data>
+  <data name="AloneFull" xml:space="preserve">
+    <value>{0}, until its storage is full</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): {0} is a length of time.</comment>
+  </data>
+  <data name="AloneLonger" xml:space="preserve">
+    <value>More than 30 days</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): </comment>
+  </data>
+  <data name="TemplateEstimate" xml:space="preserve">
+    <value>Estimated: what extractors bring up depends on the planet and where the heads stand.</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): note.</comment>
+  </data>
+  <data name="TemplateName" xml:space="preserve">
+    <value>Name</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): label.</comment>
+  </data>
+  <data name="TemplatePlanet" xml:space="preserve">
+    <value>Planet type</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): label.</comment>
+  </data>
+  <data name="TemplateLevel" xml:space="preserve">
+    <value>Command center level</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): label.</comment>
+  </data>
+  <data name="TemplateDiameter" xml:space="preserve">
+    <value>Planet diameter (km)</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): label.</comment>
+  </data>
+  <data name="TipTemplateDiameter" xml:space="preserve">
+    <value>The larger the planet, the more CPU and powergrid the links take</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): tooltip.</comment>
+  </data>
+  <data name="TemplateUnits" xml:space="preserve">
+    <value>Units per head and hour</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): label: what one extractor head brings up in an hour.</comment>
+  </data>
+  <data name="TipTemplateUnits" xml:space="preserve">
+    <value>Your own extractors bring up {0} on average, which is used while this is empty</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): tooltip: {0} is a number.</comment>
+  </data>
+  <data name="TipTemplateUnitsNone" xml:space="preserve">
+    <value>A rough {0} is used while this is empty, as none of your colonies has an extractor to go by</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): tooltip: {0} is a number.</comment>
+  </data>
+  <data name="TemplateProgram" xml:space="preserve">
+    <value>Extractor program (hours)</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): label.</comment>
+  </data>
+  <data name="TemplateMapHint" xml:space="preserve">
+    <value>Click a structure or a link to select it. Drag a structure to move it.</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): under the picture.</comment>
+  </data>
+  <data name="TemplateLinking" xml:space="preserve">
+    <value>Link structures</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): a button that stays down.</comment>
+  </data>
+  <data name="TipTemplateLinking" xml:space="preserve">
+    <value>While this is on, clicking another structure links it to the selected one, or removes the link they have</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): tooltip.</comment>
+  </data>
+  <data name="TemplateAddStructure" xml:space="preserve">
+    <value>Add:</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): before a row of buttons with pictures.</comment>
+  </data>
+  <data name="TipTemplateAdd" xml:space="preserve">
+    <value>{0}: added beside the selected structure and linked to it</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): tooltip: {0} is a structure.</comment>
+  </data>
+  <data name="TemplateReroute" xml:space="preserve">
+    <value>Set up all routes</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TipTemplateReroute" xml:space="preserve">
+    <value>Replaces every route: each factory gets its input the shortest way, and whatever is left over goes to a launchpad</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): tooltip.</comment>
+  </data>
+  <data name="TemplateMakes" xml:space="preserve">
+    <value>Makes</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): label.</comment>
+  </data>
+  <data name="TemplateHeads" xml:space="preserve">
+    <value>Extractor heads</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): label.</comment>
+  </data>
+  <data name="TemplateRemove" xml:space="preserve">
+    <value>Remove</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="TemplateRoutes" xml:space="preserve">
+    <value>Routes</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): heading.</comment>
+  </data>
+  <data name="RouteIn" xml:space="preserve">
+    <value>{0} × {1} from {2}</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): a route into the structure: {0} a number, {1} an item, {2} a structure.</comment>
+  </data>
+  <data name="RouteOut" xml:space="preserve">
+    <value>{0} × {1} to {2}</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): a route out of the structure: {0} a number, {1} an item, {2} a structure.</comment>
+  </data>
+  <data name="TemplateSend" xml:space="preserve">
+    <value>Send</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): before a list of items: a new route.</comment>
+  </data>
+  <data name="TemplateSendTo" xml:space="preserve">
+    <value>to</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): between a list of items and a list of structures.</comment>
+  </data>
+  <data name="TemplateAddRoute" xml:space="preserve">
+    <value>Add route</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): button.</comment>
+  </data>
+  <data name="LinkBetween" xml:space="preserve">
+    <value>Link between {0} and {1}</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): heading: {0} and {1} are structures.</comment>
+  </data>
+  <data name="LinkLevel" xml:space="preserve">
+    <value>Level</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): label.</comment>
+  </data>
+  <data name="LinkLoad" xml:space="preserve">
+    <value>{0}% of what it can carry is used</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): {0} is a percentage.</comment>
+  </data>
+  <data name="TemplatePickOne" xml:space="preserve">
+    <value>Select a structure or a link to change it.</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): where the selected structure is shown, with none selected.</comment>
+  </data>
+  <data name="TemplateCpu" xml:space="preserve">
+    <value>CPU: {0:N0} of {1:N0} tf ({2}%)</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): {0} used, {1} available, {2} percentage.</comment>
+  </data>
+  <data name="TemplatePower" xml:space="preserve">
+    <value>Powergrid: {0:N0} of {1:N0} MW ({2}%)</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): {0} used, {1} available, {2} percentage.</comment>
+  </data>
+  <data name="TipTemplateProfit" xml:space="preserve">
+    <value>A day's output at market price, less its input and a customs tax of {0}% on both</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): tooltip: {0} is a percentage.</comment>
+  </data>
+  <data name="TemplateNoProblems" xml:space="preserve">
+    <value>Nothing is wrong with it.</value>
+    <comment>PI tool, Templates tab (colony layouts copied to and from the game): where problems are listed.</comment>
+  </data>
 </root>

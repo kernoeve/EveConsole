@@ -13,7 +13,7 @@ namespace EveConsole.Tools.PiEngineCheck;
 // had saved, none of which is in this repository; `--templates <folder>` reads a folder of real ones and
 // says what it makes of each.
 
-internal static class TemplateChecks
+internal static partial class TemplateChecks
 {
     private const string Pins =
         "2254:1027:500:11:0:0:0:0 2256:1030:10000:11:3600:700:0:0 2257:1029:12000:12:500:700:0:0 2469:1028:0:2015:200:800:0:0 2470:1028:0:2015:500:700:0:0 2471:1028:0:2063:200:800:0:0 2472:1028:0:2063:500:700:0:0 2473:1028:0:2016:200:800:0:0 2474:1028:0:2016:500:700:0:0 2475:1028:0:2016:1100:400:0:0 2480:1028:0:11:500:700:0:0 2481:1028:0:11:200:800:0:0 2482:1028:0:11:1100:400:0:0 2483:1028:0:2017:200:800:0:0 2484:1028:0:2017:500:700:0:0 2485:1028:0:2014:500:700:0:0 2490:1028:0:2014:200:800:0:0 2491:1028:0:12:500:700:0:0 2492:1028:0:13:200:800:0:0 2493:1028:0:12:200:800:0:0 2494:1028:0:13:500:700:0:0 2524:1027:500:2016:0:0:0:0 2535:1029:12000:2014:500:700:0:0 2536:1029:12000:13:500:700:0:0 2541:1029:12000:2016:500:700:0:0 2542:1030:10000:2014:3600:700:0:0 2543:1030:10000:13:3600:700:0:0 2544:1030:10000:2016:3600:700:0:0 2552:1030:10000:12:3600:700:0:0 2555:1030:10000:2015:3600:700:0:0 2556:1030:10000:2063:3600:700:0:0 2557:1030:10000:2017:3600:700:0:0 2558:1029:12000:2015:500:700:0:0 2560:1029:12000:2063:500:700:0:0 2561:1029:12000:2017:500:700:0:0 2562:1029:12000:11:500:700:0:0 2848:1063:0:2016:400:2600:110:550 3060:1063:0:13:400:2600:110:550 3061:1063:0:12:400:2600:110:550 3062:1063:0:2015:400:2600:110:550 3063:1063:0:2014:400:2600:110:550 3064:1063:0:2063:400:2600:110:550 3067:1063:0:2017:400:2600:110:550 3068:1063:0:11:400:2600:110:550";
@@ -185,6 +185,21 @@ internal static class TemplateChecks
         // Market price less input, less a tenth of the base cost out and a twentieth in.
         Close("profit after customs", 960 * 40_000 - 2 * 7_680 * 2_000 - 960 * 720 - 2 * 7_680 * 20, f.Economics.ProfitPerDay, 1e-9);
 
+        // The same with a second launchpad: both hold input, and all that is made goes into the second. Filled
+        // to the brim that one would be full after the first cycle. With room for 720 m³ of output a day beside
+        // the 2,918.4 of input, 20,000 last five and a half days.
+        var two = Star("Two pads", [.. Enumerable.Repeat((Advanced, (int?)Mechanical, 0), 8), (Pad, null, 0)]);
+        two = two with
+        {
+            Routes = [.. Enumerable.Range(1, 8).SelectMany(n => new PiTemplateRoute[]
+            {
+                new([0, n], ReactiveMetals, 40), new([0, n], Precious, 40), new([9, 0, n], ReactiveMetals, 40), new([9, 0, n], Precious, 40), new([n, 0, 9], Mechanical, 5),
+            })],
+        };
+        var both = PiTemplateFigures.For(two, given, on);
+        Close("two launchpads, one of them taking the output, last days", 20_000 / (2_918.4 + 720), both.Alone.TotalDays, 0.03);
+        Is("until the input is used up, not until the one is full", PiAloneUntil.InputRunsOut, both.Until);
+
         // ── Figures: an extractor planet ──
         var mine = Star("Mine", (Ecu, BaseMetals, 10), (Basic, ReactiveMetals, 0), (Store, null, 0)).Rerouted(sd, given);
         var m    = PiTemplateFigures.For(mine, given, on);
@@ -238,6 +253,8 @@ internal static class TemplateChecks
         var w = PiTemplateFigures.For(whole, given, on);
         Is("and needs nothing brought", 0, w.Forecast.Imports.Count());
         Is("and makes the last of it, with the raw it cannot use", true, w.Forecast.Exports.Any(x => x.TypeId == Mechanical));
+
+        Edits(check, sd, on);
 
         PiTemplate Tail(int factories)
         {

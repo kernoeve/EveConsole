@@ -10,10 +10,6 @@ namespace EveConsole.Services.Pi;
 /// <param name="OwnFigure">Whether the units a head brings up were typed in for this one.</param>
 public sealed record PiLibraryTemplate(int Id, PiTemplate Template, PiTemplateAssumptions Given, bool OwnFigure, DateTimeOffset UpdatedAt);
 
-/// <summary>A file of the game's template folder.</summary>
-/// <param name="Refused">Why it cannot be used, when it cannot.</param>
-public sealed record PiTemplateFile(string Path, string Name, PiTemplate? Template, string? Refused);
-
 /// <summary>What the user's own extractors bring up: units an hour for each head.</summary>
 public sealed record PiUsualYield(double PerHeadHour, bool FromColonies);
 
@@ -21,8 +17,7 @@ public sealed record PiUsualYield(double PerHeadHour, bool FromColonies);
 /// The colony templates the user keeps, in the shared database, and the way to and from the folder the
 /// game keeps its own in.
 ///
-/// <para>⚠️ Kept as the game's own text, not as columns: what is copied back out is then what came in, and a
-/// template from a newer game still shows in the list with why it cannot be used.</para>
+/// <para>⚠️ Kept as the game's own text, not as columns: what is copied back out is then what came in.</para>
 /// </summary>
 public sealed class PiTemplateLibrary(IDbContextFactory<AppDbContext> dbFactory, PiService pi)
 {
@@ -107,50 +102,22 @@ public sealed class PiTemplateLibrary(IDbContextFactory<AppDbContext> dbFactory,
     /// <summary>For a planet the SDE has no size for, in metres.</summary>
     public const double UsualRadius = 3_000_000;
 
-    // ── The game's folder ────────────────────────────────────────────────────
-
-    /// <summary>For the check programs only: the folder that stands in for the game's.</summary>
-    public static string? FolderForChecks { get; set; }
+    /// <summary>A pasted text or a file as a template.</summary>
+    /// <param name="fallbackName">For one that has no name in it, as a file is often named better.</param>
+    /// <exception cref="PiTemplateException">It is none, or cannot be used; the message says why.</exception>
+    public async Task<PiTemplate> ReadAsync(string text, string fallbackName, CancellationToken ct = default)
+    {
+        var template = PiTemplateText.Read(text, await pi.StaticDataAsync(ct).ConfigureAwait(false));
+        return template.Name.Length > 0 ? template : template with { Name = PiTemplateText.CleanName(fallbackName) };
+    }
 
     /// <summary>Where the game keeps the templates saved in it, beside its logs; null when it is not there.</summary>
-    public static string? GameFolder()
-        => FolderForChecks ?? (MonitoringSettings.EveDocuments("PlanetaryInteractionTemplates"));
+    public static string? GameFolder() => MonitoringSettings.EveDocuments("PlanetaryInteractionTemplates");
 
-    /// <summary>The templates in a folder, by name. A file that is none says why.</summary>
-    public async Task<IReadOnlyList<PiTemplateFile>> FilesAsync(string folder, CancellationToken ct = default)
+    /// <summary>A template's name as a file's, without what a file cannot be called.</summary>
+    public static string FileName(PiTemplate template)
     {
-        var sd    = await pi.StaticDataAsync(ct).ConfigureAwait(false);
-        var files = new List<PiTemplateFile>();
-        foreach (var path in Directory.EnumerateFiles(folder).Where(f => Path.GetExtension(f).ToLowerInvariant() is ".json" or ".txt").Take(1_000))
-            files.Add(await ReadFileAsync(path, sd, ct).ConfigureAwait(false));
-        return [.. files.OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase)];
-    }
-
-    public async Task<PiTemplateFile> FileAsync(string path, CancellationToken ct = default)
-        => await ReadFileAsync(path, await pi.StaticDataAsync(ct).ConfigureAwait(false), ct).ConfigureAwait(false);
-
-    private static async Task<PiTemplateFile> ReadFileAsync(string path, PiStaticData sd, CancellationToken ct)
-    {
-        var name = Path.GetFileNameWithoutExtension(path);
-        try
-        {
-            if (new FileInfo(path).Length > 2_000_000) return new(path, name, null, PiTemplateWords.TooLong);
-            var template = PiTemplateText.Read(await File.ReadAllTextAsync(path, ct).ConfigureAwait(false), sd);
-            return new(path, name, template.Name.Length > 0 ? template : template with { Name = PiTemplateText.CleanName(name) }, null);
-        }
-        catch (Exception ex) when (ex is PiTemplateException or IOException or UnauthorizedAccessException) { return new(path, name, null, ex.Message); }
-    }
-
-    /// <summary>Saves a template as a file named after it. Another file of that name is left alone.</summary>
-    /// <returns>Where it went.</returns>
-    public static async Task<string> SaveFileAsync(PiTemplate template, string folder, CancellationToken ct = default)
-    {
-        Directory.CreateDirectory(folder);
         var name = string.Concat(template.Name.Select(c => "<>:\"/\\|?*".Contains(c) || char.IsControl(c) ? '_' : c)).Trim(' ', '.');
-        if (name.Length == 0) name = "Template";
-        var path = Path.Combine(folder, name + ".json");
-        for (var n = 2; File.Exists(path); n++) path = Path.Combine(folder, $"{name} ({n}).json");
-        await File.WriteAllTextAsync(path, PiTemplateText.Write(template), ct).ConfigureAwait(false);
-        return path;
+        return (name.Length == 0 ? "Template" : name) + ".json";
     }
 }

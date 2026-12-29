@@ -230,6 +230,27 @@ static class OnData
             db.SdeTypeDogmaAttributes.AddRange(new SdeTypeDogmaAttribute { TypeId = type, AttributeId = 49, Value = cpu },
                                                new SdeTypeDogmaAttribute { TypeId = type, AttributeId = 15, Value = power });
 
+        // The structures of a temperate and of a lava planet, for the templates, by the ids and with what they take in the game.
+        void Structure(int id, int group, string name, int planet, int cpu, int power, double capacity = 0, params int[] runs)
+        {
+            db.SdeTypes.Add(Planetary(id, group, name, 1, capacity));
+            foreach (var (attribute, value) in new[] { (1632, planet), (49, cpu), (15, power) })
+                db.SdeTypeDogmaAttributes.Add(new SdeTypeDogmaAttribute { TypeId = id, AttributeId = attribute, Value = value });
+            db.SdePlanetSchematicPins.AddRange(runs.Select(s => new SdePlanetSchematicPin { SchematicId = s, PinTypeId = id }));
+        }
+        foreach (var (planet, name, pad, basic, advanced, extractor, store) in new[]
+        {
+            (11, "Temperate", Use.TemperatePad, Use.TemperateBasic, Use.TemperateAdvanced, Use.TemperateExtractor, Use.TemperateStore),
+            (2015, "Lava", Use.LavaPad, Use.LavaBasic, Use.LavaAdvanced, Use.LavaExtractor, Use.LavaStore),
+        })
+        {
+            Structure(pad, EveConsole.Services.Pi.PiGroups.Launchpad, $"{name} Launchpad", planet, 3_600, 700, 10_000);
+            Structure(basic, EveConsole.Services.Pi.PiGroups.Processor, $"{name} Basic Industry Facility", planet, 200, 800, 0, 991, 992);
+            Structure(advanced, EveConsole.Services.Pi.PiGroups.Processor, $"{name} Advanced Industry Facility", planet, 500, 700, 0, Use.PiSchematic);
+            Structure(extractor, EveConsole.Services.Pi.PiGroups.ExtractorControlUnit, $"{name} Extractor Control Unit", planet, 400, 2_600);
+            Structure(store, EveConsole.Services.Pi.PiGroups.Storage, $"{name} Storage Facility", planet, 500, 700, 12_000);
+        }
+
         db.SdeMarketGroups.AddRange(
             new SdeMarketGroup { MarketGroupId = MarketRoot, Name = "Test Market", Description = "Everything made up" },
             new SdeMarketGroup { MarketGroupId = MarketMaterials, ParentGroupId = MarketRoot, Name = "Test Materials", HasTypes = true },

@@ -36,8 +36,19 @@ public sealed class PiTemplateFigures
 
         // As it stands after a visit: all the input it has room for, and nothing else.
         var empty    = PiEngine.Forecast(layout, sd, on.At, on.Rate, TimeSpan.Zero);
-        var stowed   = Stowed(empty, PiRoom.Bring(empty, sd, PiEngine.DefaultHorizon.TotalDays, []), sd);
-        var forecast = PiEngine.Forecast(t.Layout(sd, given, on.At, stowed), sd, on.At, on.Rate);
+        var fill     = PiRoom.Bring(empty, sd, PiEngine.DefaultHorizon.TotalDays, []);
+        PiColonyForecast With(PiBringPlan plan, double days) => PiEngine.Forecast(t.Layout(sd, given, on.At, Stowed(empty, plan, sd, days)), sd, on.At, on.Rate);
+        var forecast = With(fill, 0);
+        // ⚠️ With several stores the input may all be drawn from one while the output goes into another, which
+        // is then full at once. Whoever fills those leaves room for all that will be made, and takes a little
+        // less input: that counts when it lasts longer.
+        if (forecast.StorageFullAt is { } full && full < (forecast.InputsRunOutAt ?? DateTimeOffset.MaxValue) && fill.Covers > 0)
+        {
+            var takes = fill.Items.Sum(i => i.Quantity * sd.VolumeOf(i.TypeId)) / fill.Covers;
+            var days  = fill.Covers * takes / (takes + empty.Storage.Sum(s => MadeInto(empty, s.PinId, sd, 1)));
+            var roomy = With(PiRoom.Bring(empty, sd, days, []), days);
+            if ((roomy.StorageFullAt ?? DateTimeOffset.MaxValue) > full) forecast = roomy;
+        }
 
         var (alone, until) = (PiEngine.DefaultHorizon, PiAloneUntil.Longer);
         void Ends(DateTimeOffset? when, PiAloneUntil why)
@@ -57,13 +68,24 @@ public sealed class PiTemplateFigures
         };
     }
 
+    /// <summary>The room, in cubic metres, that what factories put into a store takes: a cycle of each at
+    /// least, and that many days of them.</summary>
+    private static double MadeInto(PiColonyForecast f, long store, PiStaticData sd, double days)
+    {
+        double room = 0;
+        foreach (var r in f.Layout.Routes.Where(r => r.DestinationPinId == store))
+            if (f.Factories.FirstOrDefault(x => x.PinId == r.SourcePinId)?.SchematicId is { } id && sd.Schematics.TryGetValue(id, out var made) && made.CycleSeconds > 0)
+                room += r.Quantity * sd.VolumeOf(r.ContentTypeId) * Math.Max(1, days * 86_400 / made.CycleSeconds);
+        return room;
+    }
+
     /// <summary>The input shared out over the stores it is routed from, by the structure's place in the
     /// template: what only one store takes first.</summary>
-    private static Dictionary<int, Dictionary<int, long>> Stowed(PiColonyForecast empty, PiBringPlan fill, PiStaticData sd)
+    /// <param name="days">How many days of output to leave room for.</param>
+    private static Dictionary<int, Dictionary<int, long>> Stowed(PiColonyForecast empty, PiBringPlan fill, PiStaticData sd, double days)
     {
         // ⚠️ Not to the brim: what the factories make goes into the same stores, and a full one has no room for it.
-        var free  = empty.Storage.ToDictionary(s => s.PinId, s => Math.Max(0, s.Capacity - empty.Layout.Routes
-            .Where(r => r.DestinationPinId == s.PinId && empty.Factories.Any(f => f.PinId == r.SourcePinId)).Sum(r => r.Quantity * sd.VolumeOf(r.ContentTypeId))));
+        var free  = empty.Storage.ToDictionary(s => s.PinId, s => Math.Max(0, s.Capacity - MadeInto(empty, s.PinId, sd, days)));
         var pads  = empty.Storage.Where(s => s.Kind == PiPinKind.Launchpad).Select(s => s.PinId).ToList();
         var stock = new Dictionary<int, Dictionary<int, long>>();
         List<long> Into(int type)
@@ -75,10 +97,13 @@ public sealed class PiTemplateFigures
         {
             var left   = quantity;
             var volume = sd.VolumeOf(type);
-            // Evenly, so that no factory goes without beside one that has plenty.
-            for (var n = 0; n < into.Count && left > 0; n++)
+            // Evenly, so that no factory goes without beside one that has plenty; then what one had no room for
+            // goes where there is some.
+            for (var i = 0; i < 2 * into.Count && left > 0; i++)
             {
-                var some = Math.Min((left + into.Count - n - 1) / (into.Count - n), (long)(free[into[n]] / volume + 1e-6));
+                var n     = i % into.Count;
+                var share = i < into.Count ? (left + into.Count - n - 1) / (into.Count - n) : left;
+                var some  = Math.Min(share, (long)(free[into[n]] / volume + 1e-6));
                 if (some <= 0) continue;
                 free[into[n]] -= some * volume;
                 left          -= some;

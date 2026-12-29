@@ -34,13 +34,14 @@ public sealed class PiTemplateException(PiTemplateError error, string message) :
 public static class PiTemplateText
 {
     public const int MaxHeads = 10, MaxLinkLevel = 10, MaxPins = 200, MaxLinks = 1_000, MaxRoutes = 2_000, MaxName = 100;
-    private const int MaxLength = 1_000_000;
+    /// <summary>The longest text that is looked at.</summary>
+    public const int MaxText = 1_000_000;
 
     /// <param name="sd">Until the SDE has been read nothing is known to check types against, and none are.</param>
     /// <exception cref="PiTemplateException">It is not a template, or says something that cannot be.</exception>
     public static PiTemplate Read(string text, PiStaticData sd)
     {
-        if (text.Length > MaxLength) throw Refuse(PiTemplateError.TooLong);
+        if (text.Length > MaxText) throw Refuse(PiTemplateError.TooLong);
         try
         {
             using var json = JsonDocument.Parse(text.Trim().TrimStart('\uFEFF'), new JsonDocumentOptions { MaxDepth = 8 });

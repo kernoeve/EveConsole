@@ -162,7 +162,7 @@ public static class PiTemplates
         {
             if (t.Pins[i].ProductTypeId is not { } product) continue;
             if (Kind(i) == PiPinKind.ExtractorControlUnit)
-                sources.Add((i, product, MostPerCycle(BaseOutput(Math.Max(1, t.Pins[i].Heads) * given.UnitsPerHeadHour, given, sd), given, sd)));
+                sources.Add((i, product, MostFrom(t.Pins[i].Heads, sd, given)));
             else if (Kind(i) == PiPinKind.Processor && makes.TryGetValue(product, out var s))
             {
                 sources.Add((i, product, s.OutputQuantity));
@@ -207,6 +207,6 @@ public static class PiTemplates
     }
 
     /// <summary>What the game routes from an extractor: the most one of its cycles can bring up.</summary>
-    private static long MostPerCycle(int baseOutput, PiTemplateAssumptions given, PiStaticData sd)
-        => (long)Math.Round(baseOutput * (given.CycleSeconds / 900.0) * (1 + sd.NoiseFactor));
+    public static long MostFrom(int heads, PiStaticData sd, PiTemplateAssumptions given)
+        => (long)Math.Round(BaseOutput(Math.Max(1, heads) * given.UnitsPerHeadHour, given, sd) * (given.CycleSeconds / 900.0) * (1 + sd.NoiseFactor));
 }

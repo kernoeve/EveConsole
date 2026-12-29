@@ -919,4 +919,202 @@
   <data name="TemplatePin" xml:space="preserve">
     <value>{0} {1}</value>
   </data>
+  <data name="TabTemplates" xml:space="preserve">
+    <value>템플릿</value>
+  </data>
+  <data name="TemplatesIntro" xml:space="preserve">
+    <value>개척지를 짓는 데 쓰는 배치도입니다. 게임에서 복사한 것을 붙여넣거나, 게임이 저장한 파일을 가져오거나, 개척지 탭에서 내 개척지를 추가하세요.</value>
+  </data>
+  <data name="TemplateNew" xml:space="preserve">
+    <value>새로 만들기</value>
+  </data>
+  <data name="TemplatePaste" xml:space="preserve">
+    <value>붙여넣기</value>
+  </data>
+  <data name="TemplateImport" xml:space="preserve">
+    <value>가져오기…</value>
+  </data>
+  <data name="TemplateCopy" xml:space="preserve">
+    <value>게임용으로 복사</value>
+  </data>
+  <data name="TemplateSave" xml:space="preserve">
+    <value>파일로 저장…</value>
+  </data>
+  <data name="TemplateDuplicate" xml:space="preserve">
+    <value>복제</value>
+  </data>
+  <data name="TemplateDelete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="TemplateUndo" xml:space="preserve">
+    <value>실행 취소</value>
+  </data>
+  <data name="TemplateNewName" xml:space="preserve">
+    <value>새 템플릿</value>
+  </data>
+  <data name="TemplateDuplicateName" xml:space="preserve">
+    <value>{0} (사본)</value>
+  </data>
+  <data name="TemplateColonyCopy" xml:space="preserve">
+    <value>템플릿으로 복사</value>
+  </data>
+  <data name="TipTemplateColonyCopy" xml:space="preserve">
+    <value>이 개척지의 배치를 복사해 게임에서 똑같이 지을 수 있게 합니다</value>
+  </data>
+  <data name="TemplateColonyKeep" xml:space="preserve">
+    <value>템플릿에 추가</value>
+  </data>
+  <data name="TemplateColonyName" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="TemplateCopied" xml:space="preserve">
+    <value>복사했습니다. 게임의 템플릿 창에서 클립보드로부터 불러오세요.</value>
+  </data>
+  <data name="TemplateGameNote" xml:space="preserve">
+    <value>게임에서는 통제센터를 먼저 설치하세요. 추출 헤드는 직접 배치해야 할 수 있으며, 추출기마다 프로그램을 시작해야 합니다.</value>
+  </data>
+  <data name="TemplatesCountOne" xml:space="preserve">
+    <value>템플릿 {0}개</value>
+  </data>
+  <data name="TemplatesCountOther" xml:space="preserve">
+    <value>템플릿 {0}개</value>
+  </data>
+  <data name="TemplateRefused" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="TemplateClipboardEmpty" xml:space="preserve">
+    <value>클립보드에 텍스트가 없습니다.</value>
+  </data>
+  <data name="TemplateDeleteConfirm" xml:space="preserve">
+    <value>{0} 템플릿을 삭제할까요?</value>
+  </data>
+  <data name="ColTemplate" xml:space="preserve">
+    <value>템플릿</value>
+  </data>
+  <data name="ColCpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="ColPower" xml:space="preserve">
+    <value>파워그리드</value>
+  </data>
+  <data name="ColAlone" xml:space="preserve">
+    <value>방치 가능</value>
+  </data>
+  <data name="ColProblems" xml:space="preserve">
+    <value>문제</value>
+  </data>
+  <data name="AloneExtractors" xml:space="preserve">
+    <value>{0} (추출기가 멈출 때까지)</value>
+  </data>
+  <data name="AloneInput" xml:space="preserve">
+    <value>{0} (투입 자원이 떨어질 때까지)</value>
+  </data>
+  <data name="AloneFull" xml:space="preserve">
+    <value>{0} (저장고가 가득 찰 때까지)</value>
+  </data>
+  <data name="AloneLonger" xml:space="preserve">
+    <value>30일 이상</value>
+  </data>
+  <data name="TemplateEstimate" xml:space="preserve">
+    <value>추정치: 추출기의 생산량은 행성과 헤드 위치에 따라 달라집니다.</value>
+  </data>
+  <data name="TemplateName" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="TemplatePlanet" xml:space="preserve">
+    <value>행성 유형</value>
+  </data>
+  <data name="TemplateLevel" xml:space="preserve">
+    <value>통제센터 레벨</value>
+  </data>
+  <data name="TemplateDiameter" xml:space="preserve">
+    <value>행성 지름 (km)</value>
+  </data>
+  <data name="TipTemplateDiameter" xml:space="preserve">
+    <value>행성이 클수록 연결이 CPU와 파워그리드를 더 많이 사용합니다</value>
+  </data>
+  <data name="TemplateUnits" xml:space="preserve">
+    <value>헤드당 시간당 생산량</value>
+  </data>
+  <data name="TipTemplateUnits" xml:space="preserve">
+    <value>내 추출기의 평균은 {0}이며, 비워 두면 이 값을 사용합니다</value>
+  </data>
+  <data name="TipTemplateUnitsNone" xml:space="preserve">
+    <value>비워 두면 대략적인 값 {0}을(를) 사용합니다. 참고할 추출기가 내 개척지에 없기 때문입니다</value>
+  </data>
+  <data name="TemplateProgram" xml:space="preserve">
+    <value>추출 프로그램 (시간)</value>
+  </data>
+  <data name="TemplateMapHint" xml:space="preserve">
+    <value>시설이나 연결을 클릭하면 선택됩니다. 시설은 끌어서 옮길 수 있습니다.</value>
+  </data>
+  <data name="TemplateLinking" xml:space="preserve">
+    <value>시설 연결</value>
+  </data>
+  <data name="TipTemplateLinking" xml:space="preserve">
+    <value>켜져 있는 동안 다른 시설을 클릭하면 선택한 시설과 연결되고, 이미 연결되어 있으면 연결이 삭제됩니다</value>
+  </data>
+  <data name="TemplateAddStructure" xml:space="preserve">
+    <value>추가:</value>
+  </data>
+  <data name="TipTemplateAdd" xml:space="preserve">
+    <value>{0}: 선택한 시설 옆에 추가하고 연결합니다</value>
+  </data>
+  <data name="TemplateReroute" xml:space="preserve">
+    <value>모든 경로 설정</value>
+  </data>
+  <data name="TipTemplateReroute" xml:space="preserve">
+    <value>모든 경로를 바꿉니다. 각 공장은 최단 경로로 투입 자원을 받고, 남는 것은 발사대로 갑니다</value>
+  </data>
+  <data name="TemplateMakes" xml:space="preserve">
+    <value>생산품</value>
+  </data>
+  <data name="TemplateHeads" xml:space="preserve">
+    <value>추출 헤드</value>
+  </data>
+  <data name="TemplateRemove" xml:space="preserve">
+    <value>제거</value>
+  </data>
+  <data name="TemplateRoutes" xml:space="preserve">
+    <value>경로</value>
+  </data>
+  <data name="RouteIn" xml:space="preserve">
+    <value>{0} × {1}, {2}에서</value>
+  </data>
+  <data name="RouteOut" xml:space="preserve">
+    <value>{0} × {1}, {2}(으)로</value>
+  </data>
+  <data name="TemplateSend" xml:space="preserve">
+    <value>보낼 품목</value>
+  </data>
+  <data name="TemplateSendTo" xml:space="preserve">
+    <value>받는 곳</value>
+  </data>
+  <data name="TemplateAddRoute" xml:space="preserve">
+    <value>경로 추가</value>
+  </data>
+  <data name="LinkBetween" xml:space="preserve">
+    <value>{0}와(과) {1} 사이의 연결</value>
+  </data>
+  <data name="LinkLevel" xml:space="preserve">
+    <value>레벨</value>
+  </data>
+  <data name="LinkLoad" xml:space="preserve">
+    <value>용량의 {0}% 사용 중</value>
+  </data>
+  <data name="TemplatePickOne" xml:space="preserve">
+    <value>변경할 시설이나 연결을 선택하세요.</value>
+  </data>
+  <data name="TemplateCpu" xml:space="preserve">
+    <value>CPU: {0:N0} / {1:N0} tf ({2}%)</value>
+  </data>
+  <data name="TemplatePower" xml:space="preserve">
+    <value>파워그리드: {0:N0} / {1:N0} MW ({2}%)</value>
+  </data>
+  <data name="TipTemplateProfit" xml:space="preserve">
+    <value>하루 생산량의 시장가에서 투입 자원과 양쪽에 붙는 {0}% 관세를 뺀 금액</value>
+  </data>
+  <data name="TemplateNoProblems" xml:space="preserve">
+    <value>문제가 없습니다.</value>
+  </data>
 </root>
