@@ -214,7 +214,8 @@ internal sealed class SelectableCell : Border
         _isTimeRemaining = col == "Time Remaining";
         _tb = new TextBlock
         {
-            Padding             = new Thickness(6, 0),
+            // On the right, numbers end where their header's words do, before its sort arrow.
+            Padding             = new Thickness(6, 0, rightAlign ? 10 : 6, 0),
             VerticalAlignment   = VerticalAlignment.Center,
             FontSize            = FontSizes.Body,
 

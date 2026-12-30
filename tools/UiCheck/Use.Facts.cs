@@ -24,6 +24,7 @@ static partial class Use
     {
         ["characters"]       = CharactersAsync,
         ["wallet"]           = WalletAsync,
+        ["assets"]           = AssetsAsync,
         ["eve_mail"]         = MailAsync,
         ["notifications"]    = NotificationsAsync,
         ["killmails"]        = KillmailsAsync,

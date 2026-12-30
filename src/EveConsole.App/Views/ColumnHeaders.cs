@@ -13,7 +13,8 @@ namespace EveConsole.Views;
 /// <summary>
 /// What every table's column headers do, switched on for all of them in App.axaml.
 ///
-/// <para>A header over numbers stands at the right, as they do: it is marked "num" when its column's cells are. And
+/// <para>A header over numbers stands at the right, as they do: it is marked "num" when its column's cells are, or are
+/// marked "numbers", which says it for cells that place their own text (<see cref="SelectableCell"/>). And
 /// no column starts narrower than its own header, whatever the language: the widths are written for English.</para>
 /// </summary>
 public static class ColumnHeaders
@@ -56,7 +57,7 @@ public static class ColumnHeaders
     {
         if (!GetFit(header) || header.Content is null || header.FindAncestorOfType<DataGrid>() is not { } grid) return;
         List<DataGridColumn> mine = [.. grid.Columns.Where(c => Equals(c.Header, header.Content))];
-        header.Classes.Set("num", mine.Count > 0 && mine.All(c => c.CellStyleClasses.Contains("num")));
+        header.Classes.Set("num", mine.Count > 0 && mine.All(c => c.CellStyleClasses.Contains("num") || c.CellStyleClasses.Contains("numbers")));
 
         // As drawn, not as the header says: a view's own styles may reach the words inside it.
         if (header.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Text is { Length: > 0 }) is not { TextWrapping: TextWrapping.NoWrap } words) return;

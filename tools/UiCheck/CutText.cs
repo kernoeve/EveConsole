@@ -34,6 +34,14 @@ static class CutText
         foreach (var t in window.GetVisualDescendants().OfType<TextBlock>())
         {
             if (!t.IsEffectivelyVisible || t.Text is not { Length: > 0 } text || t.Bounds.Width < 1) continue;
+            // ⚠️ A symbol on its own with too little room is trimmed to nothing at all, and takes no height: an arrow
+            // gone, not an arrow cut.
+            var trims = t.TextTrimming != TextTrimming.None;
+            if (trims && !string.IsNullOrWhiteSpace(text) && t.TextLayout.TextLines.All(l => l.Length == 0))
+            {
+                Keep(t, new Cut(shot, t.FontSize, t.FontSize, false, text.ReplaceLineEndings(" ")));
+                continue;
+            }
             var seen = Seen(t);
             if (seen.Width < 1 || seen.Height < 1) continue;
 
@@ -46,11 +54,15 @@ static class CutText
             var tall  = t.FontSize * (wraps ? 1 : text.Split('\n').Length) - Math.Min(room.Height, seen.Height);
             if (wide < 1.5 && tall < 1) continue;
 
-            var key = (t.GetVisualAncestors().FirstOrDefault(a => a is UserControl or Window)?.GetType().Name ?? "", At(t),
-                       Regex.Replace(text.ReplaceLineEndings(" "), @"\d", "0"));
-            var cut = new Cut(shot, Math.Max(wide, tall), t.FontSize, t.TextTrimming != TextTrimming.None, text.ReplaceLineEndings(" "));
-            if (!Found.TryGetValue(key, out var old) || old.Short < cut.Short) Found[key] = cut;
+            Keep(t, new Cut(shot, Math.Max(wide, tall), t.FontSize, trims, text.ReplaceLineEndings(" ")));
         }
+    }
+
+    private static void Keep(TextBlock t, Cut cut)
+    {
+        var key = (t.GetVisualAncestors().FirstOrDefault(a => a is UserControl or Window)?.GetType().Name ?? "", At(t),
+                   Regex.Replace(cut.Text, @"\d", "0"));
+        if (!Found.TryGetValue(key, out var old) || old.Short < cut.Short) Found[key] = cut;
     }
 
     /// <summary>What of it is inside everything that clips it. A list that scrolls is no limit: the rest is a scroll away.</summary>

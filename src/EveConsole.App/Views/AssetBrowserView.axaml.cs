@@ -192,7 +192,8 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                     var opener = new TextBlock
                     {
                         Text                = group.IsExpanded ? "▾" : "▸",
-                        Padding             = new Thickness(2, 0),
+                        // ⚠️ Never shortened, as cells otherwise are: cut, a lone arrow is not there at all.
+                        TextTrimming        = TextTrimming.None,
                         VerticalAlignment   = VerticalAlignment.Center,
                         HorizontalAlignment = HorizontalAlignment.Center,
                         FontSize            = FontSizes.Title,
@@ -209,7 +210,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                     return new TextBlock
                     {
                         Text                = "▶",
-                        Padding             = new Thickness(2, 0),
+                        TextTrimming        = TextTrimming.None,
                         VerticalAlignment   = VerticalAlignment.Center,
                         HorizontalAlignment = HorizontalAlignment.Center,
                         FontSize            = FontSizes.Small,
@@ -250,7 +251,8 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
 
             // The header shows the column's label; the Tag keeps its name, which the sort, the
             // selection and the copy go by.
-            grid.Columns.Add(new DataGridTemplateColumn
+            var isNumber = AssetBrowserViewModel.NumericColumns.Contains(captured);
+            var column = new DataGridTemplateColumn
             {
                 Header      = ColumnHeader(captured),
                 Tag         = captured,
@@ -258,9 +260,10 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                 CanUserSort = true,
                 ClipboardContentBinding = GridRowCopy.Binding(captured),
                 CellTemplate = new FuncDataTemplate<GridRow>(
-                    (_, _) => new SelectableCell(grid, captured, _selectionSvc, onClick,
-                                                 AssetBrowserViewModel.NumericColumns.Contains(captured))),
-            });
+                    (_, _) => new SelectableCell(grid, captured, _selectionSvc, onClick, isNumber)),
+            };
+            if (isNumber) column.CellStyleClasses.Add("numbers");
+            grid.Columns.Add(column);
         }
 
         if (ViewModel is null) return;
