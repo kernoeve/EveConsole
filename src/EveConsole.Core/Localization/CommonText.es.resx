@@ -598,4 +598,19 @@
   <data name="AlarmActionPhone" xml:space="preserve">
     <value>Avisar a mi móvil</value>
   </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>Más filtros</value>
+  </data>
+  <data name="MoreFiltersInUse" xml:space="preserve">
+    <value>Más filtros · {0} en uso</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Columnas</value>
+  </data>
+  <data name="TipColumns" xml:space="preserve">
+    <value>Elija qué columnas mostrar. Arrastre un encabezado para mover la columna, o su borde para cambiar el ancho: la tabla se queda como la deje.</value>
+  </data>
+  <data name="ColumnsReset" xml:space="preserve">
+    <value>Restablecer columnas</value>
+  </data>
 </root>

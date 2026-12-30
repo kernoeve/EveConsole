@@ -1,0 +1,104 @@
+using EveConsole.Localization;
+using EveConsole.Models;
+using EveConsole.Services;
+using EveConsole.Themes;
+using LiveChartsCore;
+using LiveChartsCore.Defaults;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using ReactiveUI.Reactive;
+using SkiaSharp;
+
+namespace EveConsole.ViewModels;
+
+/// <summary>A line of what is known about a row.</summary>
+public sealed record RowDetailLine(string Label, string Value, FigureTone Tone = FigureTone.Plain)
+{
+    public bool IsGood => Tone == FigureTone.Good;
+    public bool IsWarn => Tone == FigureTone.Warn;
+    public bool IsBad  => Tone == FigureTone.Bad;
+}
+
+/// <summary>Lines that belong together, under a heading.</summary>
+public sealed record RowDetailGroup(string Title, IReadOnlyList<RowDetailLine> Lines);
+
+/// <summary>
+/// What is known about the row picked in a table, beside it (<c>Views/RowDetails</c>), the same in every tool: the item, why
+/// to look twice, groups of figures, and what it traded at lately. What the row itself holds is there at once; what has
+/// to be read is added when it comes.
+/// </summary>
+public sealed class RowDetailsViewModel(int typeId, string name, Action close) : ReactiveObject
+{
+    public int    TypeId { get; } = typeId;
+    public string Name   { get; } = name;
+
+    /// <summary>Under the name: which row of the item it is, where there can be several.</summary>
+    public string Under    { get; init; } = "";
+    public bool   HasUnder => Under.Length > 0;
+
+    /// <summary>Why its figures should be looked at before they are relied on.</summary>
+    public string Notes    { get; init; } = "";
+    public bool   HasNotes => Notes.Length > 0;
+
+    private IReadOnlyList<RowDetailGroup> _groups = [];
+    public IReadOnlyList<RowDetailGroup> Groups { get => _groups; set => this.RaiseAndSetIfChanged(ref _groups, value); }
+
+    public void Close()    => close();
+    public void OpenItem() => EntityNavigator.Instance.Item(TypeId);
+
+    // ── What it traded at ─────────────────────────────────────────────────────
+
+    /// <summary>As far back as the chart goes, in days.</summary>
+    public const int ChartDays = 90;
+
+    private string _chartTitle = "";
+    public string ChartTitle { get => _chartTitle; private set => this.RaiseAndSetIfChanged(ref _chartTitle, value); }
+    private bool _hasChart;
+    public bool HasChart { get => _hasChart; private set => this.RaiseAndSetIfChanged(ref _hasChart, value); }
+    private bool _hasNoHistory;
+    public bool HasNoHistory { get => _hasNoHistory; private set => this.RaiseAndSetIfChanged(ref _hasNoHistory, value); }
+
+    public ISeries[] Series { get; private set; } = [];
+    public Axis[]    XAxes  { get; private set; } = [];
+    public Axis[]    YAxes  { get; private set; } = [];
+
+    /// <summary>The average price each day as a line, and the units sold as columns behind it.</summary>
+    public void ShowPrices(string region, IReadOnlyList<MarketTypeHistory> days)
+    {
+        ChartTitle = string.Format(MarketText.DetailPriceIn, region, ChartDays);
+        List<(DateTime Day, MarketTypeHistory Of)> dated = [];
+        foreach (var d in days)
+            if (DateTime.TryParseExact(d.Date, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var day))
+                dated.Add((day, d));
+        HasNoHistory = dated.Count == 0;
+        if (dated.Count == 0) return;
+        dated.Sort((a, b) => a.Day.CompareTo(b.Day));
+
+        Series =
+        [
+            new ColumnSeries<DateTimePoint>
+            {
+                Name = AssetsText.SeriesVolume, Values = [.. dated.Select(d => new DateTimePoint(d.Day, d.Of.Volume))],
+                Fill = new SolidColorPaint(new SKColor(91, 155, 213, 90)), Stroke = null, ScalesYAt = 1,
+                YToolTipLabelFormatter = p => string.Format(AssetsText.TipChartVolume, p.Coordinate.PrimaryValue),
+            },
+            new LineSeries<DateTimePoint>
+            {
+                Name = AssetsText.SeriesAvg, Values = [.. dated.Select(d => new DateTimePoint(d.Day, d.Of.Average))],
+                Stroke = new SolidColorPaint(Palette.Sk("Accent"), 2), Fill = null, GeometryFill = null, GeometryStroke = null, LineSmoothness = 0,
+                YToolTipLabelFormatter = p => string.Format(AssetsText.TipChartAvg, p.Coordinate.PrimaryValue),
+            },
+        ];
+        XAxes = [new DateTimeAxis(TimeSpan.FromDays(1), d => d.ToString(CommonText.DateMonthDay)) { LabelsPaint = ChartPaint.Labels, SeparatorsPaint = null, MinStep = TimeSpan.FromDays(28).Ticks, TextSize = FontSizes.Small }];
+        YAxes =
+        [
+            new Axis { LabelsPaint = ChartPaint.Labels, SeparatorsPaint = ChartPaint.Separators, Labeler = v => IskText.Short(v), TextSize = FontSizes.Small },
+            new Axis { IsVisible = false, MinLimit = 0, MaxLimit = Math.Max(1, dated.Max(d => d.Of.Volume)) * 3, ShowSeparatorLines = false },   // the columns keep to the lowest third, under the line
+        ];
+        ChartPaint.TrackAxesOf(this);
+        this.RaisePropertyChanged(nameof(Series));
+        this.RaisePropertyChanged(nameof(XAxes));
+        this.RaisePropertyChanged(nameof(YAxes));
+        HasChart = true;
+    }
+}

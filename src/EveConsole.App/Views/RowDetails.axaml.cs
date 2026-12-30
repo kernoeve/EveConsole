@@ -1,0 +1,30 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using EveConsole.Services;
+using EveConsole.ViewModels;
+
+namespace EveConsole.Views;
+
+/// <summary>The panel beside a table that says more about the row picked. One width for every tool, kept on this computer.</summary>
+public partial class RowDetails : UserControl
+{
+    private const string WidthKey = "row_details.width";
+    private const int Narrowest = 260, Widest = 700;
+
+    public RowDetails()
+    {
+        InitializeComponent();
+        Width = Math.Clamp(UiState.GetLong(WidthKey, 340), Narrowest, Widest);
+    }
+
+    /// <summary>⚠️ Until it is given a row it inherits the tool's own view model, which is no row.</summary>
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        IsVisible = DataContext is RowDetailsViewModel;
+    }
+
+    // It is docked at the right, so to the left is wider.
+    private void OnDragged(object? sender, VectorEventArgs e) => Width = Math.Clamp(Width - e.Vector.X, Narrowest, Widest);
+    private void OnDropped(object? sender, VectorEventArgs e) => UiState.SetLong(WidthKey, (long)Width);
+}

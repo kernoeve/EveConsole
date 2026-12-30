@@ -1441,4 +1441,58 @@
   <data name="TipHeadContractsExpire" xml:space="preserve">
     <value>まだ受諾されておらず、24時間以内に終了する契約。</value>
   </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>{0} の平均価格（過去 {1} 日間）</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>このアイテムの価格履歴はここではまだ読み込まれていません。</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>この取引</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>購入価格</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>売却価格</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>{0} での販売（過去 30 日間）</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>平均価格</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>売却価格との差</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>この数量の販売にかかる日数</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>1 日未満</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>約 {0} 日</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>この注文</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>範囲</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>製造コストとの差</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>ここの最安の売り注文</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>ここの最高額の買い注文</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0}・自分の注文</value>
+  </data>
 </root>

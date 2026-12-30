@@ -1459,4 +1459,61 @@
   <data name="TipHeadContractsExpire" xml:space="preserve">
     <value>Noch nicht angenommene Verträge, die in den nächsten 24 Stunden enden.</value>
   </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>Durchschnittspreis in {0}, letzte {1} Tage</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>Für diesen Gegenstand wurde hier noch kein Preisverlauf abgerufen.</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>Dieser Handel</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>Kaufen zu</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>Verkaufen zu</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>Verkauft in {0}, letzte 30 Tage</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>Einheiten</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>Durchschnittspreis</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Verkaufspreis im Vergleich</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>Zeit, um so viele zu verkaufen</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>unter einem Tag</value>
+  </data>
+  <data name="DetailAboutDaysOne" xml:space="preserve">
+    <value>etwa {0} Tag</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>etwa {0} Tage</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>Dieser Auftrag</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>Reichweite</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>Über Baukosten</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>Günstigste Verkaufsaufträge hier</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>Höchste Kaufaufträge hier</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · Ihrer</value>
+  </data>
 </root>

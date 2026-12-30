@@ -1944,4 +1944,80 @@
     <value>Contracts not taken yet that end in the next 24 hours.</value>
     <comment>Tooltip on HeadContractsExpire.</comment>
   </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>Average price in {0}, last {1} days</value>
+    <comment>Heading over a chart in the details panel. {0} is a region's name, {1} a number of days.</comment>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>No price history has been read for this item here yet.</value>
+    <comment>In the details panel, in place of the chart.</comment>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>This trade</value>
+    <comment>Heading in the details panel of Trade Opportunities.</comment>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>Buy at</value>
+    <comment>Label before the price or range of prices the units are bought at.</comment>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>Sell at</value>
+    <comment>Label before the price the units are sold at.</comment>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>Sold in {0}, last 30 days</value>
+    <comment>Heading in the details panel; {0} is a region's name.</comment>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>Units</value>
+    <comment>Label: how many units were sold in the region.</comment>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>Average price</value>
+    <comment>Label: the average price they were sold at.</comment>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Sell price against it</value>
+    <comment>Label right under the average price: how far the sell price is above or below it, as a percentage.</comment>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>Time to sell this many</value>
+    <comment>Label: how long the region takes to buy as many units as this trade carries, at its rate over 30 days.</comment>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>under a day</value>
+    <comment>Value beside "Time to sell this many".</comment>
+  </data>
+  <data name="DetailAboutDaysOne" xml:space="preserve">
+    <value>about {0} day</value>
+    <comment>Value beside "Time to sell this many"; {0} is a whole number.</comment>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>about {0} days</value>
+    <comment>Value beside "Time to sell this many"; {0} is a whole number.</comment>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>This order</value>
+    <comment>Heading in the details panel of Market Orders.</comment>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>Range</value>
+    <comment>Label before how far a buy order reaches.</comment>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>Above build cost</value>
+    <comment>Label: the order's price less what the item costs to build, in ISK and as a percentage.</comment>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>Cheapest sell orders here</value>
+    <comment>Heading over the best few sell orders at the same station.</comment>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>Highest buy orders here</value>
+    <comment>Heading over the best few buy orders at the same station.</comment>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · yours</value>
+    <comment>A price in the list of orders at a station that is one of the user's own; {0} is the price.</comment>
+  </data>
 </root>

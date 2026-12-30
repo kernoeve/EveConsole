@@ -48,6 +48,7 @@ static partial class Scenarios
         await Run("assets saved filters", AssetsSavedFilters);
         await Run("profit after fees", ProfitAfterFees);
         await Run("trade marks", TradeMarks);
+        await Run("tables remember", TablesRemember);
         await Run("order contract search", OrderContractSearch);
         await Run("alert links", AlertLinks);
         await Run("scanned signatures", ScannedSignatures);

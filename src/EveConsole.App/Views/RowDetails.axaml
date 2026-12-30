@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             x:Class="EveConsole.Views.RowDetails"
+             x:DataType="vm:RowDetailsViewModel"
+             IsVisible="False">
+  <!-- What is known about the row picked in the table beside it. Shows itself when it is given a row, and is dragged wider by its edge. -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.value">
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="TextBlock.good"><Setter Property="Foreground" Value="{DynamicResource GoodBrush}" /></Style>
+    <Style Selector="TextBlock.warn"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}" /></Style>
+    <Style Selector="TextBlock.bad"><Setter Property="Foreground" Value="{DynamicResource BadBrush}" /></Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="Auto,*" Background="{DynamicResource SurfacePanelBrush}">
+    <Thumb x:Name="Edge" Width="5" Cursor="SizeWestEast" DragDelta="OnDragged" DragCompleted="OnDropped">
+      <Thumb.Template>
+        <ControlTemplate><Border Background="{DynamicResource BorderSubtleBrush}" /></ControlTemplate>
+      </Thumb.Template>
+    </Thumb>
+    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="14 12 16 16" Spacing="14">
+
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <views:TypeIcon TypeId="{Binding TypeId}" IconSize="64" Width="40" Height="40" Margin="0 0 10 0" VerticalAlignment="Top" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" TextWrapping="Wrap" />
+            <TextBlock Classes="label" Text="{Binding Under}" IsVisible="{Binding HasUnder}" />
+          </StackPanel>
+          <Button Grid.Column="2" Content="✕" Command="{Binding Close}" Background="Transparent" BorderThickness="0" Padding="6 2" VerticalAlignment="Top"
+                  Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:ShellText.Close}" />
+        </Grid>
+
+        <Border IsVisible="{Binding HasNotes}" BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1" CornerRadius="4" Padding="10 8">
+          <TextBlock Text="{Binding Notes}" Foreground="{DynamicResource WarnBrush}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
+        </Border>
+
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="14" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:RowDetailGroup">
+              <StackPanel Spacing="5">
+                <TextBlock Classes="heading" Text="{Binding Title}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Lines}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RowDetailLine">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <TextBlock Classes="label" Text="{Binding Label}" />
+                        <TextBlock Grid.Column="1" Classes="value" MaxWidth="230" Classes.good="{Binding IsGood}" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsBad}" Text="{Binding Value}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel Spacing="5" IsVisible="{Binding ChartTitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Classes="heading" Text="{Binding ChartTitle}" TextWrapping="Wrap" />
+          <TextBlock Classes="label" Text="{x:Static loc:MarketText.DetailNoHistory}" IsVisible="{Binding HasNoHistory}" />
+          <lvc:CartesianChart Height="170" IsVisible="{Binding HasChart}" Series="{Binding Series}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}"
+                              LegendPosition="Hidden" TooltipPosition="Top" EasingFunction="{x:Null}" Background="Transparent" />
+        </StackPanel>
+
+        <Button Content="{x:Static loc:MarketText.MenuOpenInItemBrowser}" Command="{Binding OpenItem}" FontSize="{x:Static themes:FontSizes.Body}" Padding="12 4" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

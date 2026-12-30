@@ -793,4 +793,24 @@
     <value>Notify my phone</value>
     <comment>A kind of alarm action: a notification on the phones linked under Settings.</comment>
   </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>More filters</value>
+    <comment>Button above a table that shows the less used filters.</comment>
+  </data>
+  <data name="MoreFiltersInUse" xml:space="preserve">
+    <value>More filters · {0} in use</value>
+    <comment>The same button when some of them are set; {0} is how many.</comment>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Columns</value>
+    <comment>Button above a table: opens the list of its columns, to show and hide.</comment>
+  </data>
+  <data name="TipColumns" xml:space="preserve">
+    <value>Choose which columns to show. Drag a header to move a column, or its edge to resize it: the table stays as you leave it.</value>
+    <comment>Tooltip of the Columns button.</comment>
+  </data>
+  <data name="ColumnsReset" xml:space="preserve">
+    <value>Reset columns</value>
+    <comment>Menu entry: puts a table's columns back as they were at first, order, widths and all shown.</comment>
+  </data>
 </root>

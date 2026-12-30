@@ -1495,4 +1495,67 @@
   <data name="TipHeadContractsExpire" xml:space="preserve">
     <value>Ещё не принятые контракты, которые закончатся в ближайшие 24 часа.</value>
   </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>Средняя цена в регионе {0} за {1} дн.</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>История цен этого предмета здесь ещё не загружена.</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>Эта сделка</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>Купить по</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>Продать по</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>Продано в регионе {0} за 30 дн.</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>Единиц</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>Средняя цена</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Цена продажи относительно неё</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>Время на продажу такого количества</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>меньше дня</value>
+  </data>
+  <data name="DetailAboutDaysOne" xml:space="preserve">
+    <value>около {0} дня</value>
+  </data>
+  <data name="DetailAboutDaysFew" xml:space="preserve">
+    <value>около {0} дней</value>
+  </data>
+  <data name="DetailAboutDaysMany" xml:space="preserve">
+    <value>около {0} дней</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>около {0} дней</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>Этот ордер</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>Выше стоимости производства</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>Самые дешёвые ордера на продажу здесь</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>Самые высокие ордера на покупку здесь</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · ваш</value>
+  </data>
 </root>

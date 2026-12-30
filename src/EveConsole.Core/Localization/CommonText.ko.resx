@@ -598,4 +598,19 @@
   <data name="AlarmActionPhone" xml:space="preserve">
     <value>내 휴대폰에 알림</value>
   </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>필터 더 보기</value>
+  </data>
+  <data name="MoreFiltersInUse" xml:space="preserve">
+    <value>필터 더 보기 · {0}개 사용 중</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>열</value>
+  </data>
+  <data name="TipColumns" xml:space="preserve">
+    <value>표시할 열을 선택합니다. 머리글을 끌면 열이 이동하고, 가장자리를 끌면 너비가 바뀝니다. 표는 설정한 그대로 유지됩니다.</value>
+  </data>
+  <data name="ColumnsReset" xml:space="preserve">
+    <value>열 초기화</value>
+  </data>
 </root>

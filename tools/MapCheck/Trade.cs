@@ -21,13 +21,13 @@ internal static class TradeChecks
     private const int GGoods = 990_801, GParent = 990_803, GJunk = 990_802;
     private const long Dest = 1_099_100_000_900, Nowhere = 1_099_100_000_901;
 
-    private sealed record Parts(TradeOpportunitiesService Trades, MarketGroupLists Lists, BatchAddService Batch, SellingCosts Selling);
+    private sealed record Parts(TradeOpportunitiesService Trades, MarketGroupLists Lists, BatchAddService Batch, SellingCosts Selling, MarketDetailsService Market, AppErrorLogger Errors);
 
     private static Parts? _parts;
 
     public static async Task SeedAsync(World w)
     {
-        _parts = new Parts(w.Get<TradeOpportunitiesService>(), w.Get<MarketGroupLists>(), w.Get<BatchAddService>(), w.Get<SellingCosts>());
+        _parts = new Parts(w.Get<TradeOpportunitiesService>(), w.Get<MarketGroupLists>(), w.Get<BatchAddService>(), w.Get<SellingCosts>(), w.Get<MarketDetailsService>(), w.Get<AppErrorLogger>());
         await using var db = await w.Db.CreateDbContextAsync();
         // Made at start-up by the app, as it is not in the model.
         await db.Database.ExecuteSqlRawAsync("""
@@ -88,7 +88,7 @@ internal static class TradeChecks
     {
         var p = _parts!;
         await p.Selling.SetAsync(0, 0);   // no fees, until they are what is checked
-        var vm = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling);
+        var vm = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling, p.Market, p.Errors);
         await vm.InitializeAsync();
         var source = vm.Stations.SingleOrDefault(s => s.LocationId == Station);
         var dest = vm.Stations.SingleOrDefault(s => s.LocationId == Dest);
@@ -180,13 +180,13 @@ internal static class TradeChecks
         Check("trade: a group left out, once", vm.ExcludedMarketGroups.Select(g => g.MarketGroupId).SequenceEqual([GParent]));
         await Calc();
         Check("trade: what is under it left out too", vm.Results.Select(r => r.TypeId).SequenceEqual([TOre]));
-        var again = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling);
+        var again = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling, p.Market, p.Errors);
         await again.InitializeAsync();
         Check("trade: kept for next time, by name", again.ExcludedMarketGroups.SingleOrDefault() is { MarketGroupId: GParent, Name: "Made-up Oddments" });
         vm.ShowMarketGroupPickerDialog = () => Task.FromResult<MarketGroupPickerResult?>(null);
         await vm.AddExcludedGroupCommand.Execute().ToTask();
         await vm.RemoveExcludedGroupCommand.Execute(vm.ExcludedMarketGroups[0]).ToTask();
-        var third = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling);
+        var third = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling, p.Market, p.Errors);
         await third.InitializeAsync();
         Check("trade: taken back out", vm.ExcludedMarketGroups.Count == 0 && third.ExcludedMarketGroups.Count == 0);
 

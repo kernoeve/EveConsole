@@ -703,6 +703,7 @@ public static class ServiceRegistration
         services.AddSingleton<AppraisalService>();
         services.AddSingleton<MarketGroupLists>();
         services.AddSingleton<TradeOpportunitiesService>();
+        services.AddSingleton<MarketDetailsService>();
         services.AddSingleton<CharacterSheet>();
         services.AddSingleton<FittingsService>();
         services.AddSingleton<EntityBrowserService>();

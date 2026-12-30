@@ -86,7 +86,6 @@ public sealed class OpenOrderRowVm(OpenOrder o) : MarketOrderRowVm(o.OrderId, o.
 
     public DateTimeOffset ExpiresAt => Order.ExpiresAt;
     public string ExpiresText { get; } = StandingBuyOrderService.FormatExpiry(o.ExpiresAt, AppClock.UtcNow);
-    public IBrush ExpiresColor { get; } = o.IsExpiring ? Palette.Warn : Palette.TextMuted;
 
     /// <summary>What the row shows: one that reads the same is left as it is by a refresh.</summary>
     public string Signature => string.Join('|', StateText, TypeName, LocationName, Owner, Holder.IsPersonal, PlacedBy, PriceText, BuildCostText, RivalText, PriceToSetText, RemainingText, ExpiresText);
@@ -183,6 +182,7 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
     public DataGridCollectionView PastView { get; }
 
     private readonly MarketOrdersService _orders;
+    private readonly MarketDetailsService _market;
     private readonly Autopilot           _game;
     private readonly AppErrorLogger      _errors;
     private readonly ToolLife            _life = new();
@@ -190,9 +190,10 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
     private readonly BulkObservableCollection<PastOrderRowVm> _past = [];
     private int _reading;
 
-    public MarketOrdersViewModel(MarketOrdersService orders, Autopilot game, AppErrorLogger errors)
+    public MarketOrdersViewModel(MarketOrdersService orders, MarketDetailsService market, Autopilot game, AppErrorLogger errors)
     {
         _orders = orders;
+        _market = market;
         _game   = game;
         _errors = errors;
         _side    = Sides[0];
@@ -251,13 +252,83 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
     public int TabIndex
     {
         get => _tabIndex;
-        set { this.RaiseAndSetIfChanged(ref _tabIndex, value); this.RaisePropertyChanged(nameof(IsPast)); Total(); Say(); }
+        set { this.RaiseAndSetIfChanged(ref _tabIndex, value); this.RaisePropertyChanged(nameof(IsPast)); Total(); Say(); Describe(); }
     }
     public bool IsPast => _tabIndex == 1;
 
     private OpenOrderRowVm? _selected;
     /// <summary>The open order highlighted; kept over a refresh.</summary>
-    public OpenOrderRowVm? Selected { get => _selected; set => this.RaiseAndSetIfChanged(ref _selected, value); }
+    public OpenOrderRowVm? Selected { get => _selected; set { if (value == _selected) return; this.RaiseAndSetIfChanged(ref _selected, value); Describe(); } }
+    private PastOrderRowVm? _selectedPast;
+    public PastOrderRowVm? SelectedPast { get => _selectedPast; set { if (value == _selectedPast) return; this.RaiseAndSetIfChanged(ref _selectedPast, value); Describe(); } }
+
+    // ── The order picked, beside the table ────────────────────────────────────
+
+    /// <summary>How many of the orders at a station the panel lists.</summary>
+    private const int BestShown = 6;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the order picked on the tab shown; null for none.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+
+    private void Describe()
+    {
+        Details = IsPast ? _selectedPast is { } past ? DetailsOf(past, [new(MarketText.ColOrderResult, past.ResultText), new(MarketText.ColPrice, past.PriceText), new(MarketText.ColTraded, past.TradedText),
+                                                            new("ISK", past.IskShort), new(MarketText.ColOrderPlaced, past.PlacedText), new(MarketText.ColOrderEnded, past.EndedText)], past.Order.Price) : null
+                : _selected is { } open ? DetailsOf(open, LinesOf(open), open.Price) : null;
+        if (Details is { } details) _ = ReadMarketAsync(details, IsPast ? _selectedPast! : _selected!);
+    }
+
+    private static List<RowDetailLine> LinesOf(OpenOrderRowVm r)
+    {
+        List<RowDetailLine> lines =
+        [
+            new(MarketText.ColStatus, r.StateText, r.Order.NeedsAttention ? FigureTone.Warn : r.State == OrderState.Best ? FigureTone.Good : FigureTone.Plain),
+            new(MarketText.ColPrice, r.PriceText),
+            new(MarketText.ColBestOther, r.RivalText),
+        ];
+        if (r.BehindText.Length > 0) lines.Add(new(MarketText.ColOrderBehind, r.BehindText, FigureTone.Warn));
+        if (r.HasPriceToSet) lines.Add(new(MarketText.ColPriceToSet, r.PriceToSetText));
+        lines.Add(new(MarketText.ColRemaining, r.RemainingText, r.Order.IsLow ? FigureTone.Warn : FigureTone.Plain));
+        lines.Add(new(MarketText.ColIskLeft, r.IskLeftText));
+        if (r.IsBuy)
+        {
+            lines.Add(new(MarketText.OrdersIskEscrow, IskText.Short(r.Order.Escrow)));
+            lines.Add(new(MarketText.DetailRange, r.Order.Range == "station" ? AssetsText.RangeStation : OpenOrderRowVm.RangeText(r.Order.Range)));
+        }
+        lines.Add(new(MarketText.ColOrderPlaced, r.Order.Issued.ToLocalTime().ToString("yyyy-MM-dd HH:mm")));
+        lines.Add(new(MarketText.ColExpires, r.ExpiresText, r.Order.IsExpiring ? FigureTone.Warn : FigureTone.Plain));
+        return lines;
+    }
+
+    private RowDetailsViewModel DetailsOf(MarketOrderRowVm r, List<RowDetailLine> lines, decimal price)
+    {
+        if (r.BuildCost > 0)
+        {
+            var above = price - r.BuildCost;
+            lines.Add(new(IndustryText.ColBuildCost, r.BuildCostText));
+            lines.Add(new(MarketText.DetailAboveBuild, $"{IskText.Short(above)} ({(above / r.BuildCost).ToString("+0.0%;-0.0%;0.0%")})", r.IsBuy ? FigureTone.Plain : above < 0 ? FigureTone.Bad : FigureTone.Good));
+        }
+        return new RowDetailsViewModel(r.TypeId, r.TypeName, () => { if (IsPast) SelectedPast = null; else Selected = null; })
+        {
+            Under  = $"{r.Side} · {r.LocationName}",
+            Groups = [new(MarketText.DetailThisOrder, lines)],
+        };
+    }
+
+    private async Task ReadMarketAsync(RowDetailsViewModel details, MarketOrderRowVm r)
+    {
+        try
+        {
+            var (best, prices) = await Task.Run(async () =>
+                (await _market.BestAtAsync(r.LocationId, r.TypeId, r.IsBuy, BestShown), await _market.PricesAtAsync(r.LocationId, r.TypeId, RowDetailsViewModel.ChartDays)));
+            if (best.Count > 0)
+                details.Groups = [.. details.Groups, new(r.IsBuy ? MarketText.DetailBestBuys : MarketText.DetailBestSells,
+                    [.. best.Select(o => o.IsOurs ? new RowDetailLine(string.Format(MarketText.DetailYours, $"{o.Price:N2}"), $"{o.Units:N0}", FigureTone.Good) : new RowDetailLine($"{o.Price:N2}", $"{o.Units:N0}"))])];
+            if (prices is not null) details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors.Log(nameof(MarketOrdersViewModel), nameof(ReadMarketAsync), ex); }
+    }
 
     private IReadOnlyList<HeadlineFigure> _headline = [];
     /// <summary>What needs doing and what is tied up; on the past orders, what they brought and took.</summary>

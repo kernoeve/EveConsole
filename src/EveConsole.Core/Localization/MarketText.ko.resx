@@ -1441,4 +1441,58 @@
   <data name="TipHeadContractsExpire" xml:space="preserve">
     <value>아직 수락되지 않았고 24시간 안에 끝나는 계약입니다.</value>
   </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>{0} 평균 가격, 최근 {1}일</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>이 아이템의 가격 기록을 아직 여기서 읽지 않았습니다.</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>이 거래</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>구매 가격</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>판매 가격</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>{0} 판매량, 최근 30일</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>수량</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>평균 가격</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>판매 가격과의 차이</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>이 수량을 파는 데 걸리는 시간</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>하루 미만</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>약 {0}일</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>이 주문</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>범위</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>제작 비용 대비</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>이곳의 최저가 판매 주문</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>이곳의 최고가 구매 주문</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · 내 주문</value>
+  </data>
 </root>

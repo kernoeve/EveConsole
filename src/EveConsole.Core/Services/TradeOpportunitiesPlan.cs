@@ -33,7 +33,8 @@ public sealed record TradeQuery(
 
 /// <param name="Hidden">Items left out for their marks.</param>
 /// <param name="SourceReadAt">When the source's orders were read; null when none were found.</param>
-public sealed record TradePlan(List<TradeLine> Lines, int Hidden, DateTimeOffset? SourceReadAt, DateTimeOffset? DestReadAt);
+/// <param name="DestRegion">Null when nothing says which region the destination is in.</param>
+public sealed record TradePlan(List<TradeLine> Lines, int Hidden, DateTimeOffset? SourceReadAt, DateTimeOffset? DestReadAt, int? DestRegion);
 
 /// <summary>The arithmetic of it, with no database.</summary>
 public static class TradeSteps

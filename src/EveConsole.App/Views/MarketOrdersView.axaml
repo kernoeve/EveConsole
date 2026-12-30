@@ -50,7 +50,6 @@
           </Panel>
           <TextBlock Grid.Column="1" Text="{Binding DataAge}" Classes="flabel" ToolTip.Tip="{x:Static loc:MarketText.TipOrdersDataAge}" />
         </Grid>
-        <TextBlock Text="{x:Static loc:MarketText.MarketOrdersNote}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
         <WrapPanel>
           <ComboBox ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" MinWidth="120" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
           <ComboBox ItemsSource="{Binding States}" SelectedItem="{Binding State}" MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" IsVisible="{Binding !IsPast}" />
@@ -61,15 +60,21 @@
           <TextBox Text="{Binding ItemName}" Width="200" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4"
                    PlaceholderText="{x:Static loc:CommonText.ItemNameFilterHint}" />
           <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:MarketText.Refresh}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
-          <TextBlock Text="{Binding StatusText}" Classes="flabel" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 4" />
+          <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #OpenGrid}" IsVisible="{Binding !IsPast}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
+          <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #PastGrid}" IsVisible="{Binding IsPast}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
+          <TextBlock Text="{Binding StatusText}" Classes="flabel" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 8 4" />
+          <!-- What the list is made of, for whoever wonders. -->
+          <TextBlock Text="ⓘ" Classes="flabel" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 4" ToolTip.Tip="{x:Static loc:MarketText.MarketOrdersNote}" />
         </WrapPanel>
       </StackPanel>
     </Border>
 
-    <TabControl Grid.Row="1" Padding="0" Background="Transparent" SelectedIndex="{Binding TabIndex}">
+    <DockPanel Grid.Row="1">
+    <views:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}" />
+    <TabControl Padding="0" Background="Transparent" SelectedIndex="{Binding TabIndex}">
     <TabItem Header="{x:Static loc:MarketText.TabOpenOrders}" FontSize="{x:Static themes:FontSizes.Body}">
-      <DataGrid ItemsSource="{Binding OpenView}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
-                CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
+      <DataGrid x:Name="OpenGrid" views:TableMemory.Name="market_orders.open" ItemsSource="{Binding OpenView}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
+                CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
                 Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.Columns>
         <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="85" SortMemberPath="StateRank" ClipboardContentBinding="{Binding StateText}">
@@ -180,10 +185,10 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColExpires}" Width="150" SortMemberPath="ExpiresAt" ClipboardContentBinding="{Binding ExpiresText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColExpires}" Width="172" SortMemberPath="ExpiresAt" ClipboardContentBinding="{Binding ExpiresText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <TextBlock Text="{Binding ExpiresText}" Foreground="{Binding ExpiresColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <views:TimeBar Text="{Binding ExpiresText}" Left="{Binding Order.TimeLeftPercent}" IsShort="{Binding Order.IsExpiring}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
@@ -191,8 +196,8 @@
       </DataGrid>
     </TabItem>
     <TabItem Header="{x:Static loc:MarketText.TabPastOrders}" FontSize="{x:Static themes:FontSizes.Body}">
-      <DataGrid ItemsSource="{Binding PastView}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
-                CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
+      <DataGrid x:Name="PastGrid" views:TableMemory.Name="market_orders.past" ItemsSource="{Binding PastView}" SelectedItem="{Binding SelectedPast}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
+                CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
                 Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.Columns>
         <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColOrderResult}" Width="85" SortMemberPath="ResultText" ClipboardContentBinding="{Binding ResultText}">
@@ -305,5 +310,6 @@
       </DataGrid>
     </TabItem>
     </TabControl>
+    </DockPanel>
   </Grid>
 </UserControl>

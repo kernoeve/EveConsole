@@ -598,4 +598,19 @@
   <data name="AlarmActionPhone" xml:space="preserve">
     <value>スマホに通知</value>
   </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>その他の絞り込み</value>
+  </data>
+  <data name="MoreFiltersInUse" xml:space="preserve">
+    <value>その他の絞り込み · {0} 件使用中</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>列</value>
+  </data>
+  <data name="TipColumns" xml:space="preserve">
+    <value>表示する列を選びます。見出しをドラッグすると列を移動、端をドラッグすると幅を変更できます。表はそのままの状態で保たれます。</value>
+  </data>
+  <data name="ColumnsReset" xml:space="preserve">
+    <value>列を元に戻す</value>
+  </data>
 </root>

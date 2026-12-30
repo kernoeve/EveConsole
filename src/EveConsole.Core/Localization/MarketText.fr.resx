@@ -1459,4 +1459,61 @@
   <data name="TipHeadContractsExpire" xml:space="preserve">
     <value>Contrats pas encore acceptés qui se terminent dans les prochaines 24 heures.</value>
   </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>Prix moyen dans {0}, {1} derniers jours</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>Aucun historique de prix n'a encore été lu ici pour cet objet.</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>Cette transaction</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>Acheter à</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>Vendre à</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>Vendu dans {0}, 30 derniers jours</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>Unités</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>Prix moyen</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Prix de vente par rapport à la moyenne</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>Temps pour en vendre autant</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>moins d'un jour</value>
+  </data>
+  <data name="DetailAboutDaysOne" xml:space="preserve">
+    <value>environ {0} jour</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>environ {0} jours</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>Cet ordre</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>Portée</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>Au-dessus du coût de fabrication</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>Ordres de vente les moins chers ici</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>Ordres d'achat les plus élevés ici</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · le vôtre</value>
+  </data>
 </root>

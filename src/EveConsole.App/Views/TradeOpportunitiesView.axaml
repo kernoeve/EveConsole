@@ -124,6 +124,13 @@
                      Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
           </StackPanel>
 
+          <views:MoreFilters x:Name="More" KeptAs="trade" InUse="{Binding MoreInUse}" FontSize="{x:Static themes:FontSizes.Body}" />
+
+        </WrapPanel>
+      </DockPanel>
+
+      <StackPanel Spacing="10" IsVisible="{Binding #More.IsChecked}">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="6">
           <StackPanel Orientation="Horizontal" Spacing="12">
             <TextBlock Text="{x:Static loc:MarketText.Min30dIskVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                        VerticalAlignment="Center" />
@@ -148,20 +155,13 @@
                      PlaceholderText="{x:Static loc:MarketText.HintNoLimit}" ToolTip.Tip="{x:Static loc:MarketText.TipCapDays}"
                      Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
           </StackPanel>
-
-        </WrapPanel>
-      </DockPanel>
-
-      <StackPanel Orientation="Horizontal" Spacing="16">
         <views:SellingCostsBoxes DataContext="{Binding Selling}" />
         <CheckBox IsChecked="{Binding HideDoubtful}"
                   Content="{x:Static loc:MarketText.HideDoubtful}"
                   Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                   VerticalAlignment="Center"
                   ToolTip.Tip="{x:Static loc:MarketText.TipHideDoubtful}" />
-        <TextBlock Text="{Binding PricesRead}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
-                   VerticalAlignment="Center" />
-      </StackPanel>
+      </WrapPanel>
 
       <!-- ── Excluded market groups ─────────────────────────────────────────── -->
       <StackPanel Orientation="Horizontal" Spacing="8">
@@ -201,6 +201,7 @@
                 Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource InfoBrush}"
                 BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" />
       </StackPanel>
+      </StackPanel>
 
      </StackPanel>
     </Border>
@@ -217,6 +218,8 @@
                    PlaceholderText="{x:Static loc:CommonText.ItemNameFilterHint}"
                    ToolTip.Tip="{x:Static loc:CommonText.TipItemNameFilter}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #ResultsGrid}"
+                  FontSize="{x:Static themes:FontSizes.Body}" />
         </StackPanel>
         <views:HeadlineFigures Items="{Binding Headline}" />
       </DockPanel>
@@ -225,21 +228,27 @@
     <Border DockPanel.Dock="Bottom"
             Background="{DynamicResource SurfaceInputBrush}" Padding="12 8"
             BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 1 0 0">
-      <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Text="{Binding PricesRead}" IsVisible="{Binding PricesRead, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
+      </Grid>
     </Border>
+
+    <!-- ── The row picked ─────────────────────────────────────────────────────── -->
+    <views:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}" />
 
     <!-- ── Results area ───────────────────────────────────────────────────────── -->
     <Grid>
 
     <!-- ResultsView, not Results: the name filter narrows what the grid shows through it. -->
-    <DataGrid
+    <DataGrid x:Name="ResultsGrid" views:TableMemory.Name="trade"
               ItemsSource="{Binding ResultsView}"
+              SelectedItem="{Binding SelectedRow}"
               DoubleTapped="OnGridDoubleTapped"
               AutoGenerateColumns="False"
               IsReadOnly="True"
               CanUserSortColumns="True"
               CanUserResizeColumns="True"
-              CanUserReorderColumns="False"
               ClipboardCopyMode="ExcludeHeader">
 
       <DataGrid.Columns>
@@ -247,7 +256,7 @@
              rather than let the table scroll. -->
 
         <!-- The mark: why the row should be looked at first. Copied with the row, as words. -->
-        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="⚠" Width="36" SortMemberPath="DoubtCount" ClipboardContentBinding="{Binding DoubtInLine}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="⚠" views:TableMemory.Title="{x:Static loc:MarketText.HeadCheckFirst}" Width="36" SortMemberPath="DoubtCount" ClipboardContentBinding="{Binding DoubtInLine}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="⚠" IsVisible="{Binding HasDoubts}" ToolTip.Tip="{Binding DoubtTip}" FontSize="{x:Static themes:FontSizes.Body}"

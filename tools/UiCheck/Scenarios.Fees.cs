@@ -47,9 +47,34 @@ static partial class Scenarios
         Check.That(Ui.All<TextBlock>(view).Any(t => t.Text == "45.1K" && t.IsEffectivelyVisible && t.FontSize == EveConsole.Themes.FontSizes.Figure), "the figures are not drawn above the list");
         Check.Equal(2, Ui.All<TypeIcon>(view).Count(i => i.TypeId == item && i.IsEffectivelyVisible), "the item's picture, in its row and beside its name above");
         Ui.Shot(window, "scenario-trade-marks");
+        Check.That(vm.PricesRead.Length > 0 && Ui.All<TextBlock>(view).Any(x => x.Text == vm.PricesRead && x.IsEffectivelyVisible && x.Bounds.Width > 20),
+                   $"how old the prices are isn't shown: '{vm.PricesRead}' {string.Join(" ", Ui.All<TextBlock>(view).Where(x => x.Text == vm.PricesRead).Select(x => $"{x.Bounds} {x.IsEffectivelyVisible}"))}");
+        // The row picked, beside the table: this trade, and why to look twice.
+        var panel = Ui.All<RowDetails>(view).Single();
+        Check.That(!panel.IsVisible, "the details show with no row picked");
+        vm.SelectedRow = vm.Results[0];
+        await Ui.Settle(300);
+        Check.That(panel.IsEffectivelyVisible && vm.Details is { HasNotes: true, Groups.Count: > 0 } && Ui.All<TextBlock>(panel).Any(x => x.Text == "Harness Cargo" && x.IsEffectivelyVisible), "picking a row doesn't show its details");
+        Check.That(vm.Details!.Groups[0].Lines.Any(l => l.Label == MarketText.DetailBuyAt && l.Value == $"{IskText.Exact(100)} – {IskText.Exact(900)}"),
+                   $"what the first and last unit cost: {string.Join(" | ", vm.Details.Groups[0].Lines.Select(l => $"{l.Label} {l.Value}"))}");
+        Ui.Shot(window, "scenario-trade-details");
+        vm.Details.Close();
+        await Ui.Settle(200);
+        Check.That(!panel.IsVisible && vm.SelectedRow is null, "closing the details leaves them, or the row picked");
+
+        // The less used filters are away until asked for, and the button says when one of them is on.
+        var more = Ui.All<MoreFilters>(view).Single();
+        var hide = Ui.All<CheckBox>(view).Single(b => b.Content as string == MarketText.HideDoubtful);
+        Check.That(more.IsChecked != true && !hide.IsEffectivelyVisible && more.Content is string closed && closed.StartsWith(CommonText.MoreFilters, StringComparison.Ordinal), $"the less used filters to begin with: {more.Content}");
+        more.IsChecked = true;
+        await Ui.Settle(200);
+        Check.That(hide.IsEffectivelyVisible && UiState.GetBool("more_filters.trade", false), "asked for, the filters don't show, or it isn't kept");
+        Ui.Shot(window, "scenario-trade-more-filters");
+        more.IsChecked = false;
         vm.HideDoubtful = true;
         await Ui.Expect(() => vm.Results.Count == 0 && vm.StatusText.Contains(string.Format(MarketText.DoubtfulHidden, 1), StringComparison.Ordinal), $"the marked row was not hidden and counted: {vm.StatusText}");
         Check.That(!vm.HasHeadline, "figures are left above an empty list");
+        Check.That(vm.MoreInUse == 1 && more.Content is string on && on.StartsWith(string.Format(CommonText.MoreFiltersInUse, 1), StringComparison.Ordinal), $"a filter in use behind the button isn't said: {more.Content}");
         vm.HideDoubtful = false;
         await Ui.Expect(() => vm.Results.Count == 1, "the marked row did not come back");
         await Ui.Services.GetRequiredService<SellingCosts>().SetAsync(null, null);

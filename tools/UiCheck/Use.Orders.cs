@@ -66,6 +66,19 @@ static partial class Use
             Check.That(corp?.OwnerPicture == $"corporations/{corp?.Holder.OwnerId}/logo?size=32" && corp?.PlacedByPicture == $"characters/{corp?.Holder.PlacedById}/portrait?size=32"
                 && Row(ask.OrderId) is { } mine && mine.OwnerPicture == $"characters/{mine.Holder.OwnerId}/portrait?size=32", $"the pictures beside who holds and placed an order: {corp?.OwnerPicture}, {corp?.PlacedByPicture}");
 
+            // The order picked, beside the table: what it is behind, and the best of the book at its station.
+            vm.Selected = Row(ask.OrderId);
+            await Ui.Expect(() => vm.Details is { Groups.Count: > 1 }, "the best orders at the station don't come", 15);
+            Check.That(vm.Details is { } about && about.TypeId == FakeWorld.Part && about.Groups[0].Lines.Any(l => l.Label == MarketText.ColPriceToSet && l.Value == Row(ask.OrderId)!.PriceToSetText)
+                && about.Groups[1].Title == MarketText.DetailBestSells && about.Groups[1].Lines[0].Label == "0.50",
+                $"the details of the ask that was undercut: {string.Join(" | ", vm.Details?.Groups.SelectMany(g => g.Lines).Select(l => $"{l.Label} {l.Value}") ?? [])}");
+            Check.That(Ui.All<RowDetails>(Ui.Main).Any(d => ReferenceEquals(d.DataContext, vm.Details) && d.IsEffectivelyVisible), "the order's details aren't on screen");
+            Check.That(Ui.All<TimeBar>(Ui.Main).Any(b => b.IsEffectivelyVisible && b.Left is >= 0 and <= 100), "no bar shows how long an order has left");
+            await Ui.Settle(300);
+            Ui.Shot(Ui.Main, "market-orders-details");
+            vm.Details!.Close();
+            Check.That(vm.Details is null && vm.Selected is null, "closing the details leaves them");
+
             // Marked personal, its orders come under the first choice too, on rows that were already there.
             await using (var db = await Ui.Db.CreateDbContextAsync())
                 await db.Corporations.Where(c => c.Id == FakeWorld.CorpId).ExecuteUpdateAsync(u => u.SetProperty(c => c.IsPersonal, true));

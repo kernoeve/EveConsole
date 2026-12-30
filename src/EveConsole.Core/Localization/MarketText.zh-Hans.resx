@@ -1441,4 +1441,58 @@
   <data name="TipHeadContractsExpire" xml:space="preserve">
     <value>尚未被接受且将在 24 小时内结束的合同。</value>
   </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>{0} 平均价格，最近 {1} 天</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>此处尚未读取该物品的价格历史。</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>此次交易</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>买入价</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>卖出价</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>{0} 最近 30 天成交</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>平均价格</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>卖出价与其相比</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>售出此数量所需时间</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>不到一天</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>约 {0} 天</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>此订单</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>范围</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>高于制造成本</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>此处最低价卖单</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>此处最高价买单</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · 您的</value>
+  </data>
 </root>
