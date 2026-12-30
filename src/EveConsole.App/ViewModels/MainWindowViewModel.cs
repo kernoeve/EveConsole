@@ -1713,8 +1713,24 @@ public partial class MainWindowViewModel : ReactiveObject
             CorpActivityVm.ShowStandingProjectsTab();
         };
         OverviewVm.NavigateToStandingBuyOrders = () => OpenTool("standing_buy_orders");
-        OverviewVm.NavigateToIndustryJobs      = () => OpenTool("industry");
-        OverviewVm.NavigateToActiveContracts   = () => { OpenTool("contracts"); ContractsVm.ShowActivePersonal(); };
+        OverviewVm.NavigateToAlertRows         = subject =>
+        {
+            switch (subject)
+            {
+                case AlertSubject.JobsReady or AlertSubject.JobsUnrigged:
+                    OpenTool("industry");
+                    _ = IndustryBrowserVm.ShowAlertAsync(subject);
+                    break;
+                case AlertSubject.StandingBuyOrders:
+                    OpenTool("standing_buy_orders");
+                    _ = StandingBuyOrdersVm.ShowAlertAsync();
+                    break;
+                case AlertSubject.ContractsToYou or AlertSubject.ContractsExpiring:
+                    OpenTool("contracts");
+                    _ = ContractsVm.ShowAlertAsync(subject);
+                    break;
+            }
+        };
         OverviewVm.NavigateToOrderTracker      = () => OpenTool("order_tracker");
         OverviewVm.NavigateToEveMail           = () => { OpenTool("eve_mail"); EveMailVm.ShowUnread(); };
         OverviewVm.NavigateToGroupChat         = () => { OpenTool("group_chat"); _ = GroupChatVm.ShowUnreadAsync(); };

@@ -1209,4 +1209,16 @@
   <data name="NewsNoTitle" xml:space="preserve">
     <value>(без заголовка)</value>
   </data>
+  <data name="AlertFilterShowing" xml:space="preserve">
+    <value>Только то, о чём оповещение: {0}</value>
+  </data>
+  <data name="AlertFilterDone" xml:space="preserve">
+    <value>То, о чём было это оповещение, уже улажено: показывать больше нечего.</value>
+  </data>
+  <data name="AlertFilterShowAll" xml:space="preserve">
+    <value>Показать всё</value>
+  </data>
+  <data name="AlertFilterTip" xml:space="preserve">
+    <value>Снова показывает весь список с вашими прежними фильтрами.</value>
+  </data>
 </root>

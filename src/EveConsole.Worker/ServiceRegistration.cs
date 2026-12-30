@@ -687,6 +687,7 @@ public static class ServiceRegistration
         services.AddSingleton<NotificationLog>();
         services.AddSingleton<MonitorData>();
         services.AddSingleton<OverviewData>();
+        services.AddSingleton<AlertRows>();
         services.AddSingleton<OverviewAlerts>();
         services.AddSingleton<OwnerAccounts>();
         services.AddSingleton<CharacterWhereabouts>();

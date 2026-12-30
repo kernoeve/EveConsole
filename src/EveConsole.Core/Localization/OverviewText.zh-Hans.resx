@@ -963,4 +963,16 @@
   <data name="NewsNoTitle" xml:space="preserve">
     <value>（无标题）</value>
   </data>
+  <data name="AlertFilterShowing" xml:space="preserve">
+    <value>仅显示该提醒涉及的内容：{0}</value>
+  </data>
+  <data name="AlertFilterDone" xml:space="preserve">
+    <value>该提醒涉及的内容已处理完毕，没有可显示的了。</value>
+  </data>
+  <data name="AlertFilterShowAll" xml:space="preserve">
+    <value>显示全部</value>
+  </data>
+  <data name="AlertFilterTip" xml:space="preserve">
+    <value>重新显示完整列表，并恢复您之前的筛选条件。</value>
+  </data>
 </root>

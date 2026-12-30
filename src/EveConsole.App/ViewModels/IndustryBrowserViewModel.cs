@@ -171,8 +171,11 @@ public class IndustryBrowserViewModel : ReactiveObject
 
     public IndustryBrowserViewModel(IndustryJobBrowser jobs,
                                     IndyFacilityCheckService? facilityCheck = null,
-                                    Services.Worklist.InventionService? invention = null)
+                                    Services.Worklist.InventionService? invention = null,
+                                    AlertRows? alertRows = null)
     {
+        _alertRows     = alertRows;
+        AlertFilter    = new AlertFilterVm(() => _ = ReadAsync());
         _jobs          = jobs;
         _facilityCheck = facilityCheck;
         _invention     = invention;
@@ -195,17 +198,32 @@ public class IndustryBrowserViewModel : ReactiveObject
 
     // ── Load ──────────────────────────────────────────────────────────────────
 
-    public Task LoadAsync() => QueryAsync(null, "active", null, null, null, null);
+    public Task LoadAsync() => QueryAsync(NoFilters);
+
+    /// <summary>What the screen opens on: the jobs running.</summary>
+    private static readonly IndustryJobFilter NoFilters = new(null, "active", null, null, null, null);
+
+    /// <summary>On while the list is only what an Overview alert is about.</summary>
+    public AlertFilterVm AlertFilter { get; }
+    private readonly AlertRows? _alertRows;
+
+    /// <summary>Lists what an alert counts, and nothing else, until its filter is taken off.</summary>
+    public Task ShowAlertAsync(AlertSubject subject)
+    {
+        AlertFilter.Begin(subject);
+        return ReadAsync();
+    }
 
     public Task ApplyFiltersAsync(string? activity, string? status, string? search,
                                   DateTimeOffset? startedFrom, DateTimeOffset? startedThru,
                                   string? owner)
-        => QueryAsync(activity, status, search, startedFrom, startedThru, owner);
+        => QueryAsync(new(activity, status, search, startedFrom, startedThru, owner));
 
-    private Func<Task>? _again;
+    /// <summary>The user's own filters, applied or set aside; null until the first read.</summary>
+    private IndustryJobFilter? _own;
 
     /// <summary>Reads what is listed again, and changes only the lines that are no longer so: what was chosen, sorted and scrolled to stays.</summary>
-    public Task ReloadAsync() => _again?.Invoke() ?? Task.CompletedTask;
+    public Task ReloadAsync() => _own is null ? Task.CompletedTask : ReadAsync(again: true);
 
     // Called by the agent — fuzzy-matches inputs against known option lists.
     public Task ApplyAgentFilterAsync(string? activity, string? status, string? search, string? owner)
@@ -231,14 +249,19 @@ public class IndustryBrowserViewModel : ReactiveObject
                 o.Length > 0 && o.Contains(owner, StringComparison.OrdinalIgnoreCase));
         }
 
-        return QueryAsync(resolvedActivity, resolvedStatus, search, null, null, resolvedOwner);
+        AlertFilter.TurnOff();
+        return QueryAsync(new(resolvedActivity, resolvedStatus, search, null, null, resolvedOwner));
     }
 
-    private async Task QueryAsync(string? activity, string? status, string? search,
-                                  DateTimeOffset? startedFrom, DateTimeOffset? startedThru,
-                                  string? owner, bool again = false)
+    private Task QueryAsync(IndustryJobFilter own)
     {
-        _again = () => QueryAsync(activity, status, search, startedFrom, startedThru, owner, again: true);
+        _own = own;
+        return ReadAsync();
+    }
+
+    private async Task ReadAsync(bool again = false)
+    {
+        var filter = _own ??= NoFilters;
         _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
@@ -251,16 +274,22 @@ public class IndustryBrowserViewModel : ReactiveObject
             // those as well as the English, so both wait for the names — once, the first time.
             await SdeNames.EnsureLoadedAsync(ct);
 
-            var (rows, unresolvedIds) = await Task.Run(
-                () => RunQueryAsync(activity, status, search, startedFrom, startedThru, owner, ct), ct);
+            AlertFinding? alert = null;
+            if (AlertFilter.IsOn && _alertRows is not null)
+            {
+                var subject = AlertFilter.Subject;
+                alert  = await Task.Run(() => _alertRows.FindAsync(subject, ct), ct);
+                filter = new(null, null, null, null, null, null) { JobIds = alert.Ids };
+            }
+
+            var (rows, unresolvedIds) = await Task.Run(() => RunQueryAsync(filter, ct), ct);
 
             // Resolve unknown names (installers + product types) via ESI /universe/names/
             if (unresolvedIds.Count > 0)
             {
                 bool anyNew = await _jobs.EnsureNamesAsync(unresolvedIds, ct);
                 if (anyNew && !ct.IsCancellationRequested)
-                    (rows, _) = await Task.Run(
-                        () => RunQueryAsync(activity, status, search, startedFrom, startedThru, owner, ct), ct);
+                    (rows, _) = await Task.Run(() => RunQueryAsync(filter, ct), ct);
             }
 
             if (ct.IsCancellationRequested) return;
@@ -273,6 +302,8 @@ public class IndustryBrowserViewModel : ReactiveObject
 
             OnUi.Post(() =>
             {
+                if (ct.IsCancellationRequested) return;   // another list has been asked for since
+                if (alert is not null) AlertFilter.Found(alert);
                 if (!again || !Merge(rows)) Rows = new ObservableCollection<GridRow>(rows);
                 OwnerOptions = ownerOpts;
                 var active  = rows.Count(r => r["Status"] is "Active" or "Paused" or "Ready");
@@ -347,14 +378,13 @@ public class IndustryBrowserViewModel : ReactiveObject
     /// the view layer.</summary>
     private const string GridWarningColumn = "Row Warning";
 
-    private async Task<(List<GridRow> Rows, List<long> Unresolved)> RunQueryAsync(
-        string? activity, string? status, string? search,
-        DateTimeOffset? startedFrom, DateTimeOffset? startedThru, string? owner,
-        CancellationToken ct)
+    private async Task<(List<GridRow> Rows, List<long> Unresolved)> RunQueryAsync(IndustryJobFilter filter, CancellationToken ct)
     {
-        var found = await _jobs.FindAsync(new IndustryJobFilter(
-            activity == "All Activities" ? null : activity, status == "All Statuses" ? null : status,
-            search, startedFrom, startedThru, owner), ct).ConfigureAwait(false);
+        var found = await _jobs.FindAsync(filter with
+        {
+            Activity = filter.Activity == "All Activities" ? null : filter.Activity,
+            Status   = filter.Status == "All Statuses" ? null : filter.Status,
+        }, ct).ConfigureAwait(false);
 
         var rows          = new List<GridRow>();
         var unresolvedIds = new List<long>();

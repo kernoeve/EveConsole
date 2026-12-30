@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.IndustryBrowserView"
              x:DataType="vm:IndustryBrowserViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -29,7 +30,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,Auto,*,Auto">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
 
     <!-- ── Job detail panel ──────────────────────────────────────────────── -->
     <Border Grid.Row="0" Background="{DynamicResource SurfaceInputBrush}"
@@ -174,9 +175,11 @@
     </Border>
 
     <!-- ── Filter bar ──────────────────────────────────────────────────────── -->
-    <Border Grid.Row="1" Background="{DynamicResource SurfaceBaseBrush}" Padding="8 6"
+    <views:AlertFilterBar Grid.Row="1" DataContext="{Binding AlertFilter}" />
+
+    <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" Padding="8 6"
             BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
-      <WrapPanel Orientation="Horizontal">
+      <WrapPanel x:Name="Filters" Orientation="Horizontal" IsEnabled="{Binding AlertFilter.IsOff}">
 
         <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 0 8 0" VerticalAlignment="Center">
           <TextBlock Text="{x:Static loc:IndustryText.OwnerLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
@@ -221,7 +224,7 @@
 
     <!-- ── Jobs grid ────────────────────────────────────────────────────────── -->
     <DataGrid x:Name="JobsGrid"
-              Grid.Row="2"
+              Grid.Row="3"
               ItemsSource="{Binding Rows}"
               AutoGenerateColumns="False"
               IsReadOnly="True"
@@ -234,7 +237,7 @@
               KeyDown="OnGridKeyDown" />
 
     <!-- ── Status bar ──────────────────────────────────────────────────────── -->
-    <Border Grid.Row="3" Background="{DynamicResource SurfaceInputBrush}" Padding="12 6">
+    <Border Grid.Row="4" Background="{DynamicResource SurfaceInputBrush}" Padding="12 6">
       <TextBlock Text="{Binding StatusText}"
                  Foreground="{DynamicResource TextFaintBrush}" FontSize="11" VerticalAlignment="Center"/>
     </Border>

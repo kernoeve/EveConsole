@@ -1386,4 +1386,20 @@ Replace '{1}' with '{0}'?</value>
     <value>(no title)</value>
     <comment>Overview, news list: an entry that came without a title.</comment>
   </data>
+  <data name="AlertFilterShowing" xml:space="preserve">
+    <value>Only what the alert is about: {0}</value>
+    <comment>Above a tool’s list opened from an Overview alert. {0} is the alert’s own sentence, with its full stop.</comment>
+  </data>
+  <data name="AlertFilterDone" xml:space="preserve">
+    <value>What this alert was about has been dealt with: there is nothing left to show.</value>
+    <comment>Shown instead when nothing the alert counted is left.</comment>
+  </data>
+  <data name="AlertFilterShowAll" xml:space="preserve">
+    <value>Show everything</value>
+    <comment>Button that takes the alert’s filter off.</comment>
+  </data>
+  <data name="AlertFilterTip" xml:space="preserve">
+    <value>Shows the whole list again, with the filters you had.</value>
+    <comment>Tooltip of that button.</comment>
+  </data>
 </root>

@@ -24,6 +24,9 @@ public sealed record OverviewAlert(string Message, OverviewAlertPlace Place = Ov
     public long? StructureId   { get; init; }
     public long? DenId         { get; init; }
 
+    /// <summary>What it counts, for one whose rows the tool it leads to can list on their own.</summary>
+    public AlertSubject Subject { get; init; }
+
     /// <summary>What it is about, the same from one look to the next while its words change; "" for one that is news some other way:
     /// an alarm, a message. Several alerts may share one.</summary>
     public string Topic { get; init; } = "";
@@ -41,8 +44,7 @@ public sealed record OverviewAlert(string Message, OverviewAlertPlace Place = Ov
 /// anything else that shows them.
 /// </summary>
 public sealed class OverviewAlerts(
-    OverviewData data, CorpActivityService corpActivity, StandingBuyOrderService standingBuyOrders,
-    IndyFacilityCheckService facilities, PiService pi, AppErrorLogger errors)
+    OverviewData data, CorpActivityService corpActivity, AlertRows rows, PiService pi, AppErrorLogger errors)
 {
     private const string AlarmKey = "alarm", NotificationKey = "notif", StructureKey = "structure", DenKey = "den";
 
@@ -67,19 +69,23 @@ public sealed class OverviewAlerts(
         if (on.AssetSafety) alerts.AddRange(await AssetSafetyAsync(characterIds, characters, now, ct).ConfigureAwait(false));
         if (on.InactiveStandingProjects) alerts.AddRange(await InactiveProjectsAsync(ct).ConfigureAwait(false));
 
-        await AddAsync(on.StandingBuyOrdersAttention, "standing buy orders", StandingBuyOrdersAsync).ConfigureAwait(false);
+        await AddAsync(on.StandingBuyOrdersAttention, "standing buy orders",
+            () => RowsAsync(AlertSubject.StandingBuyOrders, OverviewAlertPlace.StandingBuyOrders, "standing-orders", ct)).ConfigureAwait(false);
 
         // Running jobs in a facility with no rig bonus for them. Active only — a finished job cannot be moved, so
         // flagging it is noise rather than a task.
-        await AddAsync(on.UnriggedIndustryJobs, "unrigged jobs", async () => Count(await facilities.CountUnriggedRunningAsync().ConfigureAwait(false),
-            nameof(OverviewText.AlertUnriggedJobsOther), OverviewAlertPlace.IndustryJobs, "jobs-unrigged")).ConfigureAwait(false);
+        await AddAsync(on.UnriggedIndustryJobs, "unrigged jobs",
+            () => RowsAsync(AlertSubject.JobsUnrigged, OverviewAlertPlace.IndustryJobs, "jobs-unrigged", ct)).ConfigureAwait(false);
 
         // Jobs finished and waiting to be delivered — the output is sitting there and the slot is held until someone
         // collects.
-        await AddAsync(on.IndustryJobsReady, "industry jobs ready", async () => Count(await data.JobsReadyAsync(ct).ConfigureAwait(false),
-            nameof(OverviewText.AlertJobsReadyOther), OverviewAlertPlace.IndustryJobs, "jobs-ready")).ConfigureAwait(false);
+        await AddAsync(on.IndustryJobsReady, "industry jobs ready",
+            () => RowsAsync(AlertSubject.JobsReady, OverviewAlertPlace.IndustryJobs, "jobs-ready", ct)).ConfigureAwait(false);
 
-        await AddAsync(on.OutstandingContracts || on.ExpiringContracts, "contracts", () => ContractsAsync(on, now, ct)).ConfigureAwait(false);
+        await AddAsync(on.OutstandingContracts, "contracts",
+            () => RowsAsync(AlertSubject.ContractsToYou, OverviewAlertPlace.Contracts, "contracts-to-you", ct)).ConfigureAwait(false);
+        await AddAsync(on.ExpiringContracts, "expiring contracts",
+            () => RowsAsync(AlertSubject.ContractsExpiring, OverviewAlertPlace.Contracts, "contracts-expiring", ct)).ConfigureAwait(false);
 
         // Unread EVE mail, each MAIL once: a corp or alliance mail reaches every one of the user's characters in it under
         // one mail id, and counting each copy put twenty in the alert for one message. The Eve Mail tool lists it once and
@@ -235,48 +241,11 @@ public sealed class OverviewAlerts(
         return Count(inactive, nameof(OverviewText.AlertInactiveProjectsOther), OverviewAlertPlace.StandingProjects, "projects");
     }
 
-    /// <summary>Standing buy orders that are missing, outbid, nearly exhausted or nearly expired.</summary>
-    private async Task<IEnumerable<OverviewAlert>> StandingBuyOrdersAsync()
+    /// <summary>One that counts rows a tool can list: none when there are no rows.</summary>
+    private async Task<IEnumerable<OverviewAlert>> RowsAsync(AlertSubject subject, OverviewAlertPlace place, string topic, CancellationToken ct)
     {
-        var rows = await standingBuyOrders.BuildGridRowsAsync().ConfigureAwait(false);
-        var matched = rows.Where(r => r.MatchStatus == "matched").ToList();
-
-        // Each order is reported once, under its most urgent reason, so the numbers add up to the number of orders. Broken
-        // out rather than a single total: "3 need attention" doesn't say whether to place an order, raise a price, top one
-        // up or renew one, and those are different jobs.
-        (int Orders, string Family)[] found =
-        [
-            (rows.Count - matched.Count,                                              nameof(OverviewText.SboMissingOther)),
-            (matched.Count(r => r.IsOutbid),                                          nameof(OverviewText.SboOutbidOther)),
-            (matched.Count(r => r is { IsOutbid: false, IsLow: true }),               nameof(OverviewText.SboNearlyBoughtOutOther)),
-            (matched.Count(r => r is { IsOutbid: false, IsLow: false, IsExpiringSoon: true }), nameof(OverviewText.SboCloseToExpiryOther)),
-        ];
-        var reasons = found.Where(f => f.Orders > 0).Select(f => Counted(f.Family, f.Orders)).ToList();
-        return reasons.Count == 0 ? []
-            : [new(string.Format(OverviewText.AlertStandingBuyOrders, string.Join(CommonText.ListSeparator, reasons)), OverviewAlertPlace.StandingBuyOrders) { Topic = "standing-orders", Count = found.Sum(f => f.Orders) }];
-    }
-
-    /// <summary>
-    /// Contracts on the user's side of the table: the active ones assigned to a character or personal corporation, which
-    /// are waiting on them; and, of those and the ones they issued, any in the last 15% of its life.
-    /// </summary>
-    private async Task<IEnumerable<OverviewAlert>> ContractsAsync(AlertSettings on, DateTimeOffset now, CancellationToken ct)
-    {
-        var (mine, active) = await data.LiveContractsAsync(now, ct).ConfigureAwait(false);
-        var alerts = new List<OverviewAlert>();
-        if (on.OutstandingContracts)
-            alerts.AddRange(Count(active.Count(c => c.AssigneeId is { } to && mine.Contains(to)), nameof(OverviewText.AlertContractsToYouOther), OverviewAlertPlace.Contracts, "contracts-to-you"));
-        if (on.ExpiringContracts)
-            alerts.AddRange(Count(active.Count(Expiring), nameof(OverviewText.AlertContractsExpiringOther), OverviewAlertPlace.Contracts, "contracts-expiring"));
-        return alerts;
-
-        bool Expiring(LiveContract c)
-        {
-            if (c.DateExpired is not { } end) return false;
-            if (!mine.Contains(c.ForCorporation ? c.IssuerCorporationId : c.IssuerId) && !(c.AssigneeId is { } to && mine.Contains(to))) return false;
-            var life = end - c.DateIssued;
-            return life > TimeSpan.Zero && now >= end - TimeSpan.FromTicks((long)(life.Ticks * 0.15));
-        }
+        var found = await rows.FindAsync(subject, ct).ConfigureAwait(false);
+        return found.Ids.Count == 0 ? [] : [new(found.Message, place) { Subject = subject, Topic = topic, Count = found.Ids.Count }];
     }
 
     /// <summary>

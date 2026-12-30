@@ -1045,4 +1045,16 @@ Remplacer « {1} » par « {0} » ?</value>
   <data name="NewsNoTitle" xml:space="preserve">
     <value>(sans titre)</value>
   </data>
+  <data name="AlertFilterShowing" xml:space="preserve">
+    <value>Uniquement ce que concerne l’alerte : {0}</value>
+  </data>
+  <data name="AlertFilterDone" xml:space="preserve">
+    <value>Ce que cette alerte signalait a été réglé : il n’y a plus rien à afficher.</value>
+  </data>
+  <data name="AlertFilterShowAll" xml:space="preserve">
+    <value>Tout afficher</value>
+  </data>
+  <data name="AlertFilterTip" xml:space="preserve">
+    <value>Affiche de nouveau toute la liste, avec les filtres que vous aviez.</value>
+  </data>
 </root>

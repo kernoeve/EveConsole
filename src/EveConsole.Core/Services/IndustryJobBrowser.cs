@@ -12,7 +12,11 @@ namespace EveConsole.Services;
 /// <param name="Search">Part of the blueprint's or the product's name, in English or as the screen shows it.</param>
 /// <param name="StartedThru">The last day, itself included.</param>
 public sealed record IndustryJobFilter(
-    string? Activity, string? Status, string? Search, DateTimeOffset? StartedFrom, DateTimeOffset? StartedThru, string? Owner);
+    string? Activity, string? Status, string? Search, DateTimeOffset? StartedFrom, DateTimeOffset? StartedThru, string? Owner)
+{
+    /// <summary>Only these jobs, each once; null for all.</summary>
+    public IReadOnlySet<long>? JobIds { get; init; }
+}
 
 /// <summary>What the Industry Browser lists: every job of the user's characters and corporations, with what it makes and is worth.</summary>
 public sealed class IndustryJobBrowser(EsiClient esi)
@@ -23,7 +27,11 @@ public sealed class IndustryJobBrowser(EsiClient esi)
     /// </summary>
     public async Task<List<Dictionary<string, object?>>> FindAsync(IndustryJobFilter filter, CancellationToken ct = default)
     {
+        if (filter.JobIds is { Count: 0 }) return [];
         var conds = new List<string>();
+        // Written into the statement: they are numbers the app produced.
+        if (filter.JobIds is { } only)
+            conds.Add($"Base.\"Job Id\" IN ({string.Join(",", only.Select(id => id.ToString(CultureInfo.InvariantCulture)))})");
         if (!string.IsNullOrEmpty(filter.Activity))
             conds.Add("Base.\"Activity\" = @activity");
         if (!string.IsNullOrEmpty(filter.Status))
@@ -91,7 +99,7 @@ public sealed class IndustryJobBrowser(EsiClient esi)
                 job[reader.GetName(i)] = reader.IsDBNull(i) ? null : reader.GetValue(i);
             jobs.Add(job);
         }
-        return jobs;
+        return filter.JobIds is null ? jobs : [.. jobs.DistinctBy(j => Convert.ToInt64(j["Job Id"], CultureInfo.InvariantCulture))];
     }
 
     /// <summary>The name of everyone who has a job, sorted.</summary>

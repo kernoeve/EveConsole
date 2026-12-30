@@ -963,4 +963,16 @@
   <data name="NewsNoTitle" xml:space="preserve">
     <value>(제목 없음)</value>
   </data>
+  <data name="AlertFilterShowing" xml:space="preserve">
+    <value>알림 대상만 표시 중: {0}</value>
+  </data>
+  <data name="AlertFilterDone" xml:space="preserve">
+    <value>이 알림의 대상은 모두 처리되었습니다. 더 표시할 항목이 없습니다.</value>
+  </data>
+  <data name="AlertFilterShowAll" xml:space="preserve">
+    <value>모두 표시</value>
+  </data>
+  <data name="AlertFilterTip" xml:space="preserve">
+    <value>이전 필터를 그대로 적용해 전체 목록을 다시 표시합니다.</value>
+  </data>
 </root>
