@@ -266,7 +266,8 @@ internal static class ServerChecks
 
     private static async Task UntilAsync(McpServerService server, LocalServerState state, Func<Task<bool>>? and = null)
     {
-        for (var i = 0; i < 100; i++)
+        // Half a minute: the first start of all has been over ten seconds on a busy build machine.
+        for (var i = 0; i < 300; i++)
         {
             if (server.State == state && (and is null || await and())) return;
             await Task.Delay(100);

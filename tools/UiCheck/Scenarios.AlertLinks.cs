@@ -132,6 +132,8 @@ static partial class Scenarios
         static IEnumerable<long> Rows(StandingBuyOrdersViewModel vm) => vm.Rows.Select(r => (long)r.TypeId);
         var (window, first, opened) = await Ui.OpenTool("standing_buy_orders");
         if (opened is not StandingBuyOrdersViewModel vm || first is not StandingBuyOrdersView view || window is null) { Check.Fail("Standing Buy Orders did not open"); return; }
+        // Read again: opened before by another check, it holds what there was then.
+        await Ui.Wait(System.Reactive.Threading.Tasks.TaskObservableExtensions.ToTask(vm.RefreshCommand.Execute()), "reading the standing orders");
         await Ui.Expect(() => vm.Rows.Count == 6, $"{vm.Rows.Count} standing order(s) listed, not 6");
         await FollowAsync<StandingBuyOrdersViewModel>(AlertSubject.StandingBuyOrders, "standing_buy_orders", [LinkItem, LinkItem + 1, LinkItem + 2, LinkItem + 3], Rows, v => v.AlertFilter, null, "scenario-alert-standing");
 
