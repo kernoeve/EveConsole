@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.DatabaseRecoveryDialog"
         Title="{x:Static loc:ShellText.TitleEveConsoleDatabaseProblem}"
@@ -12,34 +13,34 @@
     <StackPanel Spacing="14">
 
       <TextBlock Text="{x:Static loc:ShellText.TheDatabaseCouldNotBe}"
-                 FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" />
+                 FontSize="{x:Static themes:FontSizes.PageTitle}" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" />
 
       <TextBlock x:Name="ExplainText" TextWrapping="Wrap"
-                 FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                 FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
 
       <Border Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3" Padding="10">
         <StackPanel Spacing="4">
-          <TextBlock Text="{x:Static loc:ShellText.ReportedLabel}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextFaintBrush}" />
-          <TextBlock x:Name="ErrorText" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+          <TextBlock Text="{x:Static loc:ShellText.ReportedLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Foreground="{DynamicResource TextFaintBrush}" />
+          <TextBlock x:Name="ErrorText" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}"
                      FontFamily="Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, monospace" />
         </StackPanel>
       </Border>
 
       <!-- Backups, when there are any. -->
       <StackPanel x:Name="BackupPanel" Spacing="6">
-        <TextBlock Text="{x:Static loc:ShellText.RestoreFromABackup}" FontSize="13" FontWeight="SemiBold"
+        <TextBlock Text="{x:Static loc:ShellText.RestoreFromABackup}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                    Foreground="{DynamicResource AccentBrush}" />
         <TextBlock Text="{x:Static loc:ShellText.TheMostRecentIsNote}"
-                   FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
-        <ComboBox x:Name="BackupList" MinWidth="360" FontSize="12" HorizontalAlignment="Stretch" />
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+        <ComboBox x:Name="BackupList" MinWidth="360" FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Stretch" />
       </StackPanel>
 
       <TextBlock x:Name="NoBackupText" IsVisible="False" TextWrapping="Wrap"
-                 FontSize="12" Foreground="{DynamicResource BadBrush}"
+                 FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}"
                  Text="{x:Static loc:ShellText.NoBackupsWereFoundNote}" />
 
       <Border Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3" Padding="10">
-        <TextBlock x:Name="QuarantineText" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+        <TextBlock x:Name="QuarantineText" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
       </Border>
 
       <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">

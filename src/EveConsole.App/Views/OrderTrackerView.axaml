@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.OrderTrackerView"
@@ -7,21 +8,19 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
     <!-- A settled order quotes the cost from the day it settled, so the cell says which day. -->
     <Style Selector="DataGridCell.build" x:DataType="vm:TrackedOrderRowVm"><Setter Property="ToolTip.Tip" Value="{Binding BuildBasis}" /></Style>
     <Style Selector="DataGridColumnHeader">
-      <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
       <Setter Property="Padding" Value="6 5 2 5" />
     </Style>
     <Style Selector="TextBlock.fl">
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBox, ComboBox">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelAltBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /><Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
 
     <!-- A name that opens something. ⚠️ No Foreground: a link keeps whatever colour its column
@@ -51,9 +50,9 @@
 
         <!-- Title + actions -->
         <Grid ColumnDefinitions="Auto,*,Auto">
-          <TextBlock Grid.Column="0" Text="{x:Static loc:SalesText.OrderTracker}" FontSize="13" FontWeight="SemiBold"
+          <TextBlock Grid.Column="0" Text="{x:Static loc:SalesText.OrderTracker}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+          <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                      VerticalAlignment="Center" Margin="12 0 0 0" />
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
             <!-- The grid loads on startup and after an edit; the fulfilment pass changes rows
@@ -111,7 +110,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColCreated}"        Binding="{Binding CreatedText}" SortMemberPath="CreatedSort" Width="120" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColCreated}"        Binding="{Binding CreatedText}" SortMemberPath="CreatedSort" Width="126" />
         <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColType}" SortMemberPath="Type" Width="230" ClipboardContentBinding="{Binding Type}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TrackedOrderRowVm">
@@ -172,7 +171,7 @@
                     <Border Background="{Binding Fill}" BorderBrush="{Binding Stroke}"
                             BorderThickness="1" CornerRadius="2" Padding="5 0"
                             Margin="0 1 3 1" ToolTip.Tip="{Binding Text}">
-                      <TextBlock Text="{Binding Text}" FontSize="10" Foreground="{Binding Ink}" />
+                      <TextBlock Text="{Binding Text}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{Binding Ink}" />
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -250,7 +249,7 @@
         <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColEstDate}"      Binding="{Binding EstDate}"     Width="100" />
         <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColPri}"            Binding="{Binding PriorityMark}" SortMemberPath="IsPriority" Width="60" />
         <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColStatus}"         Binding="{Binding Status}"      Width="100" />
-        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColCompleted}"      Binding="{Binding CompletedOn}" Width="100" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColCompleted}"      Binding="{Binding CompletedOn}" Width="126" />
         <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColBuildCost}"     Binding="{Binding Build}"       SortMemberPath="BuildRaw"    Width="120" CellStyleClasses="num build" />
         <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColProfit}"         Binding="{Binding Profit}"      SortMemberPath="ProfitRaw"   Width="120" CellStyleClasses="num" />
         <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColProfit2}"       Binding="{Binding ProfitPct}"   SortMemberPath="ProfitPctRaw" Width="90" CellStyleClasses="num" />

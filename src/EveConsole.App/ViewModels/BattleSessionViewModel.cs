@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
@@ -1804,14 +1805,14 @@ public sealed class BattleSessionViewModel : ReactiveObject
             new Axis
             {
                 Labeler = v => start.AddMinutes(v).UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture),
-                LabelsPaint = ChartPaint.Labels, TextSize = 11, SeparatorsPaint = null, MinLimit = 0,
+                LabelsPaint = ChartPaint.Labels, TextSize = FontSizes.Small, SeparatorsPaint = null, MinLimit = 0,
             },
         ];
         YAxes =
         [
             new Axis
             {
-                Labeler = v => BattleFormat.Isk(v), LabelsPaint = ChartPaint.Labels, TextSize = 11,
+                Labeler = v => BattleFormat.Isk(v), LabelsPaint = ChartPaint.Labels, TextSize = FontSizes.Small,
                 SeparatorsPaint = ChartPaint.Separators, MinLimit = 0,
             },
         ];

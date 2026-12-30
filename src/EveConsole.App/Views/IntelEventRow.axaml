@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
              xmlns:loc="using:EveConsole.Localization"
@@ -99,25 +100,25 @@
               IsVisible="{Binding HasJumps}" ToolTip.Tip="{Binding JumpsTip}"
               Classes.here="{Binding IsHere}" Classes.near="{Binding IsNear}" Classes.mid="{Binding IsMid}"
               Classes.far="{Binding IsFar}" Classes.pending="{Binding IsPending}">
-        <TextBlock Text="{Binding JumpsText}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" />
+        <TextBlock Text="{Binding JumpsText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="Bold" HorizontalAlignment="Center" />
       </Border>
 
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" ClipToBounds="True">
         <Button Classes="link" Command="{Binding OpenSystemCommand}" ToolTip.Tip="{x:Static loc:IntelText.TipOpenSystem}">
-          <TextBlock Text="{Binding SystemName}" FontSize="11" FontWeight="{Binding NameWeight}" Foreground="{DynamicResource TextBrightBrush}" />
+          <TextBlock Text="{Binding SystemName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="{Binding NameWeight}" Foreground="{DynamicResource TextBrightBrush}" />
         </Button>
-        <TextBlock Classes="state" Text="{Binding StateText}" FontSize="11" FontWeight="{Binding StateWeight}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+        <TextBlock Classes="state" Text="{Binding StateText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="{Binding StateWeight}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                    Classes.hostile="{Binding IsHostileState}" Classes.novisual="{Binding IsNoVisualState}"
                    Classes.camp="{Binding IsCampState}" Classes.kill="{Binding IsKillState}" Classes.clear="{Binding IsClear}" />
-        <TextBlock Text="{Binding FollowUpText}" IsVisible="{Binding HasFollowUps}" FontSize="10" VerticalAlignment="Center"
+        <TextBlock Text="{Binding FollowUpText}" IsVisible="{Binding HasFollowUps}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"
                    Foreground="{DynamicResource TextMutedBrush}" />
         <!-- Heard in more than one place: "×2", the channels in its tooltip. Never more hostiles. -->
         <Border IsVisible="{Binding HasEchoes}" Classes="badge" CornerRadius="3" Padding="4 0" VerticalAlignment="Center"
                 ToolTip.Tip="{Binding EchoTip}">
-          <TextBlock Text="{Binding EchoText}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <TextBlock Text="{Binding EchoText}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
         </Border>
       </StackPanel>
-      <TextBlock Grid.Column="3" Text="{Binding AgeText}" FontSize="10" VerticalAlignment="Center"
+      <TextBlock Grid.Column="3" Text="{Binding AgeText}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"
                  Foreground="{DynamicResource TextMutedBrush}" />
 
       <!-- Who and what: a pilot's portrait (their group's logo small on it) left of their name, a group's logo with how
@@ -154,22 +155,22 @@
                 </Button>
                 <Panel IsVisible="{Binding IsName}">
                   <Button Classes="link" IsVisible="{Binding Source.IsLink}" Click="OnOpenPicture" ToolTip.Tip="{Binding Source.Tip}">
-                    <TextBlock Text="{Binding Label}" FontSize="10" FontWeight="{Binding Source.TextWeight}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="{Binding Source.TextWeight}" Foreground="{DynamicResource TextPrimaryBrush}" />
                   </Button>
-                  <TextBlock Text="{Binding Label}" IsVisible="{Binding !Source.IsLink}" FontSize="10" VerticalAlignment="Center"
+                  <TextBlock Text="{Binding Label}" IsVisible="{Binding !Source.IsLink}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"
                              Foreground="{DynamicResource TextSecondaryBrush}" />
                 </Panel>
-                <TextBlock IsVisible="{Binding IsCount}" Text="{Binding Source.CountText}" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center"
+                <TextBlock IsVisible="{Binding IsCount}" Text="{Binding Source.CountText}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" VerticalAlignment="Center"
                            Margin="-2 0 0 0" Foreground="{DynamicResource TextPrimaryBrush}" />
               </Panel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBlock Text="{Binding MoreText}" IsVisible="{Binding HasMore}" FontSize="10" VerticalAlignment="Center" Margin="0 0 4 0"
+        <TextBlock Text="{Binding MoreText}" IsVisible="{Binding HasMore}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Margin="0 0 4 0"
                    Foreground="{DynamicResource TextMutedBrush}" />
-        <TextBlock views:IntelFitPanel.Shrinks="True" Text="{Binding DetailText}" IsVisible="{Binding HasDetail}" FontSize="10"
+        <TextBlock views:IntelFitPanel.Shrinks="True" Text="{Binding DetailText}" IsVisible="{Binding HasDetail}" FontSize="{x:Static themes:FontSizes.Small}"
                    VerticalAlignment="Center" Margin="0 0 4 0" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-        <TextBlock Text="{Binding TailText}" IsVisible="{Binding HasTail}" FontSize="10" VerticalAlignment="Center"
+        <TextBlock Text="{Binding TailText}" IsVisible="{Binding HasTail}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"
                    Foreground="{DynamicResource WarnBrush}" />
       </views:IntelFitPanel>
     </Grid>

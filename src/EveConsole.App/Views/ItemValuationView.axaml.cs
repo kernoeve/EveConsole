@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.VisualTree;
@@ -268,7 +269,7 @@ public partial class ItemValuationView : UserControl
         {
             var remove = new Button
             {
-                Content = "×", FontSize = 12, Padding = new Thickness(4, 0),
+                Content = "×", FontSize = FontSizes.Body, Padding = new Thickness(4, 0),
                 Background = Brushes.Transparent, BorderThickness = new Thickness(0),
                 Cursor = new Cursor(StandardCursorType.Hand), VerticalAlignment = VerticalAlignment.Center,
             };
@@ -285,7 +286,7 @@ public partial class ItemValuationView : UserControl
 
     private static TextBlock Faint(string text, string brushKey)
     {
-        var block = new TextBlock { Text = text, FontSize = 9, VerticalAlignment = VerticalAlignment.Center };
+        var block = new TextBlock { Text = text, FontSize = FontSizes.Small, VerticalAlignment = VerticalAlignment.Center };
         block.Bind(TextBlock.ForegroundProperty, block.GetResourceObservable(brushKey));
         return block;
     }

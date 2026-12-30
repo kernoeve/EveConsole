@@ -6,6 +6,7 @@ using Avalonia.Data;
 using Avalonia.Media;
 using EveConsole.Localization;
 using EveConsole.Services;
+using EveConsole.Themes;
 
 namespace EveConsole.Controls;
 
@@ -66,7 +67,7 @@ public partial class LabelsBox : UserControl
             BorderThickness   = new Thickness(0),
             Foreground        = Brush.Parse("#e8e8f0"),
             CaretBrush        = Brush.Parse("#c8a84b"),
-            FontSize          = 11,
+            FontSize          = FontSizes.Body,
             MinWidth          = 90,
             Padding           = new Thickness(3, 1),
             VerticalAlignment = VerticalAlignment.Center,
@@ -244,7 +245,7 @@ public partial class LabelsBox : UserControl
             var text = new TextBlock
             {
                 Text              = label,
-                FontSize          = 11,
+                FontSize          = FontSizes.Body,
                 Foreground        = chip.Ink,
                 VerticalAlignment = VerticalAlignment.Center,
             };
@@ -252,7 +253,7 @@ public partial class LabelsBox : UserControl
             var remove = new Button
             {
                 Content           = "✕",
-                FontSize          = 9,
+                FontSize          = FontSizes.Small,
                 Padding           = new Thickness(4, 0),
                 Margin            = new Thickness(3, 0, -2, 0),
                 Background        = Brushes.Transparent,

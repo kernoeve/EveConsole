@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.AlarmSoundWindow"
         Width="420"
@@ -15,9 +16,9 @@
 
     <Border Grid.Row="0" Background="{DynamicResource WarnSurfaceBrush}" Padding="20 12">
       <StackPanel Orientation="Horizontal" Spacing="12">
-        <TextBlock x:Name="IconText" Text="&#x1F50A;" FontSize="20" VerticalAlignment="Center" />
+        <TextBlock x:Name="IconText" Text="&#x1F50A;" FontSize="{x:Static themes:FontSizes.Figure}" VerticalAlignment="Center" />
         <TextBlock x:Name="TitleText"
-                   FontSize="15"
+                   FontSize="{x:Static themes:FontSizes.Title}"
                    FontWeight="SemiBold"
                    Foreground="{DynamicResource TextBrightBrush}"
                    TextWrapping="Wrap"
@@ -28,7 +29,7 @@
     <TextBlock Grid.Row="1" x:Name="MessageText"
                TextWrapping="Wrap"
                Foreground="{DynamicResource TextPrimaryBrush}"
-               FontSize="13"
+               FontSize="{x:Static themes:FontSizes.Lead}"
                Margin="20 16 20 14" />
 
     <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" Padding="16 12">

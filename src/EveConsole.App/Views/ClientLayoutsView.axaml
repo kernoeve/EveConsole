@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -9,22 +10,22 @@
 
   <UserControl.Styles>
     <Style Selector="TextBlock.title">
-      <Setter Property="FontSize"   Value="11" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="TextBlock.label">
-      <Setter Property="FontSize"          Value="11" />
+      <Setter Property="FontSize"          Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground"        Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.note">
-      <Setter Property="FontSize"     Value="10" />
+      <Setter Property="FontSize"     Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="Foreground"   Value="{DynamicResource TextDimBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.warn">
-      <Setter Property="FontSize"     Value="11" />
+      <Setter Property="FontSize"     Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground"   Value="{DynamicResource WarnBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
@@ -102,7 +103,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="x:String">
                       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="0 1">
-                        <TextBlock Text="⚠" Foreground="{DynamicResource WarnBrush}" FontSize="14" VerticalAlignment="Top" />
+                        <TextBlock Text="⚠" Foreground="{DynamicResource WarnBrush}" FontSize="{x:Static themes:FontSizes.Heading}" VerticalAlignment="Top" />
                         <TextBlock Grid.Column="1" Text="{Binding}" Foreground="{DynamicResource WarnBrush}"
                                    TextWrapping="Wrap" VerticalAlignment="Center" />
                       </Grid>
@@ -185,8 +186,8 @@
                               <Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="3"
                                       Padding="6 2" Margin="0 0 4 4">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                  <TextBlock FontSize="11" VerticalAlignment="Center" Text="{Binding Name}" />
-                                  <Button Padding="4 0" FontSize="10" Content="×"
+                                  <TextBlock FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Text="{Binding Name}" />
+                                  <Button Padding="4 0" FontSize="{x:Static themes:FontSizes.Small}" Content="×"
                                           Command="{Binding RemoveCommand}"
                                           ToolTip.Tip="{x:Static loc:ClientLayoutsText.TipRemoveCharacter}" />
                                 </StackPanel>
@@ -243,7 +244,7 @@
             <ListBox Grid.Row="1" ItemsSource="{Binding Layouts}" SelectedItem="{Binding SelectedLayout}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:LayoutRowVm">
-                  <TextBlock FontSize="11" Text="{Binding Name}" />
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Text="{Binding Name}" />
                 </DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
@@ -291,8 +292,8 @@
                   <!-- Outlined while a line dragged over it would go in it. -->
                   <Border Classes="outlineline" Classes.drop="{Binding IsDropTarget}">
                   <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                    <TextBlock Grid.Column="0" FontSize="11" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" Text="{Binding Detail}" IsVisible="{Binding HasDetail}"
+                    <TextBlock Grid.Column="0" FontSize="{x:Static themes:FontSizes.Body}" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" Text="{Binding Detail}" IsVisible="{Binding HasDetail}"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                   </Grid>
                   </Border>

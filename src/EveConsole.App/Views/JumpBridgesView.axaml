@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:svc="using:EveConsole.Services"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
@@ -9,12 +10,12 @@
 
   <UserControl.Styles>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     </Style>
     <Style Selector="TextBlock.head">
-      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     </Style>
@@ -31,7 +32,7 @@
       <Setter Property="BorderBrush" Value="{DynamicResource InfoSurfaceBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="12 4" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
   </UserControl.Styles>
 
@@ -40,10 +41,10 @@
     <!-- ── The list ──────────────────────────────────────────────────── -->
     <DockPanel Grid.Column="0" Margin="14 10">
       <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0 0 0 8">
-        <TextBlock Text="{Binding Summary}" FontSize="13" Foreground="{DynamicResource TextBrightBrush}" />
-        <TextBlock Text="{x:Static loc:MapText.BridgesNote}" FontSize="11" TextWrapping="Wrap"
+        <TextBlock Text="{Binding Summary}" FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextBrightBrush}" />
+        <TextBlock Text="{x:Static loc:MapText.BridgesNote}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                    Foreground="{DynamicResource TextDimBrush}" />
-        <TextBlock Text="{x:Static loc:MapText.BridgesRulesNote}" FontSize="11" TextWrapping="Wrap"
+        <TextBlock Text="{x:Static loc:MapText.BridgesRulesNote}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                    Foreground="{DynamicResource TextDimBrush}" />
       </StackPanel>
 
@@ -53,7 +54,7 @@
         <ItemsControl ItemsSource="{Binding Unread}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
-              <TextBlock Text="{Binding}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -68,7 +69,7 @@
           <TextBlock Grid.Column="4" Classes="head" Text="{x:Static loc:MapText.BridgeColGates}" />
         </Grid>
         <TextBlock Grid.Row="1" Text="{x:Static loc:MapText.BridgesNone}" IsVisible="{Binding !HasRows}"
-                   FontSize="12" Foreground="{DynamicResource TextDimBrush}" Margin="0 8 0 0" />
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" Margin="0 8 0 0" />
         <ScrollViewer Grid.Row="1" IsVisible="{Binding HasRows}">
           <ItemsControl ItemsSource="{Binding Rows}">
             <ItemsControl.ItemTemplate>
@@ -79,9 +80,9 @@
                             VerticalAlignment="Top" ToolTip.Tip="{x:Static loc:MapText.TipOpenSystemTab}" />
                     <Button Grid.Column="1" Classes="link" Content="{Binding SystemB}" Command="{Binding OpenBCommand}"
                             VerticalAlignment="Top" ToolTip.Tip="{x:Static loc:MapText.TipOpenSystemTab}" />
-                    <TextBlock Grid.Column="2" Text="{Binding Source}" FontSize="11"
+                    <TextBlock Grid.Column="2" Text="{Binding Source}" FontSize="{x:Static themes:FontSizes.Body}"
                                Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
-                    <TextBlock Grid.Column="3" Text="{Binding Fuel}" FontSize="11" TextWrapping="Wrap"
+                    <TextBlock Grid.Column="3" Text="{Binding Fuel}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                                Foreground="{DynamicResource TextMutedBrush}"
                                Classes.low="{Binding FuelLow}">
                       <TextBlock.Styles>
@@ -91,15 +92,15 @@
                       </TextBlock.Styles>
                     </TextBlock>
                     <StackPanel Grid.Column="4" Spacing="1">
-                      <TextBlock Text="{Binding Gates}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                      <TextBlock Text="{Binding Gates}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                  TextWrapping="Wrap" />
-                      <TextBlock Text="{Binding Access}" FontSize="11" Foreground="{DynamicResource InfoBrush}"
+                      <TextBlock Text="{Binding Access}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource InfoBrush}"
                                  TextWrapping="Wrap" />
-                      <TextBlock Text="{Binding Note}" FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+                      <TextBlock Text="{Binding Note}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                                  TextWrapping="Wrap"
                                  IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     </StackPanel>
-                    <Button Grid.Column="5" Content="✕" FontSize="10" Background="Transparent" BorderThickness="0"
+                    <Button Grid.Column="5" Content="✕" FontSize="{x:Static themes:FontSizes.Small}" Background="Transparent" BorderThickness="0"
                             Foreground="{DynamicResource TextFaintBrush}" Padding="6 0" VerticalAlignment="Top"
                             IsVisible="{Binding CanRemove}" Command="{Binding RemoveCommand}"
                             ToolTip.Tip="{x:Static loc:MapText.TipRemoveBridge}" />
@@ -118,44 +119,44 @@
       <StackPanel Spacing="8">
         <TextBlock Classes="flabel" Text="{x:Static loc:MapText.AddBridgeLabel}" />
         <AutoCompleteBox Text="{Binding FromText}" ItemsSource="{Binding FromPlaces}" SelectedItem="{Binding From}"
-                         FilterMode="None" MinimumPrefixLength="2" FontSize="11"
+                         FilterMode="None" MinimumPrefixLength="2" FontSize="{x:Static themes:FontSizes.Body}"
                          PlaceholderText="{x:Static loc:MapText.HintBridgeFrom}">          <AutoCompleteBox.ItemTemplate>
             <DataTemplate x:DataType="svc:PlaceMatch">
               <!-- The region beside the system, as every system picker shows it. -->
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
-                <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource TextDimBrush}"
+                <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                            VerticalAlignment="Center" />
               </StackPanel>
             </DataTemplate>
           </AutoCompleteBox.ItemTemplate>
         </AutoCompleteBox>
         <AutoCompleteBox Text="{Binding ToText}" ItemsSource="{Binding ToPlaces}" SelectedItem="{Binding To}"
-                         FilterMode="None" MinimumPrefixLength="2" FontSize="11"
+                         FilterMode="None" MinimumPrefixLength="2" FontSize="{x:Static themes:FontSizes.Body}"
                          PlaceholderText="{x:Static loc:MapText.HintBridgeTo}">          <AutoCompleteBox.ItemTemplate>
             <DataTemplate x:DataType="svc:PlaceMatch">
               <!-- The region beside the system, as every system picker shows it. -->
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
-                <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource TextDimBrush}"
+                <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                            VerticalAlignment="Center" />
               </StackPanel>
             </DataTemplate>
           </AutoCompleteBox.ItemTemplate>
         </AutoCompleteBox>
-        <TextBox Text="{Binding Note}" FontSize="11" PlaceholderText="{x:Static loc:MapText.HintBridgeNote}" />
+        <TextBox Text="{Binding Note}" FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:MapText.HintBridgeNote}" />
         <Button Classes="action" Content="{x:Static loc:MapText.AddBridge}" Command="{Binding AddCommand}"
                 HorizontalAlignment="Left" />
 
         <Rectangle Height="1" Fill="{DynamicResource BorderSubtleBrush}" Margin="0 6" />
 
         <TextBlock Classes="flabel" Text="{x:Static loc:MapText.PasteBridgesLabel}" />
-        <TextBox Text="{Binding PasteText}" AcceptsReturn="True" TextWrapping="NoWrap" Height="160" FontSize="11"
+        <TextBox Text="{Binding PasteText}" AcceptsReturn="True" TextWrapping="NoWrap" Height="160" FontSize="{x:Static themes:FontSizes.Body}"
                  PlaceholderText="{x:Static loc:MapText.HintPasteBridges}" />
         <Button Classes="action" Content="{x:Static loc:MapText.ImportBridges}" Command="{Binding ImportCommand}"
                 HorizontalAlignment="Left" />
 
-        <TextBlock Text="{Binding Message}" FontSize="11" TextWrapping="Wrap"
+        <TextBlock Text="{Binding Message}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                    Foreground="{DynamicResource TextMutedBrush}" />
       </StackPanel>
     </Border>

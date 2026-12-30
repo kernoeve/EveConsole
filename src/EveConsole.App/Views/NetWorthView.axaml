@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
@@ -19,11 +20,11 @@
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="16"
                     VerticalAlignment="Center">
           <CheckBox IsChecked="{Binding AutoRange}" Content="{x:Static loc:FinanceText.AutoRange}"
-                    Foreground="{DynamicResource TextMutedBrush}" FontSize="11" />
+                    Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
           <CheckBox IsChecked="{Binding IsLogScale}" Content="{x:Static loc:FinanceText.LogScale}"
-                    Foreground="{DynamicResource TextMutedBrush}" FontSize="11" />
+                    Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
           <TextBlock Text="{Binding CurrentDate}"
-                     Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                     Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                      VerticalAlignment="Center" Margin="8 0 0 0" />
         </StackPanel>
 
@@ -31,7 +32,7 @@
         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <ComboBox ItemsSource="{Binding OwnerOptions}"
                     SelectedItem="{Binding SelectedOwner}"
-                    Width="180" FontSize="12"
+                    Width="180" FontSize="{x:Static themes:FontSizes.Body}"
                     Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                     Foreground="{DynamicResource TextPrimaryBrush}">
             <ComboBox.ItemTemplate>
@@ -43,7 +44,7 @@
 
           <ComboBox ItemsSource="{Binding TimeframeOptions}"
                     SelectedItem="{Binding SelectedTimeframe}"
-                    Width="140" FontSize="12"
+                    MinWidth="140" FontSize="{x:Static themes:FontSizes.Body}"
                     Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                     Foreground="{DynamicResource TextPrimaryBrush}">
             <ComboBox.ItemTemplate>
@@ -63,15 +64,15 @@
             Background="{DynamicResource SurfaceBaseBrush}" Padding="12 6"
             BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
       <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-        <TextBlock Text="{x:Static loc:FinanceText.From}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+        <TextBlock Text="{x:Static loc:FinanceText.From}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                    VerticalAlignment="Center" />
         <TextBox Text="{Binding CustomFromText}"
-                 PlaceholderText="{x:Static loc:CommonText.HintDate}" Width="110" FontSize="11"
+                 PlaceholderText="{x:Static loc:CommonText.HintDate}" Width="110" FontSize="{x:Static themes:FontSizes.Body}"
                  Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
-        <TextBlock Text="{x:Static loc:FinanceText.To}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+        <TextBlock Text="{x:Static loc:FinanceText.To}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                    VerticalAlignment="Center" Margin="8 0 0 0" />
         <TextBox Text="{Binding CustomToText}"
-                 PlaceholderText="{x:Static loc:CommonText.HintDate}" Width="110" FontSize="11"
+                 PlaceholderText="{x:Static loc:CommonText.HintDate}" Width="110" FontSize="{x:Static themes:FontSizes.Body}"
                  Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
       </StackPanel>
     </Border>
@@ -85,9 +86,9 @@
         <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="14 7" Margin="4 2">
           <StackPanel>
-            <TextBlock Text="{x:Static loc:FinanceText.NetWorthLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+            <TextBlock Text="{x:Static loc:FinanceText.NetWorthLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                        FontWeight="SemiBold" LetterSpacing="1" />
-            <TextBlock Text="{Binding CurrentTotal}" FontSize="18"
+            <TextBlock Text="{Binding CurrentTotal}" FontSize="{x:Static themes:FontSizes.PageTitle}"
                        Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" />
           </StackPanel>
         </Border>
@@ -95,9 +96,9 @@
         <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="12 7" Margin="4 2">
           <StackPanel>
-            <TextBlock Text="{x:Static loc:FinanceText.AssetsLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+            <TextBlock Text="{x:Static loc:FinanceText.AssetsLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                        FontWeight="SemiBold" LetterSpacing="1" />
-            <TextBlock Text="{Binding CurrentAssets}" FontSize="15"
+            <TextBlock Text="{Binding CurrentAssets}" FontSize="{x:Static themes:FontSizes.Title}"
                        Foreground="{DynamicResource InfoBrush}" />
           </StackPanel>
         </Border>
@@ -105,9 +106,9 @@
         <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="12 7" Margin="4 2">
           <StackPanel>
-            <TextBlock Text="{x:Static loc:FinanceText.WalletLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+            <TextBlock Text="{x:Static loc:FinanceText.WalletLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                        FontWeight="SemiBold" LetterSpacing="1" />
-            <TextBlock Text="{Binding CurrentWallet}" FontSize="15"
+            <TextBlock Text="{Binding CurrentWallet}" FontSize="{x:Static themes:FontSizes.Title}"
                        Foreground="{DynamicResource GoodBrush}" />
           </StackPanel>
         </Border>
@@ -115,9 +116,9 @@
         <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="12 7" Margin="4 2">
           <StackPanel>
-            <TextBlock Text="{x:Static loc:FinanceText.IndustryLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+            <TextBlock Text="{x:Static loc:FinanceText.IndustryLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                        FontWeight="SemiBold" LetterSpacing="1" />
-            <TextBlock Text="{Binding CurrentIndustry}" FontSize="15"
+            <TextBlock Text="{Binding CurrentIndustry}" FontSize="{x:Static themes:FontSizes.Title}"
                        Foreground="{DynamicResource WarnBrush}" />
           </StackPanel>
         </Border>
@@ -125,9 +126,9 @@
         <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="12 7" Margin="4 2">
           <StackPanel>
-            <TextBlock Text="{x:Static loc:FinanceText.SellOrdersLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+            <TextBlock Text="{x:Static loc:FinanceText.SellOrdersLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                        FontWeight="SemiBold" LetterSpacing="1" />
-            <TextBlock Text="{Binding CurrentSellOrders}" FontSize="15"
+            <TextBlock Text="{Binding CurrentSellOrders}" FontSize="{x:Static themes:FontSizes.Title}"
                        Foreground="{DynamicResource TextDimBrush}" />
           </StackPanel>
         </Border>
@@ -135,9 +136,9 @@
         <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="12 7" Margin="4 2">
           <StackPanel>
-            <TextBlock Text="{x:Static loc:FinanceText.BuyEscrowLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+            <TextBlock Text="{x:Static loc:FinanceText.BuyEscrowLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                        FontWeight="SemiBold" LetterSpacing="1" />
-            <TextBlock Text="{Binding CurrentBuyEscrow}" FontSize="15"
+            <TextBlock Text="{Binding CurrentBuyEscrow}" FontSize="{x:Static themes:FontSizes.Title}"
                        Foreground="{DynamicResource InfoBrush}" />
           </StackPanel>
         </Border>
@@ -145,9 +146,9 @@
         <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="12 7" Margin="4 2">
           <StackPanel>
-            <TextBlock Text="{x:Static loc:FinanceText.ContractCollatLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+            <TextBlock Text="{x:Static loc:FinanceText.ContractCollatLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                        FontWeight="SemiBold" LetterSpacing="1" />
-            <TextBlock Text="{Binding CurrentCollateral}" FontSize="15"
+            <TextBlock Text="{Binding CurrentCollateral}" FontSize="{x:Static themes:FontSizes.Title}"
                        Foreground="{DynamicResource BadBrush}" />
           </StackPanel>
         </Border>
@@ -155,9 +156,9 @@
         <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="12 7" Margin="4 2">
           <StackPanel>
-            <TextBlock Text="{x:Static loc:FinanceText.ContractValueLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+            <TextBlock Text="{x:Static loc:FinanceText.ContractValueLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                        FontWeight="SemiBold" LetterSpacing="1" />
-            <TextBlock Text="{Binding CurrentContracts}" FontSize="15"
+            <TextBlock Text="{Binding CurrentContracts}" FontSize="{x:Static themes:FontSizes.Title}"
                        Foreground="{DynamicResource WarnBrush}" />
           </StackPanel>
         </Border>
@@ -181,9 +182,9 @@
                   VerticalAlignment="Center" HorizontalAlignment="Center"
                   Spacing="8">
         <TextBlock Text="{x:Static loc:FinanceText.NoNetWorthDataNote}"
-                   Foreground="{DynamicResource TextFaintBrush}" FontSize="16" HorizontalAlignment="Center" />
+                   Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Title}" HorizontalAlignment="Center" />
         <TextBlock Text="{x:Static loc:FinanceText.DataIsRecordedAutomaticallyNote}"
-                   Foreground="{DynamicResource BorderStrongBrush}" FontSize="12" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                   Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Center" TextWrapping="Wrap" />
       </StackPanel>
     </Grid>
 

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:agent="using:EveConsole.Agent"
         x:Class="EveConsole.Views.AgentConfirmWindow"
@@ -18,7 +19,7 @@
   <Grid RowDefinitions="Auto,*,Auto,Auto">
 
     <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}" Padding="20 14">
-      <TextBlock Text="{Binding Heading}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
+      <TextBlock Text="{Binding Heading}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" TextWrapping="Wrap"
                  Foreground="{DynamicResource TextBrightBrush}" />
     </Border>
 
@@ -27,15 +28,15 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="agent:AgentRequest+Fact">
             <StackPanel Spacing="2" Margin="0 0 0 12">
-              <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
-              <SelectableTextBlock Text="{Binding Value}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+              <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+              <SelectableTextBlock Text="{Binding Value}" FontSize="{x:Static themes:FontSizes.Lead}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
 
-    <TextBlock Grid.Row="2" Text="{Binding Note}" FontSize="12" TextWrapping="Wrap" Margin="20 4 20 10"
+    <TextBlock Grid.Row="2" Text="{Binding Note}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Margin="20 4 20 10"
                Foreground="{DynamicResource TextMutedBrush}" />
 
     <!-- Neither is the default: a key meant for something else must not answer. -->

@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Globalization;
 using System.Reactive.Linq;
 using System.Text;
@@ -191,10 +192,11 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                     var opener = new TextBlock
                     {
                         Text                = group.IsExpanded ? "▾" : "▸",
-                        Padding             = new Thickness(2, 0),
+                        // ⚠️ Never shortened, as cells otherwise are: cut, a lone arrow is not there at all.
+                        TextTrimming        = TextTrimming.None,
                         VerticalAlignment   = VerticalAlignment.Center,
                         HorizontalAlignment = HorizontalAlignment.Center,
-                        FontSize            = 15,
+                        FontSize            = FontSizes.Title,
                         Foreground          = Palette.TextPrimary,
                         Background          = Brushes.Transparent,
                         Cursor              = new Cursor(StandardCursorType.Hand),
@@ -208,10 +210,10 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                     return new TextBlock
                     {
                         Text                = "▶",
-                        Padding             = new Thickness(2, 0),
+                        TextTrimming        = TextTrimming.None,
                         VerticalAlignment   = VerticalAlignment.Center,
                         HorizontalAlignment = HorizontalAlignment.Center,
-                        FontSize            = 9,
+                        FontSize            = FontSizes.Small,
                         Foreground          = Palette.TextFaint,
                     };
 
@@ -249,7 +251,8 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
 
             // The header shows the column's label; the Tag keeps its name, which the sort, the
             // selection and the copy go by.
-            grid.Columns.Add(new DataGridTemplateColumn
+            var isNumber = AssetBrowserViewModel.NumericColumns.Contains(captured);
+            var column = new DataGridTemplateColumn
             {
                 Header      = ColumnHeader(captured),
                 Tag         = captured,
@@ -257,9 +260,10 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                 CanUserSort = true,
                 ClipboardContentBinding = GridRowCopy.Binding(captured),
                 CellTemplate = new FuncDataTemplate<GridRow>(
-                    (_, _) => new SelectableCell(grid, captured, _selectionSvc, onClick,
-                                                 AssetBrowserViewModel.NumericColumns.Contains(captured))),
-            });
+                    (_, _) => new SelectableCell(grid, captured, _selectionSvc, onClick, isNumber)),
+            };
+            if (isNumber) column.CellStyleClasses.Add("numbers");
+            grid.Columns.Add(column);
         }
 
         if (ViewModel is null) return;
@@ -565,7 +569,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         var colPicker = new ComboBox
         {
             Width             = 155,
-            FontSize          = 11,
+            FontSize          = FontSizes.Body,
             ItemsSource       = AssetBrowserViewModel.FilterableColumnChoices,
             PlaceholderText   = AssetsText.HintColumn,
             MaxDropDownHeight = 300,
@@ -579,7 +583,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         var opPicker = new ComboBox
         {
             Width             = 155,
-            FontSize          = 11,
+            FontSize          = FontSizes.Body,
             ItemsSource       = EsiExplorerViewModel.Operators,
             SelectedIndex     = 0,
             MaxDropDownHeight = 300,
@@ -589,7 +593,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         {
             PlaceholderText = AssetsText.HintValue,
             Width           = 200,
-            FontSize        = 11,
+            FontSize        = FontSizes.Body,
         };
         valBox.KeyDown += OnFilterKeyDown;
 
@@ -605,7 +609,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
             var removeBtn = new Button
             {
                 Content           = "×",
-                FontSize          = 13,
+                FontSize          = FontSizes.Lead,
                 Padding           = new Thickness(8, 2),
                 VerticalAlignment = VerticalAlignment.Center,
             };

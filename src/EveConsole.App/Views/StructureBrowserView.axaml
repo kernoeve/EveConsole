@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:ctl="using:EveConsole.Controls"
@@ -10,11 +11,11 @@
 
   <UserControl.Styles>
     <Style Selector="AutoCompleteBox">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Margin" Value="0 0 6 0" />
     </Style>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="Margin" Value="2 0 0 1" />
@@ -24,16 +25,12 @@
          restating it — the cells inherit a much larger default otherwise. -->
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize" Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding" Value="6 6 2 6" />
       <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
       <Setter Property="BorderThickness" Value="0 0 1 1" />
     </Style>
     <Style Selector="DataGridCell">
       <Setter Property="Padding" Value="6 0" />
-      <Setter Property="FontSize" Value="11" />
     </Style>
 
     <!-- A name that opens something. ⚠️ No Foreground: a link keeps whatever colour its column
@@ -65,20 +62,20 @@
       <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*">
         <Button Grid.Column="0" Command="{Binding RefreshCommand}" Content="{x:Static loc:MapText.Refresh}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoSurfaceBrush}"
-                BorderThickness="1" Padding="12 4" FontSize="11" />
+                BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
         <Button Grid.Column="1" Command="{Binding ResolveCommand}" IsEnabled="{Binding !Busy}"
                 Content="{x:Static loc:MapText.ResolveViaEsi}" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}"
-                BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1" Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+                BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="8 0 0 0" />
         <Button Grid.Column="2" Command="{Binding OpenAddCommand}" IsEnabled="{Binding !Busy}"
                 Content="{x:Static loc:MapText.AddById}" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
-                BorderBrush="{DynamicResource InfoSurfaceBrush}" BorderThickness="1" Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+                BorderBrush="{DynamicResource InfoSurfaceBrush}" BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="8 0 0 0" />
         <Button Grid.Column="3" Command="{Binding ClearFilters}" Content="{x:Static loc:MapText.ClearFilters}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
-                BorderThickness="1" Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+                BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="8 0 0 0" />
         <CheckBox Grid.Column="4" IsChecked="{Binding ShowUnknown}"
-                  Content="{x:Static loc:MapText.ShowUnknown}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                  Content="{x:Static loc:MapText.ShowUnknown}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                   VerticalAlignment="Center" Margin="14 0 0 0" />
-        <TextBlock Grid.Column="5" Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+        <TextBlock Grid.Column="5" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                    VerticalAlignment="Center" Margin="16 0 0 0"
                    TextTrimming="CharacterEllipsis" />
       </Grid>
@@ -107,7 +104,7 @@
                 <!-- The region beside the system, as every system picker shows it. -->
                 <Grid ColumnDefinitions="*,Auto" MinWidth="200">
                   <TextBlock Grid.Column="0" Text="{Binding Label}" />
-                  <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="10" Margin="10 0 0 0"
+                  <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Margin="10 0 0 0"
                              Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                 </Grid>
               </DataTemplate>
@@ -142,20 +139,16 @@
                 SelectedItem="{Binding Selected, Mode=TwoWay}"
                 Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}"
                 GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}"
-                HeadersVisibility="Column" FontSize="11" RowHeight="24" BorderThickness="0">
+                HeadersVisibility="Column" FontSize="{x:Static themes:FontSizes.Body}" RowHeight="24" BorderThickness="0">
         <DataGrid.Styles>
           <Style Selector="DataGridColumnHeader">
             <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Padding" Value="6 6 2 6" />
             <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="0 0 1 1" />
           </Style>
           <Style Selector="DataGridCell">
             <Setter Property="Padding" Value="6 0" />
-            <Setter Property="FontSize" Value="11" />
           </Style>
         </DataGrid.Styles>
         <DataGrid.Columns>
@@ -257,7 +250,7 @@
 
       <Panel>
         <TextBlock Text="{x:Static loc:MapText.SelectAStructureAboveNote}"
-                   FontSize="11.5" Foreground="{DynamicResource TextFaintBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                    HorizontalAlignment="Center" VerticalAlignment="Center"
                    IsVisible="{Binding !HasSelection}" />
 
@@ -266,38 +259,38 @@
           <!-- Header: identity and provenance -->
           <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0 0 0 8">
             <StackPanel Grid.Column="0" Spacing="1">
-              <TextBlock Text="{Binding Selected.Name}" FontSize="13"
+              <TextBlock Text="{Binding Selected.Name}" FontSize="{x:Static themes:FontSizes.Lead}"
                          FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
               <!-- ⚠️ System and region live on this line rather than on the Details tab. The
                    fields there are the editable record — an AutoCompleteBox and a ComboBox — and
                    a control you type into is not one you navigate from. This line was already the
                    read-only summary, so it is where a link belongs. -->
               <StackPanel Orientation="Horizontal" Spacing="0">
-                <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center">
+                <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center">
                   <Run Text="{x:Static loc:MapText.LocationId}" /><Run Text=" " />
                   <Run Text="{Binding Selected.StructureId}" />
                   <Run Text="  ·  " />
                   <Run Text="{Binding Provenance}" />
                 </TextBlock>
-                <TextBlock Text="  ·  " FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
+                <TextBlock Text="  ·  " FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
                            IsVisible="{Binding Selected.HasSystemLink}" />
                 <Button Classes="link" Click="OnOpenSelectedSystem"
                         IsVisible="{Binding Selected.HasSystemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenOnTheMap}">
                   <TextBlock Text="{Binding Selected.SystemLabel}" Classes="linktext"
-                             FontSize="10" Foreground="{DynamicResource TextDimBrush}" />
+                             FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
                 </Button>
-                <TextBlock Text="  ·  " FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
+                <TextBlock Text="  ·  " FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
                            IsVisible="{Binding Selected.HasRegionLink}" />
                 <Button Classes="link" Click="OnOpenSelectedRegion"
                         IsVisible="{Binding Selected.HasRegionLink}"
                         ToolTip.Tip="{x:Static loc:MapText.TipFrameThisRegionOnThe}">
                   <TextBlock Text="{Binding Selected.RegionLabel}" Classes="linktext"
-                             FontSize="10" Foreground="{DynamicResource TextDimBrush}" />
+                             FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
                 </Button>
               </StackPanel>
             </StackPanel>
             <TextBlock Grid.Column="1" Text="{Binding DetailStatus}"
-                       FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                       FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
           </Grid>
 
           <TabControl Grid.Row="1">
@@ -331,7 +324,7 @@
 
                   <StackPanel>
                     <TextBlock Classes="flabel" Text="{x:Static loc:MapText.NameLabel}" />
-                    <TextBox Text="{Binding EditName}" FontSize="11.5"
+                    <TextBox Text="{Binding EditName}" FontSize="{x:Static themes:FontSizes.Body}"
                              IsEnabled="{Binding CanEditIdentity}" />
                   </StackPanel>
 
@@ -348,13 +341,13 @@
                                        ValueMemberBinding="{Binding Label, DataType=vm:PickOption}"
                                        FilterMode="None" MinimumPrefixLength="2"
                                        IsEnabled="{Binding CanEditIdentity}"
-                                       Margin="0" FontSize="11.5"
+                                       Margin="0" FontSize="{x:Static themes:FontSizes.Body}"
                                        PlaceholderText="{x:Static loc:MapText.HintTypeTwoLettersOf}">                            <AutoCompleteBox.ItemTemplate>
                               <DataTemplate x:DataType="vm:PickOption">
                                 <!-- The region beside the system, as every system picker shows it. -->
                                 <Grid ColumnDefinitions="*,Auto" MinWidth="200">
                                   <TextBlock Grid.Column="0" Text="{Binding Label}" />
-                                  <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="10" Margin="10 0 0 0"
+                                  <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Margin="10 0 0 0"
                                              Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                                 </Grid>
                               </DataTemplate>
@@ -365,10 +358,10 @@
                       <ComboBox ItemsSource="{Binding TypeOptions}"
                                 SelectedItem="{Binding EditType}"
                                 IsEnabled="{Binding CanEditIdentity}"
-                                FontSize="11.5" HorizontalAlignment="Stretch">
+                                FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
                           <DataTemplate x:DataType="vm:PickOption">
-                            <TextBlock Text="{Binding Label}" FontSize="11.5" />
+                            <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" />
                           </DataTemplate>
                         </ComboBox.ItemTemplate>
                       </ComboBox>
@@ -383,13 +376,13 @@
                     <ComboBox ItemsSource="{Binding FacingOptions}"
                               SelectedItem="{Binding EditFacing}"
                               IsEnabled="{Binding CanEditFacing}"
-                              FontSize="11.5" HorizontalAlignment="Stretch"
+                              FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Stretch"
                               ToolTip.Tip="{x:Static loc:MapText.TipFacesToward}">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:FacingOption">
                           <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="11.5" />
-                            <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="10" Margin="10 0 0 0"
+                            <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Margin="10 0 0 0"
                                        Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                           </Grid>
                         </DataTemplate>
@@ -401,7 +394,7 @@
                        there is nothing for a hand-written note to be overwritten by. -->
                   <StackPanel>
                     <TextBlock Classes="flabel" Text="{x:Static loc:MapText.NotesLabel}" />
-                    <TextBox Text="{Binding EditNotes}" FontSize="11.5"
+                    <TextBox Text="{Binding EditNotes}" FontSize="{x:Static themes:FontSizes.Body}"
                              AcceptsReturn="True" TextWrapping="Wrap" Height="80"
                              PlaceholderText="{x:Static loc:MapText.HintAccessNotesWhoTo}" />
                   </StackPanel>
@@ -409,23 +402,23 @@
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="{x:Static loc:MapText.Save}" Click="OnSaveDetail"
                             Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoSurfaceBrush}"
-                            BorderThickness="1" Padding="16 4" FontSize="11" />
+                            BorderThickness="1" Padding="16 4" FontSize="{x:Static themes:FontSizes.Body}" />
                     <Button Content="{x:Static loc:MapText.PullFromEsi}" Command="{Binding PullFromEsiCommand}"
                             IsEnabled="{Binding !Busy}"
                             Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
-                            BorderThickness="1" Padding="16 4" FontSize="11"
+                            BorderThickness="1" Padding="16 4" FontSize="{x:Static themes:FontSizes.Body}"
                             ToolTip.Tip="{x:Static loc:MapText.TipAsksEsiAboutThis}" />
                   </StackPanel>
 
                   <TextBlock Text="{Binding EditLockReason}"
                              IsVisible="{Binding !CanEditIdentity}"
-                             FontSize="10" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+                             FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
                   <!-- A value nobody can verify does not get the same grey as one ESI returned. -->
                   <TextBlock Text="{Binding EveRefNote}"
                              IsVisible="{Binding EveRefNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                             FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+                             FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
                   <TextBlock Text="{x:Static loc:MapText.LocationIdCannotBeNote}"
-                             FontSize="10" Foreground="{DynamicResource TextFaintBrush}" />
+                             FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
 
                 </StackPanel>
                 </Grid>
@@ -454,10 +447,10 @@
                       <Grid RowDefinitions="Auto,Auto,*,Auto">
 
                         <TextBlock Grid.Row="0" Text="{Binding PickerTitle}"
-                                   FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+                                   FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                                    Margin="0 0 0 6" />
 
-                        <TextBox Grid.Row="1" Text="{Binding ModuleFilter}" FontSize="11"
+                        <TextBox Grid.Row="1" Text="{Binding ModuleFilter}" FontSize="{x:Static themes:FontSizes.Body}"
                                  PlaceholderText="{x:Static loc:MapText.HintFilterModules}" Margin="0 0 0 6" />
 
                         <ListBox Grid.Row="2" ItemsSource="{Binding ModuleOptions}"
@@ -466,8 +459,8 @@
                           <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="svc:FittingOption">
                               <StackPanel Spacing="0" Margin="0 1">
-                                <TextBlock Text="{Binding DisplayName}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                <TextBlock Text="{Binding DisplayGroupName}" FontSize="9.5" Foreground="{DynamicResource TextDimBrush}" />
+                                <TextBlock Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="{Binding DisplayGroupName}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
                               </StackPanel>
                             </DataTemplate>
                           </ListBox.ItemTemplate>
@@ -476,20 +469,20 @@
                         <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="6" Margin="0 8 0 0">
                           <Button Content="{x:Static loc:MapText.Fit}" Command="{Binding FitModuleCommand}"
                                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoSurfaceBrush}"
-                                  BorderThickness="1" Padding="16 4" FontSize="11" />
+                                  BorderThickness="1" Padding="16 4" FontSize="{x:Static themes:FontSizes.Body}" />
                           <Button Content="{x:Static loc:MapText.ClearSlot}" Command="{Binding ClearSlotCommand}"
                                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource BadBrush}" BorderBrush="{DynamicResource BadSurfaceBrush}"
-                                  BorderThickness="1" Padding="12 4" FontSize="11" />
+                                  BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
                           <Button Content="{x:Static loc:MapText.Cancel}" Command="{Binding CancelPickerCommand}"
                                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
-                                  BorderThickness="1" Padding="12 4" FontSize="11" />
+                                  BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
                         </StackPanel>
                       </Grid>
                     </Border>
                   </Panel>
 
                   <TextBlock Grid.Row="1" Text="{Binding FittingSourceText}"
-                             FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                             FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                              HorizontalAlignment="Center" Margin="0 2 0 6" />
                 </Grid>
 
@@ -661,21 +654,21 @@
                   <StackPanel Orientation="Horizontal" Spacing="10">
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:MapText.EndsFromLabel}" />
-                      <TextBox Text="{Binding JobFrom}" Width="110" FontSize="11"
+                      <TextBox Text="{Binding JobFrom}" Width="110" FontSize="{x:Static themes:FontSizes.Body}"
                                PlaceholderText="{x:Static loc:CommonText.HintDate}" />
                     </StackPanel>
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:MapText.EndsThruLabel}" />
-                      <TextBox Text="{Binding JobThru}" Width="110" FontSize="11"
+                      <TextBox Text="{Binding JobThru}" Width="110" FontSize="{x:Static themes:FontSizes.Body}"
                                PlaceholderText="{x:Static loc:MapText.HintAny}" />
                     </StackPanel>
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:MapText.StatusLabel}" />
                       <ComboBox ItemsSource="{Binding JobStatuses}"
                                 SelectedItem="{Binding JobStatus}"
-                                Width="140" FontSize="11" />
+                                Width="140" FontSize="{x:Static themes:FontSizes.Body}" />
                     </StackPanel>
-                    <TextBlock Text="{Binding JobCountText}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                    <TextBlock Text="{Binding JobCountText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                VerticalAlignment="Bottom" Margin="4 0 0 5" />
                   </StackPanel>
                 </Border>
@@ -723,40 +716,40 @@
               CornerRadius="4" Padding="18 16" Width="460">
         <StackPanel Spacing="10">
 
-          <TextBlock Text="{x:Static loc:MapText.AddAStructureByLocation}" FontSize="13"
+          <TextBlock Text="{x:Static loc:MapText.AddAStructureByLocation}" FontSize="{x:Static themes:FontSizes.Lead}"
                      FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
-          <TextBlock FontSize="10.5" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+          <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                      Text="{x:Static loc:MapText.StructuresNormallyArriveOnNote}" />
 
           <StackPanel>
             <TextBlock Classes="flabel" Text="{x:Static loc:MapText.LocationIdLabel}" />
-            <TextBox Text="{Binding AddIdText}" FontSize="12" PlaceholderText="{Binding StructureIdHint}" />
+            <TextBox Text="{Binding AddIdText}" FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{Binding StructureIdHint}" />
           </StackPanel>
 
-          <TextBlock Text="{Binding AddStatus}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+          <TextBlock Text="{Binding AddStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                      TextWrapping="Wrap"
                      IsVisible="{Binding AddStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
           <Border Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
                   CornerRadius="3" Padding="10 8"
                   IsVisible="{Binding AddPreview, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock Text="{Binding AddPreview}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"
+            <TextBlock Text="{Binding AddPreview}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                        TextWrapping="Wrap" />
           </Border>
 
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Content="{x:Static loc:MapText.Cancel}" Command="{Binding CancelAddCommand}"
                     Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
-                    BorderThickness="1" Padding="14 4" FontSize="11" />
+                    BorderThickness="1" Padding="14 4" FontSize="{x:Static themes:FontSizes.Body}" />
             <Button Content="{x:Static loc:MapText.LookUp}" Command="{Binding LookupAddCommand}"
                     IsEnabled="{Binding !Busy}"
                     Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentSurfaceBrush}"
-                    BorderThickness="1" Padding="14 4" FontSize="11" />
+                    BorderThickness="1" Padding="14 4" FontSize="{x:Static themes:FontSizes.Body}" />
             <!-- Enabled only after a look-up, and only for the ID the panel is describing. -->
             <Button Content="{x:Static loc:MapText.Add}" Command="{Binding CommitAddCommand}"
                     IsEnabled="{Binding AddCanCommit}"
                     Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoSurfaceBrush}"
-                    BorderThickness="1" Padding="20 4" FontSize="11" />
+                    BorderThickness="1" Padding="20 4" FontSize="{x:Static themes:FontSizes.Body}" />
           </StackPanel>
 
         </StackPanel>

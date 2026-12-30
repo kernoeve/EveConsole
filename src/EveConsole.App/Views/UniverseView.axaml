@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:ctrl="using:EveConsole.Controls"
@@ -10,7 +11,7 @@
 
   <UserControl.Styles>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="Margin" Value="2 0 0 1" />
@@ -20,18 +21,18 @@
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Foreground" Value="{DynamicResource InfoBrush}" />
       <Setter Property="Padding" Value="4 2" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
     <Style Selector="Button.crumb:disabled">
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="TextBlock.dlabel">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
     </Style>
     <Style Selector="TextBlock.dvalue">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="HorizontalAlignment" Value="Right" />
     </Style>
@@ -43,7 +44,7 @@
       <Setter Property="Padding" Value="12" />
     </Style>
     <Style Selector="TextBlock.cardtitle">
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="Margin" Value="0 0 0 4" />
@@ -71,13 +72,13 @@
                    VerticalAlignment="Center" Margin="0 0 6 0" />
         <ComboBox Grid.Column="1" ItemsSource="{Binding OverlayModes}"
                   SelectedItem="{Binding SelectedOverlay}"
-                  FontSize="11" MinWidth="140" />
+                  FontSize="{x:Static themes:FontSizes.Body}" MinWidth="140" />
 
         <Button Grid.Column="2" Command="{Binding RefreshCommand}" Content="{x:Static loc:MapText.Refresh}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoSurfaceBrush}"
-                BorderThickness="1" Padding="12 4" FontSize="11" Margin="16 0 0 0" />
+                BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="16 0 0 0" />
 
-        <TextBlock Grid.Column="3" Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+        <TextBlock Grid.Column="3" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                    VerticalAlignment="Center" Margin="16 0 0 0"
                    TextTrimming="CharacterEllipsis" />
 
@@ -85,62 +86,62 @@
         <Button Grid.Column="4" Command="{Binding ClearRouteCommand}" Content="{x:Static loc:MapText.ClearRoute}"
                 IsVisible="{Binding HasRoute}" ToolTip.Tip="{x:Static loc:MapText.TipClearRoute}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
-                BorderThickness="1" Padding="10 4" FontSize="11" Margin="12 0 0 0" />
+                BorderThickness="1" Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
 
         <!-- Shows or hides the details and legend on the right, so the map can have the room. -->
         <ToggleButton Grid.Column="5" IsChecked="{Binding ShowBridges}" Content="{x:Static loc:MapText.JumpBridgesToggle}"
                       ToolTip.Tip="{x:Static loc:MapText.TipJumpBridgesToggle}"
-                      Padding="10 4" FontSize="11" Margin="12 0 0 0" />
+                      Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
         <ToggleButton Grid.Column="6" IsChecked="{Binding ShowHoles}" Content="{x:Static loc:MapText.WormholesToggle}"
                       ToolTip.Tip="{x:Static loc:MapText.TipWormholesToggle}" IsVisible="{Binding HolesAvailable}"
-                      Padding="10 4" FontSize="11" Margin="12 0 0 0" />
+                      Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
         <ToggleButton Grid.Column="7" IsChecked="{Binding ShowStorms}" Content="{x:Static loc:MapText.StormsToggle}"
                       ToolTip.Tip="{x:Static loc:MapText.TipStormsToggle}" IsVisible="{Binding HolesAvailable}"
-                      Padding="10 4" FontSize="11" Margin="12 0 0 0" />
+                      Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
         <ToggleButton Grid.Column="8" IsChecked="{Binding ShowCampaigns}" Content="{x:Static loc:MapText.CampaignsToggle}"
                       ToolTip.Tip="{x:Static loc:MapText.TipCampaignsToggle}" IsVisible="{Binding CampaignsAvailable}"
-                      Padding="10 4" FontSize="11" Margin="12 0 0 0" />
+                      Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
         <ToggleButton Grid.Column="9" IsChecked="{Binding ShowSkyhooks}" Content="{x:Static loc:MapText.SkyhooksToggle}"
                       ToolTip.Tip="{x:Static loc:MapText.TipSkyhooksToggle}" IsVisible="{Binding SkyhooksAvailable}"
-                      Padding="10 4" FontSize="11" Margin="12 0 0 0" />
+                      Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
         <!-- ♦ pirates killing players: what was seen, never what is behind it. -->
         <ToggleButton Grid.Column="10" IsChecked="{Binding ShowDiamonds}" Content="{x:Static loc:MapText.NpcDiamondsToggle}"
                       ToolTip.Tip="{x:Static loc:MapText.TipNpcDiamondsToggle}"
-                      Padding="10 4" FontSize="11" Margin="12 0 0 0" />
+                      Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
         <!-- NPC capitals: the button switches them all, its arrow chooses the classes. Each choice
              is kept. -->
         <ToggleSplitButton Grid.Column="11" IsChecked="{Binding ShowNpcCapitals}" Content="{x:Static loc:MapText.NpcCapitalsToggle}"
                            ToolTip.Tip="{x:Static loc:MapText.TipNpcCapitalsToggle}"
-                           Padding="10 4" FontSize="11" Margin="12 0 0 0">
+                           Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0">
           <ToggleSplitButton.Flyout>
             <Flyout Placement="BottomEdgeAlignedRight">
               <StackPanel Spacing="4" Margin="2">
-                <CheckBox IsChecked="{Binding ShowNpcTitans}" Content="{x:Static loc:MapText.NpcTitans}" FontSize="11" />
-                <CheckBox IsChecked="{Binding ShowNpcSupers}" Content="{x:Static loc:MapText.NpcSupers}" FontSize="11" />
-                <CheckBox IsChecked="{Binding ShowNpcDreads}" Content="{x:Static loc:MapText.NpcDreads}" FontSize="11" />
+                <CheckBox IsChecked="{Binding ShowNpcTitans}" Content="{x:Static loc:MapText.NpcTitans}" FontSize="{x:Static themes:FontSizes.Body}" />
+                <CheckBox IsChecked="{Binding ShowNpcSupers}" Content="{x:Static loc:MapText.NpcSupers}" FontSize="{x:Static themes:FontSizes.Body}" />
+                <CheckBox IsChecked="{Binding ShowNpcDreads}" Content="{x:Static loc:MapText.NpcDreads}" FontSize="{x:Static themes:FontSizes.Body}" />
               </StackPanel>
             </Flyout>
           </ToggleSplitButton.Flyout>
         </ToggleSplitButton>
         <!-- What the map draws from intel besides the marks, each switched on its own. -->
         <DropDownButton Grid.Column="12" Content="{x:Static loc:MapText.IntelLayers}" ToolTip.Tip="{x:Static loc:MapText.TipIntelLayers}"
-                        Padding="10 4" FontSize="11" Margin="12 0 0 0">
+                        Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0">
           <DropDownButton.Flyout>
             <Flyout Placement="BottomEdgeAlignedRight">
               <StackPanel Spacing="2" MaxWidth="320">
-                <CheckBox IsChecked="{Binding ShowGateCamps}" FontSize="11" ToolTip.Tip="{x:Static loc:MapText.TipGateCampsToggle}">
-                  <TextBlock Text="{x:Static loc:MapText.GateCampsToggle}" FontSize="11" />
+                <CheckBox IsChecked="{Binding ShowGateCamps}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:MapText.TipGateCampsToggle}">
+                  <TextBlock Text="{x:Static loc:MapText.GateCampsToggle}" FontSize="{x:Static themes:FontSizes.Body}" />
                 </CheckBox>
-                <CheckBox IsChecked="{Binding ShowIntelMoves}" FontSize="11" ToolTip.Tip="{x:Static loc:MapText.TipIntelMovesToggle}">
-                  <TextBlock Text="{x:Static loc:MapText.IntelMovesToggle}" FontSize="11" />
+                <CheckBox IsChecked="{Binding ShowIntelMoves}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:MapText.TipIntelMovesToggle}">
+                  <TextBlock Text="{x:Static loc:MapText.IntelMovesToggle}" FontSize="{x:Static themes:FontSizes.Body}" />
                 </CheckBox>
-                <CheckBox IsChecked="{Binding ShowIntelHeadings}" FontSize="11" ToolTip.Tip="{x:Static loc:MapText.TipIntelHeadingsToggle}">
-                  <TextBlock Text="{x:Static loc:MapText.IntelHeadingsToggle}" FontSize="11" />
+                <CheckBox IsChecked="{Binding ShowIntelHeadings}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:MapText.TipIntelHeadingsToggle}">
+                  <TextBlock Text="{x:Static loc:MapText.IntelHeadingsToggle}" FontSize="{x:Static themes:FontSizes.Body}" />
                 </CheckBox>
-                <CheckBox IsChecked="{Binding ShowAlertZones}" FontSize="11" ToolTip.Tip="{x:Static loc:MapText.TipAlertZonesToggle}">
-                  <TextBlock Text="{x:Static loc:MapText.AlertZonesToggle}" FontSize="11" />
+                <CheckBox IsChecked="{Binding ShowAlertZones}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:MapText.TipAlertZonesToggle}">
+                  <TextBlock Text="{x:Static loc:MapText.AlertZonesToggle}" FontSize="{x:Static themes:FontSizes.Body}" />
                 </CheckBox>
-                <TextBlock Text="{x:Static loc:MapText.IntelLayersNote}" FontSize="10.5" TextWrapping="Wrap" Margin="0 4 0 0"
+                <TextBlock Text="{x:Static loc:MapText.IntelLayersNote}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap" Margin="0 4 0 0"
                            Foreground="{DynamicResource TextMutedBrush}" />
               </StackPanel>
             </Flyout>
@@ -148,7 +149,7 @@
         </DropDownButton>
         <ToggleButton Grid.Column="13" IsChecked="{Binding ShowSidePanel}" Content="{x:Static loc:MapText.SidePanel}"
                       ToolTip.Tip="{x:Static loc:MapText.TipSidePanel}"
-                      Padding="10 4" FontSize="11" Margin="12 0 0 0" />
+                      Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
       </Grid>
     </Border>
 
@@ -168,7 +169,7 @@
               <!-- The trailing crumb is where you already are, so it is shown but not clickable. -->
               <Button Classes="crumb" Content="{Binding Text}"
                       Command="{Binding GoCommand}" IsEnabled="{Binding !IsLast}" />
-              <TextBlock Text="›" Foreground="{DynamicResource TextFaintBrush}" FontSize="12"
+              <TextBlock Text="›" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                          VerticalAlignment="Center" Margin="2 0"
                          IsVisible="{Binding !IsLast}" />
             </StackPanel>
@@ -212,7 +213,7 @@
       <Border Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" Padding="10 5" CornerRadius="4" MaxWidth="460"
               Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1" IsHitTestVisible="False"
               IsVisible="{Binding VisibleSkyhookWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-        <TextBlock Text="{Binding VisibleSkyhookWarning}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding VisibleSkyhookWarning}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
       </Border>
 
       <Rectangle Grid.Column="1" Width="1" Fill="{DynamicResource BorderSubtleBrush}" IsVisible="{Binding ShowSidePanel}" />
@@ -223,7 +224,7 @@
         <StackPanel Spacing="10" Margin="12 10">
 
           <StackPanel IsVisible="{Binding DetailTitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock Text="{Binding DetailTitle}" FontSize="14" FontWeight="SemiBold"
+            <TextBlock Text="{Binding DetailTitle}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextBrightBrush}" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding DetailRows}" Margin="0 6 0 0">
               <ItemsControl.ItemTemplate>
@@ -238,7 +239,7 @@
           </StackPanel>
 
           <TextBlock Text="{x:Static loc:MapText.ClickANodeForNote}"
-                     FontSize="11" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                      IsVisible="{Binding DetailTitle, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
 
           <Rectangle Height="1" Fill="{DynamicResource BorderSubtleBrush}" IsVisible="{Binding Legend.Count}" />
@@ -262,7 +263,7 @@
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                    <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                                VerticalAlignment="Center" />
                   </StackPanel>
                 </DataTemplate>
@@ -290,7 +291,7 @@
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="{Binding Label}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                    <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                TextWrapping="Wrap" VerticalAlignment="Center" />
                   </StackPanel>
                 </DataTemplate>
@@ -309,14 +310,14 @@
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="{Binding Label}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                    <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                VerticalAlignment="Center" />
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="0 4 0 0"
+            <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="0 4 0 0"
                        Text="{x:Static loc:MapText.MergedFromNpcStationsNote}" />
           </StackPanel>
 
@@ -333,13 +334,13 @@
                 <Ellipse Width="8" Height="8" Fill="{x:Static vm:IntelViewModel.OrangeBrush}" />
                 <Ellipse Width="5" Height="5" Fill="{x:Static vm:IntelViewModel.RedBrush}" />
               </Grid>
-              <TextBlock Text="{x:Static loc:MapText.LiveMarkHostiles}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LiveMarkHostiles}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7">
               <Ellipse Width="11" Height="11" Stroke="{x:Static vm:IntelViewModel.NeutralBrush}" StrokeThickness="1.5"
                        StrokeDashArray="2,1.5" VerticalAlignment="Center" />
-              <TextBlock Text="{x:Static loc:MapText.LegendNoVisual}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendNoVisual}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7">
@@ -347,108 +348,108 @@
                 <Ellipse Width="11" Height="11" Fill="{DynamicResource GoodBrush}" />
                 <Path Data="M2.8,5.6 L4.7,7.6 L8.3,3.6" Stroke="{DynamicResource SurfaceBaseBrush}" StrokeThickness="1.5" StrokeLineCap="Round" />
               </Grid>
-              <TextBlock Text="{x:Static loc:MapText.LegendClear}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendClear}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding ShowGateCamps}">
               <Line StartPoint="0,6" EndPoint="11,6" Stroke="{x:Static vm:IntelViewModel.RedBrush}" StrokeThickness="4"
                     StrokeLineCap="Round" VerticalAlignment="Center" />
-              <TextBlock Text="{x:Static loc:MapText.LegendGateCamp}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendGateCamp}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding ShowIntelMoves}">
               <Path Data="M0,6 L8,6 M6,3 L10,6 L6,9" Stroke="{x:Static vm:IntelViewModel.RedBrush}" StrokeThickness="1.8"
                     VerticalAlignment="Center" Width="11" />
-              <TextBlock Text="{x:Static loc:MapText.LegendMoveArrow}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendMoveArrow}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding ShowIntelHeadings}">
               <Path Data="M0,6 L8,6 M6,3 L10,6 L6,9" Stroke="{x:Static vm:IntelViewModel.RedBrush}" StrokeThickness="1.8"
                     StrokeDashArray="1.5,1" VerticalAlignment="Center" Width="11" />
-              <TextBlock Text="{x:Static loc:MapText.LegendHeadingArrow}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendHeadingArrow}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding ShowAlertZones}">
               <Ellipse Width="12" Height="12" Stroke="{DynamicResource WarnBrush}" StrokeThickness="1.2"
                        StrokeDashArray="2.5,2" VerticalAlignment="Center" />
-              <TextBlock Text="{x:Static loc:MapText.LegendAlertZone}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendAlertZone}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7">
               <Rectangle Width="11" Height="11" RadiusX="2" RadiusY="2" Fill="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
-              <TextBlock Text="{x:Static loc:MapText.LiveMarkOwn}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LiveMarkOwn}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <!-- Officer spawns: the map's lower-left tag, in its own colours. -->
             <StackPanel Orientation="Horizontal" Spacing="7">
               <Border Background="#E879F9" CornerRadius="3" Width="13" Height="13" VerticalAlignment="Center">
-                <TextBlock Text="★" FontSize="9" FontWeight="Bold" Foreground="#3B0742"
+                <TextBlock Text="★" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" Foreground="#3B0742"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{x:Static loc:MapText.LiveMarkOfficers}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LiveMarkOfficers}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <!-- ♦ rat activity and NPC capitals: the next tags along, left of the officer's. -->
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding ShowDiamonds}">
               <Border Background="#7DD3FC" CornerRadius="3" Height="13" Padding="3 0" VerticalAlignment="Center">
-                <TextBlock Text="◆" FontSize="9" FontWeight="Bold" Foreground="#082F49"
+                <TextBlock Text="◆" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" Foreground="#082F49"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{x:Static loc:MapText.LiveMarkDiamonds}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LiveMarkDiamonds}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding ShowNpcCapitals}">
               <Border Background="#FB923C" CornerRadius="3" Width="13" Height="13" VerticalAlignment="Center">
-                <TextBlock Text="{x:Static loc:MapText.NpcGlyphTitan}" FontSize="9" FontWeight="Bold" Foreground="#431407"
+                <TextBlock Text="{x:Static loc:MapText.NpcGlyphTitan}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" Foreground="#431407"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{x:Static loc:MapText.LiveMarkCapitals}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LiveMarkCapitals}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7">
               <Line StartPoint="0,6" EndPoint="11,6" Stroke="#c084fc" StrokeThickness="1.8" StrokeDashArray="2,1.5"
                     VerticalAlignment="Center" />
-              <TextBlock Text="{x:Static loc:MapText.LegendJumpBridge}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendJumpBridge}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HasJumpRange}">
               <Ellipse Width="12" Height="12" Stroke="{DynamicResource GoodBrush}" StrokeThickness="1.6" VerticalAlignment="Center" />
-              <TextBlock Text="{x:Static loc:MapText.LegendJumpRange}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendJumpRange}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HolesAvailable}">
               <Border Width="13" Height="13" CornerRadius="3" Background="#2DD4BF" VerticalAlignment="Center">
-                <TextBlock Text="Θ" FontSize="9" FontWeight="Bold" Foreground="#062925"
+                <TextBlock Text="Θ" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" Foreground="#062925"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{x:Static loc:MapText.LegendWormholes}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendWormholes}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding HolesAvailable}">
               <Border Width="13" Height="13" CornerRadius="3" Background="#F5B83D" VerticalAlignment="Center">
-                <TextBlock Text="⚡" FontSize="9" FontWeight="Bold" Foreground="#2b1d00"
+                <TextBlock Text="⚡" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" Foreground="#2b1d00"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{x:Static loc:MapText.LegendStorms}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendStorms}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding CampaignsAvailable}">
               <Border Width="13" Height="13" CornerRadius="3" Background="#DC2626" VerticalAlignment="Center">
-                <TextBlock Text="⚔" FontSize="9" FontWeight="Bold" Foreground="White"
+                <TextBlock Text="⚔" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" Foreground="White"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
-              <TextBlock Text="{x:Static loc:MapText.LegendCampaigns}" FontSize="10.5" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:MapText.LegendCampaigns}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" MaxWidth="170" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding SkyhooksAvailable}">
               <Border Width="13" Height="13" CornerRadius="3" Background="#A3E635" VerticalAlignment="Center">
-                <TextBlock Text="↧" FontSize="9" FontWeight="Bold" Foreground="#1A2E05"
+                <TextBlock Text="↧" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" Foreground="#1A2E05"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Border>
               <StackPanel VerticalAlignment="Center" MaxWidth="170">
-                <TextBlock Text="{x:Static loc:MapText.LegendSkyhooks}" FontSize="10.5" TextWrapping="Wrap"
+                <TextBlock Text="{x:Static loc:MapText.LegendSkyhooks}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                            Foreground="{DynamicResource TextMutedBrush}" />
-                <TextBlock Text="{Binding SkyhookSummary}" FontSize="10.5" TextWrapping="Wrap" Foreground="{DynamicResource TextFaintBrush}"
+                <TextBlock Text="{Binding SkyhookSummary}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap" Foreground="{DynamicResource TextFaintBrush}"
                            IsVisible="{Binding SkyhookSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
             </StackPanel>
@@ -456,7 +457,7 @@
 
           <Rectangle Height="1" Fill="{DynamicResource BorderSubtleBrush}" />
 
-          <TextBlock FontSize="10.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+          <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                      Text="{x:Static loc:MapText.ScrollToZoomDragNote}" />
 
         </StackPanel>

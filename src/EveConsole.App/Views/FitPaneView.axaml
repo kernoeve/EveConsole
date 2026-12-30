@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
              xmlns:loc="using:EveConsole.Localization"
@@ -23,7 +24,7 @@
       <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
     </Style>
     <Style Selector="Border.fittab TextBlock.tabtitle">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="Border.fittab.selected TextBlock.tabtitle">
@@ -61,9 +62,9 @@
                   <StackPanel Orientation="Horizontal" Spacing="4">
                     <TextBlock Classes="tabtitle" Text="{Binding TabTitle}" MaxWidth="220" TextTrimming="CharacterEllipsis"
                                VerticalAlignment="Center" />
-                    <TextBlock Text="•" FontSize="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
+                    <TextBlock Text="•" FontSize="{x:Static themes:FontSizes.Heading}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
                                IsVisible="{Binding TabDirty}" ToolTip.Tip="{x:Static loc:FittingText.TipTabDirty}" />
-                    <Button Classes="remove" Content="✕" FontSize="10" Command="{Binding CloseCommand}" ToolTip.Tip="{x:Static loc:FittingText.TipCloseFit}" />
+                    <Button Classes="remove" Content="✕" FontSize="{x:Static themes:FontSizes.Small}" Command="{Binding CloseCommand}" ToolTip.Tip="{x:Static loc:FittingText.TipCloseFit}" />
                   </StackPanel>
                 </Border>
               </DataTemplate>

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.EsiLimitsView"
@@ -11,7 +12,7 @@
     <Style Selector="DataGrid.monitor">
       <Setter Property="IsReadOnly"            Value="True" />
       <Setter Property="AutoGenerateColumns"   Value="False" />
-      <Setter Property="FontSize"              Value="10" />
+      <Setter Property="FontSize"              Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="RowHeight"             Value="24" />
       <Setter Property="Background"            Value="Transparent" />
       <Setter Property="GridLinesVisibility"   Value="None" />
@@ -21,7 +22,7 @@
       <Setter Property="HeadersVisibility"     Value="Column" />
     </Style>
     <Style Selector="DataGrid.monitor TextBlock">
-      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
     </Style>
     <Style Selector="DataGrid.monitor DataGridCell.num TextBlock">
       <Setter Property="TextAlignment" Value="Right" />
@@ -31,21 +32,21 @@
 
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="10 12 10 10" Spacing="6">
-      <TextBlock Text="{x:Static loc:DataText.EsiErrorBudgetLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+      <TextBlock Text="{x:Static loc:DataText.EsiErrorBudgetLabel}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
       <Grid ColumnDefinitions="220,*" Margin="0 0 0 2">
         <ProgressBar Grid.Column="0" Minimum="0" Maximum="100" Value="{Binding BudgetPercent}" Height="10" MinWidth="0"
                      Foreground="{Binding BudgetBrush}" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{Binding BudgetText}" FontSize="12" Margin="10 0 0 0" VerticalAlignment="Center"
+        <TextBlock Grid.Column="1" Text="{Binding BudgetText}" FontSize="{x:Static themes:FontSizes.Body}" Margin="10 0 0 0" VerticalAlignment="Center"
                    Foreground="{DynamicResource TextPrimaryBrush}" />
       </Grid>
-      <TextBlock Text="{Binding WindowText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
-      <TextBlock Text="{Binding CallsText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding WindowText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+      <TextBlock Text="{Binding CallsText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
 
-      <TextBlock Text="{x:Static loc:DataText.EsiGovernorLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0 8 0 0" />
-      <TextBlock Text="{Binding GovernorText}" FontSize="12" Foreground="{Binding GovernorBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Static loc:DataText.EsiGovernorLabel}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0 8 0 0" />
+      <TextBlock Text="{Binding GovernorText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding GovernorBrush}" TextWrapping="Wrap" />
 
-      <TextBlock Text="{x:Static loc:DataText.EsiGroupsHeading}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0 8 0 0" />
-      <TextBlock Text="{x:Static loc:DataText.EsiGroupsNone}" IsVisible="{Binding NoGroups}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+      <TextBlock Text="{x:Static loc:DataText.EsiGroupsHeading}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0 8 0 0" />
+      <TextBlock Text="{x:Static loc:DataText.EsiGroupsNone}" IsVisible="{Binding NoGroups}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
       <DataGrid ItemsSource="{Binding Groups}" Classes="monitor" IsVisible="{Binding !NoGroups}" MaxHeight="320">
         <DataGrid.Columns>
           <DataGridTextColumn x:DataType="vm:EsiGroupRowVm" Header="{x:Static loc:DataText.ColEsiGroup}" Binding="{Binding Group}"     Width="170" />
@@ -70,8 +71,8 @@
         </DataGrid.Columns>
       </DataGrid>
 
-      <TextBlock Text="{x:Static loc:DataText.EsiErrorsHeading}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0 8 0 0" />
-      <TextBlock Text="{x:Static loc:DataText.EsiErrorsNone}" IsVisible="{Binding NoErrors}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+      <TextBlock Text="{x:Static loc:DataText.EsiErrorsHeading}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0 8 0 0" />
+      <TextBlock Text="{x:Static loc:DataText.EsiErrorsNone}" IsVisible="{Binding NoErrors}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
       <DataGrid ItemsSource="{Binding Errors}" Classes="monitor" IsVisible="{Binding !NoErrors}" MaxHeight="360">
         <DataGrid.Columns>
           <DataGridTextColumn Header="{x:Static loc:DataText.ColEsiRoute}"      Binding="{Binding Route}"      Width="*" />
@@ -83,7 +84,7 @@
         </DataGrid.Columns>
       </DataGrid>
 
-      <TextBlock Text="{x:Static loc:DataText.EsiLimitsNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" Margin="0 10 0 0" />
+      <TextBlock Text="{x:Static loc:DataText.EsiLimitsNote}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" Margin="0 10 0 0" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

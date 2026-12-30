@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:views="using:EveConsole.Views"
         x:Class="EveConsole.Views.ChoosePilotsDialog"
@@ -18,7 +19,7 @@
       <ItemsControl x:Name="Pilots">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="views:PilotTick">
-            <CheckBox IsChecked="{Binding IsPicked}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}">
+            <CheckBox IsChecked="{Binding IsPicked}" FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextPrimaryBrush}">
               <TextBlock Text="{Binding Name}" />
             </CheckBox>
           </DataTemplate>

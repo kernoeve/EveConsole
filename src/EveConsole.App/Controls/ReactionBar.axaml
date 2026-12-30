@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:loc="using:EveConsole.Localization"
              x:DataType="vm:ReactionsViewModel"
@@ -28,8 +29,8 @@
         <DataTemplate x:DataType="vm:ReactionChipVm">
           <Button Classes="reaction" Classes.mine="{Binding Mine}" Click="OnChip" ToolTip.Tip="{Binding Tip}">
             <StackPanel Orientation="Horizontal" Spacing="4">
-              <TextBlock Text="{Binding Emoji}" FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji" FontSize="13" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding CountText}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+              <TextBlock Text="{Binding Emoji}" FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji" FontSize="{x:Static themes:FontSizes.Lead}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding CountText}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
             </StackPanel>
           </Button>
         </DataTemplate>

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.TextPromptDialog"
         Width="420" SizeToContent="Height"
@@ -8,19 +9,19 @@
         Background="{DynamicResource SurfaceBaseBrush}">
 
   <StackPanel Margin="20" Spacing="10">
-    <TextBlock x:Name="LabelText" FontSize="10" FontWeight="SemiBold"
+    <TextBlock x:Name="LabelText" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
     <TextBox x:Name="Entry"
              Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
              CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-             FontSize="13" Padding="8 5" />
+             FontSize="{x:Static themes:FontSizes.Lead}" Padding="8 5" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
       <Button x:Name="CancelButton" Content="{x:Static loc:CommonText.Cancel}" Padding="18 5"
               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
-              BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" FontSize="12" />
+              BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" FontSize="{x:Static themes:FontSizes.Body}" />
       <Button x:Name="OkButton" Content="{x:Static loc:CommonText.Ok}" Padding="24 5"
               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}"
-              BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1" FontSize="12" />
+              BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1" FontSize="{x:Static themes:FontSizes.Body}" />
     </StackPanel>
   </StackPanel>
 </Window>

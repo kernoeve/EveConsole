@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:svc="using:EveConsole.Services"
         xmlns:views="using:EveConsole.Views"
         xmlns:loc="using:EveConsole.Localization"
@@ -16,18 +17,18 @@
     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
       <StackPanel Spacing="14">
 
-        <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+        <TextBlock TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                    Text="{x:Static loc:MarketText.DeclareABuyOrderNote}" />
 
         <!-- Item type -->
         <StackPanel Spacing="5">
-          <TextBlock Text="{x:Static loc:MarketText.ItemTypeLabel}" FontSize="10" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:MarketText.ItemTypeLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <TextBox x:Name="ItemSearchBox"
                    PlaceholderText="{x:Static loc:MarketText.HintSearchForItemType}"
                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                    CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                   FontSize="12" Padding="8 5"
+                   FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5"
                    TextChanged="OnItemSearchChanged" />
           <Border x:Name="ItemResultsBorder"
                   Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3"
@@ -47,25 +48,25 @@
                 </ListBox.Styles>
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="views:Shown">
-                    <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
             </ScrollViewer>
           </Border>
           <TextBlock x:Name="ItemSelectedLabel" IsVisible="False"
-                     FontSize="11" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
         </StackPanel>
 
         <!-- Station / structure -->
         <StackPanel Spacing="5">
-          <TextBlock Text="{x:Static loc:MarketText.StationStructureLabel}" FontSize="10" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:MarketText.StationStructureLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <TextBox x:Name="StationSearchBox"
                    PlaceholderText="{x:Static loc:MarketText.HintSearchForStationOrStructure}"
                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                    CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                   FontSize="12" Padding="8 5"
+                   FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5"
                    TextChanged="OnStationSearchChanged" />
           <Border x:Name="StationResultsBorder"
                   Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3"
@@ -86,20 +87,20 @@
                 <!-- As the screen names each station; the result keeps the English that is saved. -->
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="svc:SdeStationResult">
-                    <TextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                   </DataTemplate>
                 </ListBox.ItemTemplate>
               </ListBox>
             </ScrollViewer>
           </Border>
           <TextBlock x:Name="StationSelectedLabel" IsVisible="False"
-                     FontSize="11" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
-          <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
+          <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                      Text="{x:Static loc:MarketText.NpcStationsPlayerStructuresNote}" />
         </StackPanel>
 
         <TextBlock x:Name="ErrorLabel" IsVisible="False"
-                   FontSize="11" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" />
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" />
 
       </StackPanel>
     </ScrollViewer>

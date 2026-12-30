@@ -136,8 +136,11 @@ be undone.
    tool open is a service, not the screen.
 12. **Work goes to the UI thread through `OnUi`** in the app, and `UiThread` in a service, not through
    `Dispatcher.UIThread`, which takes along marks that belong to the work it is posted from.
+13. **A text size is named**, from `Themes/FontSizes.cs`, never written as a number, so the app's text can be
+   made larger in one place. Text is `Body`, what stands beside it is `Small`, and tables take theirs from
+   `App.axaml`. In a theme, every grey for text stands out from every ground by 4.5 to 1 or more.
 
-Tests hold the first two, the tenth and the last. The app broke the second long before it was written down, so
+Tests hold the first two, the tenth and the last two. The app broke the second long before it was written down, so
 `tests/EveConsole.Tests/Structure/known.txt` lists how often each file still does, and the numbers
 only go down. Go over one and the test names the file and the lines. When you remove some, or move
 code to another file, write the list again:

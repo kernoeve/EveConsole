@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.ChatBadges"
              x:DataType="vm:MainWindowViewModel">
@@ -26,7 +27,7 @@
         <Path IsVisible="{Binding EveMailVm.HasUnread}" Data="{StaticResource MailFlap}"
               Stroke="{DynamicResource SurfaceHeaderBrush}" StrokeThickness="1.2" StrokeJoin="Round" />
       </Grid>
-      <TextBlock IsVisible="{Binding EveMailVm.HasUnread}" Text="{Binding EveMailVm.UnreadText}" FontSize="11" FontWeight="SemiBold"
+      <TextBlock IsVisible="{Binding EveMailVm.HasUnread}" Text="{Binding EveMailVm.UnreadText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                  VerticalAlignment="Center" Foreground="{DynamicResource TextBrightBrush}" />
     </StackPanel>
 
@@ -38,7 +39,7 @@
         <Path IsVisible="{Binding MessagesVm.HasUnread}" Data="{StaticResource MessagesIcon}"
               Fill="{DynamicResource WarnBrush}" Width="16" Height="16" VerticalAlignment="Center" />
       </Grid>
-      <TextBlock IsVisible="{Binding MessagesVm.HasUnread}" Text="{Binding MessagesVm.UnreadText}" FontSize="11" FontWeight="SemiBold"
+      <TextBlock IsVisible="{Binding MessagesVm.HasUnread}" Text="{Binding MessagesVm.UnreadText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                  VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}" />
     </StackPanel>
 
@@ -52,12 +53,12 @@
         <Path IsVisible="{Binding GroupChatVm.HasMentions}" Data="{StaticResource GroupChatIcon}"
               Fill="{DynamicResource WarnBrush}" Width="16" Height="16" VerticalAlignment="Center" />
       </Grid>
-      <TextBlock IsVisible="{Binding GroupChatVm.HasUnread}" Text="{Binding GroupChatVm.UnreadText}" FontSize="11" FontWeight="SemiBold"
+      <TextBlock IsVisible="{Binding GroupChatVm.HasUnread}" Text="{Binding GroupChatVm.UnreadText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                  VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
-      <TextBlock IsVisible="{Binding GroupChatVm.HasMentions}" Text="{Binding GroupChatVm.MentionsText}" FontSize="11" FontWeight="SemiBold"
+      <TextBlock IsVisible="{Binding GroupChatVm.HasMentions}" Text="{Binding GroupChatVm.MentionsText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                  VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}" />
       <!-- Reported messages, for whoever runs a chat server. -->
-      <TextBlock x:Name="ReportsCount" IsVisible="{Binding GroupChatVm.HasReports}" Text="{Binding GroupChatVm.ReportsText}" FontSize="11" FontWeight="SemiBold"
+      <TextBlock x:Name="ReportsCount" IsVisible="{Binding GroupChatVm.HasReports}" Text="{Binding GroupChatVm.ReportsText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                  VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}" />
     </StackPanel>
   </Panel>

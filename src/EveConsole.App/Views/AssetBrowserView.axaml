@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:svc="using:EveConsole.Services"
@@ -14,18 +15,18 @@
     <Border Grid.Row="0" Background="{DynamicResource SurfaceBaseBrush}" Padding="8 6 8 2">
       <WrapPanel Orientation="Horizontal" ItemSpacing="24" LineSpacing="6">
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="{x:Static loc:AssetsText.Scope}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-        <ComboBox ItemsSource="{Binding ScopeOptions}" SelectedItem="{Binding Scope}" FontSize="11" MinWidth="230"
+        <TextBlock Text="{x:Static loc:AssetsText.Scope}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding ScopeOptions}" SelectedItem="{Binding Scope}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="230"
                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                   BorderBrush="{DynamicResource BorderDefaultBrush}" />
-        <TextBlock Text="{x:Static loc:AssetsText.TheFiltersBelowSearchNote}" FontSize="10"
+        <TextBlock Text="{x:Static loc:AssetsText.TheFiltersBelowSearchNote}" FontSize="{x:Static themes:FontSizes.Small}"
                    Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
       </StackPanel>
 
       <!-- Filters saved under a name: picking one puts its rows below and applies them. -->
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="{x:Static loc:AssetsText.SavedFilterLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-        <ComboBox x:Name="SavedFilterPicker" DropDownOpened="OnSavedFiltersOpened" ItemsSource="{Binding Saved.Filters}" SelectedItem="{Binding Saved.Selected}" FontSize="11" MinWidth="190"
+        <TextBlock Text="{x:Static loc:AssetsText.SavedFilterLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+        <ComboBox x:Name="SavedFilterPicker" DropDownOpened="OnSavedFiltersOpened" ItemsSource="{Binding Saved.Filters}" SelectedItem="{Binding Saved.Selected}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="190"
                   PlaceholderText="{x:Static loc:AssetsText.SavedFilterNone}"
                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                   BorderBrush="{DynamicResource BorderDefaultBrush}">
@@ -36,27 +37,27 @@
           </ComboBox.ItemTemplate>
         </ComboBox>
         <Button x:Name="UpdateSavedFilterButton" Content="{x:Static loc:AssetsText.SavedFilterUpdate}" Command="{Binding Saved.UpdateCommand}"
-                IsVisible="{Binding Saved.IsChanged}" Foreground="{DynamicResource AccentBrush}" Padding="10 3" FontSize="11" />
-        <Button x:Name="SaveFilterButton" Content="{x:Static loc:AssetsText.SavedFilterMenu}" Padding="10 3" FontSize="11">
+                IsVisible="{Binding Saved.IsChanged}" Foreground="{DynamicResource AccentBrush}" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}" />
+        <Button x:Name="SaveFilterButton" Content="{x:Static loc:AssetsText.SavedFilterMenu}" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft">
               <StackPanel Spacing="8" Width="300">
-                <TextBox x:Name="SavedFilterNameBox" Text="{Binding Saved.Name}" PlaceholderText="{x:Static loc:AssetsText.SavedFilterNameHint}" FontSize="11" MaxLength="80" />
+                <TextBox x:Name="SavedFilterNameBox" Text="{Binding Saved.Name}" PlaceholderText="{x:Static loc:AssetsText.SavedFilterNameHint}" FontSize="{x:Static themes:FontSizes.Body}" MaxLength="80" />
                 <WrapPanel ItemSpacing="6" LineSpacing="6">
-                  <Button Content="{x:Static loc:AssetsText.SavedFilterSaveNew}" Command="{Binding Saved.SaveNewCommand}" Padding="10 3" FontSize="11" />
+                  <Button Content="{x:Static loc:AssetsText.SavedFilterSaveNew}" Command="{Binding Saved.SaveNewCommand}" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}" />
                   <Button Content="{x:Static loc:AssetsText.SavedFilterRename}" Command="{Binding Saved.RenameCommand}"
-                          IsVisible="{Binding Saved.HasSelected}" Padding="10 3" FontSize="11" />
+                          IsVisible="{Binding Saved.HasSelected}" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}" />
                   <Button Content="{x:Static loc:AssetsText.SavedFilterDelete}" Command="{Binding Saved.DeleteCommand}"
-                          IsVisible="{Binding Saved.HasSelected}" Foreground="{DynamicResource BadBrush}" Padding="10 3" FontSize="11" />
+                          IsVisible="{Binding Saved.HasSelected}" Foreground="{DynamicResource BadBrush}" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}" />
                 </WrapPanel>
                 <TextBlock Text="{Binding Saved.Notice}" IsVisible="{Binding Saved.HasNotice}" Foreground="{DynamicResource WarnBrush}"
-                           FontSize="11" TextWrapping="Wrap" />
+                           FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
               </StackPanel>
             </Flyout>
           </Button.Flyout>
         </Button>
         <TextBlock Text="{Binding Saved.Notice}" IsVisible="{Binding Saved.HasNotice}" Foreground="{DynamicResource WarnBrush}"
-                   FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="520" />
+                   FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="520" />
       </StackPanel>
       </WrapPanel>
     </Border>
@@ -85,19 +86,19 @@
                   Foreground="{DynamicResource AccentBrush}"
                   BorderThickness="1"
                   BorderBrush="{DynamicResource AccentSurfaceBrush}"
-                  FontSize="11" />
+                  FontSize="{x:Static themes:FontSizes.Body}" />
           <Button Content="{x:Static loc:AssetsText.Clear}"
                   Click="OnClearFilterClick"
                   HorizontalAlignment="Stretch"
                   Padding="12 3"
-                  FontSize="11" />
+                  FontSize="{x:Static themes:FontSizes.Body}" />
           <Button x:Name="AddFilterButton"
                   Content="{x:Static loc:AssetsText.Filter}"
                   Click="OnAddFilterClick"
                   HorizontalAlignment="Stretch"
                   Padding="12 3"
                   Foreground="{DynamicResource InfoBrush}"
-                  FontSize="11" />
+                  FontSize="{x:Static themes:FontSizes.Body}" />
         </StackPanel>
 
       </Grid>
@@ -115,14 +116,14 @@
           <!-- Group by: None is the grid as it always was. Anything else reads every matching row
                and shows them under their groups, each opening onto what is in it. -->
           <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="8 6">
-            <TextBlock Text="{x:Static loc:DataText.GroupBy}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-            <ComboBox ItemsSource="{Binding GroupByChoices}" SelectedItem="{Binding GroupBy}" FontSize="11" MinWidth="140"
+            <TextBlock Text="{x:Static loc:DataText.GroupBy}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{Binding GroupByChoices}" SelectedItem="{Binding GroupBy}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="140"
                       Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                       BorderBrush="{DynamicResource BorderDefaultBrush}" />
             <Button Content="{x:Static loc:AssetsText.GroupExpandAll}" Click="OnExpandAllClick" IsVisible="{Binding IsGrouped}"
-                    Padding="10 2" FontSize="11" />
+                    Padding="10 2" FontSize="{x:Static themes:FontSizes.Body}" />
             <Button Content="{x:Static loc:AssetsText.GroupCollapseAll}" Click="OnCollapseAllClick" IsVisible="{Binding IsGrouped}"
-                    Padding="10 2" FontSize="11" />
+                    Padding="10 2" FontSize="{x:Static themes:FontSizes.Body}" />
           </StackPanel>
           <DataGrid Grid.Row="1"
                     x:Name="AssetGrid"
@@ -192,10 +193,10 @@
                 Foreground="{DynamicResource AccentBrush}"
                 BorderBrush="{DynamicResource AccentSurfaceBrush}"
                 Margin="8 0 0 0"
-                FontSize="11" />
+                FontSize="{x:Static themes:FontSizes.Body}" />
         <TextBlock Text="{Binding StatusText}"
                    Foreground="{DynamicResource TextFaintBrush}"
-                   FontSize="11"
+                   FontSize="{x:Static themes:FontSizes.Body}"
                    VerticalAlignment="Center" />
       </DockPanel>
     </Border>

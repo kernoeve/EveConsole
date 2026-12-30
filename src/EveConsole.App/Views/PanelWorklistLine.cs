@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using EveConsole.Themes;
 using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
@@ -36,7 +37,7 @@ public sealed class PanelWorklistLine : PanelDropLine
     {
         var name = new TextBlock
         {
-            FontSize = 11,
+            FontSize = FontSizes.Body,
             FontWeight = FontWeight.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -56,12 +57,12 @@ public sealed class PanelWorklistLine : PanelDropLine
                 {
                     new TextBlock
                     {
-                        Text = count?.Kind, FontSize = 10, VerticalAlignment = VerticalAlignment.Center,
+                        Text = count?.Kind, FontSize = FontSizes.Small, VerticalAlignment = VerticalAlignment.Center,
                         [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("TextMutedBrush"),
                     },
                     new TextBlock
                     {
-                        Text = count?.Count.ToString(System.Globalization.CultureInfo.CurrentCulture), FontSize = 11,
+                        Text = count?.Count.ToString(System.Globalization.CultureInfo.CurrentCulture), FontSize = FontSizes.Body,
                         FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center,
                         [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("AccentBrush"),
                     },
@@ -130,7 +131,7 @@ internal static class PanelLinks
             HorizontalAlignment = HorizontalAlignment.Left,
             Content = new TextBlock
             {
-                Text = text, FontSize = 11, TextDecorations = TextDecorations.Underline,
+                Text = text, FontSize = FontSizes.Body, TextDecorations = TextDecorations.Underline,
                 [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("InfoBrush"),
             },
         };

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.TableEditor"
@@ -8,16 +9,16 @@
     <Style Selector="Border.cell"><Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" /><Setter Property="BorderThickness" Value="0 0 1 1" /></Style>
     <Style Selector="Border.cell.head"><Setter Property="Background" Value="{DynamicResource SurfaceHeaderBrush}" /></Style>
     <Style Selector="Border.cell:focus-within"><Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" /></Style>
-    <Style Selector="views|ChatBox"><Setter Property="FontSize" Value="12" /><Setter Property="Padding" Value="8 4" /></Style>
+    <Style Selector="views|ChatBox"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Padding" Value="8 4" /></Style>
     <Style Selector="Button.icon"><Setter Property="Padding" Value="4" /></Style>
   </UserControl.Styles>
   <DockPanel>
     <WrapPanel DockPanel.Dock="Bottom" Margin="0 6 0 0">
-      <Button x:Name="DoneButton" Content="{x:Static loc:EveChatText.TableDone}" Click="OnDone" FontSize="11" Margin="0 0 8 0" />
-      <Button x:Name="AddRowButton" Content="{x:Static loc:EveChatText.TableAddRow}" Click="OnAddRow" Focusable="False" FontSize="11" Margin="0 0 8 0" />
-      <Button x:Name="AddColumnButton" Content="{x:Static loc:EveChatText.TableAddColumn}" Click="OnAddColumn" Focusable="False" FontSize="11" Margin="0 0 8 0" />
-      <Button x:Name="RemoveButton" Content="{x:Static loc:EveChatText.TableRemove}" Click="OnRemove" Focusable="False" FontSize="11" Margin="0 0 12 0" />
-      <TextBlock Text="{x:Static loc:EveChatText.TableKeys}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+      <Button x:Name="DoneButton" Content="{x:Static loc:EveChatText.TableDone}" Click="OnDone" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 8 0" />
+      <Button x:Name="AddRowButton" Content="{x:Static loc:EveChatText.TableAddRow}" Click="OnAddRow" Focusable="False" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 8 0" />
+      <Button x:Name="AddColumnButton" Content="{x:Static loc:EveChatText.TableAddColumn}" Click="OnAddColumn" Focusable="False" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 8 0" />
+      <Button x:Name="RemoveButton" Content="{x:Static loc:EveChatText.TableRemove}" Click="OnRemove" Focusable="False" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 12 0" />
+      <TextBlock Text="{x:Static loc:EveChatText.TableKeys}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
     </WrapPanel>
     <ScrollViewer x:Name="Scroller" MaxHeight="280" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
       <Grid x:Name="Cells" HorizontalAlignment="Left" VerticalAlignment="Top" />

@@ -2,6 +2,7 @@
      they are changed where they are defined. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="using:EveConsole.ViewModels"
         x:Class="EveConsole.Views.MumbleAclWindow"
@@ -12,19 +13,19 @@
         Background="{DynamicResource SurfaceBaseBrush}">
 
   <Window.Styles>
-    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="11" /><Setter Property="Margin" Value="0 8 0 3" /></Style>
-    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="10" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0 3 0 0" /></Style>
-    <Style Selector="TextBlock.line"><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Margin" Value="0 8 0 3" /></Style>
+    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0 3 0 0" /></Style>
+    <Style Selector="TextBlock.line"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
     <Style Selector="TextBlock.line.inherited"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontStyle" Value="Italic" /></Style>
     <Style Selector="ListBoxItem:selected TextBlock.line.inherited"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
-    <Style Selector="TextBox, AutoCompleteBox, Button, CheckBox, RadioButton, TabItem"><Setter Property="FontSize" Value="12" /></Style>
-    <Style Selector="TabItem"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="TextBox, AutoCompleteBox, Button, CheckBox, RadioButton, TabItem"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="TabItem"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Lead}" /></Style>
     <Style Selector="ListBoxItem"><Setter Property="Padding" Value="8 4" /></Style>
   </Window.Styles>
 
   <Grid RowDefinitions="Auto,*,Auto" Margin="16 12 16 12">
     <StackPanel Spacing="2">
-      <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+      <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
       <TextBlock Classes="note" Text="{x:Static loc:MumbleText.AclNote}" />
     </StackPanel>
 
@@ -83,7 +84,7 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:MumbleAclPermissionVm">
                         <Grid ColumnDefinitions="*,70,70" Margin="0 1">
-                          <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                          <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
                           <CheckBox Grid.Column="1" IsChecked="{Binding Allow}" IsEnabled="{Binding IsEditable}" HorizontalAlignment="Center" />
                           <CheckBox Grid.Column="2" IsChecked="{Binding Deny}" IsEnabled="{Binding IsEditable}" HorizontalAlignment="Center" />
                         </Grid>
@@ -118,7 +119,7 @@
           <Panel Grid.Column="1" IsVisible="{Binding HasSelectedGroup}">
             <ScrollViewer DataContext="{Binding SelectedGroup}" x:DataType="vm:MumbleAclGroupVm" VerticalScrollBarVisibility="Auto" Margin="14 0 0 0">
               <StackPanel Spacing="2" Margin="0 0 12 8">
-                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                 <CheckBox IsChecked="{Binding Inherit}" Content="{x:Static loc:MumbleText.AclGroupInherit}" Margin="0 6 0 0" />
                 <CheckBox IsChecked="{Binding Inheritable}" Content="{x:Static loc:MumbleText.AclGroupInheritable}" />
 
@@ -127,7 +128,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:MumbleAclMemberVm">
                       <Grid ColumnDefinitions="*,Auto" Margin="0 1">
-                        <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
                         <Button Grid.Column="1" Content="{Binding ActionText}" Command="{Binding ActCommand}" />
                       </Grid>
                     </DataTemplate>
@@ -144,7 +145,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:MumbleAclMemberVm">
                       <Grid ColumnDefinitions="*,Auto" Margin="0 1">
-                        <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
                         <Button Grid.Column="1" Content="{Binding ActionText}" Command="{Binding ActCommand}" />
                       </Grid>
                     </DataTemplate>
@@ -156,7 +157,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:MumbleAclMemberVm">
                       <Grid ColumnDefinitions="*,Auto" Margin="0 1">
-                        <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" TextDecorations="Strikethrough" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" TextDecorations="Strikethrough" Foreground="{DynamicResource TextMutedBrush}" />
                         <Button Grid.Column="1" Content="{Binding ActionText}" Command="{Binding ActCommand}" />
                       </Grid>
                     </DataTemplate>
@@ -170,7 +171,7 @@
     </TabControl>
 
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0 10 0 0">
-      <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+      <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
         <Button Content="{x:Static loc:MumbleText.AclReload}" Command="{Binding ReloadCommand}" IsEnabled="{Binding !Busy}" />
         <Button Content="{x:Static loc:MumbleText.Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding !Busy}" />

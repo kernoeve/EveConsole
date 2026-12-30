@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.AlarmDialogWindow"
         Width="460"
@@ -15,9 +16,9 @@
 
     <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}" Padding="20 14">
       <StackPanel Orientation="Horizontal" Spacing="12">
-        <TextBlock Text="&#x23F0;" FontSize="20" VerticalAlignment="Center" />
+        <TextBlock Text="&#x23F0;" FontSize="{x:Static themes:FontSizes.Figure}" VerticalAlignment="Center" />
         <TextBlock x:Name="TitleText"
-                   FontSize="15"
+                   FontSize="{x:Static themes:FontSizes.Title}"
                    FontWeight="SemiBold"
                    Foreground="{DynamicResource TextBrightBrush}"
                    TextWrapping="Wrap"
@@ -29,7 +30,7 @@
       <TextBlock x:Name="MessageText"
                  TextWrapping="Wrap"
                  Foreground="{DynamicResource TextPrimaryBrush}"
-                 FontSize="13"
+                 FontSize="{x:Static themes:FontSizes.Lead}"
                  Margin="20 18 20 16" />
     </ScrollViewer>
 

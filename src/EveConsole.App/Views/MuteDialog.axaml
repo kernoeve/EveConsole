@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.MuteDialog"
         Title="{x:Static loc:ShellText.NavEveChat}"
@@ -9,15 +10,15 @@
         Background="{DynamicResource SurfaceBaseBrush}">
 
   <StackPanel Margin="20" Spacing="8">
-    <TextBlock x:Name="AboutText" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
-    <TextBlock Text="{x:Static loc:EveChatText.MuteFor}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
-    <ComboBox x:Name="HowLong" HorizontalAlignment="Stretch" FontSize="12" />
+    <TextBlock x:Name="AboutText" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+    <TextBlock Text="{x:Static loc:EveChatText.MuteFor}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+    <ComboBox x:Name="HowLong" HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
     <StackPanel x:Name="WherePart" Spacing="8">
-      <TextBlock Text="{x:Static loc:EveChatText.MuteWhere}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
-      <ComboBox x:Name="Place" HorizontalAlignment="Stretch" FontSize="12" />
+      <TextBlock Text="{x:Static loc:EveChatText.MuteWhere}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+      <ComboBox x:Name="Place" HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
     </StackPanel>
-    <TextBlock Text="{x:Static loc:EveChatText.MuteReason}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
-    <TextBox x:Name="Why" MaxLength="200" FontSize="12" />
+    <TextBlock Text="{x:Static loc:EveChatText.MuteReason}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+    <TextBox x:Name="Why" MaxLength="200" FontSize="{x:Static themes:FontSizes.Body}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0 6 0 0">
       <Button Content="{x:Static loc:CommonText.Cancel}" Click="OnCancel" Padding="20 5" IsCancel="True" />
       <Button Content="{x:Static loc:EveChatText.MuteDo}" Click="OnMute" Padding="20 5" />

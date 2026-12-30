@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -970,7 +971,7 @@ public class SystemPageViewModel : ReactiveObject
             {
                 Labels      = hourly.Select(h => string.Format(MapText.HoursAgoShort, (newest - h.Hour).TotalHours)).ToArray(),
                 LabelsPaint = ChartPaint.FaintLabels,
-                TextSize    = 9,
+                TextSize    = FontSizes.Small,
                 MinStep     = Math.Max(1, hourly.Count / 6),
                 SeparatorsPaint = null,
             },
@@ -980,7 +981,7 @@ public class SystemPageViewModel : ReactiveObject
             new Axis
             {
                 LabelsPaint = ChartPaint.FaintLabels,
-                TextSize    = 9,
+                TextSize    = FontSizes.Small,
                 MinLimit    = 0,
                 SeparatorsPaint = new SolidColorPaint(Palette.Sk("BorderSubtle")) { StrokeThickness = 1 },
             },
@@ -1023,7 +1024,7 @@ public class SystemPageViewModel : ReactiveObject
             {
                 Labels        = labels,
                 LabelsPaint   = ChartPaint.Labels,
-                TextSize      = 10,
+                TextSize      = FontSizes.Small,
                 // A month of daily labels will not fit, so only every few days are drawn.
                 MinStep       = Math.Max(1, labels.Length / 10),
                 SeparatorsPaint = null,
@@ -1034,7 +1035,7 @@ public class SystemPageViewModel : ReactiveObject
             new Axis
             {
                 LabelsPaint     = ChartPaint.Labels,
-                TextSize        = 10,
+                TextSize        = FontSizes.Small,
                 MinLimit        = 0,
                 SeparatorsPaint = new SolidColorPaint(Palette.Sk("BorderSubtle")) { StrokeThickness = 1 },
             },
@@ -1078,7 +1079,7 @@ public class SystemPageViewModel : ReactiveObject
             new Axis
             {
                 LabelsPaint     = ChartPaint.Labels,
-                TextSize        = 10,
+                TextSize        = FontSizes.Small,
                 MinLimit        = 0,
                 MaxLimit        = 6,
                 MinStep         = 1,
@@ -1155,7 +1156,7 @@ public class SystemPageViewModel : ReactiveObject
             {
                 Labeler         = v => $"{v:0.##}%",
                 LabelsPaint     = ChartPaint.Labels,
-                TextSize        = 10,
+                TextSize        = FontSizes.Small,
                 MinLimit        = 0,
                 SeparatorsPaint = new SolidColorPaint(Palette.Sk("BorderSubtle")) { StrokeThickness = 1 },
             },
@@ -1166,7 +1167,7 @@ public class SystemPageViewModel : ReactiveObject
     {
         Labels          = labels,
         LabelsPaint     = ChartPaint.Labels,
-        TextSize        = 10,
+        TextSize        = FontSizes.Small,
         MinStep         = Math.Max(1, labels.Length / 10),
         SeparatorsPaint = null,
     };

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
@@ -8,21 +9,17 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
     <Style Selector="TextBlock.fl">
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBox">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelAltBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /><Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
     <!-- Errors red, warnings amber, notes in the plain text colour: a note is not a fault. -->
     <Style Selector="TextBlock.error, SelectableTextBlock.error"><Setter Property="Foreground" Value="{DynamicResource BadBrush}" /></Style>
@@ -36,9 +33,9 @@
     <Border Grid.Row="0" Background="{DynamicResource SurfaceBaseBrush}" Padding="10 6" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
       <StackPanel Spacing="7">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{x:Static loc:DataText.ErrorLog}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+          <TextBlock Text="{x:Static loc:DataText.ErrorLog}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                      VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+          <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                      VerticalAlignment="Center" />
         </Grid>
         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -46,10 +43,10 @@
           <TextBox Text="{Binding DateFrom}" PlaceholderText="{x:Static loc:CommonText.HintDateTime}" Width="140" />
           <TextBlock Classes="fl" Text="{x:Static loc:DataText.Thru}" />
           <TextBox Text="{Binding DateThru}" PlaceholderText="{x:Static loc:DataText.HintNow}" Width="140" />
-          <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:DataText.Refresh}" FontSize="10" Padding="8 2"
+          <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:DataText.Refresh}" FontSize="{x:Static themes:FontSizes.Small}" Padding="8 2"
                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                   VerticalAlignment="Center" />
-          <CheckBox IsChecked="{Binding ErrorsOnly}" Content="{x:Static loc:DataText.ErrorsOnly}" FontSize="11"
+          <CheckBox IsChecked="{Binding ErrorsOnly}" Content="{x:Static loc:DataText.ErrorsOnly}" FontSize="{x:Static themes:FontSizes.Body}"
                     VerticalAlignment="Center" Margin="8 0 0 0" />
         </StackPanel>
       </StackPanel>
@@ -88,19 +85,19 @@
                       IsVisible="{Binding Selected, Converter={x:Static conv:ObjectConverters.IsNotNull}}">
           <StackPanel Margin="12 8" Spacing="4" DataContext="{Binding Selected}"
                       x:DataType="vm:ErrorLogRowVm">
-            <TextBlock Text="{Binding TimeText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" />
-            <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}">
+            <TextBlock Text="{Binding TimeText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" />
+            <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}">
               <Run Text="{Binding Source}" /><Run Text="  —  " /><Run Text="{Binding Context}" />
             </TextBlock>
             <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0 2" />
-            <SelectableTextBlock Text="{Binding Detail}" FontSize="12"
+            <SelectableTextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Body}"
                                  Classes.error="{Binding IsError}" Classes.warning="{Binding IsWarning}" Classes.note="{Binding IsNote}"
                                  FontFamily="Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, monospace" TextWrapping="Wrap" />
           </StackPanel>
         </ScrollViewer>
         <TextBlock Text="{x:Static loc:DataText.SelectAnErrorToNote}"
                    IsVisible="{Binding Selected, Converter={x:Static conv:ObjectConverters.IsNull}}"
-                   FontSize="12" Foreground="{DynamicResource BorderStrongBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                    HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Panel>
     </Border>

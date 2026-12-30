@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:alarms="using:EveConsole.Alarms"
@@ -10,13 +11,13 @@
 
   <UserControl.Styles>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="Margin" Value="2 0 0 2" />
     </Style>
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource InfoBrush}" />
       <Setter Property="Margin" Value="0 0 0 6" />
@@ -27,10 +28,10 @@
       <Setter Property="BorderBrush" Value="{DynamicResource InfoSurfaceBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="12 4" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
     <Style Selector="TextBox">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
   </UserControl.Styles>
 
@@ -42,7 +43,7 @@
 
                 <Grid ColumnDefinitions="220,*,Auto">
                   <ComboBox Grid.Column="0" ItemsSource="{Binding AvailableKinds}"
-                            SelectedItem="{Binding Kind}" FontSize="11"
+                            SelectedItem="{Binding Kind}" FontSize="{x:Static themes:FontSizes.Body}"
                             HorizontalAlignment="Stretch">
                     <ComboBox.ItemTemplate>
                       <DataTemplate>
@@ -50,7 +51,7 @@
                       </DataTemplate>
                     </ComboBox.ItemTemplate>
                   </ComboBox>
-                  <Button Grid.Column="2" Content="{x:Static loc:AlarmsText.Remove}" FontSize="10.5"
+                  <Button Grid.Column="2" Content="{x:Static loc:AlarmsText.Remove}" FontSize="{x:Static themes:FontSizes.Small}"
                           Background="Transparent" BorderThickness="0" Foreground="{DynamicResource WarnBrush}"
                           Command="{Binding RemoveCommand}" />
                 </Grid>
@@ -61,7 +62,7 @@
                     <StackPanel Grid.Column="0" Margin="0 0 8 0">
                       <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SoundLabel}" />
                       <ComboBox ItemsSource="{Binding AvailableSounds}" SelectedItem="{Binding Sound}"
-                                HorizontalAlignment="Stretch" FontSize="11" />
+                                HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="0 0 8 0">
                       <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.VolumeLabel}" />
@@ -73,10 +74,10 @@
                             Command="{Binding AddSoundCommand}" VerticalAlignment="Bottom"
                             Margin="6 0 0 0" />
                   </Grid>
-                  <TextBlock Text="{Binding ImportError}" FontSize="9.5" Foreground="{DynamicResource BadBrush}" />
+                  <TextBlock Text="{Binding ImportError}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource BadBrush}" />
                   <CheckBox IsChecked="{Binding Loop}" IsVisible="{Binding HasStages}"
                             Content="{x:Static loc:AlarmsText.RepeatUntilAcknowledgedOr}"
-                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
                 </StackPanel>
 
                 <!-- TTS direct: the check's own words, or the user's, straight to the voice -->
@@ -84,7 +85,7 @@
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.WordsToSayOptionalLabel}" />
                   <TextBox Text="{Binding Body}" AcceptsReturn="True" MinHeight="40"
                            PlaceholderText="{x:Static loc:AlarmsText.HintLeaveEmptyToSay}" />
-                  <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 3 0 0"
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 3 0 0"
                              Text="{x:Static loc:AlarmsText.SpokenAtOnceByNote}" />
                 </StackPanel>
 
@@ -92,13 +93,13 @@
                 <StackPanel IsVisible="{Binding IsEveChat}" Spacing="3">
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.EveChatChannel}" />
                   <ComboBox ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}" IsVisible="{Binding HasChannels}"
-                            HorizontalAlignment="Stretch" FontSize="11" />
-                  <TextBlock FontSize="9.5" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" IsVisible="{Binding !HasChannels}"
+                            HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" IsVisible="{Binding !HasChannels}"
                              Text="{x:Static loc:AlarmsText.EveChatNone}" />
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.WordsToSayOptionalLabel}" />
                   <TextBox Text="{Binding Body}" AcceptsReturn="True" MinHeight="40"
                            PlaceholderText="{x:Static loc:AlarmsText.HintLeaveEmptyToSay}" />
-                  <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                              Text="{x:Static loc:AlarmsText.EveChatNote}" />
                 </StackPanel>
 
@@ -107,47 +108,47 @@
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.ExtraInstructionForTheAgent}" />
                   <TextBox Text="{Binding Instruction}"
                            PlaceholderText="{x:Static loc:AlarmsText.HintEGMentionWhich}" />
-                  <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 3 0 0"
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 3 0 0"
                              Text="{x:Static loc:AlarmsText.TheAgentIsToldNote}" />
                 </StackPanel>
 
                 <!-- Send: where, how loudly, and how long what follows is gathered -->
                 <StackPanel IsVisible="{Binding IsSend}">
                   <StackPanel DataContext="{Binding Send}" x:DataType="vm:AlarmSendVm" Spacing="6">
-                    <TextBlock FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
+                    <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
                                IsVisible="{Binding !Destinations.Count}" Text="{x:Static loc:AlarmsText.SendNoDestinations}" />
                     <WrapPanel ItemSpacing="8" LineSpacing="6">
                       <StackPanel>
                         <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SendToLabel}" />
-                        <ComboBox ItemsSource="{Binding Destinations}" SelectedItem="{Binding Destination}" Width="240" FontSize="11" />
+                        <ComboBox ItemsSource="{Binding Destinations}" SelectedItem="{Binding Destination}" Width="240" FontSize="{x:Static themes:FontSizes.Body}" />
                       </StackPanel>
                       <StackPanel IsVisible="{Binding HasPriority}">
                         <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.PriorityLabel}" />
-                        <ComboBox ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" Width="240" FontSize="11" />
+                        <ComboBox ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" Width="240" FontSize="{x:Static themes:FontSizes.Body}" />
                       </StackPanel>
                       <StackPanel>
                         <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.HoldLabel}" />
-                        <ComboBox ItemsSource="{Binding Holds}" SelectedItem="{Binding Hold}" Width="130" FontSize="11" />
+                        <ComboBox ItemsSource="{Binding Holds}" SelectedItem="{Binding Hold}" Width="130" FontSize="{x:Static themes:FontSizes.Body}" />
                       </StackPanel>
                       <Button Classes="tool" Content="{x:Static loc:AlarmsText.SendTest}" Command="{Binding TestCommand}" VerticalAlignment="Bottom" />
                     </WrapPanel>
-                    <TextBlock FontSize="11" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap"
+                    <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap"
                                IsVisible="{Binding IsGone}" Text="{x:Static loc:AlarmsText.SendRemoved}" />
-                    <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Text="{Binding Result}"
+                    <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Text="{Binding Result}"
                                IsVisible="{Binding Result, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                    <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                                Text="{x:Static loc:AlarmsText.SendNote}" />
                   </StackPanel>
                 </StackPanel>
 
                 <!-- Alert / Dialog / Phone / Send -->
                 <StackPanel Spacing="6" IsVisible="{Binding HasText}">
-                  <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" IsVisible="{Binding IsPhone}"
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" IsVisible="{Binding IsPhone}"
                              Text="{x:Static loc:AlarmsText.PhoneNote}" />
                   <CheckBox IsChecked="{Binding UseDefaultText}"
                             Content="{x:Static loc:AlarmsText.UseTheDefaultWording}"
-                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
-                  <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                              IsVisible="{Binding UseDefaultText}"
                              Text="{Binding DefaultTextPreview}" />
 
@@ -161,7 +162,7 @@
                       <TextBox Text="{Binding Body}" AcceptsReturn="True" MinHeight="54"
                                PlaceholderText="{}{summary}" />
                     </StackPanel>
-                    <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                    <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                                Text="{x:Static loc:AlarmsText.Placeholders}" />
                   </StackPanel>
                 </StackPanel>
@@ -176,11 +177,11 @@
             <Grid ColumnDefinitions="*,Auto,Auto">
               <TextBlock Grid.Column="0" Text="{Binding Shown}" />
               <TextBlock Grid.Column="1" Text="{Binding English}" IsVisible="{Binding IsTranslated}"
-                         FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+                         FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                          Margin="12 0 0 0" VerticalAlignment="Center" />
               <!-- A system's region, as every system picker shows it. -->
               <TextBlock Grid.Column="2" Text="{Binding Region}"
-                         FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+                         FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                          Margin="12 0 0 0" VerticalAlignment="Center" />
             </Grid>
           </DataTemplate>
@@ -201,11 +202,11 @@
                          MinimumPrefixLength="2"
                          MinimumPopulateDelay="0:0:0.2"
                          MaxDropDownHeight="260"
-                         FontSize="11"
+                         FontSize="{x:Static themes:FontSizes.Body}"
                          PlaceholderText="{x:Static loc:AlarmsText.HintStartTypingAnItemName}" />
 
         <CheckBox IsChecked="{Binding Flag}" IsVisible="{Binding IsBoolean}"
-                  FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
 
         <!-- A list: type-ahead entry, Add, then each entry as a chip with its × -->
         <StackPanel IsVisible="{Binding IsList}" Spacing="4">
@@ -218,7 +219,7 @@
                              MinimumPrefixLength="2"
                              MinimumPopulateDelay="0:0:0.2"
                              MaxDropDownHeight="260"
-                             FontSize="11"
+                             FontSize="{x:Static themes:FontSizes.Body}"
                              PlaceholderText="{x:Static loc:AlarmsText.HintStartTypingANameThen}">
               <AutoCompleteBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
@@ -228,7 +229,7 @@
                     Command="{Binding AddCommand}" />
           </Grid>
           <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}"
-                     FontSize="9.5" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" />
+                     FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" />
           <ItemsControl ItemsSource="{Binding Items}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
@@ -244,8 +245,8 @@
                         BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                         ToolTip.Tip="{Binding English}" ToolTip.IsEnabled="{Binding IsTranslated}">
                   <StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock Text="{Binding Shown}" FontSize="11" VerticalAlignment="Center" />
-                    <Button Content="×" FontSize="12" Padding="3 0" MinHeight="0"
+                    <TextBlock Text="{Binding Shown}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+                    <Button Content="×" FontSize="{x:Static themes:FontSizes.Body}" Padding="3 0" MinHeight="0"
                             Background="Transparent" BorderThickness="0"
                             Foreground="{DynamicResource TextDimBrush}"
                             Command="{Binding $parent[ItemsControl].((vm:AlarmFieldVm)DataContext).RemoveCommand}"
@@ -259,20 +260,20 @@
 
         <!-- A threshold: the box arms the number -->
         <StackPanel IsVisible="{Binding IsThreshold}" Orientation="Horizontal" Spacing="6">
-          <CheckBox IsChecked="{Binding Flag}" FontSize="11"
+          <CheckBox IsChecked="{Binding Flag}" FontSize="{x:Static themes:FontSizes.Body}"
                     Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
           <TextBox Text="{Binding Text}" Width="100" IsEnabled="{Binding Flag}" />
-          <TextBlock Text="{Binding Suffix}" FontSize="11" VerticalAlignment="Center"
+          <TextBlock Text="{Binding Suffix}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                      Foreground="{DynamicResource TextDimBrush}" />
         </StackPanel>
 
         <Grid ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding IsEnum}">
           <ComboBox Grid.Column="0" ItemsSource="{Binding OptionChoices}" SelectedItem="{Binding SelectedOption}"
-                    HorizontalAlignment="Stretch" FontSize="11" />
+                    HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
           <!-- A choice that carries a number: "Lower than [5,000] units" -->
           <TextBox Grid.Column="1" Text="{Binding UnitsText}" Width="100" Margin="6 0 0 0"
                    IsVisible="{Binding HasUnits}" IsEnabled="{Binding UnitsEnabled}" />
-          <TextBlock Grid.Column="2" Text="{Binding Suffix}" FontSize="11" Margin="6 0 0 0"
+          <TextBlock Grid.Column="2" Text="{Binding Suffix}" FontSize="{x:Static themes:FontSizes.Body}" Margin="6 0 0 0"
                      IsVisible="{Binding HasUnits}" VerticalAlignment="Center"
                      Foreground="{DynamicResource TextDimBrush}" />
         </Grid>
@@ -282,14 +283,14 @@
             <DatePicker SelectedDate="{Binding Date}" />
             <TimePicker SelectedTime="{Binding Time}" ClockIdentifier="24HourClock" />
             <ComboBox ItemsSource="{Binding ZoneOptions}" SelectedItem="{Binding SelectedZone}"
-                      IsVisible="{Binding HasZone}" FontSize="11" MinWidth="110"
+                      IsVisible="{Binding HasZone}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="110"
                       VerticalAlignment="Center" />
           </StackPanel>
-          <TextBlock Text="{Binding EquivalentText}" FontSize="9.5" Foreground="{DynamicResource TextDimBrush}"
+          <TextBlock Text="{Binding EquivalentText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                      Margin="2 0 0 0" />
         </StackPanel>
 
-        <TextBlock Text="{Binding Description}" FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}"
+        <TextBlock Text="{Binding Description}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                    TextWrapping="Wrap" Margin="2 3 0 0" />
       </StackPanel>
     </DataTemplate>
@@ -311,9 +312,9 @@
           <Button Classes="tool" Content="{x:Static loc:IndustryText.Import}" Click="OnImportClick"
                   ToolTip.Tip="{x:Static loc:AlarmsText.TipImportAlarms}" />
         </StackPanel>
-        <TextBlock Grid.Column="3" Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+        <TextBlock Grid.Column="3" Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                    VerticalAlignment="Center" Margin="16 0 0 0" TextTrimming="CharacterEllipsis" />
-        <TextBlock Grid.Column="4" Text="{Binding Service.StatusText}" FontSize="10.5"
+        <TextBlock Grid.Column="4" Text="{Binding Service.StatusText}" FontSize="{x:Static themes:FontSizes.Small}"
                    Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="12 0 0 0" />
 
         <!-- Muting this machine, where the alarms themselves are edited. The same state the
@@ -327,7 +328,7 @@
                 ToolTip.Tip="{x:Static loc:AlarmsText.TipSoundDialogsAndAgent}" />
       </Grid>
         <TextBlock Text="{x:Static loc:AlarmsText.EarlyDevelopmentThisToolNote}"
-                   FontSize="10.5" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="1 0 0 0" />
+                   FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="1 0 0 0" />
       </StackPanel>
     </Border>
 
@@ -350,20 +351,20 @@
                           VerticalAlignment="Top" Margin="0 2 6 0" />
                 <StackPanel Grid.Column="1" Spacing="1">
                   <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"
+                    <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                     <Border Background="{DynamicResource SurfaceHeaderBrush}" CornerRadius="2" Padding="4 0"
                             IsVisible="{Binding IsAgentCreated}" VerticalAlignment="Center">
-                      <TextBlock Text="{x:Static loc:AlarmsText.Agent}" FontSize="8.5" Foreground="{DynamicResource InfoBrush}" />
+                      <TextBlock Text="{x:Static loc:AlarmsText.Agent}" FontSize="{x:Static themes:FontSizes.Tiny}" Foreground="{DynamicResource InfoBrush}" />
                     </Border>
                   </StackPanel>
-                  <TextBlock Text="{Binding Condition}" FontSize="10.5" Foreground="{DynamicResource TextDimBrush}"
+                  <TextBlock Text="{Binding Condition}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                              TextTrimming="CharacterEllipsis" />
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{Binding StatusText}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" />
-                    <TextBlock Text="{Binding LastFiredText}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="{Binding LastFiredText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
                   </StackPanel>
-                  <TextBlock Text="{Binding Error}" FontSize="10" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" MaxLines="4"
+                  <TextBlock Text="{Binding Error}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" MaxLines="4"
                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
               </Grid>
@@ -382,11 +383,11 @@
                   <Border Background="{DynamicResource SurfaceHeaderBrush}" CornerRadius="3" Padding="8 6" Margin="0 0 0 4">
                     <Grid ColumnDefinitions="*,Auto">
                       <StackPanel Grid.Column="0" Spacing="1">
-                        <TextBlock Text="{Binding Title}" FontSize="11" Foreground="{DynamicResource AccentBrush}"
+                        <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                                    FontWeight="SemiBold" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding Body}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                        <TextBlock Text="{Binding Body}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                    TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding WhenText}" FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" />
+                        <TextBlock Text="{Binding WhenText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
                       </StackPanel>
                       <Button Grid.Column="1" Content="✕" Command="{Binding DismissCommand}"
                               Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextDimBrush}"
@@ -418,7 +419,7 @@
                 <TextBox Text="{Binding Name}" PlaceholderText="{x:Static loc:AlarmsText.HintWhatIsThisAlarmFor}" />
               </StackPanel>
               <CheckBox Grid.Column="1" IsChecked="{Binding Enabled}" Content="{x:Static loc:AlarmsText.Enabled}"
-                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom"
+                        FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom"
                         Margin="14 0 0 4" />
             </Grid>
 
@@ -432,7 +433,7 @@
                 <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.ThruLabel}" />
                 <TextBox Text="{Binding ActiveThru}" Width="80" PlaceholderText="{x:Static loc:AlarmsText.HintAlways}" />
               </StackPanel>
-              <TextBlock Grid.Column="2" Margin="10 0 0 6" VerticalAlignment="Bottom" FontSize="9.5"
+              <TextBlock Grid.Column="2" Margin="10 0 0 6" VerticalAlignment="Bottom" FontSize="{x:Static themes:FontSizes.Small}"
                          Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                          Text="{x:Static loc:AlarmsText.HoursOnThisMachinesNote}" />
             </Grid>
@@ -445,14 +446,14 @@
                 <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.CheckLabel}" />
                 <ComboBox ItemsSource="{Binding Conditions}"
                           SelectedItem="{Binding SelectedCondition}"
-                          HorizontalAlignment="Stretch" FontSize="11">
+                          HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}">
                   <ComboBox.ItemTemplate>
                     <DataTemplate>
                       <TextBlock Text="{Binding DisplayName}" />
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock Text="{Binding SelectedCondition.Description}" FontSize="10" Foreground="{DynamicResource TextDimBrush}"
+                <TextBlock Text="{Binding SelectedCondition.Description}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                            TextWrapping="Wrap" Margin="2 4 0 0" />
               </StackPanel>
 
@@ -465,7 +466,7 @@
                     <StackPanel IsVisible="{Binding !IsBeside}">
                       <!-- A heading above the first field of each of the check's sections. -->
                       <StackPanel IsVisible="{Binding HasSectionHeading}" Margin="0 6 0 6" Spacing="3">
-                        <TextBlock Text="{Binding SectionHeading}" FontSize="11" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding SectionHeading}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource AccentBrush}" />
                         <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" />
                       </StackPanel>
@@ -484,7 +485,7 @@
                 <StackPanel Grid.Column="0" Margin="0 0 5 0" IsVisible="{Binding !IsStaged}">
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.AfterFiringLabel}" />
                   <ComboBox ItemsSource="{Binding RepeatModes}" SelectedItem="{Binding Repeat}"
-                            HorizontalAlignment="Stretch" FontSize="11" />
+                            HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="5 0">
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.CheckEverySecLabel}" />
@@ -496,7 +497,7 @@
                 </StackPanel>
               </Grid>
 
-              <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+              <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                          Text="{x:Static loc:AlarmsText.AnAlarmOnlyAnnouncesNote}" />
             </StackPanel>
 
@@ -519,21 +520,21 @@
                       <TextBlock Grid.Column="0" Classes="section" Text="{Binding Title}" VerticalAlignment="Center" Margin="0" />
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="14 0 0 0"
                                   VerticalAlignment="Center" IsVisible="{Binding HasField}">
-                        <CheckBox IsChecked="{Binding Field.Flag}" FontSize="11"
+                        <CheckBox IsChecked="{Binding Field.Flag}" FontSize="{x:Static themes:FontSizes.Body}"
                                   Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                        <TextBlock Text="{x:Static loc:AlarmsText.After}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Static loc:AlarmsText.After}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                         <TextBox Text="{Binding Field.Text}" Width="80" IsEnabled="{Binding Field.Flag}" />
-                        <TextBlock Text="{Binding Field.Suffix}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Field.Suffix}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
                       </StackPanel>
                       <Button Grid.Column="2" Classes="tool" Content="{x:Static loc:AlarmsText.AddAction}"
                               Command="{Binding AddActionCommand}" />
                     </Grid>
                     <TextBlock Text="{Binding Field.Description}" IsVisible="{Binding HasField}"
-                               FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 0 0 2" />
+                               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 0 0 2" />
                     <ItemsControl ItemsSource="{Binding Actions}" ItemTemplate="{StaticResource ActionTemplate}" />
                     <TextBlock Text="{x:Static loc:AlarmsText.NoActionsAtThisNote}"
                                IsVisible="{Binding IsEmpty}"
-                               FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" Margin="2 0 0 0" />
+                               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" Margin="2 0 0 0" />
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -545,13 +546,13 @@
         <TextBlock Grid.Row="0" IsVisible="{Binding ShowPlaceholder}"
                    Text="{x:Static loc:AlarmsText.SelectAnAlarmOrCreate}"
                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                   FontSize="12" Foreground="{DynamicResource TextFaintBrush}" />
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
 
         <!-- Several selected: the editor edits one, so it gives way to what Export will save. -->
         <TextBlock Grid.Row="0" IsVisible="{Binding IsMultiSelect}"
                    Text="{Binding MultiSelectText}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420"
                    HorizontalAlignment="Center" VerticalAlignment="Center"
-                   FontSize="12" Foreground="{DynamicResource TextFaintBrush}" />
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
 
         <!-- Action bar. Outside the scroll region on purpose: Save must not be something you
              have to scroll to find, and it was being clipped by the history panel below. -->
@@ -563,11 +564,11 @@
             <Button Classes="tool" Content="{x:Static loc:AlarmsText.TestSounds}" Command="{Binding TestFireCommand}" />
             <TextBlock Text="{Binding AudioUnavailableText}"
                        IsVisible="{Binding AudioUnavailable}"
-                       Foreground="{DynamicResource WarnBrush}" FontSize="11" TextWrapping="Wrap"
+                       Foreground="{DynamicResource WarnBrush}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                        VerticalAlignment="Center" Margin="12 0 0 0" />
             <Button Content="{x:Static loc:AlarmsText.Delete}" Command="{Binding DeleteCommand}"
                     Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource BadBrush}" BorderBrush="{DynamicResource BadSurfaceBrush}"
-                    BorderThickness="1" Padding="12 4" FontSize="11" />
+                    BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
           </StackPanel>
         </Border>
 
@@ -582,10 +583,10 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:AlarmEventVm">
                     <Grid ColumnDefinitions="130,180,*" Margin="0 1">
-                      <TextBlock Grid.Column="0" Text="{Binding WhenText}" FontSize="10.5" Foreground="{DynamicResource TextDimBrush}" />
-                      <TextBlock Grid.Column="1" Text="{Binding AlarmName}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                      <TextBlock Grid.Column="0" Text="{Binding WhenText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
+                      <TextBlock Grid.Column="1" Text="{Binding AlarmName}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                  TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="2" Text="{Binding Summary}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                      <TextBlock Grid.Column="2" Text="{Binding Summary}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                  TextTrimming="CharacterEllipsis" />
                     </Grid>
                   </DataTemplate>

@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:themes="using:EveConsole.Themes"
                     xmlns:loc="using:EveConsole.Localization"
                     xmlns:vm="using:EveConsole.ViewModels">
 
@@ -16,11 +17,11 @@
                   <!-- Date / Time / ISK -->
                   <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center" Margin="0 0 6 0">
                     <TextBlock Text="{Binding DateText}"
-                               FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
                     <TextBlock Text="{Binding TimeText}"
-                               FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding TotalIskText}"
-                               FontSize="10" Foreground="{DynamicResource AccentBrush}"
+                               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource AccentBrush}"
                                IsVisible="{Binding TotalIskText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                   </StackPanel>
 
@@ -37,7 +38,7 @@
                   <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center" Margin="0 0 6 0" ClipToBounds="True">
                     <Grid ColumnDefinitions="Auto,*">
                       <TextBlock Text="{Binding SecurityText}" Margin="0 0 3 0"
-                                 FontSize="10" FontWeight="SemiBold"
+                                 FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                  ToolTip.Tip="{Binding SecurityTip}"
                                  Foreground="{Binding SecurityColor}" />
                       <!-- The system name opens that system on the Universe map. -->
@@ -47,19 +48,19 @@
                               HorizontalContentAlignment="Left" Cursor="Hand"
                               ToolTip.Tip="{x:Static loc:CorpText.TipOpenOnTheUniverseMap}">
                         <TextBlock Text="{Binding SystemName}"
-                                   FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold"
+                                   FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold"
                                    TextDecorations="Underline"
                                    TextTrimming="CharacterEllipsis" />
                       </Button>
                     </Grid>
                     <TextBlock Text="{Binding ConstellationName}"
-                               FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                TextTrimming="CharacterEllipsis"
                                IsVisible="{Binding ConstellationName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     <Button Content="{Binding RegionName}" Command="{Binding OpenRegionCommand}"
                             Background="Transparent" BorderThickness="0" Padding="0"
                             HorizontalContentAlignment="Left" Cursor="Hand"
-                            FontSize="9" Foreground="{DynamicResource TextDimBrush}"
+                            FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                             IsVisible="{Binding RegionName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                   </StackPanel>
 
@@ -76,15 +77,15 @@
                       <Button Content="{Binding VictimName}" Command="{Binding OpenVictimCommand}"
                               Background="Transparent" BorderThickness="0" Padding="0"
                               HorizontalContentAlignment="Left" Cursor="Hand"
-                              FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                              FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
                       <Button Content="{Binding VictimCorp}" Command="{Binding OpenVictimCorpCommand}"
                               Background="Transparent" BorderThickness="0" Padding="0"
                               HorizontalContentAlignment="Left" Cursor="Hand"
-                              FontSize="9" Foreground="{DynamicResource TextMutedBrush}" />
+                              FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
                       <Button Content="{Binding VictimAlliance}" Command="{Binding OpenVictimAllianceCommand}"
                               Background="Transparent" BorderThickness="0" Padding="0"
                               HorizontalContentAlignment="Left" Cursor="Hand"
-                              FontSize="9" Foreground="{DynamicResource TextDimBrush}" IsVisible="{Binding VictimAlliance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                              FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" IsVisible="{Binding VictimAlliance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     </StackPanel>
                   </Grid>
 
@@ -101,15 +102,15 @@
                       <Button Content="{Binding FbName}" Command="{Binding OpenFbCommand}"
                               Background="Transparent" BorderThickness="0" Padding="0"
                               HorizontalContentAlignment="Left" Cursor="Hand"
-                              FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                              FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" />
                       <Button Content="{Binding FbCorp}" Command="{Binding OpenFbCorpCommand}"
                               Background="Transparent" BorderThickness="0" Padding="0"
                               HorizontalContentAlignment="Left" Cursor="Hand"
-                              FontSize="9" Foreground="{DynamicResource TextMutedBrush}" />
+                              FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
                       <Button Content="{Binding FbAlliance}" Command="{Binding OpenFbAllianceCommand}"
                               Background="Transparent" BorderThickness="0" Padding="0"
                               HorizontalContentAlignment="Left" Cursor="Hand"
-                              FontSize="9" Foreground="{DynamicResource TextDimBrush}" IsVisible="{Binding FbAlliance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                              FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" IsVisible="{Binding FbAlliance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     </StackPanel>
                   </Grid>
 

@@ -1600,6 +1600,9 @@ con Enter. Una vez valorada, la lista se pliega:
   <data name="GroupDeliveries" xml:space="preserve">
     <value>Entregas</value>
   </data>
+  <data name="GroupIndustryJobs" xml:space="preserve">
+    <value>Trabajos de industria</value>
+  </data>
   <data name="GroupPlaceWithId" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>

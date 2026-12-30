@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.AgentUsageView"
@@ -7,37 +8,33 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
     <Style Selector="TextBlock.fl">
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="11" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBox">
       <Setter Property="Background"  Value="{DynamicResource SurfacePanelAltBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
       <Setter Property="Foreground"  Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="FontSize"    Value="11" />
+      <Setter Property="FontSize"    Value="{x:Static themes:FontSizes.Body}" />
     </Style>
     <!-- A headline figure in the totals strip. -->
     <Style Selector="TextBlock.fig">
-      <Setter Property="FontSize"   Value="17" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.PageTitle}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextBrightBrush}" />
     </Style>
     <Style Selector="TextBlock.figlabel">
-      <Setter Property="FontSize"   Value="10" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     </Style>
     <Style Selector="TextBlock.ratelabel">
-      <Setter Property="FontSize"   Value="10" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="Margin"     Value="0 0 0 2" />
     </Style>
@@ -50,9 +47,9 @@
             BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
       <StackPanel Spacing="7">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{x:Static loc:DataText.AiUsageCost}" FontSize="13" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:DataText.AiUsageCost}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="11"
+          <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}"
                      Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
         </Grid>
         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -62,11 +59,11 @@
           <TextBox Text="{Binding DateThru}" PlaceholderText="{x:Static loc:DataText.HintToday}" Width="120" />
           <TextBlock Classes="fl" Text="{x:Static loc:DataText.GroupBy}" Margin="8 0 0 0" />
           <ComboBox ItemsSource="{Binding PeriodOptions}" SelectedItem="{Binding Period}"
-                    FontSize="11" Width="100" />
+                    FontSize="{x:Static themes:FontSizes.Body}" Width="100" />
           <TextBlock Classes="fl" Text="{x:Static loc:DataText.Service}" Margin="8 0 0 0" />
           <ComboBox ItemsSource="{Binding KindOptions}" SelectedItem="{Binding KindFilter}"
-                    FontSize="11" Width="130" />
-          <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:DataText.Refresh}" FontSize="10" Padding="8 2"
+                    FontSize="{x:Static themes:FontSizes.Body}" Width="130" />
+          <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:DataText.Refresh}" FontSize="{x:Static themes:FontSizes.Small}" Padding="8 2"
                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
                   BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                   VerticalAlignment="Center" Margin="8 0 0 0" />
@@ -102,7 +99,7 @@
         </StackPanel>
 
         <!-- Anything that would otherwise make the figures above look more complete than they are. -->
-        <TextBlock Text="{Binding CaveatText}" FontSize="11" TextWrapping="Wrap"
+        <TextBlock Text="{Binding CaveatText}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                    Foreground="{DynamicResource WarnBrush}"
                    IsVisible="{Binding CaveatText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </StackPanel>
@@ -161,12 +158,12 @@
           <Border Grid.Row="1" Background="{DynamicResource SurfacePanelBrush}"
                   BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0" Padding="12 6">
             <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-              <Button Command="{Binding Pager.FirstPageCommand}" IsEnabled="{Binding Pager.CanPrev}" Content="{x:Static loc:DataText.First}" FontSize="11" Padding="8 2" />
-              <Button Command="{Binding Pager.PrevPageCommand}"  IsEnabled="{Binding Pager.CanPrev}" Content="{x:Static loc:DataText.Prev}"  FontSize="11" Padding="8 2" />
-              <TextBlock Text="{Binding Pager.PageInfo}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+              <Button Command="{Binding Pager.FirstPageCommand}" IsEnabled="{Binding Pager.CanPrev}" Content="{x:Static loc:DataText.First}" FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
+              <Button Command="{Binding Pager.PrevPageCommand}"  IsEnabled="{Binding Pager.CanPrev}" Content="{x:Static loc:DataText.Prev}"  FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
+              <TextBlock Text="{Binding Pager.PageInfo}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}"
                          VerticalAlignment="Center" Margin="12 0" MinWidth="220" TextAlignment="Center" />
-              <Button Command="{Binding Pager.NextPageCommand}"  IsEnabled="{Binding Pager.CanNext}" Content="{x:Static loc:DataText.Next}"  FontSize="11" Padding="8 2" />
-              <Button Command="{Binding Pager.LastPageCommand}"  IsEnabled="{Binding Pager.CanNext}" Content="{x:Static loc:DataText.Last}"  FontSize="11" Padding="8 2" />
+              <Button Command="{Binding Pager.NextPageCommand}"  IsEnabled="{Binding Pager.CanNext}" Content="{x:Static loc:DataText.Next}"  FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
+              <Button Command="{Binding Pager.LastPageCommand}"  IsEnabled="{Binding Pager.CanNext}" Content="{x:Static loc:DataText.Last}"  FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
             </StackPanel>
           </Border>
         </Grid>
@@ -175,7 +172,7 @@
       <TabItem Header="{x:Static loc:DataText.TabRates}">
         <Grid RowDefinitions="Auto,*,Auto">
 
-          <TextBlock Grid.Row="0" Margin="12 10 12 6" FontSize="11" TextWrapping="Wrap"
+          <TextBlock Grid.Row="0" Margin="12 10 12 6" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                      Foreground="{DynamicResource TextMutedBrush}"
                      Text="{x:Static loc:DataText.WhatEachServiceChargesNote}" />
 
@@ -188,15 +185,15 @@
                     <StackPanel Spacing="8">
 
                       <Grid ColumnDefinitions="90,180,*,Auto,Auto">
-                        <TextBlock Grid.Column="0" Text="{Binding KindText}" FontSize="11" FontWeight="SemiBold"
+                        <TextBlock Grid.Column="0" Text="{Binding KindText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="1" Text="{Binding Provider}" FontSize="12"
+                        <TextBlock Grid.Column="1" Text="{Binding Provider}" FontSize="{x:Static themes:FontSizes.Body}"
                                    Foreground="{DynamicResource TextBrightBrush}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="2" Text="{Binding ModelText}" FontSize="11"
+                        <TextBlock Grid.Column="2" Text="{Binding ModelText}" FontSize="{x:Static themes:FontSizes.Body}"
                                    Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Column="3" Text="{Binding ScaleLabel}" FontSize="11"
+                        <TextBlock Grid.Column="3" Text="{Binding ScaleLabel}" FontSize="{x:Static themes:FontSizes.Body}"
                                    Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="0 0 12 0" />
-                        <TextBlock Grid.Column="4" Text="{Binding UpdatedText}" FontSize="10"
+                        <TextBlock Grid.Column="4" Text="{Binding UpdatedText}" FontSize="{x:Static themes:FontSizes.Small}"
                                    Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                       </Grid>
 
@@ -233,10 +230,10 @@
           <Border Grid.Row="2" Background="{DynamicResource SurfacePanelBrush}"
                   BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0" Padding="12 6">
             <StackPanel Orientation="Horizontal" Spacing="12">
-              <Button Command="{Binding SaveRatesCommand}" Content="{x:Static loc:DataText.SaveRates}" FontSize="11" Padding="12 4"
+              <Button Command="{Binding SaveRatesCommand}" Content="{x:Static loc:DataText.SaveRates}" FontSize="{x:Static themes:FontSizes.Body}" Padding="12 4"
                       Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
                       BorderBrush="{DynamicResource InfoSurfaceBrush}" BorderThickness="1" />
-              <TextBlock Text="{Binding RatesStatus}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+              <TextBlock Text="{Binding RatesStatus}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                          VerticalAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
           </Border>

@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using EveConsole.Themes;
 using EveConsole.ViewModels;
 using EveConsole.Localization;
 using EveConsole.Services;
@@ -213,9 +214,10 @@ internal sealed class SelectableCell : Border
         _isTimeRemaining = col == "Time Remaining";
         _tb = new TextBlock
         {
-            Padding             = new Thickness(6, 0),
+            // On the right, numbers end where their header's words do, before its sort arrow.
+            Padding             = new Thickness(6, 0, rightAlign ? 10 : 6, 0),
             VerticalAlignment   = VerticalAlignment.Center,
-            FontSize            = 11,
+            FontSize            = FontSizes.Body,
 
             // Stretch as well as align: a TextBlock sized to its own text has nothing to align
             // within, so TextAlignment alone would do nothing.

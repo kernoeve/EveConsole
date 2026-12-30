@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -114,14 +115,14 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
         JobsGrid.Columns.Add(new DataGridTemplateColumn
         {
             Header = "", Tag = RowSelectorTag, IsReadOnly = true,
-            Width = new DataGridLength(20), CanUserSort = false, CanUserResize = false,
+            Width = new DataGridLength(24), CanUserSort = false, CanUserResize = false,
             CellTemplate = new FuncDataTemplate<GridRow>((_, _) =>
                 new TextBlock
                 {
-                    Text = "▶", Padding = new Thickness(2, 0),
+                    Text = "▶", TextTrimming = TextTrimming.None,   // shortened, as cells otherwise are, it is not there at all
                     VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    FontSize = 9, Foreground = Brushes.Gray,
+                    FontSize = FontSizes.Small, Foreground = Brushes.Gray,
                 }),
         });
 
@@ -152,14 +153,16 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
                 _           => null,
             };
 
-            JobsGrid.Columns.Add(new DataGridTemplateColumn
+            var isNumber = IndustryBrowserViewModel.NumericColumns.Contains(c);
+            var column = new DataGridTemplateColumn
             {
                 Header = IndustryBrowserViewModel.ColumnLabel(c), Tag = c, IsReadOnly = true, CanUserSort = true,
                 ClipboardContentBinding = GridRowCopy.Binding(c),
                 CellTemplate = new FuncDataTemplate<GridRow>(
-                    (_, _) => new SelectableCell(JobsGrid, c, _selectionSvc, onClick,
-                                                 IndustryBrowserViewModel.NumericColumns.Contains(c), icon)),
-            });
+                    (_, _) => new SelectableCell(JobsGrid, c, _selectionSvc, onClick, isNumber, icon)),
+            };
+            if (isNumber) column.CellStyleClasses.Add("numbers");
+            JobsGrid.Columns.Add(column);
         }
     }
 

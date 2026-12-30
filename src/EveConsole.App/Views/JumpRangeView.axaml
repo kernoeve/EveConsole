@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:svc="using:EveConsole.Services"
@@ -9,7 +10,7 @@
 
   <UserControl.Styles>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="Margin" Value="2 0 0 2" />
@@ -20,13 +21,11 @@
       <Setter Property="BorderBrush" Value="{DynamicResource InfoSurfaceBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="12 4" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
-    <Style Selector="TextBox">   <Setter Property="FontSize" Value="11" /></Style>
-    <Style Selector="ComboBox">  <Setter Property="FontSize" Value="11" /></Style>
-    <Style Selector="CheckBox">  <Setter Property="FontSize" Value="11" /></Style>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
-    <Style Selector="DataGridColumnHeader"><Setter Property="FontSize" Value="10" /></Style>
+    <Style Selector="TextBox">   <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="ComboBox">  <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="CheckBox">  <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
 
     <!-- Security in the game's colours: high sec is never in range. -->
     <Style Selector="TextBlock.low"> <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" /></Style>
@@ -53,8 +52,8 @@
     <!-- The region beside the system, as every system picker shows it. -->
     <DataTemplate x:Key="PlaceItem" x:DataType="svc:PlaceMatch">
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
-        <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+        <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
       </StackPanel>
     </DataTemplate>
   </UserControl.Resources>
@@ -68,7 +67,7 @@
         <StackPanel Spacing="2">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.RouteCharacterLabel}" />
           <ComboBox ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" HorizontalAlignment="Stretch" />
-          <TextBlock Text="{x:Static loc:MapText.JumpRangeCharacterNote}" FontSize="10" TextWrapping="Wrap"
+          <TextBlock Text="{x:Static loc:MapText.JumpRangeCharacterNote}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                      Foreground="{DynamicResource TextDimBrush}" Margin="2 2 0 0" />
         </StackPanel>
 
@@ -76,14 +75,14 @@
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.RouteFromLabel}" />
           <Grid ColumnDefinitions="*,Auto">
             <AutoCompleteBox Text="{Binding FromText}" ItemsSource="{Binding FromPlaces}" SelectedItem="{Binding From}"
-                             FilterMode="None" MinimumPrefixLength="2" FontSize="11"
+                             FilterMode="None" MinimumPrefixLength="2" FontSize="{x:Static themes:FontSizes.Body}"
                              ItemTemplate="{StaticResource PlaceItem}"
                              PlaceholderText="{x:Static loc:MapText.HintRouteSystem}" />
             <Button Grid.Column="1" Classes="tool" Margin="6 0 0 0" Padding="8 4"
                     Content="{x:Static loc:MapText.RouteFromHere}" ToolTip.Tip="{x:Static loc:MapText.TipRouteFromHere}"
                     Command="{Binding FromHereCommand}" IsEnabled="{Binding CanStartHere}" />
           </Grid>
-          <TextBlock Text="{Binding FollowText}" FontSize="10" Foreground="{DynamicResource GoodBrush}" Margin="2 2 0 0"
+          <TextBlock Text="{Binding FollowText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource GoodBrush}" Margin="2 2 0 0"
                      IsVisible="{Binding FollowText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
 
@@ -96,7 +95,7 @@
         <StackPanel Spacing="2">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.JumpDriveCalibrationLabel}" />
           <ComboBox ItemsSource="{Binding SkillLevels}" SelectedItem="{Binding JdcLevel}" Width="90" HorizontalAlignment="Left" />
-          <TextBlock Text="{Binding RangeText}" FontSize="10.5" Foreground="{DynamicResource AccentBrush}" Margin="2 4 0 0" />
+          <TextBlock Text="{Binding RangeText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource AccentBrush}" Margin="2 4 0 0" />
         </StackPanel>
 
         <StackPanel Spacing="2">
@@ -107,10 +106,10 @@
         <CheckBox IsChecked="{Binding ShowOnMap}" Content="{x:Static loc:MapText.RouteShowOnMap}"
                   ToolTip.Tip="{x:Static loc:MapText.TipJumpRangeShowOnMap}" />
 
-        <TextBlock Text="{Binding Message}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}"
+        <TextBlock Text="{Binding Message}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}"
                    IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-        <TextBlock Text="{x:Static loc:MapText.JumpRangeRulesNote}" FontSize="10" TextWrapping="Wrap"
+        <TextBlock Text="{x:Static loc:MapText.JumpRangeRulesNote}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap"
                    Foreground="{DynamicResource TextFaintBrush}" />
       </StackPanel>
     </ScrollViewer>
@@ -120,7 +119,7 @@
     <!-- ── In range ───────────────────────────────────────────────────── -->
     <Grid Grid.Column="2" RowDefinitions="Auto,*">
       <Border Grid.Row="0" Padding="12 8" BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
-        <TextBlock Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+        <TextBlock Text="{Binding Summary}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
       </Border>
 
       <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}"

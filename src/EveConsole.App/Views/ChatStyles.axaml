@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:views="using:EveConsole.Views">
 
   <!-- ══ Writing in the chat tools ═════════════════════════════════════════
@@ -37,7 +38,7 @@
     <Setter Property="PlaceholderForeground" Value="{DynamicResource TextPrimaryBrush}" />
     <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
     <Setter Property="SelectionBrush" Value="{DynamicResource AccentSurfaceBrush}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Lead}" />
     <Setter Property="Padding" Value="10 6" />
     <Setter Property="MinHeight" Value="0" />
     <Setter Property="MaxHeight" Value="180" />
@@ -71,7 +72,7 @@
   <Style Selector="Button.icon.on Path"><Setter Property="Stroke" Value="{DynamicResource AccentBrush}" /></Style>
   <Style Selector="Button.icon Ellipse.eye"><Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" /></Style>
   <Style Selector="Button.icon Ellipse.face"><Setter Property="Stroke" Value="{DynamicResource TextMutedBrush}" /><Setter Property="StrokeThickness" Value="1.8" /></Style>
-  <Style Selector="Button.icon TextBlock"><Setter Property="FontSize" Value="13" /><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /></Style>
+  <Style Selector="Button.icon TextBlock"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Lead}" /><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /></Style>
   <Style Selector="Button.icon.on TextBlock"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
 
   <!-- Send lights up once there is something to. -->
@@ -86,7 +87,7 @@
     <Setter Property="Opacity" Value="0" /><Setter Property="IsHitTestVisible" Value="False" />
     <Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="VerticalAlignment" Value="Top" />
   </Style>
-  <Style Selector="Button.quick"><Setter Property="FontFamily" Value="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji" /><Setter Property="FontSize" Value="14" /><Setter Property="Padding" Value="4 3" /></Style>
+  <Style Selector="Button.quick"><Setter Property="FontFamily" Value="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Heading}" /><Setter Property="Padding" Value="4 3" /></Style>
   <Style Selector=":is(Panel).msgline:pointerover views|ChatLineTools, Border.line:pointerover views|ChatLineTools, views|ChatLineTools.open"><Setter Property="Opacity" Value="1" /><Setter Property="IsHitTestVisible" Value="True" /></Style>
   <!-- ⚠️ A background, seen or not: without one, the pointer beside the words is on nothing. -->
   <Style Selector=":is(Panel).msgline"><Setter Property="Background" Value="Transparent" /></Style>

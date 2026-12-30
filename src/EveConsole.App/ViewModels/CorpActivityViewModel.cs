@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using EveConsole.Themes;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Text.Json;
@@ -1808,7 +1809,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                 new DateTimeAxis(TimeSpan.FromDays(1),
                     d => d.ToString(moreThan60 ? CommonText.DateMonthYearShort : "MM/dd"))
                 {
-                    TextSize        = 10,
+                    TextSize        = FontSizes.Small,
                     LabelsPaint     = ChartPaint.Labels,
                     SeparatorsPaint = ChartPaint.Separators,
                 },
@@ -1816,7 +1817,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             [
                 new Axis
                 {
-                    TextSize        = 10,
+                    TextSize        = FontSizes.Small,
                     LabelsPaint     = ChartPaint.Labels,
                     SeparatorsPaint = ChartPaint.Separators,
                     Labeler         = v => IskText.Axis(v),
@@ -2506,7 +2507,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             {
                 Labels          = labels,
                 LabelsRotation  = -35,
-                TextSize        = 10,
+                TextSize        = FontSizes.Small,
                 LabelsPaint     = ChartPaint.Labels,
                 SeparatorsPaint = ChartPaint.Separators,
             }
@@ -2514,7 +2515,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         yAxes = [
             new Axis
             {
-                TextSize        = 10,
+                TextSize        = FontSizes.Small,
                 MinLimit        = 0,
                 LabelsPaint     = ChartPaint.Labels,
                 SeparatorsPaint = ChartPaint.Separators,
@@ -2658,7 +2659,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             new Axis
             {
                 Labels = labels, LabelsRotation = -45,
-                TextSize = 9,
+                TextSize = FontSizes.Small,
                 SeparatorsPaint = ChartPaint.Separators,
                 LabelsPaint     = ChartPaint.FaintLabels,
             }
@@ -2667,7 +2668,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         [
             new Axis
             {
-                TextSize    = 9,
+                TextSize    = FontSizes.Small,
                 MinLimit    = 0,
                 LabelsPaint = ChartPaint.FaintLabels,
                 SeparatorsPaint = ChartPaint.Separators,

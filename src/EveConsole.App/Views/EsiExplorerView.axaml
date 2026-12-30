@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.EsiExplorerView"
@@ -13,7 +14,7 @@
 
       <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}" Padding="10 8">
         <TextBlock Text="{x:Static loc:DataText.EsiTables}"
-                   FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                   FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
       </Border>
 
       <ListBox x:Name="TableList"
@@ -26,7 +27,7 @@
           <ControlTheme TargetType="ListBoxItem">
             <Setter Property="Padding"    Value="10 5" />
             <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-            <Setter Property="FontSize"   Value="12" />
+            <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
             <Setter Property="Background" Value="Transparent" />
             <Style Selector="^:selected">
               <Setter Property="Background" Value="{DynamicResource SurfacePanelAltBrush}" />
@@ -78,19 +79,19 @@
                     Foreground="{DynamicResource AccentBrush}"
                     BorderThickness="1"
                     BorderBrush="{DynamicResource AccentSurfaceBrush}"
-                    FontSize="11" />
+                    FontSize="{x:Static themes:FontSizes.Body}" />
             <Button Content="{x:Static loc:DataText.Clear}"
                     Click="OnClearFilterClick"
                     HorizontalAlignment="Stretch"
                     Padding="12 3"
-                    FontSize="11" />
+                    FontSize="{x:Static themes:FontSizes.Body}" />
             <Button x:Name="AddFilterButton"
                     Content="{x:Static loc:DataText.Filter}"
                     Click="OnAddFilterClick"
                     HorizontalAlignment="Stretch"
                     Padding="12 3"
                     Foreground="{DynamicResource InfoBrush}"
-                    FontSize="11" />
+                    FontSize="{x:Static themes:FontSizes.Body}" />
           </StackPanel>
         </Grid>
       </Border>
@@ -116,7 +117,7 @@
                   Click="OnExportCsvClick"
                   Padding="14 4"
                   Margin="8 0 0 0"
-                  FontSize="11"
+                  FontSize="{x:Static themes:FontSizes.Body}"
                   ToolTip.Tip="{x:Static loc:DataText.TipWriteEveryRowThat}" />
           <Button DockPanel.Dock="Right"
                   Content="{x:Static loc:DataText.LoadMore}"
@@ -127,10 +128,10 @@
                   Foreground="{DynamicResource AccentBrush}"
                   BorderBrush="{DynamicResource AccentSurfaceBrush}"
                   Margin="8 0 0 0"
-                  FontSize="11" />
+                  FontSize="{x:Static themes:FontSizes.Body}" />
           <TextBlock Text="{Binding StatusText}"
                      Foreground="{DynamicResource TextFaintBrush}"
-                     FontSize="11"
+                     FontSize="{x:Static themes:FontSizes.Body}"
                      VerticalAlignment="Center" />
         </DockPanel>
       </Border>

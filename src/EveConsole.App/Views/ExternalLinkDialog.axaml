@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.ExternalLinkDialog"
         Title="{x:Static loc:CommonText.TitleOpenInBrowser}"
@@ -16,7 +17,7 @@
                Text="{x:Static loc:CommonText.ThisLinkOpensANote}"
                TextWrapping="Wrap"
                Foreground="{DynamicResource TextPrimaryBrush}"
-               FontSize="13"
+               FontSize="{x:Static themes:FontSizes.Lead}"
                Margin="20 20 20 10" />
 
     <!-- The address itself, selectable so it can be checked or copied before anything opens.
@@ -30,14 +31,14 @@
       <SelectableTextBlock x:Name="UrlText"
                            TextWrapping="Wrap"
                            FontFamily="Consolas, Menlo, monospace"
-                           FontSize="12"
+                           FontSize="{x:Static themes:FontSizes.Body}"
                            Foreground="{DynamicResource TextBrightBrush}" />
     </Border>
 
     <CheckBox Grid.Row="2"
               x:Name="DontAskBox"
               Content="{x:Static loc:CommonText.DontAskMeAgain}"
-              FontSize="12"
+              FontSize="{x:Static themes:FontSizes.Body}"
               Margin="20 0 20 14" />
 
     <Border Grid.Row="3" Background="{DynamicResource SurfaceBaseBrush}" Padding="16 12">

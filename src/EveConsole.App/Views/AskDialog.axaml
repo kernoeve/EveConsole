@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.AskDialog"
         Width="420" SizeToContent="Height"
@@ -7,8 +8,8 @@
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource SurfaceBaseBrush}">
   <StackPanel Margin="20" Spacing="8">
-    <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
-    <TextBlock x:Name="LabelText" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+    <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextPrimaryBrush}" />
+    <TextBlock x:Name="LabelText" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
     <AutoCompleteBox x:Name="Entry" FilterMode="Contains" MinimumPrefixLength="0" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0 6 0 0">
       <Button Content="{x:Static loc:CommonText.Cancel}" Click="OnCancel" Padding="18 5" />

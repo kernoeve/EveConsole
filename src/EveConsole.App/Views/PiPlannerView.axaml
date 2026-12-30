@@ -1,32 +1,33 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.PiPlannerView"
              x:DataType="vm:PiPlannerViewModel">
   <!-- Its styles are those of the Planetary Industry tool it is a tab of. -->
   <Grid RowDefinitions="Auto,Auto,Auto,Auto,3*,Auto,2*" Margin="0 8 0 0">
-    <TextBlock Grid.Row="0" Text="{x:Static loc:PiText.PlannerIntro}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+    <TextBlock Grid.Row="0" Text="{x:Static loc:PiText.PlannerIntro}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
 
     <!-- How the colonies are run, and where they may stand. -->
     <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="6" Margin="0 8 0 0">
       <TextBlock Classes="label" Text="{x:Static loc:PiText.PlannerEvery}" />
       <NumericUpDown x:Name="PlannerEveryBox" Value="{Binding Every}" Minimum="1" Maximum="30" Increment="1" FormatString="0.#" Width="110" ToolTip.Tip="{x:Static loc:PiText.TipPlannerEvery}" />
-      <CheckBox x:Name="PlannerInputsBox" IsChecked="{Binding MakeInputs}" Content="{x:Static loc:PiText.PlannerMakeInputs}" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipPlannerMakeInputs}" />
+      <CheckBox x:Name="PlannerInputsBox" IsChecked="{Binding MakeInputs}" Content="{x:Static loc:PiText.PlannerMakeInputs}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:PiText.TipPlannerMakeInputs}" />
       <StackPanel Orientation="Horizontal" Spacing="8" Margin="12 0 0 0" DataContext="{Binding Finder}" x:DataType="vm:PiFinderViewModel" ToolTip.Tip="{x:Static loc:PiText.TipPlannerWhere}">
         <TextBlock Classes="label" Text="{x:Static loc:PiText.FinderWhere}" />
-        <ComboBox ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" IsTextSearchEnabled="True" MinWidth="170" FontSize="12" />
+        <ComboBox ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" IsTextSearchEnabled="True" MinWidth="170" FontSize="{x:Static themes:FontSizes.Body}" />
         <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding AroundSystem}">
           <TextBlock Classes="value" Text="{Binding SystemText}" FontWeight="SemiBold" />
           <Panel>
-            <TextBox x:Name="PlannerSystemBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:PiText.FinderSystemHint}" Width="150" FontSize="12">
+            <TextBox x:Name="PlannerSystemBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:PiText.FinderSystemHint}" Width="150" FontSize="{x:Static themes:FontSizes.Body}">
               <TextBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding TakeFirstCommand}" />
               </TextBox.KeyBindings>
             </TextBox>
             <Popup IsOpen="{Binding ShowSuggestions}" PlacementTarget="{Binding #PlannerSystemBox}" Placement="BottomEdgeAlignedLeft">
               <Border MaxHeight="220" Width="300" Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="3">
-                <ListBox ItemsSource="{Binding Suggestions}" SelectedItem="{Binding Suggested}" Background="Transparent" FontSize="12">
+                <ListBox ItemsSource="{Binding Suggestions}" SelectedItem="{Binding Suggested}" Background="Transparent" FontSize="{x:Static themes:FontSizes.Body}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:SystemSearchResult">
                       <TextBlock Text="{Binding Label}" />
@@ -44,16 +45,16 @@
 
     <!-- What to make: one at a time, or what the Worklist or a production plan takes. -->
     <WrapPanel Grid.Row="2" ItemSpacing="8" LineSpacing="6" Margin="0 8 0 0">
-      <ComboBox x:Name="PlannerProductBox" ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" PlaceholderText="{x:Static loc:PiText.FinderProduct}" IsTextSearchEnabled="True" MinWidth="220" FontSize="12" />
+      <ComboBox x:Name="PlannerProductBox" ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" PlaceholderText="{x:Static loc:PiText.FinderProduct}" IsTextSearchEnabled="True" MinWidth="220" FontSize="{x:Static themes:FontSizes.Body}" />
       <NumericUpDown x:Name="PlannerAmountBox" Value="{Binding Amount}" Minimum="1" Maximum="10000000" Increment="100" FormatString="N0" Width="140" />
       <TextBlock Classes="label" Text="{x:Static loc:PiText.PlannerPerDay}" />
-      <Button Content="{x:Static loc:PiText.PlannerAdd}" Command="{Binding AddCommand}" Padding="12 4" FontSize="12" />
+      <Button Content="{x:Static loc:PiText.PlannerAdd}" Command="{Binding AddCommand}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
       <TextBlock Classes="label" Text="{x:Static loc:PiText.PlannerWithin}" Margin="16 0 0 0" />
       <NumericUpDown Value="{Binding Within}" Minimum="1" Maximum="365" Increment="1" FormatString="0" Width="115" />
-      <Button Content="{x:Static loc:PiText.PlannerFromWorklist}" Command="{Binding WorklistCommand}" IsEnabled="{Binding !IsBusy}" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipPlannerFromWorklist}" />
+      <Button Content="{x:Static loc:PiText.PlannerFromWorklist}" Command="{Binding WorklistCommand}" IsEnabled="{Binding !IsBusy}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:PiText.TipPlannerFromWorklist}" />
       <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasSavedPlans}">
-        <ComboBox x:Name="PlannerPlanBox" ItemsSource="{Binding SavedPlans}" SelectedItem="{Binding SavedPlan}" PlaceholderText="{x:Static loc:PiText.PlannerPlanHint}" MinWidth="170" FontSize="12" />
-        <Button Content="{x:Static loc:PiText.PlannerFromPlan}" Command="{Binding PlanCommand}" IsEnabled="{Binding !IsBusy}" Padding="12 4" FontSize="12" />
+        <ComboBox x:Name="PlannerPlanBox" ItemsSource="{Binding SavedPlans}" SelectedItem="{Binding SavedPlan}" PlaceholderText="{x:Static loc:PiText.PlannerPlanHint}" MinWidth="170" FontSize="{x:Static themes:FontSizes.Body}" />
+        <Button Content="{x:Static loc:PiText.PlannerFromPlan}" Command="{Binding PlanCommand}" IsEnabled="{Binding !IsBusy}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
       </StackPanel>
     </WrapPanel>
 
@@ -64,10 +65,10 @@
 
     <DockPanel Grid.Row="4">
       <DockPanel DockPanel.Dock="Top" Margin="0 0 0 4">
-        <Button DockPanel.Dock="Right" Content="{x:Static loc:PiText.TemplateCopy}" Click="OnCopyClick" IsEnabled="{Binding HasColony}" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipPlannerCopy}" />
+        <Button DockPanel.Dock="Right" Content="{x:Static loc:PiText.TemplateCopy}" Click="OnCopyClick" IsEnabled="{Binding HasColony}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:PiText.TipPlannerCopy}" />
         <TextBlock Classes="heading" Text="{x:Static loc:PiText.PlannerColonies}" VerticalAlignment="Center" />
       </DockPanel>
-      <DataGrid x:Name="PlannerColoniesGrid" ItemsSource="{Binding Colonies}" SelectedItem="{Binding Colony}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+      <DataGrid x:Name="PlannerColoniesGrid" ItemsSource="{Binding Colonies}" SelectedItem="{Binding Colony}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                 Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent" CanUserReorderColumns="False" SelectionMode="Single">
         <DataGrid.Columns>
             <DataGridTemplateColumn x:DataType="vm:PiPlannerColonyRow" Header="{x:Static loc:PiText.ColCharacter}" Width="120" SortMemberPath="Character"
@@ -159,7 +160,7 @@
     <Grid Grid.Row="6" ColumnDefinitions="*,1.4*" ColumnSpacing="14">
       <DockPanel Grid.Column="0">
         <DockPanel DockPanel.Dock="Top" Margin="0 0 0 4">
-          <Button DockPanel.Dock="Right" Content="{x:Static loc:PiText.PlannerClear}" Command="{Binding ClearCommand}" Padding="10 3" FontSize="11" />
+          <Button DockPanel.Dock="Right" Content="{x:Static loc:PiText.PlannerClear}" Command="{Binding ClearCommand}" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}" />
           <TextBlock Classes="heading" Text="{x:Static loc:PiText.PlannerWanted}" VerticalAlignment="Center" />
         </DockPanel>
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,135,90,90,90,26" ColumnSpacing="6" Margin="0 0 12 2">
@@ -175,14 +176,14 @@
                 <StackPanel Margin="0 0 12 4">
                   <Grid ColumnDefinitions="*,135,90,90,90,26" ColumnSpacing="6">
                     <TextBlock Classes="value" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <NumericUpDown Grid.Column="1" Value="{Binding PerDay}" Minimum="1" Maximum="10000000" Increment="100" FormatString="N0" FontSize="11" />
+                    <NumericUpDown Grid.Column="1" Value="{Binding PerDay}" Minimum="1" Maximum="10000000" Increment="100" FormatString="N0" FontSize="{x:Static themes:FontSizes.Body}" />
                     <TextBlock Grid.Column="2" Classes="value" Text="{Binding ColoniesText}" TextAlignment="Right" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="3" Classes="value" Text="{Binding PlannedText}" TextAlignment="Right" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="4" Classes="value" Text="{Binding MissingText}" Foreground="{DynamicResource WarnBrush}" TextAlignment="Right" VerticalAlignment="Center" />
-                    <Button Grid.Column="5" Content="✕" Click="OnRemoveClick" Padding="5 0" FontSize="10" Background="Transparent" VerticalAlignment="Center"
+                    <Button Grid.Column="5" Content="✕" Click="OnRemoveClick" Padding="5 0" FontSize="{x:Static themes:FontSizes.Small}" Background="Transparent" VerticalAlignment="Center"
                             ToolTip.Tip="{x:Static loc:PiText.TemplateRemove}" AutomationProperties.Name="{x:Static loc:PiText.TemplateRemove}" />
                   </Grid>
-                  <TextBlock Text="{Binding WhyText}" IsVisible="{Binding IsShort}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding WhyText}" IsVisible="{Binding IsShort}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
                 </StackPanel>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -192,7 +193,7 @@
 
       <DockPanel Grid.Column="1">
         <TextBlock DockPanel.Dock="Top" Classes="heading" Text="{x:Static loc:PiText.PlannerInputs}" Margin="0 4 0 6" />
-        <DataGrid x:Name="PlannerInputsGrid" ItemsSource="{Binding Inputs}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+        <DataGrid x:Name="PlannerInputsGrid" ItemsSource="{Binding Inputs}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent" CanUserReorderColumns="False" SelectionMode="Single">
           <DataGrid.Columns>
             <DataGridTemplateColumn x:DataType="vm:PiPlannerInputRow" Header="{x:Static loc:PiText.ColItem}" Width="*" SortMemberPath="Name"

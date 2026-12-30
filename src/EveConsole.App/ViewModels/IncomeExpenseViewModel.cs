@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -115,7 +116,7 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
             Labeler    = v => { var t = (long)v; return t < DateTime.MinValue.Ticks || t > DateTime.MaxValue.Ticks ? "" : new DateTime(t).ToString(CommonText.DateMonthDay); },
             UnitWidth  = TimeSpan.FromDays(1).Ticks,
             MinStep    = TimeSpan.FromDays(1).Ticks,
-            TextSize   = 11,
+            TextSize   = FontSizes.Small,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
         }
@@ -125,7 +126,7 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
         new Axis
         {
             Labeler         = IskText.Axis,
-            TextSize        = 11,
+            TextSize        = FontSizes.Small,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
         }

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Avalonia;assembly=LiveChartsCore.SkiaSharpView.Avalonia"
@@ -35,20 +36,20 @@
 
         <StackPanel Grid.Row="0" Spacing="4" Margin="0 0 0 8">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Grid.Column="0" Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource AccentBrush}"
+            <TextBlock Grid.Column="0" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                        VerticalAlignment="Center" TextWrapping="Wrap"/>
             <Button Grid.Column="1" Content="{x:Static loc:MarketText.Recalculate}" Click="OnRecalculateClick"
                     IsEnabled="{Binding CanRecalculate}"
-                    Padding="10 4" FontSize="11" Margin="10 0 0 0"
+                    Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="10 0 0 0"
                     ToolTip.Tip="{x:Static loc:MarketText.TipRePriceEveryOffer}"/>
           </Grid>
-          <TextBlock FontSize="11" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+          <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                      Text="{x:Static loc:MarketText.MeanIskPerLoyaltyNote}"/>
         </StackPanel>
 
         <DataGrid Grid.Row="1" x:Name="CorpGrid"
                   ItemsSource="{Binding Corps}"
-                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                   DoubleTapped="OnCorpDoubleTapped">
           <DataGrid.Columns>
@@ -71,7 +72,7 @@
             <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColIskLp}" Width="130" SortMemberPath="IskPerLp" ClipboardContentBinding="{Binding IskPerLpText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <TextBlock Text="{Binding IskPerLpText}" FontSize="11" Foreground="{DynamicResource AccentBrush}"
+                  <TextBlock Text="{Binding IskPerLpText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                              TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"
                              ToolTip.Tip="{x:Static loc:MarketText.TipMeanIskPerLp}"/>
                 </DataTemplate>
@@ -81,7 +82,7 @@
             <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColMedian}" Width="120" SortMemberPath="MedianIskPerLp" ClipboardContentBinding="{Binding MedianText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <TextBlock Text="{Binding MedianText}" FontSize="11"
+                  <TextBlock Text="{Binding MedianText}" FontSize="{x:Static themes:FontSizes.Body}"
                              Foreground="{Binding MedianColor}"
                              TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"
                              ToolTip.Tip="{x:Static loc:MarketText.TipTheMiddleOfferOver}"/>
@@ -92,7 +93,7 @@
             <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColBestOffer}" Width="110" SortMemberPath="BestIskPerLp" ClipboardContentBinding="{Binding BestText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <TextBlock Text="{Binding BestText}" FontSize="11" Foreground="{DynamicResource GoodBrush}"
+                  <TextBlock Text="{Binding BestText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource GoodBrush}"
                              TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -105,7 +106,7 @@
                           Command="{Binding $parent[UserControl].((vm:LpMarketValuesViewModel)DataContext).OpenInItemBrowserCommand}"
                           CommandParameter="{Binding BestTypeId}"
                           Background="Transparent" BorderThickness="0" Padding="0"
-                          FontSize="11" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                          FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                           HorizontalContentAlignment="Left" VerticalAlignment="Center"
                           ToolTip.Tip="{x:Static loc:MarketText.TipOpenInItemBrowser}"/>
                 </DataTemplate>
@@ -115,7 +116,7 @@
             <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColCounted}" Width="90" SortMemberPath="ValuedOffers" ClipboardContentBinding="{Binding CoverageText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <TextBlock Text="{Binding CoverageText}" FontSize="11"
+                  <TextBlock Text="{Binding CoverageText}" FontSize="{x:Static themes:FontSizes.Body}"
                              Foreground="{Binding CoverageColor}"
                              TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"
                              ToolTip.Tip="{x:Static loc:MarketText.TipOffersBehindTheseFigures}"/>
@@ -126,7 +127,7 @@
             <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColYourLp}" Width="110" SortMemberPath="LpHeld" ClipboardContentBinding="{Binding HeldText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <TextBlock Text="{Binding HeldText}" FontSize="11" Foreground="{Binding HeldColor}"
+                  <TextBlock Text="{Binding HeldText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding HeldColor}"
                              TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -148,10 +149,10 @@
       <Grid RowDefinitions="Auto,Auto,*" Margin="14 12">
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0 0 0 8">
-          <TextBlock Text="{x:Static loc:MarketText.CorporationLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
+          <TextBlock Text="{x:Static loc:MarketText.CorporationLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
           <ComboBox ItemsSource="{Binding HistoryCorps}"
                     SelectedItem="{Binding SelectedHistoryCorp}"
-                    MinWidth="240" FontSize="12">
+                    MinWidth="240" FontSize="{x:Static themes:FontSizes.Body}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:LpCorpValueVm">
                 <TextBlock Text="{Binding CorporationName}"/>
@@ -159,10 +160,10 @@
             </ComboBox.ItemTemplate>
           </ComboBox>
 
-          <TextBlock Text="{x:Static loc:MarketText.PeriodLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="10 0 0 0"/>
+          <TextBlock Text="{x:Static loc:MarketText.PeriodLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="10 0 0 0"/>
           <ComboBox ItemsSource="{x:Static vm:LpMarketValuesViewModel.Periods}"
                     SelectedItem="{Binding SelectedPeriod}"
-                    MinWidth="150" FontSize="12">
+                    MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="vm:LpHistoryPeriod">
                 <TextBlock Text="{Binding Label}"/>
@@ -171,7 +172,7 @@
           </ComboBox>
         </StackPanel>
 
-        <TextBlock Grid.Row="1" Text="{Binding HistoryStatus}" FontSize="11"
+        <TextBlock Grid.Row="1" Text="{Binding HistoryStatus}" FontSize="{x:Static themes:FontSizes.Body}"
                    Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="0 0 0 8"/>
 
         <lvc:CartesianChart Grid.Row="2"

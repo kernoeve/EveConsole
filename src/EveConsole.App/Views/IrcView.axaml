@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -12,10 +13,10 @@
     <Style Selector="Ellipse.dot.green"><Setter Property="Fill" Value="{DynamicResource GoodBrush}" /></Style>
     <Style Selector="Ellipse.dot.amber"><Setter Property="Fill" Value="{DynamicResource WarnBrush}" /></Style>
     <Style Selector="Ellipse.dot.red"><Setter Property="Fill" Value="{DynamicResource BadBrush}" /></Style>
-    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="11" /><Setter Property="Margin" Value="0 8 0 3" /></Style>
-    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="10" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0 3 0 0" /></Style>
-    <Style Selector="TextBox"><Setter Property="FontSize" Value="12" /></Style>
-    <Style Selector="Button"><Setter Property="FontSize" Value="12" /></Style>
+    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Margin" Value="0 8 0 3" /></Style>
+    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0 3 0 0" /></Style>
+    <Style Selector="TextBox"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="Button"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
     <Style Selector="ListBox#Rows ListBoxItem"><Setter Property="Padding" Value="8 3" /><Setter Property="MinHeight" Value="0" /></Style>
   </UserControl.Styles>
 
@@ -32,8 +33,8 @@
               <Ellipse Grid.Column="0" Classes="dot" Classes.green="{Binding DotGreen}" Classes.amber="{Binding DotAmber}" Classes.red="{Binding DotRed}"
                        IsVisible="{Binding HasDot}" HorizontalAlignment="Left" />
               <StackPanel Grid.Column="1" Orientation="Vertical">
-                <TextBlock Text="{Binding ShownText}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
-                <TextBlock Text="{Binding ShownDetail}" IsVisible="{Binding HasDetail}" FontSize="10" TextTrimming="CharacterEllipsis"
+                <TextBlock Text="{Binding ShownText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding ShownDetail}" IsVisible="{Binding HasDetail}" FontSize="{x:Static themes:FontSizes.Small}" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource TextFaintBrush}" ToolTip.Tip="{Binding ShownDetail}" />
               </StackPanel>
             </Grid>
@@ -115,15 +116,15 @@
       <!-- A server -->
       <ScrollViewer Grid.Row="0" IsVisible="{Binding ShowServer}" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="20 14" Spacing="6" MaxWidth="620" HorizontalAlignment="Left">
-          <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-          <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+          <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <TextBlock Text="{Binding Subtitle}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
           <TextBlock Text="{Binding ServerState}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0 6 0 0" />
           <TextBlock Classes="note" Text="{Binding ServerDetail}" IsVisible="{Binding HasServerDetail}" />
           <TextBlock Classes="note" Text="{Binding Notes}" IsVisible="{Binding HasNotes}" />
 
           <Border IsVisible="{Binding HasCertificateProblem}" Background="{DynamicResource WarnSurfaceBrush}" CornerRadius="4" Padding="10" Margin="0 6">
             <StackPanel Spacing="8">
-              <TextBlock Text="{Binding CertificateText}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+              <TextBlock Text="{Binding CertificateText}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
               <Button Content="{x:Static loc:JabberText.TrustCertificate}" Command="{Binding TrustCertificateCommand}" />
             </StackPanel>
           </Border>
@@ -156,8 +157,8 @@
             <StackPanel Grid.Column="1" Spacing="6">
               <TextBox Text="{Binding PictureLink}" PlaceholderText="{x:Static loc:IrcText.PictureHint}" MaxLength="400" Width="420" HorizontalAlignment="Left" />
               <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPortraits}">
-                <TextBlock Text="{x:Static loc:IrcText.PictureUseEve}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-                <ComboBox ItemsSource="{Binding Portraits}" SelectedItem="{Binding Portrait}" MinWidth="200" FontSize="12">
+                <TextBlock Text="{x:Static loc:IrcText.PictureUseEve}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                <ComboBox ItemsSource="{Binding Portraits}" SelectedItem="{Binding Portrait}" MinWidth="200" FontSize="{x:Static themes:FontSizes.Body}">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:IrcPortraitChoice"><TextBlock Text="{Binding Name}" /></DataTemplate>
                   </ComboBox.ItemTemplate>
@@ -176,7 +177,7 @@
         </StackPanel>
       </ScrollViewer>
 
-      <TextBlock Grid.Row="1" IsVisible="{Binding HasStatus}" Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="11" Margin="14 4"
+      <TextBlock Grid.Row="1" IsVisible="{Binding HasStatus}" Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Margin="14 4"
                  Foreground="{DynamicResource BadBrush}" />
     </Grid>
   </Grid>

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.CompareJobListView"
@@ -9,7 +10,7 @@
        and removed. The Compare tab and a scheduled post's section both edit one. -->
   <UserControl.Styles>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -19,12 +20,12 @@
       <Setter Property="BorderBrush" Value="{DynamicResource SurfaceHeaderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="7 1" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
   </UserControl.Styles>
 
   <Grid RowDefinitions="Auto,Auto,*">
-    <TextBox Grid.Row="0" Text="{Binding SearchText}" FontSize="12"
+    <TextBox Grid.Row="0" Text="{Binding SearchText}" FontSize="{x:Static themes:FontSizes.Body}"
              PlaceholderText="{x:Static loc:IndustryText.CompareSearchHint}" />
     <Border Grid.Row="1" IsVisible="{Binding ShowResults}" MaxHeight="200" Margin="0 3 0 0"
             Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
@@ -32,7 +33,7 @@
       <!-- Picking a result adds it: the selection is the command, so the template needs no
            reach back to the view model. -->
       <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding PickedResult}"
-               Background="Transparent" FontSize="12">
+               Background="Transparent" FontSize="{x:Static themes:FontSizes.Body}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:ProdTypeSearchResult">
             <TextBlock Text="{Binding DisplayName}" />
@@ -53,7 +54,7 @@
               <StackPanel>
                 <Border Background="{DynamicResource SurfaceHeaderBrush}" Padding="8 3 4 3">
                   <Grid ColumnDefinitions="*,Auto,Auto,Auto">
-                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
                     <Button Grid.Column="1" Classes="small" Content="▲" Margin="0 0 2 0"
                             Command="{Binding MoveUpCommand}" ToolTip.Tip="{x:Static loc:IndustryText.TipCompareMoveUp}" />
@@ -66,18 +67,18 @@
                 <StackPanel Spacing="5" Margin="8 6 8 7">
                   <Grid ColumnDefinitions="118,Auto,Auto">
                     <ComboBox Grid.Column="0" ItemsSource="{Binding Operations}" SelectedItem="{Binding Operation}"
-                              HorizontalAlignment="Stretch" FontSize="11.5" />
+                              HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Margin="6 0 0 0" IsVisible="{Binding ShowQuantity}">
                       <TextBlock Classes="flabel" Text="{Binding QuantityLabel}" />
-                      <TextBox Text="{Binding QuantityText}" FontSize="12" Width="52" ToolTip.Tip="{Binding QuantityTip}" />
+                      <TextBox Text="{Binding QuantityText}" FontSize="{x:Static themes:FontSizes.Body}" Width="52" ToolTip.Tip="{Binding QuantityTip}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6 0 0 0" IsVisible="{Binding ShowSecond}">
                       <TextBlock Classes="flabel" Text="{Binding SecondLabel}" />
-                      <TextBox Text="{Binding SecondText}" FontSize="12" Width="44" ToolTip.Tip="{Binding SecondTip}" />
+                      <TextBox Text="{Binding SecondText}" FontSize="{x:Static themes:FontSizes.Body}" Width="44" ToolTip.Tip="{Binding SecondTip}" />
                     </StackPanel>
                   </Grid>
                   <ComboBox ItemsSource="{Binding Decryptors}" SelectedItem="{Binding Decryptor}" IsVisible="{Binding ShowDecryptor}"
-                            HorizontalAlignment="Stretch" FontSize="11.5" />
+                            HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
                 </StackPanel>
               </StackPanel>
             </Border>

@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using EveConsole.Localization;
+using EveConsole.Themes;
 using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
@@ -30,7 +31,7 @@ public sealed class PanelAgentControl : Panel
         Children.Add(new TextBlock
         {
             Text = ClientLayoutsText.AgentOff,
-            FontSize = 11,
+            FontSize = FontSizes.Body,
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(10),
             HorizontalAlignment = HorizontalAlignment.Center,

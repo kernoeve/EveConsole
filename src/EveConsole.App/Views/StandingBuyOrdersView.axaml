@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -8,16 +9,12 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
     <Style Selector="Button.tool">
-      <Setter Property="FontSize" Value="10" /><Setter Property="Padding" Value="10 3" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" /><Setter Property="Padding" Value="10 3" />
       <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" /><Setter Property="BorderThickness" Value="1" />
       <Setter Property="VerticalAlignment" Value="Center" />
@@ -49,13 +46,13 @@
             BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
       <StackPanel Spacing="7">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{x:Static loc:MarketText.StandingBuyOrders}" FontSize="13" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:MarketText.StandingBuyOrders}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="11"
+          <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}"
                      Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
         </Grid>
 
-        <TextBlock FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+        <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:MarketText.BuyOrdersYouIntendNote}" />
 
         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -77,7 +74,7 @@
         <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="80" MinWidth="65" SortMemberPath="Status" ClipboardContentBinding="{Binding Status}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
-              <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"
+              <TextBlock Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                          Foreground="{Binding StatusColor}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -120,11 +117,11 @@
               <Panel>
                 <Button Classes="link" Click="OnOpenRowOwner" IsVisible="{Binding HasOwnerLink}"
                         ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheEntityBrowser}">
-                  <TextBlock Text="{Binding Owner}" Classes="linktext" FontSize="11"
+                  <TextBlock Text="{Binding Owner}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Body}"
                              Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                 </Button>
                 <TextBlock Text="{Binding Owner}" IsVisible="{Binding !HasOwnerLink}"
-                           FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                            ToolTip.Tip="{Binding OwnerTooltip}" />
               </Panel>
@@ -134,7 +131,7 @@
         <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColOurBid}" Width="150" MinWidth="120" SortMemberPath="Price" ClipboardContentBinding="{Binding Price}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
-              <TextBlock Text="{Binding Price}" FontSize="11" Foreground="{Binding PriceColor}"
+              <TextBlock Text="{Binding Price}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding PriceColor}"
                          VerticalAlignment="Center" ToolTip.Tip="{Binding PriceTooltip}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -142,7 +139,7 @@
         <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColStationBestBid}" Width="150" MinWidth="120" SortMemberPath="StationBid" ClipboardContentBinding="{Binding StationBid}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
-              <TextBlock Text="{Binding StationBid}" FontSize="11" Foreground="{Binding StationBidColor}"
+              <TextBlock Text="{Binding StationBid}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding StationBidColor}"
                          VerticalAlignment="Center" ToolTip.Tip="{Binding PriceTooltip}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -160,7 +157,7 @@
         <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:IndustryText.ColBuildCost}" Width="130" MinWidth="105" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
-              <TextBlock Text="{Binding BuildCostText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+              <TextBlock Text="{Binding BuildCostText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                          VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:MarketText.TipBuildCost}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -168,7 +165,7 @@
         <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColMarketValue}" Width="140" MinWidth="110" SortMemberPath="MarketValue" ClipboardContentBinding="{Binding MarketValueText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
-              <TextBlock Text="{Binding MarketValueText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+              <TextBlock Text="{Binding MarketValueText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                          VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:MarketText.TipMarketValue}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -176,7 +173,7 @@
         <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColBidVsValue}" Width="110" MinWidth="90" SortMemberPath="BidVsValue" ClipboardContentBinding="{Binding BidVsValueText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
-              <TextBlock Text="{Binding BidVsValueText}" FontSize="11" Foreground="{Binding BidVsValueColor}"
+              <TextBlock Text="{Binding BidVsValueText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding BidVsValueColor}"
                          VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:MarketText.TipBidVsValue}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -186,7 +183,7 @@
         <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColExpires}" Width="180" MinWidth="145" SortMemberPath="Expiry" ClipboardContentBinding="{Binding Expiry}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
-              <TextBlock Text="{Binding Expiry}" FontSize="11"
+              <TextBlock Text="{Binding Expiry}" FontSize="{x:Static themes:FontSizes.Body}"
                          Foreground="{Binding ExpiryColor}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.OnlineOfferDialog"
         Title="{x:Static loc:SettingsText.OnlineServicesTitle}"
@@ -12,12 +13,12 @@
 
   <Window.Styles>
     <Style Selector="TextBlock.name">
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Lead}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="TextBlock.body">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="LineHeight" Value="18" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
@@ -25,7 +26,7 @@
   </Window.Styles>
 
   <StackPanel Margin="30 24" Spacing="14">
-    <TextBlock Text="{x:Static loc:CommunityText.OfferHeading}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+    <TextBlock Text="{x:Static loc:CommunityText.OfferHeading}" FontSize="{x:Static themes:FontSizes.PageTitle}" FontWeight="SemiBold" TextWrapping="Wrap"
                Foreground="{DynamicResource AccentBrush}" />
     <TextBlock Classes="body" Text="{x:Static loc:CommunityText.OfferIntro}" />
 
@@ -46,8 +47,8 @@
     <TextBlock Classes="body" Text="{x:Static loc:CommunityText.OfferSent}" />
 
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-      <Button x:Name="NoButton" Content="{x:Static loc:CommunityText.OfferNo}" Click="OnNo" Padding="16 6" FontSize="12" />
-      <Button x:Name="YesButton" Content="{x:Static loc:CommunityText.OfferYes}" Click="OnYes" Padding="16 6" FontSize="12"
+      <Button x:Name="NoButton" Content="{x:Static loc:CommunityText.OfferNo}" Click="OnNo" Padding="16 6" FontSize="{x:Static themes:FontSizes.Body}" />
+      <Button x:Name="YesButton" Content="{x:Static loc:CommunityText.OfferYes}" Click="OnYes" Padding="16 6" FontSize="{x:Static themes:FontSizes.Body}"
               Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource SurfaceBaseBrush}" FontWeight="SemiBold" />
     </StackPanel>
   </StackPanel>

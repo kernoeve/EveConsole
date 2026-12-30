@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -21,7 +22,7 @@
       <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
     </Style>
     <Style Selector="Border.maptab TextBlock.tabtitle">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="Border.maptab.selected TextBlock.tabtitle">
@@ -65,11 +66,11 @@
                         PointerPressed="OnTabPressed" PointerMoved="OnTabMoved" PointerReleased="OnTabReleased"
                         ToolTip.Tip="{x:Static loc:MapText.TipMapTab}">
                   <StackPanel Orientation="Horizontal" Spacing="5">
-                    <TextBlock Text="{Binding TabGlyph}" FontSize="10" VerticalAlignment="Center"
+                    <TextBlock Text="{Binding TabGlyph}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextFaintBrush}" />
                     <TextBlock Classes="tabtitle" Text="{Binding TabTitle}" MaxWidth="200"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <Button Classes="tabclose" Content="✕" FontSize="10" Command="{Binding CloseCommand}"
+                    <Button Classes="tabclose" Content="✕" FontSize="{x:Static themes:FontSizes.Small}" Command="{Binding CloseCommand}"
                             ToolTip.Tip="{x:Static loc:MapText.TipCloseMapTab}" />
                   </StackPanel>
                 </Border>

@@ -1739,6 +1739,9 @@ Warrior II 5
   <data name="GroupDeliveries" xml:space="preserve">
     <value>Доставки</value>
   </data>
+  <data name="GroupIndustryJobs" xml:space="preserve">
+    <value>Промышленные проекты</value>
+  </data>
   <data name="GroupPlaceWithId" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>

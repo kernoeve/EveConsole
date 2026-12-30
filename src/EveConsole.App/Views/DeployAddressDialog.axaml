@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.DeployAddressDialog"
         Title="{x:Static loc:SalesText.TitleWhereShouldTheSiteLive}"
@@ -16,36 +17,36 @@
        the Config tab afterwards, so it can be changed later without this dialog. -->
   <Grid RowDefinitions="Auto,Auto,Auto,Auto">
 
-    <TextBlock Grid.Row="0" TextWrapping="Wrap" FontSize="13" Margin="20 20 20 14"
+    <TextBlock Grid.Row="0" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Lead}" Margin="20 20 20 14"
                Foreground="{DynamicResource TextPrimaryBrush}"
                Text="{x:Static loc:SalesText.TheSiteNeedsAnNote}" />
 
     <StackPanel Grid.Row="1" Margin="20 0 20 6" Spacing="4">
-      <RadioButton x:Name="FreeOption" GroupName="address" IsChecked="True" FontSize="12"
+      <RadioButton x:Name="FreeOption" GroupName="address" IsChecked="True" FontSize="{x:Static themes:FontSizes.Body}"
                    Foreground="{DynamicResource TextPrimaryBrush}" Content="{x:Static loc:SalesText.TheFreeWorkersDevAddress}" />
-      <TextBlock x:Name="FreePreview" FontSize="11" Margin="28 0 0 4" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+      <TextBlock x:Name="FreePreview" FontSize="{x:Static themes:FontSizes.Body}" Margin="28 0 0 4" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
 
       <!-- Only when the account has no workers.dev name yet: every Worker on the account shares
            the one name, so it is the account's to choose, not the store's. -->
       <StackPanel x:Name="SubdomainPanel" Margin="28 0 0 8" Spacing="4" IsVisible="False">
-        <TextBlock FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" Text="{x:Static loc:SalesText.ThisAccountHasNoNote}" />
+        <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" Text="{x:Static loc:SalesText.ThisAccountHasNoNote}" />
         <StackPanel Orientation="Horizontal" Spacing="6">
-          <TextBox x:Name="SubBox" FontSize="12" MinWidth="200" PlaceholderText="{x:Static loc:SalesText.HintYourName}" />
-          <TextBlock Text="{x:Static loc:SalesText.WorkersDev}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+          <TextBox x:Name="SubBox" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="200" PlaceholderText="{x:Static loc:SalesText.HintYourName}" />
+          <TextBlock Text="{x:Static loc:SalesText.WorkersDev}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
         </StackPanel>
-        <TextBlock FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+        <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:SalesText.EveryWorkerOnThisNote}" />
       </StackPanel>
 
-      <RadioButton x:Name="DomainOption" GroupName="address" FontSize="12"
+      <RadioButton x:Name="DomainOption" GroupName="address" FontSize="{x:Static themes:FontSizes.Body}"
                    Foreground="{DynamicResource TextPrimaryBrush}" Content="{x:Static loc:SalesText.ADomainOfMy}" />
-      <TextBlock FontSize="11" Margin="28 0 0 4" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+      <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Margin="28 0 0 4" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                  Text="{x:Static loc:SalesText.TheDomainMustAlreadyNote}" />
-      <TextBox x:Name="HostBox" Margin="28 0 0 0" FontSize="12" IsEnabled="False"
+      <TextBox x:Name="HostBox" Margin="28 0 0 0" FontSize="{x:Static themes:FontSizes.Body}" IsEnabled="False"
                PlaceholderText="store.example.com" />
     </StackPanel>
 
-    <TextBlock Grid.Row="2" x:Name="Problem" FontSize="11" Margin="20 4 20 0" IsVisible="False"
+    <TextBlock Grid.Row="2" x:Name="Problem" FontSize="{x:Static themes:FontSizes.Body}" Margin="20 4 20 0" IsVisible="False"
                Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" />
 
     <Border Grid.Row="3" Background="{DynamicResource SurfaceBaseBrush}" Padding="16 12">

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -17,10 +18,10 @@
     <Style Selector="Ellipse.dot.green"><Setter Property="Fill" Value="{DynamicResource GoodBrush}" /></Style>
     <Style Selector="Ellipse.dot.amber"><Setter Property="Fill" Value="{DynamicResource WarnBrush}" /></Style>
     <Style Selector="Ellipse.dot.red"><Setter Property="Fill" Value="{DynamicResource BadBrush}" /></Style>
-    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="11" /><Setter Property="Margin" Value="0 8 0 3" /></Style>
-    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="10" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
-    <Style Selector="TextBox"><Setter Property="FontSize" Value="12" /></Style>
-    <Style Selector="Button"><Setter Property="FontSize" Value="12" /></Style>
+    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Margin" Value="0 8 0 3" /></Style>
+    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    <Style Selector="TextBox"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="Button"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
     <Style Selector="ListBox#Rows ListBoxItem"><Setter Property="Padding" Value="8 3" /><Setter Property="MinHeight" Value="0" /></Style>
     <Style Selector="TextBlock.detail"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /></Style>
     <Style Selector="ListBox#Rows ListBoxItem:selected TextBlock.detail"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
@@ -31,10 +32,10 @@
     <Style Selector="ListBox.lines ListBoxItem:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="Border.line.mention"><Setter Property="Background" Value="{DynamicResource WarnSurfaceBrush}" /></Style>
     <Style Selector="Border.count"><Setter Property="CornerRadius" Value="8" /><Setter Property="Padding" Value="6 0" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" /></Style>
-    <Style Selector="Border.count TextBlock"><Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
+    <Style Selector="Border.count TextBlock"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
     <Style Selector="Border.mentions"><Setter Property="Background" Value="{DynamicResource WarnBrush}" /></Style>
     <Style Selector="Border.mentions TextBlock"><Setter Property="Foreground" Value="{DynamicResource SurfaceBaseBrush}" /></Style>
-    <Style Selector="Button.thread"><Setter Property="Padding" Value="0 1" /><Setter Property="MinHeight" Value="0" /><Setter Property="FontSize" Value="11" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Foreground" Value="{DynamicResource InfoBrush}" /></Style>
+    <Style Selector="Button.thread"><Setter Property="Padding" Value="0 1" /><Setter Property="MinHeight" Value="0" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Foreground" Value="{DynamicResource InfoBrush}" /></Style>
   </UserControl.Styles>
 
   <UserControl.DataTemplates>
@@ -50,16 +51,16 @@
         <views:AvatarView Of="{Binding Avatar}" Size="28" VerticalAlignment="Top" Margin="0 3 10 0" />
         <StackPanel Grid.Column="1">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="{Binding Sender}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
-            <TextBlock Text="{Binding Channel}" IsVisible="{Binding HasChannel}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-            <TextBlock Text="{Binding When}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
-            <TextBlock Text="{Binding EditedText}" IsVisible="{Binding IsEdited}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+            <TextBlock Text="{Binding Sender}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
+            <TextBlock Text="{Binding Channel}" IsVisible="{Binding HasChannel}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+            <TextBlock Text="{Binding When}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+            <TextBlock Text="{Binding EditedText}" IsVisible="{Binding IsEdited}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
           </StackPanel>
           <Border IsVisible="{Binding HasReply}" BorderBrush="{DynamicResource TextFaintBrush}" BorderThickness="2 0 0 0" Padding="6 0" Margin="0 1 0 2" HorizontalAlignment="Left">
-            <TextBlock Text="{Binding ReplyText}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
+            <TextBlock Text="{Binding ReplyText}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
           </Border>
           <StackPanel IsVisible="{Binding !IsEditing}">
-            <views:EmoteTextBlock Body="{Binding Body}" Emotes="{Binding Emotes}" IsVisible="{Binding ShowsBody}" Classes.deleted="{Binding IsDeleted}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <views:EmoteTextBlock Body="{Binding Body}" Emotes="{Binding Emotes}" IsVisible="{Binding ShowsBody}" Classes.deleted="{Binding IsDeleted}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextPrimaryBrush}" />
             <views:ChatTextView Said="{Binding Said}" IsVisible="{Binding HasSaid}" />
           </StackPanel>
           <ContentControl Content="{Binding Edit}" />
@@ -67,9 +68,9 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ChatPictureVm">
                 <Panel HorizontalAlignment="Left" Margin="0 4 0 2">
-                  <Button IsVisible="{Binding NeedsClick}" Click="OnShowPicture" ToolTip.Tip="{Binding ShowTip}" Content="{x:Static loc:GroupChatText.ShowPicture}" FontSize="11" Padding="8 3" />
-                  <TextBlock IsVisible="{Binding IsLoading}" Text="{x:Static loc:GroupChatText.PictureLoading}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
-                  <TextBlock IsVisible="{Binding IsFailed}" Text="{x:Static loc:GroupChatText.PictureFailed}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                  <Button IsVisible="{Binding NeedsClick}" Click="OnShowPicture" ToolTip.Tip="{Binding ShowTip}" Content="{x:Static loc:GroupChatText.ShowPicture}" FontSize="{x:Static themes:FontSizes.Body}" Padding="8 3" />
+                  <TextBlock IsVisible="{Binding IsLoading}" Text="{x:Static loc:GroupChatText.PictureLoading}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+                  <TextBlock IsVisible="{Binding IsFailed}" Text="{x:Static loc:GroupChatText.PictureFailed}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
                   <!-- A click opens it full size: in the browser, or here when only this app may have it. -->
                   <Button IsVisible="{Binding IsShown}" Click="OnOpenPicture" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip.Tip="{Binding OpenTip}">
                     <Border CornerRadius="4" ClipToBounds="True">
@@ -83,7 +84,7 @@
           <ItemsControl ItemsSource="{Binding Links}" IsVisible="{Binding HasLinks}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
-                <Button Content="{Binding}" Click="OnOpenLink" Padding="0" FontSize="11" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource InfoBrush}" />
+                <Button Content="{Binding}" Click="OnOpenLink" Padding="0" FontSize="{x:Static themes:FontSizes.Body}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource InfoBrush}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -96,8 +97,8 @@
               <DataTemplate x:DataType="vm:ReactionChipVm">
                 <Button Classes="reaction" Classes.mine="{Binding Mine}" Click="OnReactionChip" ToolTip.Tip="{Binding Tip}">
                   <StackPanel Orientation="Horizontal" Spacing="4">
-                    <TextBlock Text="{Binding Emoji}" FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji" FontSize="13" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding CountText}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Emoji}" FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji" FontSize="{x:Static themes:FontSizes.Lead}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding CountText}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
                   </StackPanel>
                 </Button>
               </DataTemplate>
@@ -123,9 +124,9 @@
             <Grid ColumnDefinitions="14,*,Auto" Margin="{Binding Indent}" Background="Transparent" ContextRequested="OnRowMenu">
               <Ellipse Grid.Column="0" Classes="dot" Classes.green="{Binding DotGreen}" Classes.amber="{Binding DotAmber}" Classes.red="{Binding DotRed}" HorizontalAlignment="Left" />
               <StackPanel Grid.Column="1">
-                <TextBlock Text="{Binding ShownText}" FontSize="12" TextTrimming="CharacterEllipsis"
+                <TextBlock Text="{Binding ShownText}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis"
                            FontWeight="{Binding IsServer, Converter={x:Static vm:JabberBold.Convert}}" Foreground="{DynamicResource TextPrimaryBrush}" />
-                <TextBlock Classes="detail" Text="{Binding ShownDetail}" IsVisible="{Binding HasDetail}" FontSize="10" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ShownDetail}" />
+                <TextBlock Classes="detail" Text="{Binding ShownDetail}" IsVisible="{Binding HasDetail}" FontSize="{x:Static themes:FontSizes.Small}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ShownDetail}" />
               </StackPanel>
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" Margin="6 0 0 0" VerticalAlignment="Center">
                 <Border Classes="count mentions" IsVisible="{Binding HasReports}" ToolTip.Tip="{Binding ReportsTip}"><TextBlock Text="{Binding ReportsText}" /></Border>
@@ -137,7 +138,7 @@
         </ListBox.ItemTemplate>
       </ListBox>
 
-      <CheckBox Grid.Row="2" Margin="8" IsChecked="{Binding SoundOn}" FontSize="11" Content="{x:Static loc:JabberText.SoundOption}" />
+      <CheckBox Grid.Row="2" Margin="8" IsChecked="{Binding SoundOn}" FontSize="{x:Static themes:FontSizes.Body}" Content="{x:Static loc:JabberText.SoundOption}" />
     </Grid>
 
     <GridSplitter Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" />
@@ -153,8 +154,8 @@
 
       <!-- A Jabber server -->
       <StackPanel Grid.Row="0" IsVisible="{Binding ShowJabberServer}" Margin="20 14" Spacing="6">
-        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+        <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+        <TextBlock Text="{Binding Subtitle}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
         <TextBlock Text="{Binding ServerState}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0 6 0 0" />
         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0 6">
           <Button Content="{x:Static loc:JabberText.Connect}" Command="{Binding ConnectCommand}" IsVisible="{Binding CanConnect}" />
@@ -165,12 +166,12 @@
       <!-- An EVEChat server: how it stands, and the threads this character is in -->
       <Grid Grid.Row="0" IsVisible="{Binding ShowEveChatServer}" RowDefinitions="Auto,*" Margin="20 14">
         <StackPanel Spacing="6">
-          <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-          <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+          <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <TextBlock Text="{Binding Subtitle}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
           <TextBlock Text="{Binding ServerState}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0 6 0 0" />
           <TextBlock Classes="note" Text="{Binding ArchiveText}" IsVisible="{Binding HasArchiveText}" />
           <Button x:Name="ManageButton" Content="{Binding ManageText}" Click="OnManageChat" IsVisible="{Binding CanManage}" Margin="0 6" />
-          <TextBlock Text="{x:Static loc:EveChatText.YourThreads}" FontSize="13" FontWeight="SemiBold" Margin="0 10 0 2" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <TextBlock Text="{x:Static loc:EveChatText.YourThreads}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold" Margin="0 10 0 2" Foreground="{DynamicResource TextPrimaryBrush}" />
           <TextBlock Classes="note" Text="{x:Static loc:EveChatText.NoThreads}" IsVisible="{Binding HasNoThreads}" />
         </StackPanel>
         <ScrollViewer Grid.Row="1">
@@ -179,11 +180,11 @@
               <DataTemplate x:DataType="vm:EveChatThreadRowVm">
                 <Button Click="OnThreadRow" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0 0 0 6" Padding="10 6">
                   <StackPanel Spacing="1">
-                    <TextBlock Text="{Binding Text}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Text}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                      <TextBlock Text="{Binding Where}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
-                      <TextBlock Text="{Binding When}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" />
-                      <TextBlock Text="{Binding NewText}" IsVisible="{Binding HasNew}" FontSize="10" Foreground="{DynamicResource WarnBrush}" />
+                      <TextBlock Text="{Binding Where}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
+                      <TextBlock Text="{Binding When}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
+                      <TextBlock Text="{Binding NewText}" IsVisible="{Binding HasNew}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource WarnBrush}" />
                     </StackPanel>
                   </StackPanel>
                 </Button>
@@ -195,7 +196,7 @@
 
       <!-- An invitation to a room -->
       <StackPanel Grid.Row="0" IsVisible="{Binding ShowInvite}" Margin="20 14" Spacing="8">
-        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+        <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
         <TextBlock Text="{Binding Subtitle}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button Content="{x:Static loc:JabberText.Accept}" Command="{Binding AcceptInviteCommand}" />
@@ -206,10 +207,10 @@
       <!-- Adding rooms -->
       <Grid Grid.Row="0" IsVisible="{Binding ShowAddRooms}" RowDefinitions="Auto,*,Auto">
         <StackPanel Grid.Row="0" Margin="14 10" Spacing="6">
-          <TextBlock Text="{Binding AddingTo}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <TextBlock Text="{Binding AddingTo}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
           <Grid ColumnDefinitions="*,Auto,Auto">
             <TextBox Text="{Binding RoomFilter}" PlaceholderText="{x:Static loc:GroupChatText.RoomFilterHint}" />
-            <TextBlock Grid.Column="1" Text="{x:Static loc:GroupChatText.LabelRoomSort}" FontSize="11" Margin="12 0 6 0" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+            <TextBlock Grid.Column="1" Text="{x:Static loc:GroupChatText.LabelRoomSort}" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 6 0" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
             <ComboBox Grid.Column="2" ItemsSource="{Binding RoomSortChoices}" SelectedItem="{Binding RoomSort}" MinWidth="150" VerticalAlignment="Center">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:GroupRoomSortChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
@@ -225,15 +226,15 @@
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Spacing="1">
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock Text="{x:Static loc:GroupChatText.AlreadyJoined}" IsVisible="{Binding IsJoined}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource GoodBrush}" />
+                    <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{x:Static loc:GroupChatText.AlreadyJoined}" IsVisible="{Binding IsJoined}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Foreground="{DynamicResource GoodBrush}" />
                   </StackPanel>
-                  <TextBlock Text="{Binding Jid}" IsVisible="{Binding HasAddressLine}" FontSize="10" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFaintBrush}" />
-                  <TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
-                  <TextBlock Text="{Binding Topic}" IsVisible="{Binding HasTopic}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
-                  <TextBlock Text="{Binding Flags}" IsVisible="{Binding HasFlags}" FontSize="10" Foreground="{DynamicResource WarnBrush}" />
+                  <TextBlock Text="{Binding Jid}" IsVisible="{Binding HasAddressLine}" FontSize="{x:Static themes:FontSizes.Small}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFaintBrush}" />
+                  <TextBlock Text="{Binding Description}" IsVisible="{Binding HasDescription}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+                  <TextBlock Text="{Binding Topic}" IsVisible="{Binding HasTopic}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+                  <TextBlock Text="{Binding Flags}" IsVisible="{Binding HasFlags}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource WarnBrush}" />
                 </StackPanel>
-                <TextBlock Grid.Column="1" Text="{Binding People}" IsVisible="{Binding HasPeople}" FontSize="11" Margin="12 0 0 0" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Grid.Column="1" Text="{Binding People}" IsVisible="{Binding HasPeople}" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" Foreground="{DynamicResource TextMutedBrush}" />
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -264,24 +265,24 @@
         <Border Grid.Row="0" Grid.ColumnSpan="2" Padding="14 8" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel>
-              <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+              <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
               <!-- What it is about, under its name: up to three lines, and all of it on pointing at it. -->
-              <TextBlock x:Name="TopicText" Text="{Binding Topic}" IsVisible="{Binding HasTopic}" FontSize="12" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Margin="0 1 0 3" Foreground="{DynamicResource TextMutedBrush}" ToolTip.Tip="{Binding Topic}" />
-              <Button x:Name="AddTopicButton" Content="{x:Static loc:EveChatText.AddTopic}" IsVisible="{Binding CanAddTopic}" Click="OnAddTopic" Padding="0 1" MinHeight="0" FontSize="11" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource InfoBrush}" />
-              <TextBlock Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Subtitle}" />
-              <TextBlock Text="{Binding ArchiveText}" IsVisible="{Binding HasArchiveText}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ArchiveText}" />
+              <TextBlock x:Name="TopicText" Text="{Binding Topic}" IsVisible="{Binding HasTopic}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Margin="0 1 0 3" Foreground="{DynamicResource TextMutedBrush}" ToolTip.Tip="{Binding Topic}" />
+              <Button x:Name="AddTopicButton" Content="{x:Static loc:EveChatText.AddTopic}" IsVisible="{Binding CanAddTopic}" Click="OnAddTopic" Padding="0 1" MinHeight="0" FontSize="{x:Static themes:FontSizes.Body}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource InfoBrush}" />
+              <TextBlock Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Subtitle}" />
+              <TextBlock Text="{Binding ArchiveText}" IsVisible="{Binding HasArchiveText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ArchiveText}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
               <Button Content="{x:Static loc:JabberText.Connect}" Command="{Binding ConnectCommand}" IsVisible="{Binding CanConnect}" />
               <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowRoomControls}">
-                <TextBlock Text="{x:Static loc:GroupChatText.LabelRoomType}" IsVisible="{Binding ShowRoomChoices}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
-                <ComboBox ItemsSource="{Binding RoomTypeChoices}" SelectedItem="{Binding ChosenRoomType}" IsVisible="{Binding ShowRoomChoices}" FontSize="11" MinWidth="100" ToolTip.Tip="{x:Static loc:GroupChatText.RoomTypeTip}">
+                <TextBlock Text="{x:Static loc:GroupChatText.LabelRoomType}" IsVisible="{Binding ShowRoomChoices}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                <ComboBox ItemsSource="{Binding RoomTypeChoices}" SelectedItem="{Binding ChosenRoomType}" IsVisible="{Binding ShowRoomChoices}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="100" ToolTip.Tip="{x:Static loc:GroupChatText.RoomTypeTip}">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:JabberRoomTypeChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock Text="{x:Static loc:JabberText.LabelRoomAlert}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
-                <ComboBox ItemsSource="{Binding AlertChoices}" SelectedItem="{Binding ChosenAlert}" FontSize="11" Width="230">
+                <TextBlock Text="{x:Static loc:JabberText.LabelRoomAlert}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                <ComboBox ItemsSource="{Binding AlertChoices}" SelectedItem="{Binding ChosenAlert}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="230">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:JabberAlertChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
                   </ComboBox.ItemTemplate>
@@ -295,11 +296,11 @@
         <Grid Grid.Row="1" Grid.Column="0" RowDefinitions="Auto,Auto,*">
           <Border Grid.Row="0" IsVisible="{Binding HasRoomProblem}" Background="{DynamicResource WarnSurfaceBrush}" Padding="14 6">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding RoomProblem}" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+              <TextBlock Text="{Binding RoomProblem}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
               <Button Grid.Column="1" Content="{x:Static loc:GroupChatText.JoinAgain}" Command="{Binding JoinAgainCommand}" Margin="10 0 0 0" />
             </Grid>
           </Border>
-          <Button Grid.Row="1" Content="{x:Static loc:JabberText.LoadEarlier}" Command="{Binding LoadEarlierCommand}" IsVisible="{Binding HasEarlier}" HorizontalAlignment="Center" Margin="0 6" FontSize="11" />
+          <Button Grid.Row="1" Content="{x:Static loc:JabberText.LoadEarlier}" Command="{Binding LoadEarlierCommand}" IsVisible="{Binding HasEarlier}" HorizontalAlignment="Center" Margin="0 6" FontSize="{x:Static themes:FontSizes.Body}" />
           <!-- A ListBox, not an ItemsControl in a scroller: long histories must stay virtualized. -->
           <views:ChatLineList x:Name="LineList" Classes="lines" Grid.Row="2" ItemsSource="{Binding Lines}" Background="Transparent" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemTemplate="{StaticResource LineTemplate}" />
         </Grid>
@@ -311,7 +312,7 @@
               <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent" ContextRequested="OnOccupantMenu">
                 <Ellipse Classes="dot" Classes.green="{Binding DotGreen}" Classes.amber="{Binding DotAmber}" Classes.red="{Binding DotRed}" />
                 <views:AvatarView Of="{Binding Avatar}" Size="20" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Nick}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip.Tip="{Binding Role}" />
+                <TextBlock Text="{Binding Nick}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" ToolTip.Tip="{Binding Role}" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -322,17 +323,17 @@
           <Border Width="380" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="1 0 0 0" Background="{DynamicResource SurfacePanelBrush}">
             <Grid x:Name="ThreadPart" DataContext="{Binding Thread}" x:DataType="vm:EveChatThreadVm" RowDefinitions="Auto,Auto,*,Auto">
               <Grid ColumnDefinitions="*,Auto" Margin="14 6 6 6">
-                <TextBlock Text="{x:Static loc:EveChatText.Thread}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
-                <Button Grid.Column="1" Content="×" Click="OnCloseThread" Padding="6 0" FontSize="15" Background="Transparent" BorderThickness="0" ToolTip.Tip="{x:Static loc:EveChatText.CloseThread}" />
+                <TextBlock Text="{x:Static loc:EveChatText.Thread}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <Button Grid.Column="1" Content="×" Click="OnCloseThread" Padding="6 0" FontSize="{x:Static themes:FontSizes.Title}" Background="Transparent" BorderThickness="0" ToolTip.Tip="{x:Static loc:EveChatText.CloseThread}" />
               </Grid>
-              <Button Grid.Row="1" Content="{x:Static loc:JabberText.LoadEarlier}" Command="{Binding LoadEarlierCommand}" IsVisible="{Binding HasEarlier}" HorizontalAlignment="Center" Margin="0 4" FontSize="11" />
+              <Button Grid.Row="1" Content="{x:Static loc:JabberText.LoadEarlier}" Command="{Binding LoadEarlierCommand}" IsVisible="{Binding HasEarlier}" HorizontalAlignment="Center" Margin="0 4" FontSize="{x:Static themes:FontSizes.Body}" />
               <views:ChatLineList x:Name="ThreadList" Classes="lines" Grid.Row="2" ItemsSource="{Binding Lines}" Background="Transparent" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemTemplate="{StaticResource LineTemplate}" />
               <StackPanel Grid.Row="3" Margin="10 4 10 8" Spacing="4">
-                <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource BadBrush}" />
-                <TextBlock Text="{Binding SendingFile}" IsVisible="{Binding IsSendingFile}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
-                <TextBlock x:Name="WhoTypesInThread" Text="{Binding TypingText}" MinHeight="15" TextTrimming="CharacterEllipsis" FontSize="11" Margin="4 0" Foreground="{DynamicResource TextFaintBrush}" />
+                <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}" />
+                <TextBlock Text="{Binding SendingFile}" IsVisible="{Binding IsSendingFile}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock x:Name="WhoTypesInThread" Text="{Binding TypingText}" MinHeight="15" TextTrimming="CharacterEllipsis" FontSize="{x:Static themes:FontSizes.Body}" Margin="4 0" Foreground="{DynamicResource TextFaintBrush}" />
                 <views:ChatComposer x:Name="ThreadBox" Value="{Binding Draft}" Formats="True" IsEnabled="{Binding CanSend}" CanAttach="{Binding CanSend}" Attachments="{Binding Attachments}" Send="{Binding SendCommand}" Hint="{x:Static loc:EveChatText.ThreadHint}" />
-                <CheckBox Content="{Binding AlsoText}" IsChecked="{Binding AlsoInChannel}" IsVisible="{Binding CanAlso}" FontSize="11" />
+                <CheckBox Content="{Binding AlsoText}" IsChecked="{Binding AlsoInChannel}" IsVisible="{Binding CanAlso}" FontSize="{x:Static themes:FontSizes.Body}" />
               </StackPanel>
             </Grid>
           </Border>
@@ -340,26 +341,26 @@
 
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2">
           <!-- ⚠️ Its room is kept where people are often seen to write: the messages over it would move each time. -->
-          <TextBlock x:Name="WhoTypes" Text="{Binding TypingText}" MinHeight="15" TextTrimming="CharacterEllipsis" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource TextFaintBrush}">
+          <TextBlock x:Name="WhoTypes" Text="{Binding TypingText}" MinHeight="15" TextTrimming="CharacterEllipsis" FontSize="{x:Static themes:FontSizes.Body}" Margin="14 2 14 0" Foreground="{DynamicResource TextFaintBrush}">
             <TextBlock.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.Or}"><Binding Path="IsEveChatChannel" /><Binding Path="IsSomeoneTyping" /></MultiBinding>
             </TextBlock.IsVisible>
           </TextBlock>
-          <TextBlock Text="{Binding SendingFile}" IsVisible="{Binding IsSendingFile}" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource TextMutedBrush}" />
-          <TextBlock Text="{Binding CannotSend}" IsVisible="{Binding HasCannotSend}" TextWrapping="Wrap" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource WarnBrush}" />
+          <TextBlock Text="{Binding SendingFile}" IsVisible="{Binding IsSendingFile}" FontSize="{x:Static themes:FontSizes.Body}" Margin="14 2 14 0" Foreground="{DynamicResource TextMutedBrush}" />
+          <TextBlock Text="{Binding CannotSend}" IsVisible="{Binding HasCannotSend}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Margin="14 2 14 0" Foreground="{DynamicResource WarnBrush}" />
           <Border IsVisible="{Binding HasDraftBar}" Margin="10 4 10 0" Padding="8 3" CornerRadius="4" Background="{DynamicResource SurfaceRaisedBrush}">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding DraftBarText}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-              <Button Grid.Column="1" Content="×" Click="OnCancelReply" Padding="6 0" FontSize="13" Background="Transparent" BorderThickness="0" ToolTip.Tip="{x:Static loc:JabberText.Cancel}" />
+              <TextBlock Text="{Binding DraftBarText}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+              <Button Grid.Column="1" Content="×" Click="OnCancelReply" Padding="6 0" FontSize="{x:Static themes:FontSizes.Lead}" Background="Transparent" BorderThickness="0" ToolTip.Tip="{x:Static loc:JabberText.Cancel}" />
             </Grid>
           </Border>
           <views:ChatComposer x:Name="DraftBox" Margin="10 6" Value="{Binding Draft}" Formats="{Binding IsEveChatChannel}" IsEnabled="{Binding CanSend}" CanAttach="{Binding CanAttach}" Attachments="{Binding Attachments}"
                               Emotes="{Binding DraftEmotes}" Send="{Binding SendCommand}" Hint="{Binding DraftHint}" />
-          <CheckBox IsChecked="{Binding IncludeSubchannels}" IsVisible="{Binding ShowSubchannels}" Content="{x:Static loc:MumbleText.ChatSubchannels}" FontSize="11" Margin="12 0 0 4" />
+          <CheckBox IsChecked="{Binding IncludeSubchannels}" IsVisible="{Binding ShowSubchannels}" Content="{x:Static loc:MumbleText.ChatSubchannels}" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 4" />
         </StackPanel>
       </Grid>
 
-      <TextBlock Grid.Row="1" IsVisible="{Binding HasStatus}" Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="11" Margin="14 4" Foreground="{DynamicResource BadBrush}" />
+      <TextBlock Grid.Row="1" IsVisible="{Binding HasStatus}" Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Margin="14 4" Foreground="{DynamicResource BadBrush}" />
     </Grid>
   </Grid>
 </UserControl>

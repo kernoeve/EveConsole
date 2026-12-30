@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -184,7 +185,7 @@ public class WorklistFinalProductsViewModel : ReactiveObject
             },
             UnitWidth       = TimeSpan.FromDays(1).Ticks,
             MinStep         = TimeSpan.FromDays(1).Ticks,
-            TextSize        = 11,
+            TextSize        = FontSizes.Small,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
         }
@@ -195,7 +196,7 @@ public class WorklistFinalProductsViewModel : ReactiveObject
         new Axis
         {
             Labeler         = IskText.Axis,
-            TextSize        = 11,
+            TextSize        = FontSizes.Small,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
         }

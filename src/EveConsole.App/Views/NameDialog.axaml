@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.NameDialog"
         Width="360" Height="160"
@@ -10,13 +11,13 @@
   <Grid RowDefinitions="*,Auto" Margin="20">
 
     <StackPanel Grid.Row="0" Spacing="8">
-      <TextBlock x:Name="LabelText" FontSize="10" FontWeight="SemiBold"
+      <TextBlock x:Name="LabelText" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                  Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
       <TextBox x:Name="NameBox"
                Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-               FontSize="13" Padding="8 5" />
-      <TextBlock x:Name="ErrorText" FontSize="11" Foreground="{DynamicResource BadBrush}"
+               FontSize="{x:Static themes:FontSizes.Lead}" Padding="8 5" />
+      <TextBlock x:Name="ErrorText" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}"
                  IsVisible="False" />
     </StackPanel>
 

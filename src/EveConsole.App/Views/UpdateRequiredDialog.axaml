@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.UpdateRequiredDialog"
         Title="EVE Console"
@@ -19,7 +20,7 @@
                Text="{x:Static loc:ShellText.ThisBuildIsOlderNote}"
                TextWrapping="Wrap"
                Foreground="{DynamicResource WarnBrush}"
-               FontSize="14"
+               FontSize="{x:Static themes:FontSizes.Heading}"
                FontWeight="SemiBold"
                Margin="20 20 20 8" />
 
@@ -27,7 +28,7 @@
                x:Name="MessageText"
                TextWrapping="Wrap"
                Foreground="{DynamicResource TextPrimaryBrush}"
-               FontSize="13"
+               FontSize="{x:Static themes:FontSizes.Lead}"
                Margin="20 0 20 12" />
 
     <TextBlock Grid.Row="2"
@@ -35,7 +36,7 @@
                Text="{x:Static loc:ShellText.CheckingForAnUpdate}"
                TextWrapping="Wrap"
                Foreground="{DynamicResource TextSecondaryBrush}"
-               FontSize="13"
+               FontSize="{x:Static themes:FontSizes.Lead}"
                Margin="20 0 20 12" />
 
     <ProgressBar Grid.Row="3"

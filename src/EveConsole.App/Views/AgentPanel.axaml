@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:agent="using:EveConsole.Agent"
@@ -30,12 +31,12 @@
         <StackPanel Orientation="Vertical" Spacing="2" VerticalAlignment="Center">
           <TextBlock Text="{Binding AgentNameUpper}"
                      Foreground="{DynamicResource AccentBrush}"
-                     FontSize="14"
+                     FontSize="{x:Static themes:FontSizes.Heading}"
                      FontWeight="Bold"
                      LetterSpacing="4"/>
           <TextBlock Text="{x:Static loc:AgentText.AiCompanion}"
                      Foreground="{DynamicResource TextFaintBrush}"
-                     FontSize="9"/>
+                     FontSize="{x:Static themes:FontSizes.Small}"/>
         </StackPanel>
 
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
@@ -47,7 +48,7 @@
             <!-- Mute toggle: filled gold diamond = active, hollow gray = muted -->
             <Button Background="Transparent"
                     BorderThickness="0"
-                    FontSize="11"
+                    FontSize="{x:Static themes:FontSizes.Body}"
                     Padding="5 2"
                     ToolTip.Tip="{Binding AgentName, StringFormat={x:Static loc:AgentText.FmtMuteUnmuteVoice}}"
                     Click="OnMuteClick">
@@ -68,7 +69,7 @@
                   Background="Transparent"
                   Foreground="{DynamicResource InfoBrush}"
                   BorderThickness="0"
-                  FontSize="13"
+                  FontSize="{x:Static themes:FontSizes.Lead}"
                   Padding="6 2"
                   Click="OnClearClick"/>
           <Button x:Name="CloseButton" Content="✕"
@@ -76,7 +77,7 @@
                   Background="Transparent"
                   Foreground="{DynamicResource InfoBrush}"
                   BorderThickness="0"
-                  FontSize="13"
+                  FontSize="{x:Static themes:FontSizes.Lead}"
                   Padding="6 2"
                   Click="OnCloseClick"/>
         </StackPanel>
@@ -100,7 +101,7 @@
                 <TextBlock IsVisible="{Binding IsSummary}"
                            Text="{x:Static loc:AgentText.EarlierContextSummarized}"
                            Foreground="{DynamicResource GoodBrush}"
-                           FontSize="9"
+                           FontSize="{x:Static themes:FontSizes.Small}"
                            FontStyle="Italic"
                            HorizontalAlignment="Center"
                            Margin="0 6 0 2"/>
@@ -110,7 +111,7 @@
                      full of figures that called nothing did not read the database. -->
                 <TextBlock Text="{Binding MetaText}"
                            IsVisible="{Binding !IsSummary}"
-                           FontSize="9" Foreground="{DynamicResource TextFaintBrush}"
+                           FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                            HorizontalAlignment="{Binding Role, Converter={StaticResource RoleAlignment}}"
                            Margin="16 5 16 0"/>
 
@@ -127,7 +128,7 @@
                   <SelectableTextBlock views:LinkText.Text="{Binding Content}"
                                        TextWrapping="Wrap"
                                        Foreground="{Binding IsSummary, Converter={StaticResource SummaryFg}}"
-                                       FontSize="11"
+                                       FontSize="{x:Static themes:FontSizes.Body}"
                                        LineHeight="17"/>
                 </Border>
 
@@ -147,7 +148,7 @@
           <SelectableTextBlock Text="{Binding StreamingText}"
                                TextWrapping="Wrap"
                                Foreground="{DynamicResource TextPrimaryBrush}"
-                               FontSize="11"
+                               FontSize="{x:Static themes:FontSizes.Body}"
                                LineHeight="17"/>
         </Border>
 
@@ -164,7 +165,7 @@
               Padding="10 5">
         <TextBlock Text="{Binding StatusText}"
                    Foreground="{DynamicResource GoodBrush}"
-                   FontSize="10"
+                   FontSize="{x:Static themes:FontSizes.Small}"
                    FontStyle="Italic"/>
       </Border>
 
@@ -175,7 +176,7 @@
               Padding="10 6">
         <TextBlock Text="{Binding ErrorText}"
                    Foreground="{DynamicResource BadBrush}"
-                   FontSize="10"
+                   FontSize="{x:Static themes:FontSizes.Small}"
                    TextWrapping="Wrap"/>
       </Border>
 
@@ -199,7 +200,7 @@
                  BorderBrush="{DynamicResource BorderDefaultBrush}"
                  BorderThickness="1"
                  CornerRadius="6"
-                 FontSize="11"
+                 FontSize="{x:Static themes:FontSizes.Body}"
                  Padding="8 6"
                  KeyDown="OnInputKeyDown"/>
 
@@ -211,7 +212,7 @@
                 BorderBrush="{DynamicResource AccentSurfaceBrush}"
                 BorderThickness="1"
                 CornerRadius="6"
-                FontSize="13"
+                FontSize="{x:Static themes:FontSizes.Lead}"
                 Padding="8 5"
                 IsVisible="{Binding HasSpeechInput}"
                 ToolTip.Tip="{x:Static loc:AgentText.TipHoldToTalkRelease}">
@@ -229,7 +230,7 @@
                 BorderBrush="{DynamicResource AccentSurfaceBrush}"
                 BorderThickness="1"
                 CornerRadius="6"
-                FontSize="14"
+                FontSize="{x:Static themes:FontSizes.Heading}"
                 Padding="10 5"
                 IsEnabled="{Binding !IsBusy}"
                 Click="OnSendClick"/>

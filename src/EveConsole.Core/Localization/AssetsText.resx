@@ -2129,6 +2129,10 @@ away: Edit list brings it back.</value>
     <value>Deliveries</value>
     <comment>Asset Browser, Detailed View: A Location group: a corporation's deliveries hangar, beside its hangar divisions.</comment>
   </data>
+  <data name="GroupIndustryJobs" xml:space="preserve">
+    <value>Industry Jobs</value>
+    <comment>Asset Browser, Detailed View: A Location group: what a running industry job holds and makes, which is in no hangar. Beside the owner's hangar divisions.</comment>
+  </data>
   <data name="GroupPlaceWithId" xml:space="preserve">
     <value>{0} ({1})</value>
     <comment>Asset Browser, Detailed View: a Station or Location group the app has no name for, told apart by its id. {0} is the label (&lt;Unknown Structure&gt;), {1} the station or structure id.</comment>

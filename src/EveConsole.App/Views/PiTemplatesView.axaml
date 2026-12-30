@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -7,22 +8,22 @@
              x:DataType="vm:PiTemplatesViewModel">
   <!-- Its styles are those of the Planetary Industry tool it is a tab of. -->
   <Grid RowDefinitions="Auto,Auto,*,Auto,3*" Margin="0 8 0 0">
-    <TextBlock Grid.Row="0" Text="{x:Static loc:PiText.TemplatesIntro}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+    <TextBlock Grid.Row="0" Text="{x:Static loc:PiText.TemplatesIntro}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
 
     <DockPanel Grid.Row="1" Margin="0 8 0 4">
       <TextBlock x:Name="TemplatesStatus" DockPanel.Dock="Right" Text="{Binding Status}" Classes="label" Margin="12 0 0 0" TextWrapping="Wrap" MaxWidth="420" />
       <WrapPanel ItemSpacing="6" LineSpacing="6">
-        <Button Content="{x:Static loc:PiText.TemplateNew}" Command="{Binding NewCommand}" Padding="12 4" FontSize="12" />
-        <Button Content="{x:Static loc:PiText.TemplatePaste}" Click="OnPasteClick" Padding="12 4" FontSize="12" />
-        <Button Content="{x:Static loc:PiText.TemplateImport}" Click="OnImportClick" Padding="12 4" FontSize="12" />
-        <Button Content="{x:Static loc:PiText.TemplateCopy}" Click="OnCopyClick" IsEnabled="{Binding HasSelection}" Padding="12 4" FontSize="12" Margin="12 0 0 0" />
-        <Button Content="{x:Static loc:PiText.TemplateSave}" Click="OnSaveClick" IsEnabled="{Binding HasSelection}" Padding="12 4" FontSize="12" />
-        <Button Content="{x:Static loc:PiText.TemplateDuplicate}" Command="{Binding DuplicateCommand}" Padding="12 4" FontSize="12" Margin="12 0 0 0" />
-        <Button Content="{x:Static loc:PiText.TemplateDelete}" Command="{Binding DeleteCommand}" Padding="12 4" FontSize="12" />
+        <Button Content="{x:Static loc:PiText.TemplateNew}" Command="{Binding NewCommand}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
+        <Button Content="{x:Static loc:PiText.TemplatePaste}" Click="OnPasteClick" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
+        <Button Content="{x:Static loc:PiText.TemplateImport}" Click="OnImportClick" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
+        <Button Content="{x:Static loc:PiText.TemplateCopy}" Click="OnCopyClick" IsEnabled="{Binding HasSelection}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
+        <Button Content="{x:Static loc:PiText.TemplateSave}" Click="OnSaveClick" IsEnabled="{Binding HasSelection}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
+        <Button Content="{x:Static loc:PiText.TemplateDuplicate}" Command="{Binding DuplicateCommand}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
+        <Button Content="{x:Static loc:PiText.TemplateDelete}" Command="{Binding DeleteCommand}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
       </WrapPanel>
     </DockPanel>
 
-    <DataGrid Grid.Row="2" x:Name="TemplatesGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+    <DataGrid Grid.Row="2" x:Name="TemplatesGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
               Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent" CanUserReorderColumns="False" SelectionMode="Single" MinHeight="90">
       <DataGrid.Columns>
         <DataGridTemplateColumn x:DataType="vm:PiTemplateRow" Header="{x:Static loc:PiText.ColTemplate}" Width="2*" SortMemberPath="Name"
@@ -119,9 +120,9 @@
               <!-- What holds for the whole template. -->
               <WrapPanel ItemSpacing="8" LineSpacing="6">
                 <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateName}" />
-                <TextBox x:Name="TemplateNameBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" MaxLength="100" Width="230" FontSize="12" />
+                <TextBox x:Name="TemplateNameBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" MaxLength="100" Width="230" FontSize="{x:Static themes:FontSizes.Body}" />
                 <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplatePlanet}" />
-                <ComboBox x:Name="TemplatePlanetBox" ItemsSource="{Binding PlanetTypes}" SelectedItem="{Binding PlanetType}" MinWidth="120" FontSize="12" />
+                <ComboBox x:Name="TemplatePlanetBox" ItemsSource="{Binding PlanetTypes}" SelectedItem="{Binding PlanetType}" MinWidth="120" FontSize="{x:Static themes:FontSizes.Body}" />
                 <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateLevel}" />
                 <NumericUpDown Value="{Binding Level}" Minimum="0" Maximum="5" Increment="1" FormatString="0" Width="105" />
                 <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateDiameter}" />
@@ -183,12 +184,12 @@
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <ToggleButton Content="{x:Static loc:PiText.TemplateLinking}" IsChecked="{Binding Linking}" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipTemplateLinking}" />
-                    <Button Content="{x:Static loc:PiText.TemplateReroute}" Command="{Binding RerouteCommand}" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipTemplateReroute}" />
-                    <Button Content="{x:Static loc:PiText.TemplateUndo}" Command="{Binding UndoCommand}" Padding="12 4" FontSize="12" />
+                    <ToggleButton Content="{x:Static loc:PiText.TemplateLinking}" IsChecked="{Binding Linking}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:PiText.TipTemplateLinking}" />
+                    <Button Content="{x:Static loc:PiText.TemplateReroute}" Command="{Binding RerouteCommand}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:PiText.TipTemplateReroute}" />
+                    <Button Content="{x:Static loc:PiText.TemplateUndo}" Command="{Binding UndoCommand}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
                   </WrapPanel>
-                  <TextBlock Text="{x:Static loc:PiText.TemplateMapHint}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
-                  <TextBlock Text="{x:Static loc:PiText.TemplateGameNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static loc:PiText.TemplateMapHint}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static loc:PiText.TemplateGameNote}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Spacing="8" MinWidth="240">
@@ -207,7 +208,7 @@
                         <TextBlock Grid.Row="5" Classes="label" Text="{x:Static loc:PiText.ColAlone}" VerticalAlignment="Top" />
                         <TextBlock Grid.Row="5" Grid.Column="2" Classes="value" Text="{Binding AloneText}" TextWrapping="Wrap" />
                       </Grid>
-                      <TextBlock Text="{x:Static loc:PiText.TemplateEstimate}" IsVisible="{Binding IsEstimate}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+                      <TextBlock Text="{x:Static loc:PiText.TemplateEstimate}" IsVisible="{Binding IsEstimate}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                   </Border>
 
@@ -220,7 +221,7 @@
                         <ItemsControl x:Name="TemplateProblems" ItemsSource="{Binding Problems}">
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:PiPeriodLineVm">
-                              <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontSize="11" TextWrapping="Wrap" Margin="0 0 12 2" />
+                              <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Margin="0 0 12 2" />
                             </DataTemplate>
                           </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -233,13 +234,13 @@
                     <StackPanel Spacing="6">
                       <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplatePickOne}" IsVisible="{Binding HasNeither}" />
                       <DockPanel IsVisible="{Binding !HasNeither}">
-                        <Button DockPanel.Dock="Right" Content="{x:Static loc:PiText.TemplateRemove}" Command="{Binding RemoveCommand}" Padding="10 3" FontSize="11" VerticalAlignment="Top" />
+                        <Button DockPanel.Dock="Right" Content="{x:Static loc:PiText.TemplateRemove}" Command="{Binding RemoveCommand}" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Top" />
                         <TextBlock x:Name="TemplateSelected" Classes="heading" Text="{Binding SelectedName}" TextWrapping="Wrap" />
                       </DockPanel>
 
                       <WrapPanel ItemSpacing="8" LineSpacing="6" IsVisible="{Binding HasProducts}">
                         <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateMakes}" />
-                        <ComboBox x:Name="TemplateProductBox" ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" IsTextSearchEnabled="True" MinWidth="200" FontSize="12" />
+                        <ComboBox x:Name="TemplateProductBox" ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" IsTextSearchEnabled="True" MinWidth="200" FontSize="{x:Static themes:FontSizes.Body}" />
                         <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateHeads}" IsVisible="{Binding HasHeads}" />
                         <NumericUpDown Value="{Binding Heads}" Minimum="0" Maximum="10" Increment="1" FormatString="0" Width="105" IsVisible="{Binding HasHeads}" />
                       </WrapPanel>
@@ -251,9 +252,9 @@
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:PiTemplateRouteRow">
                                 <DockPanel Margin="0 0 12 1">
-                                  <Button DockPanel.Dock="Right" Content="✕" Click="OnRemoveRouteClick" Padding="5 0" FontSize="10" Background="Transparent"
+                                  <Button DockPanel.Dock="Right" Content="✕" Click="OnRemoveRouteClick" Padding="5 0" FontSize="{x:Static themes:FontSizes.Small}" Background="Transparent"
                                           ToolTip.Tip="{x:Static loc:PiText.TemplateRemove}" AutomationProperties.Name="{x:Static loc:PiText.TemplateRemove}" />
-                                  <TextBlock Text="{Binding Text}" ToolTip.Tip="{Binding Tip}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                  <TextBlock Text="{Binding Text}" ToolTip.Tip="{Binding Tip}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" VerticalAlignment="Center" />
                                 </DockPanel>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -261,10 +262,10 @@
                         </ScrollViewer>
                         <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding HasSendItems}" Margin="0 4 0 0">
                           <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateSend}" />
-                          <ComboBox ItemsSource="{Binding SendItems}" SelectedItem="{Binding SendItem}" MinWidth="130" FontSize="11" />
+                          <ComboBox ItemsSource="{Binding SendItems}" SelectedItem="{Binding SendItem}" MinWidth="130" FontSize="{x:Static themes:FontSizes.Body}" />
                           <TextBlock Classes="label" Text="{x:Static loc:PiText.TemplateSendTo}" />
-                          <ComboBox ItemsSource="{Binding SendTargets}" SelectedItem="{Binding SendTo}" MinWidth="150" FontSize="11" />
-                          <Button Content="{x:Static loc:PiText.TemplateAddRoute}" Command="{Binding AddRouteCommand}" Padding="10 3" FontSize="11" />
+                          <ComboBox ItemsSource="{Binding SendTargets}" SelectedItem="{Binding SendTo}" MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" />
+                          <Button Content="{x:Static loc:PiText.TemplateAddRoute}" Command="{Binding AddRouteCommand}" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}" />
                         </WrapPanel>
                       </StackPanel>
 

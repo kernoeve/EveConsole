@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:views="using:EveConsole.Views"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.AddItemDialog"
@@ -13,14 +14,14 @@
 
     <StackPanel Grid.Row="0" Spacing="14">
 
-      <TextBlock Text="{x:Static loc:CommonText.SearchForItemLabel}" FontSize="10" FontWeight="SemiBold"
+      <TextBlock Text="{x:Static loc:CommonText.SearchForItemLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                  Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
 
       <TextBox x:Name="SearchBox"
                PlaceholderText="{x:Static loc:CommonText.HintStartTypingItemName}"
                Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-               FontSize="12" Padding="8 5"
+               FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5"
                TextChanged="OnSearchChanged" />
 
       <!-- Collapses once something is picked, so the choice and the quantity are what is left on
@@ -29,11 +30,11 @@
               Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3"
               BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Padding="10 8">
         <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Grid.Column="0" x:Name="SelectedText" FontSize="12" Foreground="{DynamicResource AccentBrush}"
+          <TextBlock Grid.Column="0" x:Name="SelectedText" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
           <Button Grid.Column="1" Content="{x:Static loc:CommonText.Change}" Click="OnChangeClick"
                   Background="Transparent" Foreground="{DynamicResource TextMutedBrush}"
-                  BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Padding="8 3" FontSize="11"/>
+                  BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Padding="8 3" FontSize="{x:Static themes:FontSizes.Body}"/>
         </Grid>
       </Border>
 
@@ -53,7 +54,7 @@
             </ListBox.Styles>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="views:Shown">
-                <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
@@ -61,7 +62,7 @@
       </Border>
 
       <StackPanel x:Name="QtyPanel" Spacing="5">
-        <TextBlock Text="{x:Static loc:CommonText.TargetQuantityLabel}" FontSize="10" FontWeight="SemiBold"
+        <TextBlock Text="{x:Static loc:CommonText.TargetQuantityLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
         <!-- Six digits was too small to say what these groups actually hold: the reaction
              targets here run to twenty million, and anything larger silently clamped. The cap is
@@ -70,7 +71,7 @@
                        Value="1" Minimum="1" Maximum="2000000000"
                        Increment="1" ShowButtonSpinner="True"
                        FormatString="N0"
-                       Width="160" FontSize="12"
+                       Width="160" FontSize="{x:Static themes:FontSizes.Body}"
                        Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                        Foreground="{DynamicResource TextPrimaryBrush}" />
       </StackPanel>
@@ -80,7 +81,7 @@
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0 12 0 0">
       <TextBlock Grid.Column="0" x:Name="HintText"
                  Text="{x:Static loc:CommonText.SelectAnItemFromNote}"
-                 Foreground="{DynamicResource BorderStrongBrush}" FontSize="11"
+                 Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                  VerticalAlignment="Center" />
       <Button Grid.Column="1" Content="{x:Static loc:CommonText.Cancel}"
               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"

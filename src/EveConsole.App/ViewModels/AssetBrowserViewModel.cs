@@ -438,7 +438,11 @@ public class AssetBrowserViewModel : ReactiveObject
         // The Location grouping walks each item up through what holds it, as far as that goes.
         Func<AssetLeaf, List<(string Key, string Label)>>? containers = null;
         if (by == AssetGroupBy.Location)
+        {
             containers = await ContainerPathsAsync(ct);
+            // An office is what holds the divisions, no level of its own (see ContainerPath), so nothing to list beside them.
+            leaves.RemoveAll(l => l.Flag == AssetGroups.OfficeFlag);
+        }
 
         static (string, string) Owner(AssetLeaf l) => ($"o{l.OwnerType}{l.OwnerId}", l.Row["Owner Name"]);
         // A place the app could not name is told apart by its id: several of them read as one
@@ -466,6 +470,8 @@ public class AssetBrowserViewModel : ReactiveObject
             AssetGroupBy.Owner   => [Owner(l)],
             AssetGroupBy.System  => [System(l)],
             AssetGroupBy.Station => [Place(l)],
+            // A running job's blueprint and what it makes are in no hangar until it is delivered.
+            _ when l.Flag == AssetText.IndustryJobFlag => [Place(l), Owner(l), ("jobs", AssetsText.GroupIndustryJobs)],
             _                    => [Place(l), Owner(l), .. containers!(l)],
         };
 

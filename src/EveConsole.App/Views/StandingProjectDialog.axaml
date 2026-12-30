@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:views="using:EveConsole.Views"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.StandingProjectDialog"
@@ -17,12 +18,12 @@
 
         <!-- Project Type -->
         <StackPanel Spacing="5">
-          <TextBlock Text="{x:Static loc:CorpText.ProjectTypeLabel}" FontSize="10" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:CorpText.ProjectTypeLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <ComboBox x:Name="TypeCombo"
                     Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                     BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
-                    FontSize="12" HorizontalAlignment="Stretch"
+                    FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Stretch"
                     SelectionChanged="OnTypeChanged">
             <ComboBoxItem Content="{x:Static loc:CorpText.DeliverItem}" Tag="deliver_item" />
             <ComboBoxItem Content="{x:Static loc:CorpText.DestroyNpc}"  Tag="destroy_npc" />
@@ -33,13 +34,13 @@
         <StackPanel x:Name="DeliverPanel" Spacing="12">
 
           <StackPanel Spacing="5">
-            <TextBlock Text="{x:Static loc:CorpText.ItemTypeLabel}" FontSize="10" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static loc:CorpText.ItemTypeLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="ItemSearchBox"
                      PlaceholderText="{x:Static loc:CorpText.HintSearchForItemType}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                     FontSize="12" Padding="8 5"
+                     FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5"
                      TextChanged="OnItemSearchChanged" />
             <Border x:Name="ItemResultsBorder"
                     Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3"
@@ -59,24 +60,24 @@
                   </ListBox.Styles>
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="views:Shown">
-                      <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
               </ScrollViewer>
             </Border>
             <TextBlock x:Name="ItemSelectedLabel"
-                       FontSize="11" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
           </StackPanel>
 
           <StackPanel Spacing="5">
-            <TextBlock Text="{x:Static loc:CorpText.DestinationStationStructureLabel}" FontSize="10" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static loc:CorpText.DestinationStationStructureLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="StationSearchBox"
                      PlaceholderText="{x:Static loc:CorpText.HintSearchForStationOrStructure}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                     FontSize="12" Padding="8 5"
+                     FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5"
                      TextChanged="OnStationSearchChanged" />
             <Border x:Name="StationResultsBorder"
                     Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3"
@@ -96,14 +97,14 @@
                   </ListBox.Styles>
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="views:Shown">
-                      <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
               </ScrollViewer>
             </Border>
             <TextBlock x:Name="StationSelectedLabel"
-                       FontSize="11" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
           </StackPanel>
 
         </StackPanel>
@@ -113,37 +114,37 @@
 
           <!-- Scope selector -->
           <StackPanel Spacing="5">
-            <TextBlock Text="{x:Static loc:CorpText.ScopeLabel}" FontSize="10" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static loc:CorpText.ScopeLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <StackPanel Spacing="4">
               <RadioButton x:Name="ScopeSystem" Content="{x:Static loc:CorpText.SpecificSystem}"
                            GroupName="Scope" IsChecked="True"
-                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
+                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                            IsCheckedChanged="OnScopeChanged" />
               <RadioButton x:Name="ScopeRegionAdm" Content="{x:Static loc:CorpText.AllSystemsInA}"
                            GroupName="Scope"
-                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
+                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                            IsCheckedChanged="OnScopeChanged" />
               <RadioButton x:Name="ScopeConstAdm" Content="{x:Static loc:CorpText.AllSystemsInA2}"
                            GroupName="Scope"
-                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
+                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                            IsCheckedChanged="OnScopeChanged" />
               <RadioButton x:Name="ScopeAllianceSov" Content="{x:Static loc:CorpText.AllSystemsWhereAn}"
                            GroupName="Scope"
-                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
+                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                            IsCheckedChanged="OnScopeChanged" />
             </StackPanel>
           </StackPanel>
 
           <!-- Specific System -->
           <StackPanel x:Name="SystemPanel" Spacing="5">
-            <TextBlock Text="{x:Static loc:CorpText.SolarSystemLabel}" FontSize="10" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static loc:CorpText.SolarSystemLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="SystemSearchBox"
                      PlaceholderText="{x:Static loc:CorpText.HintSearchForSolarSystem}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                     FontSize="12" Padding="8 5"
+                     FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5"
                      TextChanged="OnSystemSearchChanged" />
             <Border x:Name="SystemResultsBorder"
                     Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3"
@@ -165,8 +166,8 @@
                     <DataTemplate x:DataType="views:Shown">
                       <!-- The region beside the system, as every system picker shows it. -->
                       <Grid ColumnDefinitions="*,Auto">
-                        <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="10" Margin="10 0 0 0"
+                        <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Margin="10 0 0 0"
                                    Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                       </Grid>
                     </DataTemplate>
@@ -175,18 +176,18 @@
               </ScrollViewer>
             </Border>
             <TextBlock x:Name="SystemSelectedLabel"
-                       FontSize="11" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
           </StackPanel>
 
           <!-- Region ADM -->
           <StackPanel x:Name="RegionPanel" Spacing="5" IsVisible="False">
-            <TextBlock Text="{x:Static loc:CorpText.RegionLabel}" FontSize="10" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static loc:CorpText.RegionLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="RegionSearchBox"
                      PlaceholderText="{x:Static loc:CorpText.HintSearchForRegion}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                     FontSize="12" Padding="8 5"
+                     FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5"
                      TextChanged="OnRegionSearchChanged" />
             <Border x:Name="RegionResultsBorder"
                     Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3"
@@ -206,23 +207,23 @@
                   </ListBox.Styles>
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="views:Shown">
-                      <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
               </ScrollViewer>
             </Border>
             <TextBlock x:Name="RegionSelectedLabel"
-                       FontSize="11" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
             <Grid ColumnDefinitions="Auto,*" Margin="0 4 0 0">
-              <TextBlock Grid.Column="0" Text="{x:Static loc:CorpText.MinAdmLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+              <TextBlock Grid.Column="0" Text="{x:Static loc:CorpText.MinAdmLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                          VerticalAlignment="Center" Margin="0 0 10 0" />
               <NumericUpDown x:Name="RegionAdmBox"
                              Grid.Column="1"
                              Value="4.0" Minimum="0" Maximum="6" Increment="0.5"
                              FormatString="F1"
                              ShowButtonSpinner="True"
-                             FontSize="12"
+                             FontSize="{x:Static themes:FontSizes.Body}"
                              Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                              Foreground="{DynamicResource TextPrimaryBrush}" />
             </Grid>
@@ -230,13 +231,13 @@
 
           <!-- Constellation ADM -->
           <StackPanel x:Name="ConstPanel" Spacing="5" IsVisible="False">
-            <TextBlock Text="{x:Static loc:CorpText.ConstellationLabel}" FontSize="10" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static loc:CorpText.ConstellationLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="ConstSearchBox"
                      PlaceholderText="{x:Static loc:CorpText.HintSearchForConstellation}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                     FontSize="12" Padding="8 5"
+                     FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5"
                      TextChanged="OnConstSearchChanged" />
             <Border x:Name="ConstResultsBorder"
                     Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3"
@@ -256,23 +257,23 @@
                   </ListBox.Styles>
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="views:Shown">
-                      <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>
               </ScrollViewer>
             </Border>
             <TextBlock x:Name="ConstSelectedLabel"
-                       FontSize="11" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource GoodBrush}" IsVisible="False" />
             <Grid ColumnDefinitions="Auto,*" Margin="0 4 0 0">
-              <TextBlock Grid.Column="0" Text="{x:Static loc:CorpText.MinAdmLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+              <TextBlock Grid.Column="0" Text="{x:Static loc:CorpText.MinAdmLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                          VerticalAlignment="Center" Margin="0 0 10 0" />
               <NumericUpDown x:Name="ConstAdmBox"
                              Grid.Column="1"
                              Value="4.0" Minimum="0" Maximum="6" Increment="0.5"
                              FormatString="F1"
                              ShowButtonSpinner="True"
-                             FontSize="12"
+                             FontSize="{x:Static themes:FontSizes.Body}"
                              Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                              Foreground="{DynamicResource TextPrimaryBrush}" />
             </Grid>
@@ -282,36 +283,36 @@
                the alliance chooses WHICH systems are in scope, the ADM chooses which of those
                currently need something doing. -->
           <StackPanel x:Name="AlliancePanel" Spacing="5" IsVisible="False">
-            <TextBlock Text="{x:Static loc:CorpText.AllianceLabel}" FontSize="10" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static loc:CorpText.AllianceLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <ComboBox x:Name="AllianceCombo"
                       HorizontalAlignment="Stretch"
                       Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
-                      Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                      Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
             <TextBlock x:Name="AllianceEmptyLabel"
                        Text="{x:Static loc:CorpText.NoAllianceFoundOnNote}"
-                       FontSize="11" Foreground="{DynamicResource WarnBrush}" IsVisible="False" TextWrapping="Wrap" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" IsVisible="False" TextWrapping="Wrap" />
             <Grid ColumnDefinitions="Auto,*" Margin="0 4 0 0">
-              <TextBlock Grid.Column="0" Text="{x:Static loc:CorpText.MinAdmLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+              <TextBlock Grid.Column="0" Text="{x:Static loc:CorpText.MinAdmLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                          VerticalAlignment="Center" Margin="0 0 10 0" />
               <NumericUpDown x:Name="AllianceAdmBox"
                              Grid.Column="1"
                              Value="4.0" Minimum="0" Maximum="6" Increment="0.5"
                              FormatString="F1"
                              ShowButtonSpinner="True"
-                             FontSize="12"
+                             FontSize="{x:Static themes:FontSizes.Body}"
                              Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                              Foreground="{DynamicResource TextPrimaryBrush}" />
             </Grid>
             <TextBlock Text="{x:Static loc:CorpText.EverySystemThisAllianceNote}"
-                       FontSize="10.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="0 2 0 0" />
+                       FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="0 2 0 0" />
           </StackPanel>
 
         </StackPanel>
 
         <!-- Validation hint -->
         <TextBlock x:Name="ValidationHint"
-                   FontSize="11" Foreground="{DynamicResource BadBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}"
                    IsVisible="False" />
 
       </StackPanel>
@@ -323,13 +324,13 @@
               Content="{x:Static loc:CorpText.Cancel}"
               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
               BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
-              Padding="18 6" FontSize="12"
+              Padding="18 6" FontSize="{x:Static themes:FontSizes.Body}"
               Click="OnCancelClick" />
       <Button Grid.Column="3" x:Name="SaveButton"
               Content="{x:Static loc:CorpText.Save}"
               Background="{DynamicResource GoodSurfaceBrush}" Foreground="{DynamicResource GoodBrush}"
               BorderBrush="{DynamicResource GoodSurfaceBrush}" BorderThickness="1"
-              Padding="18 6" FontSize="12"
+              Padding="18 6" FontSize="{x:Static themes:FontSizes.Body}"
               Click="OnSaveClick" />
     </Grid>
 

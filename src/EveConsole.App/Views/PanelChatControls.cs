@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -31,7 +32,7 @@ public sealed class PanelChatLine : PanelDropLine
         : this(main, messages, new StackPanel { Spacing = 2 }, new TextBlock
         {
             Text = messages ? ClientLayoutsText.ChatNoNewMessages : ClientLayoutsText.ChatNoNewGroup,
-            FontSize = 11, FontStyle = FontStyle.Italic, Margin = new Thickness(2, 4),
+            FontSize = FontSizes.Body, FontStyle = FontStyle.Italic, Margin = new Thickness(2, 4),
             [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("TextFaintBrush"),
         })
     {
@@ -65,7 +66,7 @@ public sealed class PanelChatLine : PanelDropLine
         var title = new TextBlock
         {
             Text = messages ? MessagesText.WindowTitle : ShellText.NavGroupChat,
-            FontSize = 12, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 6),
+            FontSize = FontSizes.Body, FontWeight = FontWeight.SemiBold, Margin = new Thickness(0, 0, 0, 6),
             [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("AccentBrush"),
         };
         var open = PanelLinks.TextLink(messages ? ClientLayoutsText.ChatOpenMessages : ClientLayoutsText.ChatOpenGroupChat, () =>
@@ -145,13 +146,13 @@ public sealed class PanelChatLine : PanelDropLine
         if (unread.Length > 0)
             counts.Children.Add(new TextBlock
             {
-                Text = unread, FontSize = 11, FontWeight = FontWeight.SemiBold,
+                Text = unread, FontSize = FontSizes.Body, FontWeight = FontWeight.SemiBold,
                 [!TextBlock.ForegroundProperty] = new DynamicResourceExtension(_messages ? "WarnBrush" : "TextPrimaryBrush"),
             });
         if (mentions != null)
             counts.Children.Add(new TextBlock
             {
-                Text = mentions, FontSize = 11, FontWeight = FontWeight.SemiBold,
+                Text = mentions, FontSize = FontSizes.Body, FontWeight = FontWeight.SemiBold,
                 [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("WarnBrush"),
             });
         DockPanel.SetDock(counts, Dock.Right);
@@ -163,12 +164,12 @@ public sealed class PanelChatLine : PanelDropLine
             {
                 new TextBlock
                 {
-                    Text = name, FontSize = 12, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis,
+                    Text = name, FontSize = FontSizes.Body, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis,
                     [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("TextBrightBrush"),
                 },
                 new TextBlock
                 {
-                    Text = where, FontSize = 10, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
+                    Text = where, FontSize = FontSizes.Small, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
                     [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("TextFaintBrush"),
                 },
             },
@@ -182,7 +183,7 @@ public sealed class PanelChatLine : PanelDropLine
             {
                 var at = new TextBlock
                 {
-                    Text = when, FontSize = 10, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                    Text = when, FontSize = FontSizes.Small, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
                     [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("TextFaintBrush"),
                 };
                 DockPanel.SetDock(at, Dock.Right);
@@ -190,7 +191,7 @@ public sealed class PanelChatLine : PanelDropLine
             }
             said.Children.Add(new TextBlock
             {
-                Text = last, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis,
+                Text = last, FontSize = FontSizes.Body, TextTrimming = TextTrimming.CharacterEllipsis,
                 [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("TextMutedBrush"),
             });
             body.Children.Add(said);

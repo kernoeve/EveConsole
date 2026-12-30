@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using EveConsole.Themes;
 
 namespace EveConsole.Controls;
 
@@ -74,7 +75,7 @@ public sealed class DataGridColumnGroups : Panel
         var text = new TextBlock
         {
             Text                = title,
-            FontSize            = 10,
+            FontSize            = FontSizes.Small,
             FontWeight          = FontWeight.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment   = VerticalAlignment.Center,

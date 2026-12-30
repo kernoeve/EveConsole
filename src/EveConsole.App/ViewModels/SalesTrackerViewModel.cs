@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive.Linq;
@@ -432,7 +433,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
             },
             UnitWidth       = TimeSpan.FromDays(1).Ticks,
             MinStep         = TimeSpan.FromDays(1).Ticks,
-            TextSize        = 11,
+            TextSize        = FontSizes.Small,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
         }
@@ -443,7 +444,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         new Axis
         {
             Labeler         = IskText.Axis,
-            TextSize        = 11,
+            TextSize        = FontSizes.Small,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
         }
@@ -454,7 +455,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         new Axis
         {
             Labeler         = v => $"{v:N0}%",
-            TextSize        = 11,
+            TextSize        = FontSizes.Small,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
         }

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="using:EveConsole.ViewModels"
         xmlns:online="using:EveConsole.Services.Online"
@@ -13,28 +14,28 @@
 
   <Window.Styles>
     <Style Selector="TextBlock.step">
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Lead}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0 12 0 0" />
       <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="TextBlock.note">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock.label">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="Margin" Value="0 0 12 0" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBox">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
     <Style Selector="HyperlinkButton">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Padding" Value="0" />
     </Style>
   </Window.Styles>
@@ -42,7 +43,7 @@
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Padding="20 12" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0">
       <StackPanel Spacing="10">
-        <SelectableTextBlock x:Name="StatusText" Text="{Binding Status}" FontSize="12" TextWrapping="Wrap"
+        <SelectableTextBlock x:Name="StatusText" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                              Classes.bad="{Binding Failed}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
           <SelectableTextBlock.Styles>
             <Style Selector="SelectableTextBlock"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
@@ -66,7 +67,7 @@
         <TextBlock Classes="note" Text="{x:Static loc:CommunityText.SetupEveNote}" />
         <Grid ColumnDefinitions="*,Auto">
           <TextBox x:Name="CallbackBox" Text="{Binding CallbackUrl, Mode=OneWay}" IsReadOnly="True" />
-          <Button Grid.Column="1" Content="{x:Static loc:SalesText.Copy}" Click="OnCopyCallback" Margin="8 0 0 0" Padding="12 5" FontSize="12" />
+          <Button Grid.Column="1" Content="{x:Static loc:SalesText.Copy}" Click="OnCopyCallback" Margin="8 0 0 0" Padding="12 5" FontSize="{x:Static themes:FontSizes.Body}" />
         </Grid>
         <HyperlinkButton Content="{x:Static loc:CommunityText.SetupEveLink}" NavigateUri="https://developers.eveonline.com/applications" />
         <Grid ColumnDefinitions="170,*">
@@ -80,9 +81,9 @@
         <Grid ColumnDefinitions="170,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="8">
           <TextBlock Classes="label" Text="{x:Static loc:SalesText.ApiToken}" />
           <TextBox x:Name="TokenBox" Grid.Column="1" Text="{Binding Token}" PasswordChar="•" PlaceholderText="{Binding TokenHint}" />
-          <Button x:Name="SaveTokenButton" Grid.Column="2" Content="{x:Static loc:SalesText.SaveToken}" Command="{Binding SaveTokenCommand}" Margin="8 0 0 0" Padding="12 5" FontSize="12" />
+          <Button x:Name="SaveTokenButton" Grid.Column="2" Content="{x:Static loc:SalesText.SaveToken}" Command="{Binding SaveTokenCommand}" Margin="8 0 0 0" Padding="12 5" FontSize="{x:Static themes:FontSizes.Body}" />
           <TextBlock Grid.Row="1" Classes="label" Text="{x:Static loc:SalesText.Account}" />
-          <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" HorizontalAlignment="Stretch" FontSize="12" />
+          <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
         </Grid>
         <TextBlock Classes="note" Text="{Binding TokenStatus}" IsVisible="{Binding TokenStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
@@ -91,7 +92,7 @@
           <TextBlock Classes="label" Text="{x:Static loc:CommunityText.SetupName}" />
           <TextBox x:Name="NameBox" Grid.Column="1" Text="{Binding Name}" MaxLength="60" PlaceholderText="{x:Static loc:CommunityText.SetupNameHint}" />
           <TextBlock Grid.Row="1" Classes="label" Text="{x:Static loc:CommunityText.SetupAdmin}" />
-          <ComboBox x:Name="AdminBox" Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Characters}" SelectedItem="{Binding Admin}" HorizontalAlignment="Stretch" FontSize="12">
+          <ComboBox x:Name="AdminBox" Grid.Row="1" Grid.Column="1" ItemsSource="{Binding Characters}" SelectedItem="{Binding Admin}" HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="online:OnlineCharacter"><TextBlock Text="{Binding Name}" /></DataTemplate>
             </ComboBox.ItemTemplate>
@@ -99,14 +100,14 @@
           <TextBlock Grid.Row="2" Classes="label" Text="{x:Static loc:CommunityText.SetupWorker}" />
           <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Worker}" MaxLength="55" />
         </Grid>
-        <RadioButton GroupName="address" IsChecked="{Binding UsesFreeAddress}" FontSize="12" Margin="0 6 0 0">
+        <RadioButton GroupName="address" IsChecked="{Binding UsesFreeAddress}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 6 0 0">
           <TextBlock Text="{Binding FreeAddress}" TextWrapping="Wrap" />
         </RadioButton>
         <Grid ColumnDefinitions="142,*" Margin="28 0 0 0" IsVisible="{Binding NeedsSubdomain}">
           <TextBlock Classes="label" Text="{x:Static loc:CommunityText.SetupSubdomain}" />
           <TextBox x:Name="SubdomainBox" Grid.Column="1" Text="{Binding Subdomain}" MaxLength="63" />
         </Grid>
-        <RadioButton x:Name="DomainOption" GroupName="address" IsChecked="{Binding UsesOwnDomain}" FontSize="12" Content="{x:Static loc:CommunityText.SetupOwnDomain}" />
+        <RadioButton x:Name="DomainOption" GroupName="address" IsChecked="{Binding UsesOwnDomain}" FontSize="{x:Static themes:FontSizes.Body}" Content="{x:Static loc:CommunityText.SetupOwnDomain}" />
         <TextBox Text="{Binding Hostname}" IsVisible="{Binding UsesOwnDomain}" Margin="28 0 0 0" MaxLength="253" PlaceholderText="community.example.com" />
       </StackPanel>
     </ScrollViewer>

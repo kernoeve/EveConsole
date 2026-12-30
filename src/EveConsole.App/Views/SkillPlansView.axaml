@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.SkillPlansView"
@@ -7,18 +8,12 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock">
-      <Setter Property="FontSize" Value="11" />
-    </Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize"   Value="11" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -46,39 +41,39 @@
   <Grid RowDefinitions="Auto,*">
     <Border Padding="10 6" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
       <StackPanel Spacing="6">
-        <TextBlock Text="{x:Static loc:CharactersText.PlanNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static loc:CharactersText.PlanNote}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
         <WrapPanel>
           <TextBlock Text="{x:Static loc:CharactersText.PlanCharacter}" Classes="flabel" Margin="0 0 6 4" />
-          <ComboBox ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" MinWidth="180" FontSize="11" Margin="0 0 14 4" />
+          <ComboBox ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" MinWidth="180" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 14 4" />
           <TextBlock Text="{x:Static loc:CharactersText.PlanLabel}" Classes="flabel" Margin="0 0 6 4" />
-          <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan}" MinWidth="200" FontSize="11" Margin="0 0 6 4" IsEnabled="{Binding HasPlan}" />
-          <Button Content="{x:Static loc:CharactersText.PlanNew}" Command="{Binding NewCommand}" FontSize="11" Margin="0 0 6 4" />
-          <Button Content="{x:Static loc:CharactersText.PlanRename}" Command="{Binding RenameCommand}" IsEnabled="{Binding HasPlan}" FontSize="11" Margin="0 0 6 4" />
-          <Button Content="{x:Static loc:CharactersText.PlanDelete}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasPlan}" FontSize="11" Margin="0 0 14 4" />
+          <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan}" MinWidth="200" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" IsEnabled="{Binding HasPlan}" />
+          <Button Content="{x:Static loc:CharactersText.PlanNew}" Command="{Binding NewCommand}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" />
+          <Button Content="{x:Static loc:CharactersText.PlanRename}" Command="{Binding RenameCommand}" IsEnabled="{Binding HasPlan}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" />
+          <Button Content="{x:Static loc:CharactersText.PlanDelete}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasPlan}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 14 4" />
           <TextBlock Text="{x:Static loc:CharactersText.CloneLabel}" Classes="flabel" Margin="0 0 6 4" ToolTip.Tip="{x:Static loc:CharactersText.TipClone}" />
-          <ComboBox ItemsSource="{Binding Clones}" SelectedItem="{Binding Clone}" MinWidth="110" FontSize="11" Margin="0 0 6 4" ToolTip.Tip="{x:Static loc:CharactersText.TipClone}" />
+          <ComboBox ItemsSource="{Binding Clones}" SelectedItem="{Binding Clone}" MinWidth="110" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" ToolTip.Tip="{x:Static loc:CharactersText.TipClone}" />
           <TextBlock Text="{Binding CloneText}" Classes="flabel" Margin="0 0 0 4" />
         </WrapPanel>
-        <TextBlock Text="{Binding Summary}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
-        <TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="11" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Summary}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" />
       </StackPanel>
     </Border>
 
     <TabControl Grid.Row="1" Padding="0" Background="Transparent">
-      <TabItem Header="{x:Static loc:CharactersText.PlanTab}" FontSize="12">
+      <TabItem Header="{x:Static loc:CharactersText.PlanTab}" FontSize="{x:Static themes:FontSizes.Body}">
         <Panel>
-        <TextBlock Text="{x:Static loc:CharactersText.PlanEmptyHint}" IsVisible="{Binding IsEmpty}" FontSize="12" Foreground="{DynamicResource TextFaintBrush}"
+        <TextBlock Text="{x:Static loc:CharactersText.PlanEmptyHint}" IsVisible="{Binding IsEmpty}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                    TextWrapping="Wrap" Margin="14" />
         <DockPanel IsVisible="{Binding HasPlan}">
           <WrapPanel DockPanel.Dock="Top" Margin="10 6 10 2">
             <AutoCompleteBox SelectedItem="{Binding Target}" Text="{Binding TargetText}" AsyncPopulator="{Binding Populator}" FilterMode="None"
-                             MinimumPrefixLength="2" MinimumPopulateDelay="0:0:0.2" MaxDropDownHeight="300" Width="280" FontSize="11" Margin="0 0 6 4"
+                             MinimumPrefixLength="2" MinimumPopulateDelay="0:0:0.2" MaxDropDownHeight="300" Width="280" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4"
                              PlaceholderText="{x:Static loc:CharactersText.PlanAddHint}">
               <AutoCompleteBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:SkillTargetVm">
                   <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" Margin="10 0 0 0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" Margin="10 0 0 0" VerticalAlignment="Center" />
                   </Grid>
                 </DataTemplate>
               </AutoCompleteBox.ItemTemplate>
@@ -86,21 +81,21 @@
                 <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
               </AutoCompleteBox.KeyBindings>
             </AutoCompleteBox>
-            <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}" IsEnabled="{Binding NeedsLevel}" MinWidth="64" FontSize="11" Margin="0 0 6 4" />
-            <Button Content="{x:Static loc:CharactersText.PlanAdd}" Command="{Binding AddCommand}" FontSize="11" Margin="0 0 20 4" ToolTip.Tip="{x:Static loc:CharactersText.TipPlanAdd}" />
-            <ComboBox ItemsSource="{Binding Others}" SelectedItem="{Binding Other}" IsVisible="{Binding HasOthers}" MinWidth="160" FontSize="11" Margin="0 0 6 4" />
-            <Button Content="{x:Static loc:CharactersText.PlanMerge}" Command="{Binding MergeCommand}" IsVisible="{Binding HasOthers}" FontSize="11" Margin="0 0 0 4"
+            <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}" IsEnabled="{Binding NeedsLevel}" MinWidth="64" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanAdd}" Command="{Binding AddCommand}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 20 4" ToolTip.Tip="{x:Static loc:CharactersText.TipPlanAdd}" />
+            <ComboBox ItemsSource="{Binding Others}" SelectedItem="{Binding Other}" IsVisible="{Binding HasOthers}" MinWidth="160" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanMerge}" Command="{Binding MergeCommand}" IsVisible="{Binding HasOthers}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 0 4"
                     ToolTip.Tip="{x:Static loc:CharactersText.TipPlanMerge}" />
           </WrapPanel>
           <WrapPanel DockPanel.Dock="Top" Margin="10 0 10 4">
-            <Button Content="{x:Static loc:CharactersText.PlanMoveTop}" Command="{Binding TopCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 6 4" />
-            <Button Content="{x:Static loc:CharactersText.PlanMoveUp}" Command="{Binding UpCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 6 4" />
-            <Button Content="{x:Static loc:CharactersText.PlanMoveDown}" Command="{Binding DownCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 6 4" />
-            <Button Content="{x:Static loc:CharactersText.PlanMoveEnd}" Command="{Binding EndCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 6 4" />
-            <Button Content="{x:Static loc:CharactersText.PlanRemove}" Command="{Binding RemoveCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 20 4" />
-            <Button Content="{x:Static loc:CharactersText.SkillsCopyList}" Click="OnCopy" FontSize="11" Margin="0 0 20 4" ToolTip.Tip="{x:Static loc:CharactersText.TipSkillsCopyList}" />
-            <CheckBox Content="{x:Static loc:CharactersText.PlanHideTrained}" IsChecked="{Binding HideTrained}" FontSize="11" Margin="0 0 14 4" />
-            <CheckBox Content="{x:Static loc:CharactersText.PlanAfterQueue}" IsChecked="{Binding AfterQueue}" FontSize="11" Margin="0 0 0 4" ToolTip.Tip="{x:Static loc:CharactersText.TipPlanAfterQueue}" />
+            <Button Content="{x:Static loc:CharactersText.PlanMoveTop}" Command="{Binding TopCommand}" IsEnabled="{Binding HasRow}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanMoveUp}" Command="{Binding UpCommand}" IsEnabled="{Binding HasRow}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanMoveDown}" Command="{Binding DownCommand}" IsEnabled="{Binding HasRow}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanMoveEnd}" Command="{Binding EndCommand}" IsEnabled="{Binding HasRow}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanRemove}" Command="{Binding RemoveCommand}" IsEnabled="{Binding HasRow}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 20 4" />
+            <Button Content="{x:Static loc:CharactersText.SkillsCopyList}" Click="OnCopy" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 20 4" ToolTip.Tip="{x:Static loc:CharactersText.TipSkillsCopyList}" />
+            <CheckBox Content="{x:Static loc:CharactersText.PlanHideTrained}" IsChecked="{Binding HideTrained}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 14 4" />
+            <CheckBox Content="{x:Static loc:CharactersText.PlanAfterQueue}" IsChecked="{Binding AfterQueue}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 0 4" ToolTip.Tip="{x:Static loc:CharactersText.TipPlanAfterQueue}" />
           </WrapPanel>
         <DataGrid ItemsSource="{Binding RowsView}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24" SelectedItem="{Binding Row}"
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" Background="{DynamicResource SurfaceBaseBrush}">
@@ -163,7 +158,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColPlanDone}" Width="140" SortMemberPath="Done" ClipboardContentBinding="{Binding DoneText}">
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColPlanDone}" Width="154" SortMemberPath="Done" ClipboardContentBinding="{Binding DoneText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PlanLevelRow">
                   <TextBlock Text="{Binding DoneText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
@@ -176,9 +171,9 @@
         </Panel>
       </TabItem>
 
-      <TabItem Header="{x:Static loc:CharactersText.PlanTabQueue}" FontSize="12">
+      <TabItem Header="{x:Static loc:CharactersText.PlanTabQueue}" FontSize="{x:Static themes:FontSizes.Body}">
         <DockPanel>
-          <TextBlock DockPanel.Dock="Top" Text="{Binding QueueText}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="10 8" />
+          <TextBlock DockPanel.Dock="Top" Text="{Binding QueueText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="10 8" />
         <DataGrid ItemsSource="{Binding Queue}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24" 
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" Background="{DynamicResource SurfaceBaseBrush}">
           <DataGrid.Columns>
@@ -212,7 +207,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn x:DataType="vm:QueueLevelRow" Header="{x:Static loc:CharactersText.ColPlanDone}" Width="150" SortMemberPath="Done" ClipboardContentBinding="{Binding DoneText}">
+            <DataGridTemplateColumn x:DataType="vm:QueueLevelRow" Header="{x:Static loc:CharactersText.ColPlanDone}" Width="154" SortMemberPath="Done" ClipboardContentBinding="{Binding DoneText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:QueueLevelRow">
                   <TextBlock Text="{Binding DoneText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
@@ -231,11 +226,11 @@
         </DockPanel>
       </TabItem>
 
-      <TabItem Header="{x:Static loc:CharactersText.PlanTabRemap}" FontSize="12">
+      <TabItem Header="{x:Static loc:CharactersText.PlanTabRemap}" FontSize="{x:Static themes:FontSizes.Body}">
         <ScrollViewer>
           <StackPanel Margin="10 8" Spacing="8" MaxWidth="760" HorizontalAlignment="Left">
-            <TextBlock Text="{Binding RemapText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding RemapWhen}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding RemapText}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding RemapWhen}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
         <DataGrid ItemsSource="{Binding Attributes}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24" HorizontalAlignment="Left"
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" Background="{DynamicResource SurfaceBaseBrush}">
           <DataGrid.Columns>
@@ -269,7 +264,7 @@
             </DataGridTemplateColumn>
           </DataGrid.Columns>
         </DataGrid>
-            <TextBlock Text="{x:Static loc:CharactersText.PlanImplantsHeading}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 8 0 0"
+            <TextBlock Text="{x:Static loc:CharactersText.PlanImplantsHeading}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 8 0 0"
                        IsVisible="{Binding HasRemap}" />
         <DataGrid ItemsSource="{Binding Implants}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24" HorizontalAlignment="Left" IsVisible="{Binding HasRemap}"
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" Background="{DynamicResource SurfaceBaseBrush}">

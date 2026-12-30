@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:svc="using:EveConsole.Services"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.AddEditInvGroupDialog"
@@ -16,61 +17,61 @@
 
         <!-- Group Name -->
         <StackPanel Spacing="5">
-          <TextBlock Text="{x:Static loc:AssetsText.GroupNameLabel}" FontSize="10" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:AssetsText.GroupNameLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <TextBox x:Name="NameBox"
                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                    CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                   FontSize="13" Padding="8 5" />
+                   FontSize="{x:Static themes:FontSizes.Lead}" Padding="8 5" />
         </StackPanel>
 
         <!-- Collection -->
         <StackPanel Spacing="5">
-          <TextBlock Text="{x:Static loc:AssetsText.CollectionLabel}" FontSize="10" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:AssetsText.CollectionLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <ComboBox x:Name="CollectionBox"
                     Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                    FontSize="12" HorizontalAlignment="Stretch" />
+                    FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Stretch" />
         </StackPanel>
 
         <!-- Scope -->
         <StackPanel Spacing="5">
-          <TextBlock Text="{x:Static loc:AssetsText.ScopeLabel}" FontSize="10" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:AssetsText.ScopeLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <WrapPanel>
             <RadioButton x:Name="ScopeStation"    Content="{x:Static loc:AssetsText.Station}"    GroupName="Scope"
-                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" Margin="0 0 16 4" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 16 4" />
             <RadioButton x:Name="ScopeSystem"     Content="{x:Static loc:AssetsText.System}"     GroupName="Scope"
-                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" Margin="0 0 16 4" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 16 4" />
             <RadioButton x:Name="ScopeRegion"     Content="{x:Static loc:AssetsText.Region}"     GroupName="Scope"
-                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" Margin="0 0 16 4" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 16 4" />
             <RadioButton x:Name="ScopeEverywhere" Content="{x:Static loc:AssetsText.Everywhere}" GroupName="Scope"
-                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" IsChecked="True" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" IsChecked="True" />
           </WrapPanel>
         </StackPanel>
 
         <!-- Location picker (hidden for Everywhere) -->
         <StackPanel x:Name="LocationPanel" Spacing="5" IsVisible="False">
           <TextBlock x:Name="LocationLabel"
-                     Text="{x:Static loc:AssetsText.LocationLabel}" FontSize="10" FontWeight="SemiBold"
+                     Text="{x:Static loc:AssetsText.LocationLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <TextBox x:Name="LocationSearchBox"
                    PlaceholderText="{x:Static loc:AssetsText.HintTypeToSearch}"
                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                    CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                   FontSize="12" Padding="8 5" />
+                   FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5" />
           <Border x:Name="LocationResultsBorder"
                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                   CornerRadius="3" MaxHeight="120" IsVisible="False">
             <ListBox x:Name="LocationListBox"
                      Background="Transparent" BorderThickness="0"
-                     FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}">
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="svc:ShownPlace">
                   <!-- A system's region beside it, as every system picker shows it. -->
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" Text="{Binding Name}" />
-                    <TextBlock Grid.Column="1" Text="{Binding Region}" FontSize="10" Margin="10 0 0 0"
+                    <TextBlock Grid.Column="1" Text="{Binding Region}" FontSize="{x:Static themes:FontSizes.Small}" Margin="10 0 0 0"
                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                   </Grid>
                 </DataTemplate>
@@ -78,54 +79,54 @@
             </ListBox>
           </Border>
           <TextBlock x:Name="SelectedLocationText"
-                     FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
         </StackPanel>
 
         <!-- Include -->
         <StackPanel Spacing="5">
-          <TextBlock Text="{x:Static loc:AssetsText.IncludeLabel}" FontSize="10" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:AssetsText.IncludeLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <CheckBox x:Name="IncludeAssetsBox"
                     Content="{x:Static loc:AssetsText.Assets}" IsChecked="True"
-                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
           <CheckBox x:Name="IncludeJobsBox"
                     Content="{x:Static loc:AssetsText.IndustryJobsProducts}"
                     IsChecked="True"
-                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
           <CheckBox x:Name="IncludeBuyOrdersBox"
                     Content="{x:Static loc:AssetsText.MarketBuyOrders}"
                     IsChecked="True"
-                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
           <CheckBox x:Name="IncludeContractsBox"
                     Content="{x:Static loc:AssetsText.ContractsBuying}"
-                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
           <CheckBox x:Name="IncludeSellOrdersBox"
                     Content="{x:Static loc:AssetsText.MarketSellOrders}"
                     ToolTip.Tip="{x:Static loc:AssetsText.TipMarketSellOrders}"
-                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
           <CheckBox x:Name="IncludeContractsSellingBox"
                     Content="{x:Static loc:AssetsText.ContractsSelling}"
                     ToolTip.Tip="{x:Static loc:AssetsText.TipContractsSelling}"
-                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
           <CheckBox x:Name="PackagedOnlyBox"
                     Content="{x:Static loc:AssetsText.OnlyCountPackagedItems}"
                     ToolTip.Tip="{x:Static loc:AssetsText.TipBlueprintsAreNeverFiltered}"
-                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
         </StackPanel>
 
         <!-- Multiplier -->
         <StackPanel Spacing="5">
-          <TextBlock Text="{x:Static loc:AssetsText.MultiplierLabel}" FontSize="10" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:AssetsText.MultiplierLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <StackPanel Orientation="Horizontal" Spacing="8">
             <NumericUpDown x:Name="MultiplierBox"
                            Value="1" Minimum="1" Maximum="9999"
                            Increment="1" ShowButtonSpinner="True"
-                           Width="120" FontSize="12"
+                           Width="120" FontSize="{x:Static themes:FontSizes.Body}"
                            Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                            Foreground="{DynamicResource TextPrimaryBrush}" />
             <TextBlock Text="{x:Static loc:AssetsText.TargetQuantitiesForAllItems}"
-                       FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
           </StackPanel>
         </StackPanel>
 
@@ -135,7 +136,7 @@
     <!-- Buttons -->
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0 16 0 0">
       <TextBlock Grid.Column="0" x:Name="ErrorText"
-                 Foreground="{DynamicResource BadBrush}" FontSize="11"
+                 Foreground="{DynamicResource BadBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                  VerticalAlignment="Center" />
       <Button Grid.Column="1" Content="{x:Static loc:AssetsText.Cancel}"
               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"

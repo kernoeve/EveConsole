@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:vm="using:EveConsole.ViewModels"
         xmlns:views="using:EveConsole.Views"
         xmlns:loc="using:EveConsole.Localization"
@@ -13,12 +14,12 @@
 
   <Window.Styles>
     <Style Selector="TextBlock.lbl">
-      <Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" /><Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="LetterSpacing" Value="1" />
     </Style>
     <Style Selector="TextBox, NumericUpDown, ComboBox">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelAltBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextBrightBrush}" /><Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrightBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
   </Window.Styles>
 
@@ -29,7 +30,7 @@
     <StackPanel Spacing="10" Margin="0 0 4 0">
 
       <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.ItemTypeLabel}" />
-      <TextBlock x:Name="SelectedTypeText" Text="{x:Static loc:SalesText.NoneSelected}" Foreground="{DynamicResource AccentBrush}" FontSize="12" />
+      <TextBlock x:Name="SelectedTypeText" Text="{x:Static loc:SalesText.NoneSelected}" Foreground="{DynamicResource AccentBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
       <TextBox x:Name="SearchBox" PlaceholderText="{x:Static loc:SalesText.HintStartTypingItemName}"
                CornerRadius="3" CaretBrush="{DynamicResource AccentBrush}" Padding="8 5" TextChanged="OnSearchChanged" />
       <Border x:Name="ResultsBox" IsVisible="False"
@@ -44,7 +45,7 @@
               </Style>
             </ListBox.Styles>
             <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="views:Shown"><TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" /></DataTemplate>
+              <DataTemplate x:DataType="views:Shown"><TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" /></DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
         </ScrollViewer>
@@ -69,7 +70,7 @@
            text keeps its name and shows it here on edit. -->
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.BuyerLabel}" />
-        <TextBlock x:Name="SelectedBuyerText" Text="{x:Static loc:SalesText.NoneSelected}" Foreground="{DynamicResource AccentBrush}" FontSize="12" />
+        <TextBlock x:Name="SelectedBuyerText" Text="{x:Static loc:SalesText.NoneSelected}" Foreground="{DynamicResource AccentBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
         <TextBox x:Name="BuyerBox" PlaceholderText="{x:Static loc:SalesText.HintStartTypingACharacterOr}"
                  CornerRadius="3" CaretBrush="{DynamicResource AccentBrush}" Padding="8 5" TextChanged="OnBuyerSearchChanged" />
         <Border x:Name="BuyerResultsBox" IsVisible="False"
@@ -86,8 +87,8 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:BuyerResultVm">
                   <StackPanel Spacing="1">
-                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource TextDimBrush}" />
+                    <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Subtitle}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>
@@ -104,24 +105,24 @@
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.CompletedDateLabel}" />
         <TextBox x:Name="CompletedBox" PlaceholderText="{x:Static loc:CommonText.HintDate}" Padding="8 5" />
-        <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+        <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:SalesText.SetAutomaticallyTodayWhenNote}" />
       </StackPanel>
 
-      <CheckBox x:Name="PriorityBox" FontSize="11"
+      <CheckBox x:Name="PriorityBox" FontSize="{x:Static themes:FontSizes.Body}"
                 Content="{x:Static loc:SalesText.PriorityPutThisOrder}"
                 ToolTip.Tip="{x:Static loc:SalesText.TipOutranksEveryOtherOrder}"/>
 
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.ContractLabel}" />
         <!-- What the ids in the box below are, so a wrong one shows. -->
-        <TextBlock x:Name="LinkedContractsText" IsVisible="False" Foreground="{DynamicResource AccentBrush}" FontSize="12" TextWrapping="Wrap" />
+        <TextBlock x:Name="LinkedContractsText" IsVisible="False" Foreground="{DynamicResource AccentBrush}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
         <!-- Search and pick, the same shape as the item and the buyer above. Opens on focus with the
              contracts for the ordered item, the likeliest first; a pick adds its id below. -->
         <TextBox x:Name="ContractSearchBox" PlaceholderText="{x:Static loc:SalesText.HintSearchContracts}"
                  CornerRadius="3" CaretBrush="{DynamicResource AccentBrush}" Padding="8 5"
                  GotFocus="OnContractSearchFocused" TextChanged="OnContractSearchChanged" />
-        <TextBlock x:Name="NoContractsText" IsVisible="False" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+        <TextBlock x:Name="NoContractsText" IsVisible="False" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
         <Border x:Name="ContractResultsBox" IsVisible="False"
                 Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Height="170">
           <ListBox x:Name="ContractResultsList" Background="Transparent" BorderThickness="0"
@@ -135,10 +136,10 @@
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="views:ContractChoice">
                 <StackPanel Spacing="1">
-                  <TextBlock Text="{Binding Contract.Headline}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding Contract.Detail}" FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
-                  <TextBlock Text="{x:Static loc:SalesText.FoundContractExact}" IsVisible="{Binding IsExact}" FontSize="10" Foreground="{DynamicResource AccentBrush}" />
-                  <TextBlock Text="{Binding Contract.OnOrders}" IsVisible="{Binding IsTaken}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                  <TextBlock Text="{Binding Contract.Headline}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Contract.Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static loc:SalesText.FoundContractExact}" IsVisible="{Binding IsExact}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource AccentBrush}" />
+                  <TextBlock Text="{Binding Contract.OnOrders}" IsVisible="{Binding IsTaken}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
                 </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -146,14 +147,14 @@
         </Border>
         <TextBox x:Name="ContractBox" PlaceholderText="{x:Static loc:SalesText.HintContractIdsIfThe}" Padding="8 5"
                  TextChanged="OnContractIdsChanged" />
-        <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+        <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:SalesText.NormallyFilledInAutomaticallyNote}" />
       </StackPanel>
 
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.LabelsLabel}" />
         <ctl:LabelsBox x:Name="LabelsField" />
-        <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+        <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:SalesText.FreeTagsForGroupingNote}" />
       </StackPanel>
 
@@ -171,7 +172,7 @@
 
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0 14 0 0">
       <TextBlock Grid.Column="0" x:Name="HintText" Text="{x:Static loc:SalesText.SelectAnItemTypeAbove}"
-                 Foreground="{DynamicResource BorderStrongBrush}" FontSize="11" VerticalAlignment="Center" />
+                 Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
       <Button Grid.Column="1" Content="{x:Static loc:SalesText.Cancel}" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
               BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Padding="14 6" Margin="0 0 8 0" Click="OnCancel" />
       <Button Grid.Column="2" x:Name="OkButton" Content="{x:Static loc:SalesText.Save}" Background="{DynamicResource SurfaceSelectedBrush}" Foreground="{DynamicResource AccentBrush}"

@@ -1,7 +1,9 @@
 ﻿<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              x:Class="EveConsole.App"
              xmlns:services="using:EveConsole.Services"
+             xmlns:views="using:EveConsole.Views"
              Name="EVE Console"
              RequestedThemeVariant="Dark">
   <!-- ⚠️ Name is what macOS shows as the application menu beside the Apple logo, and in its Hide
@@ -71,7 +73,7 @@
         <Setter Property="BorderThickness"  Value="1" />
         <Setter Property="CornerRadius"     Value="2" />
         <Setter Property="Padding"          Value="14 4" />
-        <Setter Property="FontSize"         Value="12" />
+        <Setter Property="FontSize"         Value="{x:Static themes:FontSizes.Body}" />
         <Setter Property="Cursor"           Value="Hand" />
       </Style>
       <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
@@ -95,7 +97,7 @@
       <Style Selector="TabItem">
         <Setter Property="Background"      Value="Transparent" />
         <Setter Property="Foreground"      Value="{DynamicResource TextDimBrush}" />
-        <Setter Property="FontSize"        Value="12" />
+        <Setter Property="FontSize"        Value="{x:Static themes:FontSizes.Body}" />
         <Setter Property="Padding"         Value="14 8" />
         <Setter Property="Margin"          Value="0" />
       </Style>
@@ -114,14 +116,14 @@
         <Setter Property="BorderBrush"     Value="{DynamicResource BorderDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground"      Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="FontSize"        Value="12" />
+        <Setter Property="FontSize"        Value="{x:Static themes:FontSizes.Body}" />
         <Setter Property="CornerRadius"    Value="2" />
         <Setter Property="MinHeight"       Value="26" />
       </Style>
       <Style Selector="ComboBoxItem">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="FontSize"   Value="12" />
+        <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
         <Setter Property="Padding"    Value="8 4" />
       </Style>
       <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter">
@@ -137,7 +139,7 @@
         <Setter Property="BorderBrush"     Value="{DynamicResource BorderDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Foreground"      Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="FontSize"        Value="12" />
+        <Setter Property="FontSize"        Value="{x:Static themes:FontSizes.Body}" />
         <Setter Property="CornerRadius"    Value="2" />
         <Setter Property="CaretBrush"      Value="{DynamicResource AccentBrush}" />
         <Setter Property="SelectionBrush"  Value="{DynamicResource AccentSurfaceBrush}" />
@@ -170,7 +172,7 @@
       <Style Selector="ListBoxItem">
         <Setter Property="Padding"    Value="8 5" />
         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-        <Setter Property="FontSize"   Value="12" />
+        <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
         <Setter Property="Background" Value="Transparent" />
       </Style>
       <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
@@ -195,7 +197,9 @@
         <Setter Property="Background"               Value="{DynamicResource SurfaceBaseBrush}" />
         <Setter Property="GridLinesVisibility"      Value="None" />
         <Setter Property="BorderThickness"          Value="0" />
-        <Setter Property="FontSize"                 Value="11" />
+        <Setter Property="FontSize"                 Value="{x:Static themes:FontSizes.Body}" />
+        <!-- Every digit the same width, so a column of numbers lines up. -->
+        <Setter Property="FontFeatures"             Value="+tnum" />
         <Setter Property="Foreground"               Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="RowBackground"            Value="Transparent" />
         <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
@@ -203,13 +207,18 @@
       </Style>
       <Style Selector="DataGridColumnHeader">
         <Setter Property="Background"     Value="{DynamicResource SurfaceHeaderBrush}" />
-        <Setter Property="Foreground"     Value="{DynamicResource TextFaintBrush}" />
-        <Setter Property="FontSize"       Value="11" />
-        <Setter Property="FontWeight"     Value="Normal" />
+        <Setter Property="Foreground"     Value="{DynamicResource TextMutedBrush}" />
+        <Setter Property="FontSize"       Value="{x:Static themes:FontSizes.Small}" />
+        <Setter Property="FontWeight"     Value="SemiBold" />
+        <Setter Property="views:ColumnHeaders.Fit" Value="True" />
         <!-- Asymmetric: the right side abuts the sort-arrow column, which brings its own gap,
              so padding there was spending width twice. -->
         <Setter Property="Padding"        Value="6 5 2 5" />
         <Setter Property="SeparatorBrush" Value="{DynamicResource SurfacePanelAltBrush}" />
+      </Style>
+      <!-- Over a column of numbers (cells marked "num"), which stand at the right. -->
+      <Style Selector="DataGridColumnHeader.num">
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
       </Style>
       <Style Selector="DataGridRow">
         <Setter Property="Background" Value="Transparent" />
@@ -242,6 +251,15 @@
       </Style>
       <Style Selector="DataGridCell">
         <Setter Property="Padding" Value="6 0" />
+        <!-- ⚠️ Said again here: the table's own theme gives a cell 15, whatever the table has. -->
+        <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
+      </Style>
+      <!-- A text column's words start where its header's do: the table's own theme puts 12 more on
+           both sides, on top of the cell's padding, which cost every column 24 it could have shown
+           text in. And what does not fit says so: a number with its end cut off is another number. -->
+      <Style Selector="DataGridCell > TextBlock">
+        <Setter Property="Margin"       Value="0" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
       </Style>
 
       <!-- Shared cell classes, so a view says what a column means rather than restating the
@@ -267,7 +285,8 @@
            makes this class behave the same on text and template columns. -->
       <Style Selector="DataGridCell.num">
         <Setter Property="HorizontalContentAlignment" Value="Right" />
-        <Setter Property="Padding"                    Value="6 0 8 0" />
+        <!-- The right side ends where the header's words do, before its sort arrow. -->
+        <Setter Property="Padding"                    Value="6 0 16 0" />
       </Style>
       <Style Selector="DataGridCell.num TextBlock">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -280,7 +299,7 @@
       <!-- ── CheckBox ─────────────────────────────────────────────────────── -->
       <Style Selector="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
-        <Setter Property="FontSize"   Value="12" />
+        <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
       </Style>
 
     </Styles>
