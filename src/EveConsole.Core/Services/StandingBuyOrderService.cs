@@ -56,7 +56,11 @@ public sealed record StandingBuyOrderRow(
 
     /// <summary>What a unit costs to build, as the build cost pass last worked it out; null for
     /// an item that is not built, or not yet costed.</summary>
-    double? BuildCost = null);
+    double? BuildCost = null)
+{
+    /// <summary>The nearest price the game takes that beats the bid ahead of ours; null when none is.</summary>
+    public decimal? BeatingPrice => IsOutbid && CompetingBestBid is { } theirs ? PriceStep.Beating(theirs, buying: true) : null;
+}
 
 /// <summary>
 /// Standing buy orders: the user declares a buy order they intend to keep up at a
@@ -407,14 +411,5 @@ public class StandingBuyOrderService(IDbContextFactory<AppDbContext> dbFactory,
         return left.TotalDays >= 1
             ? string.Format(MarketText.ExpiryDaysLeft,  expires.ToLocalTime(), (int)left.TotalDays)
             : string.Format(MarketText.ExpiryHoursLeft, expires.ToLocalTime(), (int)left.TotalHours);
-    }
-
-    /// <summary>Standing orders that are missing, nearly exhausted, nearly expired or
-    /// outbid — the count worth surfacing elsewhere, as CountInactiveStandingProjectsAsync
-    /// does for projects.</summary>
-    public async Task<int> CountNeedingAttentionAsync(CancellationToken ct = default)
-    {
-        var rows = await BuildGridRowsAsync(ct);
-        return rows.Count(r => r.MatchStatus == "missing" || r.IsLow || r.IsExpiringSoon || r.IsOutbid);
     }
 }

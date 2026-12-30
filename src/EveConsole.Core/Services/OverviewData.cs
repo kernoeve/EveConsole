@@ -278,16 +278,16 @@ public sealed class OverviewData(IDbContextFactory<AppDbContext> dbFactory, Clie
     /// How many industry jobs are finished and wait to be delivered. ESI marks a finished job "ready" only sometimes; more
     /// often it stays "active" past its end date, so both are counted.
     /// </summary>
-    public async Task<int> JobsReadyAsync(CancellationToken ct = default)
+    public async Task<List<int>> JobsReadyAsync(CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var jobs = await db.EsiIndustryJobs.AsNoTracking()
             .Where(j => j.Status == "ready" || j.Status == "active")
-            .Select(j => new { j.Status, j.EndDate })
+            .Select(j => new { j.JobId, j.Status, j.EndDate })
             .ToListAsync(ct).ConfigureAwait(false);
         // The date test is done here: a DateTimeOffset in a LINQ Where does not translate on SQLite.
         var now = AppClock.UtcNow;
-        return jobs.Count(j => j.Status == "ready" || j.EndDate <= now);
+        return [.. jobs.Where(j => j.Status == "ready" || j.EndDate <= now).Select(j => j.JobId)];
     }
 
     /// <summary>The contracts still open at a moment, and the characters and personal corporations that are the user's.</summary>

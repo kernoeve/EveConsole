@@ -66,8 +66,7 @@ static partial class Use
             vm.NavigateToCharacterSkills = n => went.Add("skills");
             vm.NavigateToStandingProjects = () => went.Add("projects");
             vm.NavigateToStandingBuyOrders = () => went.Add("buy orders");
-            vm.NavigateToIndustryJobs = () => went.Add("jobs");
-            vm.NavigateToActiveContracts = () => went.Add("contracts");
+            vm.NavigateToAlertRows = subject => went.Add(subject.ToString());
             vm.NavigateToEveMail = () => went.Add("mail");
             vm.NavigateToGroupChat = () => went.Add("group chat");
             vm.NavigateToMessages = () => went.Add("messages");

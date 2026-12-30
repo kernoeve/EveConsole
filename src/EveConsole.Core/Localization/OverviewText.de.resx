@@ -1045,4 +1045,16 @@
   <data name="NewsNoTitle" xml:space="preserve">
     <value>(kein Titel)</value>
   </data>
+  <data name="AlertFilterShowing" xml:space="preserve">
+    <value>Nur das, worum es in der Meldung geht: {0}</value>
+  </data>
+  <data name="AlertFilterDone" xml:space="preserve">
+    <value>Worum es in dieser Meldung ging, ist erledigt: Es gibt nichts mehr anzuzeigen.</value>
+  </data>
+  <data name="AlertFilterShowAll" xml:space="preserve">
+    <value>Alles anzeigen</value>
+  </data>
+  <data name="AlertFilterTip" xml:space="preserve">
+    <value>Zeigt wieder die ganze Liste, mit den Filtern, die du hattest.</value>
+  </data>
 </root>

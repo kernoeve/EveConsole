@@ -401,9 +401,8 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     public Action<string>? NavigateToCharacterSkills               { get; set; }
     public Action?          NavigateToStandingProjects              { get; set; }
     public Action?          NavigateToStandingBuyOrders             { get; set; }
-    public Action?          NavigateToIndustryJobs                  { get; set; }
-    /// <summary>The Contracts tool on every character and personal corporation, active only, soonest to expire first.</summary>
-    public Action?          NavigateToActiveContracts               { get; set; }
+    /// <summary>To the tool that lists what an alert counts, showing only that.</summary>
+    public Action<AlertSubject>? NavigateToAlertRows              { get; set; }
     public Action?          NavigateToEveMail                       { get; set; }
     public Action?          NavigateToGroupChat                     { get; set; }
     public Action?          NavigateToMessages                      { get; set; }
@@ -431,8 +430,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         NavigateToCharacterSkills   = main.NavigateToCharacterSkills;
         NavigateToStandingProjects  = main.NavigateToStandingProjects;
         NavigateToStandingBuyOrders = main.NavigateToStandingBuyOrders;
-        NavigateToIndustryJobs      = main.NavigateToIndustryJobs;
-        NavigateToActiveContracts   = main.NavigateToActiveContracts;
+        NavigateToAlertRows         = main.NavigateToAlertRows;
         NavigateToEveMail           = main.NavigateToEveMail;
         NavigateToGroupChat         = main.NavigateToGroupChat;
         NavigateToMessages          = main.NavigateToMessages;
@@ -1471,9 +1469,8 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     {
         OverviewAlertPlace.Skills            when NavigateToCharacterSkills is { } to => () => to(a.CharacterName),
         OverviewAlertPlace.StandingProjects  => NavigateToStandingProjects,
-        OverviewAlertPlace.StandingBuyOrders => NavigateToStandingBuyOrders,
-        OverviewAlertPlace.IndustryJobs      => NavigateToIndustryJobs,
-        OverviewAlertPlace.Contracts         => NavigateToActiveContracts,
+        OverviewAlertPlace.StandingBuyOrders or OverviewAlertPlace.IndustryJobs or OverviewAlertPlace.Contracts
+                                             when NavigateToAlertRows is { } to => () => to(a.Subject),
         OverviewAlertPlace.Mail              => NavigateToEveMail,
         OverviewAlertPlace.Messages          => NavigateToMessages,
         OverviewAlertPlace.GroupChat         => NavigateToGroupChat,

@@ -521,18 +521,17 @@ public class ContractsViewModel : ReactiveObject, IDisposable
 
     public ContractsViewModel(
         ContractsStore store, GameData game, OwnerDirectory owners, CourierCargoStore cargo, AppErrorLogger errorLogger,
-        ContractNameResolver names, ContractsService? contracts = null)
+        ContractNameResolver names, AlertRows alertRows, ContractsService? contracts = null)
     {
-        Owned  = new OwnedContractsViewModel(store, game, owners, cargo, errorLogger, names, contracts);
+        Owned  = new OwnedContractsViewModel(store, game, owners, cargo, errorLogger, names, alertRows, contracts);
         Public = new PublicContractsViewModel(store, game, errorLogger, names, contracts);
     }
 
-    /// <summary>What an alert opens: the corporation and personal tab, on every character and
-    /// personal corporation, active contracts only, soonest to expire first.</summary>
-    public void ShowActivePersonal()
+    /// <summary>What an alert opens: the corporation and personal tab, on the contracts it counts.</summary>
+    public Task ShowAlertAsync(AlertSubject subject)
     {
         TabIndex = 0;
-        Owned.ShowActivePersonal();
+        return Owned.ShowAlertAsync(subject);
     }
 }
 
@@ -620,6 +619,11 @@ public class OwnedContractsViewModel : ReactiveObject
             return;
         }
 
+        if (Rows.All(r => r.ContractId != contractId) && AlertFilter.IsOn)
+        {
+            AlertFilter.TurnOff();
+            ApplyFilter();
+        }
         if (Rows.All(r => r.ContractId != contractId))
         {
             _selectedScope    = Scopes.FirstOrDefault();    this.RaisePropertyChanged(nameof(SelectedScope));
@@ -667,22 +671,31 @@ public class OwnedContractsViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
 
-    /// <summary>Set by the view: sorts the grid by a column, ascending.</summary>
-    public Action<string>? SortBy { get; set; }
+    /// <summary>On while the list is only what an Overview alert is about.</summary>
+    public AlertFilterVm AlertFilter { get; }
+    private readonly AlertRows _alertRows;
 
-    /// <summary>The scope on every character and personal corporation, active contracts only,
-    /// soonest to expire first — what an alert about outstanding contracts opens on.</summary>
-    public void ShowActivePersonal()
+    /// <summary>Lists the contracts an alert counts, and nothing else, until its filter is taken off.</summary>
+    public async Task ShowAlertAsync(AlertSubject subject)
     {
-        if (!_initialized) { _showActivePersonalPending = true; return; }
-        _selectedScope    = Scopes.Count > 1 ? Scopes[1] : Scopes.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedScope));
-        _selectedAssignee = Assignees.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedAssignee));
-        _selectedAcceptor = Acceptors.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedAcceptor));
-        _selectedStatus   = ActiveStatus;               this.RaisePropertyChanged(nameof(SelectedStatus));
+        AlertFilter.Begin(subject);
+        if (!_initialized || IsLoading) return;   // the load ends by finding them
         ApplyFilter();
-        SortBy?.Invoke(nameof(ContractRowVm.DateExpiresRaw));
+        await _changesRead;
+        await ReadChangesAsync();   // one the alert counts may have been stored since the last read
     }
-    private bool _showActivePersonalPending;
+
+    private async Task FindAlertAsync()
+    {
+        while (AlertFilter.IsOn)
+        {
+            var subject = AlertFilter.Subject;
+            var found   = await Task.Run(() => _alertRows.FindAsync(subject));
+            if (AlertFilter.Subject != subject) continue;   // another alert clicked meanwhile: that one's
+            if (AlertFilter.Found(found)) ApplyFilter();
+            return;
+        }
+    }
 
     private readonly ContractsService? _contracts;
 
@@ -698,8 +711,10 @@ public class OwnedContractsViewModel : ReactiveObject
 
     public OwnedContractsViewModel(
         ContractsStore store, GameData game, OwnerDirectory owners, CourierCargoStore cargo, AppErrorLogger errorLogger,
-        ContractNameResolver names, ContractsService? contracts = null)
+        ContractNameResolver names, AlertRows alertRows, ContractsService? contracts = null)
     {
+        _alertRows   = alertRows;
+        AlertFilter  = new AlertFilterVm(ApplyFilter);
         _contracts   = contracts;
         _store       = store;
         _game        = game;
@@ -776,12 +791,13 @@ public class OwnedContractsViewModel : ReactiveObject
         try
         {
             await _changesRead;   // it puts its rows in place as it ends, over newer ones otherwise
-            await ReadAsync(keepView: false);
+            // With an alert's filter on, the ones set aside for it stay as they are.
+            await ReadAsync(keepView: _initialized && AlertFilter.IsOn);
+            await FindAlertAsync();
             StatusText = _all.Count == 0 ? MarketText.NoContractsStored : "";
 
             // A click that arrived while this was loading.
             if (_pendingSelect > 0) { var id = _pendingSelect; _pendingSelect = 0; IsLoading = false; SelectById(id); }
-            if (_showActivePersonalPending) { _showActivePersonalPending = false; ShowActivePersonal(); }
         }
         catch (Exception ex)
         {
@@ -810,6 +826,7 @@ public class OwnedContractsViewModel : ReactiveObject
             try
             {
                 await ReadAsync(keepView: _initialized);
+                await FindAlertAsync();
                 if (_all.Count > 0) StatusText = "";
             }
             catch (Exception ex) { _errorLogger.Log(nameof(OwnedContractsViewModel), nameof(ReadChangesAsync), ex); }
@@ -997,6 +1014,10 @@ public class OwnedContractsViewModel : ReactiveObject
     {
         // One row per contract: every party that can see one stores its own copy.
         IEnumerable<ContractRowVm> q = _all.GroupBy(r => r.ContractId).Select(g => g.First());
+
+        // An alert's, soonest to expire first; none until they are found.
+        if (AlertFilter.IsOn)
+            return [.. q.Where(r => AlertFilter.Ids?.Contains(r.ContractId) == true).OrderBy(r => r.DateExpiresRaw)];
 
         // The scope: contracts from, to, or accepted by a party in it.
         if (SelectedScope is { Ids: not null } scope)

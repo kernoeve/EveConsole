@@ -963,4 +963,16 @@
   <data name="NewsNoTitle" xml:space="preserve">
     <value>（タイトルなし）</value>
   </data>
+  <data name="AlertFilterShowing" xml:space="preserve">
+    <value>アラートの対象のみ表示中：{0}</value>
+  </data>
+  <data name="AlertFilterDone" xml:space="preserve">
+    <value>このアラートの対象は対応済みです。表示するものはもうありません。</value>
+  </data>
+  <data name="AlertFilterShowAll" xml:space="preserve">
+    <value>すべて表示</value>
+  </data>
+  <data name="AlertFilterTip" xml:space="preserve">
+    <value>元のフィルターで、リスト全体を再び表示します。</value>
+  </data>
 </root>

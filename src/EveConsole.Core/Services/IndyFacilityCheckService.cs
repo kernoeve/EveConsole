@@ -163,8 +163,8 @@ public class IndyFacilityCheckService(IDbContextFactory<AppDbContext> dbFactory)
         return results;
     }
 
-    /// <summary>Count of running jobs whose facility gives them no rig bonus.</summary>
-    public async Task<int> CountUnriggedRunningAsync(CancellationToken ct = default)
+    /// <summary>The running jobs whose facility gives them no rig bonus.</summary>
+    public async Task<List<int>> UnriggedRunningAsync(CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
@@ -173,10 +173,10 @@ public class IndyFacilityCheckService(IDbContextFactory<AppDbContext> dbFactory)
             .Select(j => j.JobId)
             .ToListAsync(ct);
 
-        if (runningIds.Count == 0) return 0;
+        if (runningIds.Count == 0) return [];
 
         var checks = await CheckAsync(runningIds, ct);
-        return checks.Values.Count(v => v.Verdict == FacilityRigVerdict.NotRigged);
+        return [.. checks.Values.Where(v => v.Verdict == FacilityRigVerdict.NotRigged).Select(v => v.JobId)];
     }
 
     /// <summary>Category keys are internal identifiers; jobs are read by people.</summary>

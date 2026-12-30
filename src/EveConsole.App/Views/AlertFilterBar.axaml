@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             x:Class="EveConsole.Views.AlertFilterBar"
+             x:DataType="vm:AlertFilterVm"
+             IsVisible="{Binding IsOn}">
+
+  <!-- Says that a list is cut down to what an alert is about, with the way back to all of it. -->
+  <Border Background="{DynamicResource AccentSurfaceBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="0 0 0 1" Padding="12 6">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <TextBlock Text="{Binding Text}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button x:Name="ShowAllButton" Grid.Column="1" Command="{Binding ShowAllCommand}" Content="{x:Static loc:OverviewText.AlertFilterShowAll}"
+              FontSize="11" Padding="12 3" VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:OverviewText.AlertFilterTip}" />
+    </Grid>
+  </Border>
+</UserControl>

@@ -62,6 +62,13 @@ public class StandingBuyOrderRowVm(StandingBuyOrderRow r)
 
     public bool IsOutbid { get; } = r.IsOutbid;
 
+    /// <summary>What to raise an outbid order to.</summary>
+    public bool    HasPriceToSet  => r.BeatingPrice is not null;
+    public decimal PriceToSet     { get; } = r.BeatingPrice ?? -1;
+    public string  PriceToSetText { get; } = r.BeatingPrice is { } p ? $"{p:N2}" : "";
+    /// <summary>As the game's own field takes it: no separators, and a point for the cents.</summary>
+    public string  PriceToCopy    { get; } = r.BeatingPrice is { } p ? p.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "";
+
     /// <summary>Our price goes amber when someone is paying more — until it is raised,
     /// sellers fill their order instead of ours. Amber rather than red: like low volume
     /// and near expiry, it is a standing order that needs adjusting, not one that is
@@ -170,6 +177,7 @@ public class StandingBuyOrdersViewModel : ReactiveObject
     {
         _service      = service;
         SearchService = searchService;
+        AlertFilter   = new AlertFilterVm(Show);
 
         AddCommand     = ReactiveCommand.CreateFromTask(AddAsync);
         EditCommand    = ReactiveCommand.CreateFromTask(EditAsync);
@@ -201,22 +209,43 @@ public class StandingBuyOrdersViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref _statusText, value);
     }
 
+    /// <summary>On while the list is only what an Overview alert is about.</summary>
+    public AlertFilterVm AlertFilter { get; }
+
+    /// <summary>Lists the orders the alert counts, and nothing else, until its filter is taken off.</summary>
+    public Task ShowAlertAsync()
+    {
+        AlertFilter.Begin(AlertSubject.StandingBuyOrders);
+        return LoadAsync();
+    }
+
+    private List<StandingBuyOrderRow> _read = [];
+
+    private void Show()
+    {
+        // The rule itself, on the orders just read: the same one the Overview counts by.
+        if (AlertFilter.IsOn) AlertFilter.Found(AlertRows.StandingBuyOrders(_read));
+        var keep = Selected?.DbId;
+        Rows.Clear();
+        foreach (var r in _read)
+            if (AlertFilter.Ids?.Contains(r.DbId) ?? true) Rows.Add(new StandingBuyOrderRowVm(r));
+
+        // Keep the selection across a refresh so editing then refreshing doesn't
+        // dump the user back at the top of the grid.
+        if (keep is { } id) Selected = Rows.FirstOrDefault(r => r.DbId == id);
+    }
+
     private async Task LoadAsync()
     {
         StatusText = CommonText.Loading;
-        var keep = Selected?.DbId;
 
         var rows = await _service.BuildGridRowsAsync();
 
         // The rows name their items in the interface language, and this first runs at start.
         await SdeNames.EnsureLoadedAsync();
 
-        Rows.Clear();
-        foreach (var r in rows) Rows.Add(new StandingBuyOrderRowVm(r));
-
-        // Keep the selection across a refresh so editing then refreshing doesn't
-        // dump the user back at the top of the grid.
-        if (keep is { } id) Selected = Rows.FirstOrDefault(r => r.DbId == id);
+        _read = rows;
+        Show();
 
         if (rows.Count == 0)
         {
