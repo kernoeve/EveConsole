@@ -2225,10 +2225,6 @@ away: Edit list brings it back.</value>
     <value>To build it</value>
     <comment>Above the inventory levels: caption over what it costs, in ISK, to build what is missing instead.</comment>
   </data>
-  <data name="InvHeadHaul" xml:space="preserve">
-    <value>To haul</value>
-    <comment>Above the inventory levels: caption over the volume of what is missing, in m³.</comment>
-  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Missing items without a price, not counted: {0:N0}</value>
     <comment>Tooltip on InvHeadBuy and InvHeadBuild. {0} is a number of items.</comment>

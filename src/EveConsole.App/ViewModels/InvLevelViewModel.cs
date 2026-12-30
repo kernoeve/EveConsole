@@ -1634,7 +1634,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
         Cost(AssetsText.InvHeadBuy,   i => i.MarketDiff);
         Cost(AssetsText.InvHeadBuild, i => i.BuildDiff);
         if (-missing.Sum(i => i.VolumeDiff) is > 0 and var volume)
-            figures.Add(new(AssetsText.InvHeadHaul, $"{InvItemRow.FormatVolume(volume)} m³"));
+            figures.Add(new(AssetsText.ColItemVolume, $"{InvItemRow.FormatVolume(volume)} m³"));
         return figures;
     }
 

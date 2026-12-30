@@ -1682,9 +1682,6 @@ holt sie zurück.</value>
   <data name="InvHeadBuild" xml:space="preserve">
     <value>Fehlendes bauen</value>
   </data>
-  <data name="InvHeadHaul" xml:space="preserve">
-    <value>Zu transportieren</value>
-  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Fehlende Gegenstände ohne Preis, nicht mitgezählt: {0:N0}</value>
   </data>

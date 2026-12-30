@@ -25,6 +25,9 @@ public abstract class MarketOrderRowVm(long orderId, bool isBuy, int typeId, str
     public string Owner        { get; } = holder.OwnerName.Length > 0 ? holder.OwnerName
         : string.Format(holder.IsCorporation ? MarketText.CorpNumbered : MarketText.CharacterNumbered, holder.OwnerId);
     public string PlacedBy     { get; } = holder.PlacedByName;
+    public string? OwnerPicture    { get; } = holder.IsCorporation ? $"corporations/{holder.OwnerId}/logo?size=32" : Portrait(holder.OwnerId);
+    public string? PlacedByPicture { get; } = Portrait(holder.PlacedById);
+    private static string? Portrait(long character) => character > 0 ? $"characters/{character}/portrait?size=32" : null;
     public decimal BuildCost     { get; } = buildCost ?? -1;
     public string  BuildCostText { get; } = buildCost is { } b ? $"{b:N2}" : "—";
 

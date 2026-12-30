@@ -1609,9 +1609,6 @@
   <data name="InvHeadBuild" xml:space="preserve">
     <value>부족분 제작 비용</value>
   </data>
-  <data name="InvHeadHaul" xml:space="preserve">
-    <value>운송할 부피</value>
-  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>가격이 없어 계산에서 빠진 부족 아이템: {0:N0}</value>
   </data>

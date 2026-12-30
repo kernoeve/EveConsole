@@ -63,6 +63,8 @@ static partial class Use
             Check.That(Row(ask.OrderId) is { BuildCost: cost } made && made.BuildCostText == $"{cost:N2}", $"what the item costs to build: {Row(ask.OrderId)?.BuildCostText}");
             var corp = Row(W.Corp.Orders[0].OrderId);
             Check.That(corp is { Holder.IsCorporation: true, PlacedBy: "Pilot Alpha" }, $"the corporation's order is placed by {corp?.PlacedBy}");
+            Check.That(corp?.OwnerPicture == $"corporations/{corp?.Holder.OwnerId}/logo?size=32" && corp?.PlacedByPicture == $"characters/{corp?.Holder.PlacedById}/portrait?size=32"
+                && Row(ask.OrderId) is { } mine && mine.OwnerPicture == $"characters/{mine.Holder.OwnerId}/portrait?size=32", $"the pictures beside who holds and placed an order: {corp?.OwnerPicture}, {corp?.PlacedByPicture}");
 
             // Marked personal, its orders come under the first choice too, on rows that were already there.
             await using (var db = await Ui.Db.CreateDbContextAsync())

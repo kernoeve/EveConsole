@@ -1681,9 +1681,6 @@ con Enter. Una vez valorada, la lista se pliega:
   <data name="InvHeadBuild" xml:space="preserve">
     <value>Fabricarlo</value>
   </data>
-  <data name="InvHeadHaul" xml:space="preserve">
-    <value>Por transportar</value>
-  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Objetos que faltan sin precio, no contados: {0:N0}</value>
   </data>

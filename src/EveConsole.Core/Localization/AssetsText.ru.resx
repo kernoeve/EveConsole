@@ -1826,9 +1826,6 @@ Warrior II 5
   <data name="InvHeadBuild" xml:space="preserve">
     <value>Построить недостающее</value>
   </data>
-  <data name="InvHeadHaul" xml:space="preserve">
-    <value>Перевезти</value>
-  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Недостающие предметы без цены, не учтены: {0:N0}</value>
   </data>

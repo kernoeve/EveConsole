@@ -1609,9 +1609,6 @@ Warrior II 5
   <data name="InvHeadBuild" xml:space="preserve">
     <value>制造缺少部分</value>
   </data>
-  <data name="InvHeadHaul" xml:space="preserve">
-    <value>待运输</value>
-  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>缺少但没有价格、未计入的物品：{0:N0}</value>
   </data>
