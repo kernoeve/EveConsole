@@ -489,7 +489,7 @@
     <comment>Industry and Trade Opportunities, label before the box that filters the results by item name.</comment>
   </data>
   <data name="ItemNameFilterHint" xml:space="preserve">
-    <value>All or part of a name</value>
+    <value>Find an item in the list</value>
     <comment>Industry and Trade Opportunities, placeholder in the item name filter box.</comment>
   </data>
   <data name="CountSelected" xml:space="preserve">

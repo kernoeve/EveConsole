@@ -592,15 +592,6 @@
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>移除此排除项</value>
   </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>体积</value>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>成本</value>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>利润</value>
-  </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>卖价</value>
   </data>
@@ -1392,5 +1383,35 @@
   </data>
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>现在制造单件的成本，而不是订单有效时的成本。</value>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>{0} 种物品的利润</value>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>需花费</value>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>回报率</value>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>货舱</value>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>已用 {0:P0}</value>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} / {1:N0} m³</value>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>最佳物品</value>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>先检查</value>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0} 个已标记</value>
   </data>
 </root>

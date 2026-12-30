@@ -796,18 +796,6 @@
     <value>Remove this exclusion</value>
     <comment>Tooltip in TradeOpportunitiesView.</comment>
   </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>VOLUME</value>
-    <comment>Label in TradeOpportunitiesView.</comment>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>COST</value>
-    <comment>Label in TradeOpportunitiesView.</comment>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>PROFIT</value>
-    <comment>Label in TradeOpportunitiesView.</comment>
-  </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>Sell Price</value>
     <comment>Column header in TradeOpportunitiesView.</comment>
@@ -1871,5 +1859,53 @@
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>What a unit costs to build now, not what it cost when the order ran.</value>
     <comment>Market Orders, past orders: tooltip on the Build Cost column.</comment>
+  </data>
+  <data name="HeadProfitFromOne" xml:space="preserve">
+    <value>Profit from {0} item</value>
+    <comment>Above the results: caption over the total profit. {0} is how many different items.</comment>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>Profit from {0} items</value>
+    <comment>Above the results: caption over the total profit. {0} is how many different items.</comment>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>To spend</value>
+    <comment>Above the results: caption over what buying everything listed costs.</comment>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>of {0}</value>
+    <comment>Above the results: beside what is to be spent. {0} is the ISK Cap typed, as 5.00B.</comment>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>Return</value>
+    <comment>Above the results: caption over the profit as a percentage of what is spent.</comment>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>Cargo</value>
+    <comment>Above the results: caption over how full the hold is, or how many m³ there are.</comment>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>{0:P0} full</value>
+    <comment>Above the results: how full the hold is, as 99% full.</comment>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} of {1:N0} m³</value>
+    <comment>Above the results: the volume listed, of the cargo space typed.</comment>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>Best item</value>
+    <comment>Above the results: caption over the item with the most profit.</comment>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>Check first</value>
+    <comment>Above the results: caption over how many rows carry a warning mark.</comment>
+  </data>
+  <data name="HeadMarkedOne" xml:space="preserve">
+    <value>{0} marked</value>
+    <comment>Above the results: how many rows carry a warning mark.</comment>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0} marked</value>
+    <comment>Above the results: how many rows carry a warning mark.</comment>
   </data>
 </root>

@@ -233,7 +233,7 @@ public class TradeOpportunitiesViewModel : ReactiveObject
     public ObservableCollection<TradeRow> Results { get; } = [];
 
     /// <summary>The results as the grid shows them: filtered by name, sorted by its headers. The
-    /// summary below stays the whole list's — the filter only narrows what is looked at.</summary>
+    /// figures above stay the whole list's — the filter only narrows what is looked at.</summary>
     public DataGridCollectionView ResultsView { get; }
 
     /// <summary>Narrows the results to the items whose name contains what was typed, as it is
@@ -248,16 +248,41 @@ public class TradeOpportunitiesViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref _statusText, value);
     }
 
-    private string _summaryVolume  = "";
-    private string _summaryCost    = "";
-    private string _summaryProfit  = "";
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the list comes to, above it; empty until something is worked out.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
 
-    public string SummaryVolume { get => _summaryVolume;  private set => this.RaiseAndSetIfChanged(ref _summaryVolume, value); }
-    public string SummaryCost   { get => _summaryCost;    private set => this.RaiseAndSetIfChanged(ref _summaryCost,   value); }
-    public string SummaryProfit { get => _summaryProfit;  private set => this.RaiseAndSetIfChanged(ref _summaryProfit, value); }
+    private static List<HeadlineFigure> HeadlineOf(List<TradeRow> rows, double? hold, double? budget)
+    {
+        if (rows.Count == 0) return [];
+        double volume = rows.Sum(r => r.TotalVolume), cost = rows.Sum(r => r.TotalCost), profit = rows.Sum(r => r.TotalProfit);
+        var best   = rows.MaxBy(r => r.TotalProfit)!;
+        var marked = rows.Count(r => r.HasDoubts);
 
-    private bool _hasSummary;
-    public bool HasSummary { get => _hasSummary; private set => this.RaiseAndSetIfChanged(ref _hasSummary, value); }
+        List<HeadlineFigure> figures =
+        [
+            new(Plurals.Format(MarketText.ResourceManager, nameof(MarketText.HeadProfitFromOther), rows.Count), IskText.Short(profit), FigureTone.Good),
+            new(MarketText.HeadToSpend, IskText.Short(cost))
+            {
+                Detail = budget is { } most ? string.Format(MarketText.HeadOfLimit, IskText.Short(most)) : "",
+                Filled = cost / budget,
+            },
+            new(MarketText.HeadReturn, $"{(cost > 0 ? profit / cost : 0):P1}"),
+            hold is { } room
+                ? new(MarketText.HeadCargo, string.Format(MarketText.HeadPctFull, volume / room))
+                      { Detail = string.Format(MarketText.HeadVolumeOfHold, volume, room), Filled = volume / room }
+                : new(MarketText.HeadCargo, $"{volume:N0} m³"),
+            new(MarketText.HeadBestItem, best.TypeName) { TypeId = best.TypeId, Gain = IskText.Short(best.TotalProfit) },
+        ];
+        if (marked > 0)
+            figures.Add(new(MarketText.HeadCheckFirst, "⚠ " + Plurals.Format(MarketText.ResourceManager, nameof(MarketText.HeadMarkedOther), marked), FigureTone.Warn));
+        return figures;
+    }
 
     private bool _isCalculating;
     public bool IsCalculating { get => _isCalculating; private set => this.RaiseAndSetIfChanged(ref _isCalculating, value); }
@@ -412,8 +437,8 @@ public class TradeOpportunitiesViewModel : ReactiveObject
         }
 
         Results.Clear();
-        HasSummary = false;
-        SummaryVolume = SummaryCost = SummaryProfit = PricesRead = "";
+        Headline = [];
+        PricesRead = "";
         _hidden = 0;
         StatusText = MarketText.StatusCalculating;
         IsCalculating = true;
@@ -440,23 +465,9 @@ public class TradeOpportunitiesViewModel : ReactiveObject
             // Default display order — highest total profit first. Column headers allow re-sorting.
             foreach (var r in list.OrderByDescending(r => r.TotalProfit)) Results.Add(r);
 
-            var totalVol    = list.Sum(r => r.TotalVolume);
-            var totalCost   = list.Sum(r => r.TotalCost);
-            var totalProfit = list.Sum(r => r.TotalProfit);
-
-            if (list.Count > 0)
-            {
-                SummaryVolume  = cargoM3 is { } hold ? $"{totalVol:N1} / {hold:N0} m³" : $"{totalVol:N1} m³";
-                SummaryCost    = IskText.Exact(totalCost);
-                SummaryProfit  = IskText.Exact(totalProfit);
-                HasSummary     = true;
-                StatusText     = Plurals.Format(MarketText.ResourceManager,
-                                     nameof(MarketText.StatusItemTypesLoadedOther), list.Count, totalVol);
-            }
-            else
-            {
-                StatusText = MarketText.StatusNoOpportunities;
-            }
+            Headline   = HeadlineOf(list, cargoM3, iskCap);
+            StatusText = list.Count == 0 ? MarketText.StatusNoOpportunities
+                       : Plurals.Format(MarketText.ResourceManager, nameof(MarketText.StatusItemTypesLoadedOther), list.Count, list.Sum(r => r.TotalVolume));
             if (plan.Hidden > 0) StatusText += " · " + string.Format(MarketText.DoubtfulHidden, plan.Hidden);
         }
         catch (Exception ex)

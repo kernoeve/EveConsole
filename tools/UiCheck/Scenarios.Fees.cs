@@ -41,9 +41,15 @@ static partial class Scenarios
         Check.Equal("51 for 45100", string.Join("|", vm.Results.Select(r => $"{r.Quantity} for {r.TotalCost:0}")), "what is taken: nothing at 990 for 950");
         Check.That(vm.Results[0].HasDoubts, "a price with no history is not marked");
         Check.That(Ui.All<TextBlock>(view).Any(t => t.Text == "⚠" && t.IsEffectivelyVisible && t.FontSize == 12), "the mark does not show");
+        // What it comes to, above the list: 51 sold at 1,000 less 5% tax, for 45,100.
+        Check.That(vm.Headline is [{ Figure: "3.4K", IsGood: true }, { Figure: "45.1K" }, { Figure: "7.4%" }, { Filled: > 0 and < 0.01 }, { TypeId: item, Figure: "Harness Cargo", Gain: "3.4K" }, { IsWarn: true }],
+                   $"the figures above the list: {string.Join(" | ", vm.Headline.Select(f => $"{f.Caption} {f.Figure} {f.Detail}{f.Gain}"))}");
+        Check.That(Ui.All<TextBlock>(view).Any(t => t.Text == "45.1K" && t.IsEffectivelyVisible && t.FontSize == EveConsole.Themes.FontSizes.Figure), "the figures are not drawn above the list");
+        Check.Equal(2, Ui.All<TypeIcon>(view).Count(i => i.TypeId == item && i.IsEffectivelyVisible), "the item's picture, in its row and beside its name above");
         Ui.Shot(window, "scenario-trade-marks");
         vm.HideDoubtful = true;
         await Ui.Expect(() => vm.Results.Count == 0 && vm.StatusText.Contains(string.Format(MarketText.DoubtfulHidden, 1), StringComparison.Ordinal), $"the marked row was not hidden and counted: {vm.StatusText}");
+        Check.That(!vm.HasHeadline, "figures are left above an empty list");
         vm.HideDoubtful = false;
         await Ui.Expect(() => vm.Results.Count == 1, "the marked row did not come back");
         await Ui.Services.GetRequiredService<SellingCosts>().SetAsync(null, null);

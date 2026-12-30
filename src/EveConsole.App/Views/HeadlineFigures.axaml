@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
+             x:Class="EveConsole.Views.HeadlineFigures">
+  <!-- The figures above a table (HeadlineFigure). Wraps where the window is narrow. -->
+  <UserControl.Styles>
+    <Style Selector="TextBlock.figure">
+      <Setter Property="FontSize"     Value="{x:Static themes:FontSizes.Figure}" />
+      <Setter Property="FontWeight"   Value="SemiBold" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+      <Setter Property="Foreground"   Value="{DynamicResource TextBrightBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.item">
+      <Setter Property="FontSize"     Value="{x:Static themes:FontSizes.Title}" />
+      <Setter Property="MaxWidth"     Value="260" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.good"><Setter Property="Foreground" Value="{DynamicResource GoodBrush}" /></Style>
+    <Style Selector="TextBlock.warn"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}" /></Style>
+    <Style Selector="TextBlock.bad"><Setter Property="Foreground" Value="{DynamicResource BadBrush}" /></Style>
+    <Style Selector="TextBlock.small">
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Small}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ItemsControl x:Name="Figures">
+    <ItemsControl.ItemsPanel>
+      <ItemsPanelTemplate>
+        <WrapPanel ItemSpacing="34" LineSpacing="6" />
+      </ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="vm:HeadlineFigure">
+        <StackPanel Spacing="1">
+          <TextBlock Classes="small" Text="{Binding Caption}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Height="27">
+            <views:TypeIcon TypeId="{Binding TypeId}" IconSize="64" Width="26" Height="26" IsVisible="{Binding IsItem}" />
+            <TextBlock Classes="figure" Classes.item="{Binding IsItem}" Classes.good="{Binding IsGood}" Classes.warn="{Binding IsWarn}"
+                       Classes.bad="{Binding IsBad}" Text="{Binding Figure}" />
+            <TextBlock Classes="figure item good" FontWeight="Normal" Text="{Binding Gain}" IsVisible="{Binding IsItem}" />
+            <StackPanel VerticalAlignment="Center" Spacing="3" IsVisible="{Binding HasBeside}">
+              <TextBlock Classes="small" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
+              <ProgressBar Value="{Binding BarPercent}" Maximum="100" MinWidth="0" Width="120" HorizontalAlignment="Left" IsVisible="{Binding HasBar}" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

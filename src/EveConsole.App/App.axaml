@@ -296,6 +296,14 @@
         <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
       </Style>
 
+      <!-- An item's picture before its name in a table row (views:TypeIcon). -->
+      <Style Selector="Image.row">
+        <Setter Property="Width"               Value="18" />
+        <Setter Property="Height"              Value="18" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment"   Value="Center" />
+      </Style>
+
       <!-- ── CheckBox ─────────────────────────────────────────────────────── -->
       <Style Selector="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />

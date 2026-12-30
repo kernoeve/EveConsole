@@ -610,15 +610,6 @@
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>Убрать это исключение</value>
   </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>Объём</value>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>Стоимость</value>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>Прибыль</value>
-  </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>Цена продажи</value>
   </data>
@@ -1428,5 +1419,53 @@
   </data>
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>Стоимость производства единицы сейчас, а не в то время, когда действовал ордер.</value>
+  </data>
+  <data name="HeadProfitFromOne" xml:space="preserve">
+    <value>Прибыль с {0} предмета</value>
+  </data>
+  <data name="HeadProfitFromFew" xml:space="preserve">
+    <value>Прибыль с {0} предметов</value>
+  </data>
+  <data name="HeadProfitFromMany" xml:space="preserve">
+    <value>Прибыль с {0} предметов</value>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>Прибыль с {0} предмета</value>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>Потратить</value>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>из {0}</value>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>Доходность</value>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>Груз</value>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>{0:P0} занято</value>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} из {1:N0} m³</value>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>Лучший предмет</value>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>Сначала проверить</value>
+  </data>
+  <data name="HeadMarkedOne" xml:space="preserve">
+    <value>{0} отмечена</value>
+  </data>
+  <data name="HeadMarkedFew" xml:space="preserve">
+    <value>{0} отмечены</value>
+  </data>
+  <data name="HeadMarkedMany" xml:space="preserve">
+    <value>{0} отмечено</value>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0} отмечены</value>
   </data>
 </root>

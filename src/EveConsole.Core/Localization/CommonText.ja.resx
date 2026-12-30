@@ -368,7 +368,7 @@
     <value>アイテム名:</value>
   </data>
   <data name="ItemNameFilterHint" xml:space="preserve">
-    <value>名前の全部または一部</value>
+    <value>リスト内のアイテムを検索</value>
   </data>
   <data name="CountSelected" xml:space="preserve">
     <value>{0} 件選択</value>

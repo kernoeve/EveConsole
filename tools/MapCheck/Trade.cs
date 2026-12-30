@@ -125,7 +125,8 @@ internal static class TradeChecks
         Check("trade: Ore at the best sell and best buy, the one-ISK order ignored",
               ore is { BestSell: 100, DestPrice: 150, ProfitPerUnit: 50, TotalCost: 20_000, TotalProfit: 10_000, DestUnitVol30d: 200, DestIskVol30d: 30_000 }
               && ore.MarginDisplay == "50.0%" && ore.HasItemLink, $"{ore?.BestSell} {ore?.DestPrice} {ore?.DestUnitVol30d}");
-        Check("trade: the summary", vm.HasSummary && vm.SummaryVolume == "250.0 / 60,000 m³" && vm.SummaryProfit == "11,000.00" && !vm.IsCalculating, vm.SummaryVolume);
+        Check("trade: the summary", Cargo(vm) == "0% full, 250 of 60,000 m³" && vm.Headline[0] is { Figure: "11.0K", Caption: "Profit from 2 items" } && !vm.IsCalculating, Said(vm));
+        Check("trade: the best item and what to check first", vm.Headline is [.., { TypeId: TOre, Gain: "10.0K" }, { IsWarn: true }], Said(vm));
 
         // Trinket's history was never read, so nothing bears its price out.
         var unread = vm.Results.Single(r => r.TypeId == TTrinket);
@@ -145,12 +146,12 @@ internal static class TradeChecks
 
         vm.CargoM3 = "100";
         await Calc();
-        Check("trade: the hold full after 100 Ore", vm.Results.Select(r => (r.TypeId, r.Quantity)).SequenceEqual([(TOre, 100L)]), vm.SummaryVolume);
+        Check("trade: the hold full after 100 Ore", vm.Results.Select(r => (r.TypeId, r.Quantity)).SequenceEqual([(TOre, 100L)]) && Cargo(vm) == "100% full, 100 of 100 m³", Said(vm));
         vm.CargoM3 = "";
         vm.IskCap = "5000";
         await Calc();
         Check("trade: a budget: 50 Ore, nothing else affordable after", vm.Results.Select(r => (r.TypeId, r.Quantity)).SequenceEqual([(TOre, 50L)])
-              && vm.SummaryVolume == "50.0 m³", vm.SummaryVolume);
+              && Cargo(vm) == "50 m³, " && vm.Headline[1] is { Figure: "5.0K", Detail: "of 5.0K", Filled: 1 }, Said(vm));
         vm.IskCap = "";
         vm.CapDays = "";
         await Calc();
@@ -159,7 +160,7 @@ internal static class TradeChecks
         vm.CapDays = "30";
         vm.MinUnitVolume = "1000";
         Equal("trade: nothing the destination takes enough of", MarketText.StatusNoOpportunities, await Calc());
-        Check("trade: no summary then", !vm.HasSummary && vm.Results.Count == 0);
+        Check("trade: no summary then", !vm.HasHeadline && vm.Results.Count == 0);
         vm.MinUnitVolume = "";
         vm.MinIskVolume = "1000";
         await Calc();
@@ -232,6 +233,10 @@ internal static class TradeChecks
         Check("trade: big sums in short form", new TradeRow { BestSell = 2_500_000_000, ProfitPerUnit = 1_000_000, TotalCost = 3e12 } is var big
               && big.BestSellDisplay == "2.50B" && big.ProfitUnitDisplay == "1.00M" && big.TotalCostDisplay == "3.00T");
     }
+
+    private static string Cargo(TradeOpportunitiesViewModel vm) => vm.Headline is [_, _, _, var hold, ..] ? $"{hold.Figure}, {hold.Detail}" : "";
+
+    private static string Said(TradeOpportunitiesViewModel vm) => string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}{f.Gain}"));
 
     private static void Set(TradeOpportunitiesViewModel vm, string field, string value)
     {

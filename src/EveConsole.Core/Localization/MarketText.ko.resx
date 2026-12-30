@@ -592,15 +592,6 @@
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>이 제외 항목 제거</value>
   </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>부피</value>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>비용</value>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>이익</value>
-  </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>판매가</value>
   </data>
@@ -1392,5 +1383,35 @@
   </data>
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>현재 1개당 제조 비용입니다. 주문이 진행되던 당시의 비용이 아닙니다.</value>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>아이템 {0}종의 이익</value>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>지출 예정</value>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>수익률</value>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>화물</value>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>{0:P0} 사용</value>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} / {1:N0} m³</value>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>최고 아이템</value>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>먼저 확인</value>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0}개 표시됨</value>
   </data>
 </root>

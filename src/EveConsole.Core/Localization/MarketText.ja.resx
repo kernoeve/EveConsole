@@ -592,15 +592,6 @@
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>この除外を解除します</value>
   </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>体積</value>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>コスト</value>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>利益</value>
-  </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>売値</value>
   </data>
@@ -1392,5 +1383,35 @@
   </data>
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>現在の 1 個あたりの製造コストです。注文が有効だった当時のコストではありません。</value>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>アイテム{0}種の利益</value>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>必要資金</value>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>利益率</value>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>カーゴ</value>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>{0:P0}使用</value>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} / {1:N0} m³</value>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>最良のアイテム</value>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>要確認</value>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0}件に印</value>
   </data>
 </root>

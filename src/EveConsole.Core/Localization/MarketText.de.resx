@@ -598,15 +598,6 @@
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>Diesen Ausschluss entfernen</value>
   </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>Volumen</value>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>Kosten</value>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>Gewinn</value>
-  </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>Verkaufspreis</value>
   </data>
@@ -1404,5 +1395,41 @@
   </data>
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>Was eine Einheit heute in der Herstellung kostet, nicht was sie zur Zeit des Auftrags gekostet hat.</value>
+  </data>
+  <data name="HeadProfitFromOne" xml:space="preserve">
+    <value>Gewinn aus {0} Gegenstand</value>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>Gewinn aus {0} Gegenständen</value>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>Auszugeben</value>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>von {0}</value>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>Rendite</value>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>Fracht</value>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>{0:P0} voll</value>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} von {1:N0} m³</value>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>Bester Gegenstand</value>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>Zuerst prüfen</value>
+  </data>
+  <data name="HeadMarkedOne" xml:space="preserve">
+    <value>{0} markiert</value>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0} markiert</value>
   </data>
 </root>
