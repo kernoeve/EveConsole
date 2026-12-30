@@ -223,6 +223,12 @@
   <data name="NotifyChosen" xml:space="preserve">
     <value>一部のアラームのみ</value>
   </data>
+  <data name="NotifyHide" xml:space="preserve">
+    <value>接続の通知を隠す…</value>
+  </data>
+  <data name="NotifyHideNote" xml:space="preserve">
+    <value>アプリが接続している間、Android が通知を 1 件表示します。開いたページで「接続」をオフにしてください。ここで選んだ通知はこれまでどおり届きます。</value>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>自分へのメッセージ</value>
   </data>
@@ -230,7 +236,7 @@
     <value>ダイレクトメッセージと、あなたへのメンション。</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>このためスマホは PC に接続したままになり、その間は小さな無音の通知が表示されます。通知は PC から届き、ほかの誰にも読めません。</value>
+    <value>このためスマホは PC に接続したままになります。通知は PC から届き、ほかの誰にも読めません。</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>このスマホでは EVE Console の通知が許可されていません。スマホの設定で許可してから、もう一度お試しください。</value>

@@ -223,6 +223,12 @@
   <data name="NotifyChosen" xml:space="preserve">
     <value>일부 알람만</value>
   </data>
+  <data name="NotifyHide" xml:space="preserve">
+    <value>연결 알림 숨기기…</value>
+  </data>
+  <data name="NotifyHideNote" xml:space="preserve">
+    <value>앱이 연결되어 있는 동안 Android가 알림 하나를 표시합니다. 열리는 페이지에서 “연결”을 끄세요. 여기에서 고른 알림은 계속 옵니다.</value>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>나에게 온 메시지</value>
   </data>
@@ -230,7 +236,7 @@
     <value>다이렉트 메시지와 나를 언급한 채팅입니다.</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>이를 위해 휴대폰이 PC에 연결된 상태를 유지하며, 그동안 작은 무음 알림이 표시됩니다. 알림은 PC에서 오며 다른 누구도 읽을 수 없습니다.</value>
+    <value>이를 위해 휴대폰이 PC에 연결된 상태를 유지합니다. 알림은 PC에서 오며 다른 누구도 읽을 수 없습니다.</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>이 휴대폰에서 EVE Console의 알림이 허용되지 않습니다. 휴대폰 설정에서 허용한 뒤 다시 시도하세요.</value>

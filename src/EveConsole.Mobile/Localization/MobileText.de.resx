@@ -223,6 +223,12 @@
   <data name="NotifyChosen" xml:space="preserve">
     <value>Nur bestimmte Alarme</value>
   </data>
+  <data name="NotifyHide" xml:space="preserve">
+    <value>Verbindungsbenachrichtigung ausblenden …</value>
+  </data>
+  <data name="NotifyHideNote" xml:space="preserve">
+    <value>Android zeigt eine an, solange die App verbunden bleibt. Schalte auf der Seite, die sich öffnet, „Verbindung“ aus: Alles, was du hier gewählt hast, kommt weiterhin.</value>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>Nachrichten an mich</value>
   </data>
@@ -230,7 +236,7 @@
     <value>Direktnachrichten und Chats, die dich erwähnen.</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>Dafür bleibt das Handy mit deinem PC verbunden und zeigt dabei eine kleine stille Benachrichtigung. Sie kommen vom PC, und niemand sonst kann sie lesen.</value>
+    <value>Dafür bleibt das Handy mit deinem PC verbunden. Sie kommen vom PC, und niemand sonst kann sie lesen.</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>Dieses Handy lässt keine Benachrichtigungen von EVE Console zu. Erlaube sie in den Einstellungen des Handys und versuche es noch einmal.</value>

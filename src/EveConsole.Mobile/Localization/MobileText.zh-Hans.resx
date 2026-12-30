@@ -223,6 +223,12 @@
   <data name="NotifyChosen" xml:space="preserve">
     <value>仅部分警报</value>
   </data>
+  <data name="NotifyHide" xml:space="preserve">
+    <value>隐藏连接通知…</value>
+  </data>
+  <data name="NotifyHideNote" xml:space="preserve">
+    <value>应用保持连接期间，Android 会显示一条通知。在打开的页面中关闭“连接”即可：你在这里选择的通知仍会照常送达。</value>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>发给我的消息</value>
   </data>
@@ -230,7 +236,7 @@
     <value>私信，以及聊天中提到你的消息。</value>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>为此手机会与电脑保持连接，期间会显示一条小的静音通知。通知来自电脑，其他任何人都无法读取。</value>
+    <value>为此手机会与电脑保持连接。通知来自电脑，其他任何人都无法读取。</value>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
     <value>此手机不允许 EVE Console 发送通知。请在手机设置中允许，然后重试。</value>

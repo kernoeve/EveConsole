@@ -353,12 +353,21 @@ internal static class NewsChecks
         Check("a phone that allows none says so, and the switch is off again", !page.Alarms && page.Refused == MobileText.NotifyRefused && phone.Watched.Count == 0 && app.Store.Wishes() is { Any: false });
         shot("7-notify-refused");
         phone.Allows = true;
+        var offered = false;
+        page.PropertyChanged += (_, e) => offered = e.PropertyName == nameof(page.CanHideWatching) ? page.CanHideWatching : offered;
         page.Alarms = true;
         await ScreenChecks.UntilAsync(() => phone.Watched.Count > 0);
         page.Messages = true;
         await ScreenChecks.UntilAsync(() => phone.Watched.Count > 1);
         Check("allowed, it is kept going", page is { Alarms: true, Messages: true, Refused: "" } && phone.Watched is [true, true] && app.Store.Wishes() == Both, string.Join(" ", phone.Watched));
+        Check("the phone's own notification can be hidden while there is one, from when it is first allowed", offered && page.CanHideWatching);
         shot("7-notify");
+        page.HideWatching.Execute(null);
+        phone.HidesWatching = true;
+        page.InFront(false);
+        page.InFront(true);
+        Check("on the phone's own page, and hidden there is nothing more to hide", phone.WatchingOpened == 1 && !page.CanHideWatching);
+        phone.HidesWatching = false;
         page.AllAlarms = true;
         await ScreenChecks.UntilAsync(() => phone.Watched.Count > 2);
         Check("with every alarm wanted there are none to choose among", !page.CanChooseAlarms && app.Store.Wishes() is { AllAlarms: true, Messages: true });
@@ -371,6 +380,6 @@ internal static class NewsChecks
         page.Alerts = false;
         page.Messages = false;
         await ScreenChecks.UntilAsync(() => phone.Watched[^1] == false);
-        Check("and stopped with the last of them", phone.Watched[^1] == false && app.Store.Wishes() is { Any: false });
+        Check("and stopped with the last of them", phone.Watched[^1] == false && !page.CanHideWatching && app.Store.Wishes() is { Any: false });
     }
 }

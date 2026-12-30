@@ -546,6 +546,7 @@ public sealed class ConnectionViewModel : Observable, IShown
             await app.LeaveAsync();
         });
         Stay      = new(() => IsAsking = false);
+        HideWatching = new(app.Phone.OpenWatching);
         _app      = app;
         _look     = new(TimeSpan.FromSeconds(5), DispatcherPriority.Background, (_, _) => _ = LookAsync()) { IsEnabled = false };
         _wishes   = app.Store.Wishes() ?? new();
@@ -607,14 +608,23 @@ public sealed class ConnectionViewModel : Observable, IShown
 
     private void ShowWishes()
     {
-        foreach (var name in new[] { nameof(Alarms), nameof(AllAlarms), nameof(CanChooseAlarms), nameof(Alerts), nameof(Messages) }) Changed(name);
+        foreach (var name in new[] { nameof(Alarms), nameof(AllAlarms), nameof(CanChooseAlarms), nameof(Alerts), nameof(Messages), nameof(CanHideWatching) }) Changed(name);
     }
+
+    /// <summary>The phone's own notification that the connection is kept is there, and can be hidden.</summary>
+    public bool CanHideWatching => _wishes.Any && _app.Phone.ShowsWatching;
+    public Tap  HideWatching    { get; }
 
     private async Task AllowAsync()
     {
         var may = _app.Phone.CanNotify || await _app.Phone.AllowNotifyAsync();
         if (!_wishes.Any) return;
-        if (may) { _app.Phone.Watch(true); return; }
+        if (may)
+        {
+            _app.Phone.Watch(true);
+            Changed(nameof(CanHideWatching));
+            return;
+        }
         // Off again, or the switch would say what is not so.
         _wishes = new();
         _app.Store.Keep(_wishes);
@@ -638,6 +648,8 @@ public sealed class ConnectionViewModel : Observable, IShown
         if (_shown is { } was) { was.WayChanged -= Moved; was.ServerChanged -= Told; }
         _shown = yes ? _app.Client : null;
         _look.IsEnabled = _shown is not null;
+        // Back from the phone's own settings, it may be hidden by now.
+        if (yes) Changed(nameof(CanHideWatching));
         if (_shown is not { } now) return;
         now.WayChanged    += Moved;
         now.ServerChanged += Told;

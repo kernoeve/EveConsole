@@ -296,6 +296,14 @@
     <value>Only some alarms</value>
     <comment>Switch, in place of the one for all of them: those with the action “Notify my phone”.</comment>
   </data>
+  <data name="NotifyHide" xml:space="preserve">
+    <value>Hide the connection notification…</value>
+    <comment>Button: opens the phone's own page for the notification named Connection (MobileText.Connection), where it can be switched off.</comment>
+  </data>
+  <data name="NotifyHideNote" xml:space="preserve">
+    <value>Android shows one while the app stays connected. Switch off “Connection” on the page this opens: everything you are told of here still comes.</value>
+    <comment>Under that button. “Connection” is MobileText.Connection.</comment>
+  </data>
   <data name="NotifyMessages" xml:space="preserve">
     <value>Messages to me</value>
     <comment>Switch, and the name of that kind of notification in Android's settings.</comment>
@@ -305,7 +313,7 @@
     <comment>Under the switch.</comment>
   </data>
   <data name="NotifyNote" xml:space="preserve">
-    <value>The phone stays connected to your PC for these, and shows a small silent notification while it does. They come from the PC, and nobody else can read them.</value>
+    <value>The phone stays connected to your PC for these. They come from the PC, and nobody else can read them.</value>
     <comment>Under both switches.</comment>
   </data>
   <data name="NotifyRefused" xml:space="preserve">
