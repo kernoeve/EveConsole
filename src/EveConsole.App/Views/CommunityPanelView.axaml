@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:controls="using:EveConsole.Controls"
              xmlns:vm="using:EveConsole.ViewModels"
@@ -12,12 +13,12 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Button.bar">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Padding" Value="12 5" />
     </Style>
     <Style Selector="Button.scope">
@@ -32,7 +33,7 @@
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="TextBlock.note">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     </Style>
@@ -41,7 +42,7 @@
   <Panel>
     <!-- Not signed in -->
     <StackPanel IsVisible="{Binding IsSignedOut}" Spacing="12" MaxWidth="440" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
-      <TextBlock Text="{x:Static loc:CommunityText.SignedOutNote}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12"
+      <TextBlock Text="{x:Static loc:CommunityText.SignedOutNote}" TextWrapping="Wrap" TextAlignment="Center" FontSize="{x:Static themes:FontSizes.Body}"
                  Foreground="{DynamicResource TextMutedBrush}" />
       <Button Classes="bar" Content="{x:Static loc:CommunityText.OfferYes}" Command="{Binding SetUpCommand}" HorizontalAlignment="Center" />
     </StackPanel>
@@ -57,8 +58,8 @@
             <DataTemplate x:DataType="vm:CommunityServerVm">
               <Button Classes="scope" Classes.chosen="{Binding IsChosen}" Command="{Binding ChooseCommand}" CommandParameter="{Binding}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
-                  <TextBlock Text="{Binding CountText}" IsVisible="{Binding HasCount}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                  <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding CountText}" IsVisible="{Binding HasCount}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
                 </StackPanel>
               </Button>
             </DataTemplate>
@@ -71,15 +72,15 @@
             <DataTemplate x:DataType="vm:CommunityScopeVm">
               <Button Classes="scope" Classes.chosen="{Binding IsChosen}" Command="{Binding ChooseCommand}" CommandParameter="{Binding}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding Kind}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
-                  <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
-                  <TextBlock Text="{Binding CountText}" IsVisible="{Binding HasCount}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                  <TextBlock Text="{Binding Kind}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                  <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding CountText}" IsVisible="{Binding HasCount}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
                 </StackPanel>
               </Button>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <TextBox x:Name="DraftBox" Text="{Binding Draft}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="160" FontSize="12"
+        <TextBox x:Name="DraftBox" Text="{Binding Draft}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="160" FontSize="{x:Static themes:FontSizes.Body}"
                  PlaceholderText="{x:Static loc:CommunityText.CommentHint}" />
         <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
           <TextBlock Classes="note" Text="{Binding ReadersNote}" VerticalAlignment="Center" />
@@ -107,9 +108,9 @@
                   <Button Classes="quiet" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0 3">
                     <Grid ColumnDefinitions="Auto,Auto,*,Auto">
                       <Image Grid.Column="1" Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="16" Height="16" Margin="0 0 6 0" RenderOptions.BitmapInterpolationMode="HighQuality" />
-                      <TextBlock Text="{Binding Kind}" FontSize="11" MinWidth="60" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 10 0" />
-                      <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="3" Text="{Binding Byline}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" Margin="10 0 0 0" />
+                      <TextBlock Text="{Binding Kind}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="60" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 10 0" />
+                      <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="3" Text="{Binding Byline}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" Margin="10 0 0 0" />
                     </Grid>
                   </Button>
                 </DataTemplate>
@@ -127,16 +128,16 @@
                   </Border>
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
                     <Button Classes="quiet" Command="{Binding AuthorCommand}">
-                      <TextBlock Text="{Binding Author}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                      <TextBlock Text="{Binding Author}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                     </Button>
                     <TextBlock Classes="note" Text="{Binding When}" VerticalAlignment="Center" />
                   </StackPanel>
 
                   <!-- ⚠️ Somebody else's words: plain text, and a link in it asks before it opens. -->
                   <SelectableTextBlock Grid.Row="1" Grid.Column="1" views:LinkText.Text="{Binding Body}" IsVisible="{Binding !IsEditing}"
-                                       FontSize="12" LineHeight="18" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 3" />
+                                       FontSize="{x:Static themes:FontSizes.Body}" LineHeight="18" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 3" />
                   <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding EditText}" IsVisible="{Binding IsEditing}" AcceptsReturn="True" TextWrapping="Wrap"
-                           MinHeight="56" MaxHeight="200" FontSize="12" Margin="0 4" />
+                           MinHeight="56" MaxHeight="200" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 4" />
 
                   <controls:ReactionBar Grid.Row="2" Grid.Column="1" DataContext="{Binding Reactions}" Margin="0 1 0 2" />
                   <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="14">

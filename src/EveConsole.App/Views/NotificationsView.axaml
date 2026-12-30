@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:svc="using:EveConsole.Services"
@@ -10,20 +11,16 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="11" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.dhdr">
-      <Setter Property="FontSize" Value="10" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
@@ -49,7 +46,7 @@
     <!-- A value in the detail pane. Colour from a style, never set on the element, so the
          good / bad classes (a standing going up or down) can replace it. -->
     <Style Selector=":is(TextBlock).val">
-      <Setter Property="FontSize"   Value="12" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -94,13 +91,13 @@
 
     <!-- Filter bar -->
     <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1" Padding="12 8">
-      <StackPanel Orientation="Horizontal" Spacing="8">
+      <WrapPanel ItemSpacing="8" LineSpacing="6">
         <TextBlock Classes="flabel" Text="{x:Static loc:CommsText.CharacterLabel2}" />
         <ComboBox ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}"
-                  MinWidth="150" FontSize="11" VerticalAlignment="Center" />
+                  MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
         <TextBlock Classes="flabel" Text="{x:Static loc:CommsText.TypeLabel}" />
         <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}"
-                  MinWidth="220" FontSize="11" VerticalAlignment="Center">
+                  MinWidth="180" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center">
           <ComboBox.ItemTemplate>
             <DataTemplate x:DataType="vm:NotifTypeOption">
               <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding RawTypes}" />
@@ -109,23 +106,23 @@
         </ComboBox>
         <TextBlock Classes="flabel" Text="{x:Static loc:CommsText.SenderLabel}" />
         <ComboBox ItemsSource="{Binding SenderTypes}" SelectedItem="{Binding SelectedSenderType}"
-                  MinWidth="120" FontSize="11" VerticalAlignment="Center" />
+                  MinWidth="120" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
         <TextBlock Classes="flabel" Text="{x:Static loc:CommsText.DateFromLabel}" />
-        <CalendarDatePicker SelectedDate="{Binding FromDate, Mode=TwoWay}" FontSize="11" Width="120" Height="24" />
+        <CalendarDatePicker SelectedDate="{Binding FromDate, Mode=TwoWay}" FontSize="{x:Static themes:FontSizes.Body}" Width="120" Height="24" />
         <TextBlock Classes="flabel" Text="{x:Static loc:CommsText.ThruLabel}" />
-        <CalendarDatePicker SelectedDate="{Binding ThruDate, Mode=TwoWay}" FontSize="11" Width="120" Height="24" />
+        <CalendarDatePicker SelectedDate="{Binding ThruDate, Mode=TwoWay}" FontSize="{x:Static themes:FontSizes.Body}" Width="120" Height="24" />
         <TextBlock Classes="flabel" Text="{x:Static loc:CommsText.SortLabel}" />
         <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
-                  MinWidth="150" FontSize="11" VerticalAlignment="Center" />
+                  MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
         <CheckBox IsChecked="{Binding ShowUnreadOnly}" Content="{x:Static loc:CommsText.UnreadOnly}"
-                  FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
-        <Button Command="{Binding ClearFiltersCommand}" Content="{x:Static loc:CommsText.Clear}" FontSize="10" Padding="8 2" Height="24"
+                  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+        <Button Command="{Binding ClearFiltersCommand}" Content="{x:Static loc:CommsText.Clear}" FontSize="{x:Static themes:FontSizes.Small}" Padding="8 2" Height="24"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                 VerticalAlignment="Center" />
-        <TextBlock Text="{Binding UnreadText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+        <TextBlock Text="{Binding UnreadText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                    VerticalAlignment="Center" />
         <TextBlock Text="{Binding StatusText}" Classes="flabel" Foreground="{DynamicResource TextMutedBrush}" />
-      </StackPanel>
+      </WrapPanel>
     </Border>
 
     <!-- Grid -->
@@ -193,18 +190,18 @@
                   <Image Source="{Binding Icon}" Width="44" Height="44" Stretch="UniformToFill" />
                 </Border>
                 <TextBlock IsVisible="{Binding NoIcon}" Text="{Binding FallbackGlyph}"
-                           FontSize="22" Foreground="{DynamicResource InfoBrush}"
+                           FontSize="{x:Static themes:FontSizes.Display}" Foreground="{DynamicResource InfoBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center" />
               </Panel>
 
               <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding Title}" Margin="0 0 0 4"
-                         FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" />
+                         FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" />
 
               <TextBlock Grid.Row="1" Grid.Column="1" Classes="dhdr" Text="{x:Static loc:CommsText.Sender}" Margin="0 0 10 0" />
               <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="6"
                           MinWidth="340" Margin="0 0 28 0">
                 <ContentControl Content="{Binding Sender}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding SenderType}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
+                <TextBlock Text="{Binding SenderType}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                            VerticalAlignment="Center" />
               </StackPanel>
               <!-- Row 2 hangs from the top: a long list of characters wraps downwards without
@@ -250,7 +247,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <TextBlock Text="{Binding MoreRecipients}" IsVisible="{Binding HasMoreRecipients}"
-                           FontSize="12" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
               </StackPanel>
             </Grid>
 
@@ -259,7 +256,7 @@
             <!-- Body, laid out for the type: a sentence where one helps, then the fields (two
                  columns once there are many), then any lists, then long text. -->
             <TextBlock Text="{Binding Body.Summary}" IsVisible="{Binding Body.HasSummary}"
-                       FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"
                        MaxWidth="900" HorizontalAlignment="Left" />
 
             <Grid ColumnDefinitions="Auto,Auto" HorizontalAlignment="Left" IsVisible="{Binding Body.HasFields}">
@@ -331,7 +328,7 @@
                 <DataTemplate x:DataType="svc:NotifField">
                   <StackPanel Spacing="3" Margin="0 2 0 0">
                     <TextBlock Classes="dhdr" Text="{Binding Label}" />
-                    <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12"
+                    <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}"
                                          Foreground="{DynamicResource TextSecondaryBrush}"
                                          MaxWidth="900" HorizontalAlignment="Left" />
                   </StackPanel>
@@ -340,21 +337,21 @@
             </ItemsControl>
 
             <TextBlock Text="{x:Static loc:CommsText.NoFurtherDetails}" IsVisible="{Binding NoBody}"
-                       FontSize="12" Foreground="{DynamicResource TextFaintBrush}" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
 
             <!-- The notification as ESI sent it, for checking a translation against the source. -->
             <StackPanel Spacing="4" IsVisible="{Binding HasRawText}">
-              <CheckBox x:Name="RawToggle" Content="{x:Static loc:CommsText.ShowTheOriginalText}" FontSize="11"
+              <CheckBox x:Name="RawToggle" Content="{x:Static loc:CommsText.ShowTheOriginalText}" FontSize="{x:Static themes:FontSizes.Body}"
                         Foreground="{DynamicResource TextFaintBrush}" />
               <SelectableTextBlock Text="{Binding RawText}" IsVisible="{Binding #RawToggle.IsChecked}"
-                                   FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
                                    FontFamily="Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, monospace" />
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
         <TextBlock Text="{x:Static loc:CommsText.SelectANotificationToNote}"
                    IsVisible="{Binding Detail, Converter={x:Static conv:ObjectConverters.IsNull}}"
-                   FontSize="12" Foreground="{DynamicResource BorderStrongBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                    HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Panel>
     </Border>
@@ -362,11 +359,11 @@
     <!-- Pager -->
     <Border Grid.Row="4" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0" Padding="12 6">
       <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-        <Button Command="{Binding Pager.FirstPageCommand}" IsEnabled="{Binding Pager.CanPrev}" Content="{x:Static loc:CommsText.First}" FontSize="11" Padding="8 2" />
-        <Button Command="{Binding Pager.PrevPageCommand}"  IsEnabled="{Binding Pager.CanPrev}" Content="{x:Static loc:CommsText.Prev}"  FontSize="11" Padding="8 2" />
-        <TextBlock Text="{Binding Pager.PageInfo}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="12 0" MinWidth="220" TextAlignment="Center" />
-        <Button Command="{Binding Pager.NextPageCommand}"  IsEnabled="{Binding Pager.CanNext}" Content="{x:Static loc:CommsText.Next}"  FontSize="11" Padding="8 2" />
-        <Button Command="{Binding Pager.LastPageCommand}"  IsEnabled="{Binding Pager.CanNext}" Content="{x:Static loc:CommsText.Last}"  FontSize="11" Padding="8 2" />
+        <Button Command="{Binding Pager.FirstPageCommand}" IsEnabled="{Binding Pager.CanPrev}" Content="{x:Static loc:CommsText.First}" FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
+        <Button Command="{Binding Pager.PrevPageCommand}"  IsEnabled="{Binding Pager.CanPrev}" Content="{x:Static loc:CommsText.Prev}"  FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
+        <TextBlock Text="{Binding Pager.PageInfo}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="12 0" MinWidth="220" TextAlignment="Center" />
+        <Button Command="{Binding Pager.NextPageCommand}"  IsEnabled="{Binding Pager.CanNext}" Content="{x:Static loc:CommsText.Next}"  FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
+        <Button Command="{Binding Pager.LastPageCommand}"  IsEnabled="{Binding Pager.CanNext}" Content="{x:Static loc:CommsText.Last}"  FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
       </StackPanel>
     </Border>
 

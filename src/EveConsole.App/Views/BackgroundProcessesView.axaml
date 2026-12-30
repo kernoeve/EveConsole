@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:svc="using:EveConsole.Services"
@@ -14,7 +15,7 @@
     <Style Selector="DataGrid.monitor">
       <Setter Property="IsReadOnly"            Value="True" />
       <Setter Property="AutoGenerateColumns"   Value="False" />
-      <Setter Property="FontSize"              Value="10" />
+      <Setter Property="FontSize"              Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="RowHeight"             Value="24" />
       <Setter Property="Background"            Value="Transparent" />
       <Setter Property="GridLinesVisibility"   Value="None" />
@@ -25,7 +26,7 @@
     </Style>
     <!-- A grid's own FontSize does not reach a templated cell, and the State columns are templated for their colour. -->
     <Style Selector="DataGrid.monitor TextBlock">
-      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
     </Style>
     <Style Selector="DataGrid.monitor DataGridCell.num TextBlock">
       <Setter Property="TextAlignment" Value="Right" />
@@ -43,7 +44,7 @@
         <Border Grid.Row="0" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                 BorderThickness="0 0 0 1" Padding="8 6">
           <StackPanel>
-            <TextBlock Text="{x:Static loc:DataText.InProgress}" FontSize="11" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static loc:DataText.InProgress}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                        Foreground="{DynamicResource AccentBrush}" Margin="0 0 0 4" />
             <ItemsControl ItemsSource="{Binding InFlight}">
               <ItemsControl.ItemTemplate>
@@ -51,16 +52,16 @@
                   <Grid ColumnDefinitions="100,130,*" Margin="0 1">
                     <TextBlock Grid.Column="0"
                                Text="{Binding StartedAt, StringFormat=\{0:HH:mm:ss\}}"
-                               FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                                VerticalAlignment="Center" Margin="0 0 8 0" />
                     <TextBlock Grid.Column="1"
                                Text="{Binding OwnerName}"
-                               FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                                VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" Margin="0 0 8 0" />
                     <TextBlock Grid.Column="2"
                                Text="{Binding Endpoint}"
-                               FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                                VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" />
                   </Grid>
@@ -73,7 +74,7 @@
               </ItemsControl.ItemsPanel>
             </ItemsControl>
             <TextBlock Text="{x:Static loc:DataText.NoCallsInProgress}"
-                       FontSize="11" Foreground="{DynamicResource TextFaintBrush}" FontStyle="Italic"
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" FontStyle="Italic"
                        IsVisible="{Binding HasNoInFlight}" />
           </StackPanel>
         </Border>
@@ -84,25 +85,25 @@
 
             <!-- Filters: a character and an endpoint, each every value the log holds. -->
             <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="8 6">
-              <TextBlock Text="{x:Static loc:DataText.Entity}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-              <ComboBox ItemsSource="{Binding CharacterOptions}" SelectedItem="{Binding CharacterFilter}" FontSize="11" MinWidth="170"
+              <TextBlock Text="{x:Static loc:DataText.Entity}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+              <ComboBox ItemsSource="{Binding CharacterOptions}" SelectedItem="{Binding CharacterFilter}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="170"
                         Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                         BorderBrush="{DynamicResource BorderDefaultBrush}" />
-              <TextBlock Text="{x:Static loc:DataText.Endpoint}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="8 0 0 0" />
-              <ComboBox ItemsSource="{Binding EndpointOptions}" SelectedItem="{Binding EndpointFilter}" FontSize="11" MinWidth="210"
+              <TextBlock Text="{x:Static loc:DataText.Endpoint}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="8 0 0 0" />
+              <ComboBox ItemsSource="{Binding EndpointOptions}" SelectedItem="{Binding EndpointFilter}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="210"
                         Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                         BorderBrush="{DynamicResource BorderDefaultBrush}" />
               <Button Content="{x:Static loc:DataText.Clear}" Command="{Binding ClearLogFiltersCommand}" IsVisible="{Binding LogFiltered}"
-                      FontSize="11" Padding="10 3" VerticalAlignment="Center" />
+                      FontSize="{x:Static themes:FontSizes.Body}" Padding="10 3" VerticalAlignment="Center" />
             </StackPanel>
 
             <Grid Grid.Row="1" ColumnDefinitions="165,130,200,55,*"
                   Background="{DynamicResource SurfacePanelAltBrush}" Margin="0">
-              <TextBlock Grid.Column="0" Text="{x:Static loc:DataText.Timestamp}"  FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="8 4" />
-              <TextBlock Grid.Column="1" Text="{x:Static loc:DataText.Entity}"  FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
-              <TextBlock Grid.Column="2" Text="{x:Static loc:DataText.Endpoint}"   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
-              <TextBlock Grid.Column="3" Text="HTTP"       FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" HorizontalAlignment="Center" />
-              <TextBlock Grid.Column="4" Text="{x:Static loc:DataText.Result}"     FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+              <TextBlock Grid.Column="0" Text="{x:Static loc:DataText.Timestamp}"  FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="8 4" />
+              <TextBlock Grid.Column="1" Text="{x:Static loc:DataText.Entity}"  FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+              <TextBlock Grid.Column="2" Text="{x:Static loc:DataText.Endpoint}"   FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+              <TextBlock Grid.Column="3" Text="HTTP"       FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" HorizontalAlignment="Center" />
+              <TextBlock Grid.Column="4" Text="{x:Static loc:DataText.Result}"     FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
             </Grid>
 
             <ListBox Grid.Row="2"
@@ -124,27 +125,27 @@
                   <Grid ColumnDefinitions="165,130,200,55,*" Margin="0 1">
                     <TextBlock Grid.Column="0"
                                Text="{Binding Timestamp, StringFormat=\{0:yyyy-MM-dd HH:mm:ss\}}"
-                               FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                                VerticalAlignment="Center" Margin="8 2" />
                     <TextBlock Grid.Column="1"
                                Text="{Binding OwnerName}"
-                               FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                                VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" Margin="4 2" />
                     <TextBlock Grid.Column="2"
                                Text="{Binding Endpoint}"
-                               FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                                VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" Margin="4 2" />
                     <TextBlock Grid.Column="3"
                                Text="{Binding StatusCodeText}"
-                               FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                                VerticalAlignment="Center"
                                HorizontalAlignment="Center" Margin="4 2" />
                     <TextBlock Grid.Column="4"
                                Text="{Binding StatusDisplay}"
                                Foreground="{Binding StatusColor}"
-                               FontSize="11"
+                               FontSize="{x:Static themes:FontSizes.Body}"
                                VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis" Margin="4 2" />
                   </Grid>
@@ -157,7 +158,7 @@
 
         <!-- Footer -->
         <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" Padding="12 6">
-          <TextBlock Text="{Binding CountText}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+          <TextBlock Text="{Binding CountText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
         </Border>
 
       </Grid>
@@ -180,18 +181,18 @@
             <!-- Token selector -->
             <Border Grid.Row="0" Padding="0 0 0 8">
               <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <TextBlock Text="{x:Static loc:DataText.TokenLabel}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="{x:Static loc:DataText.TokenLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                 <ComboBox ItemsSource="{Binding TokenOptions}"
                           SelectedItem="{Binding SelectedToken}"
                           MinWidth="220">
                   <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:TokenOption">
-                      <TextBlock Text="{Binding DisplayName}" FontSize="12" />
+                      <TextBlock Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}" />
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
                 <TextBlock Text="{x:Static loc:DataText.SelectATokenToNote}"
-                           FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"
                            IsVisible="{Binding SelectedToken,
                                        Converter={x:Static ObjectConverters.IsNull}}" />
               </StackPanel>
@@ -200,10 +201,10 @@
             <!-- Column headers -->
             <Grid Grid.Row="1" ColumnDefinitions="220,165,165,110"
                   Background="{DynamicResource SurfacePanelAltBrush}">
-              <TextBlock Grid.Column="0" Text="{x:Static loc:DataText.Endpoint}"    FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="8 4" />
-              <TextBlock Grid.Column="1" Text="{x:Static loc:DataText.LastCalled}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
-              <TextBlock Grid.Column="2" Text="{x:Static loc:DataText.NextCall}"   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
-              <TextBlock Grid.Column="3" Text="{x:Static loc:DataText.TimeUntil}"  FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+              <TextBlock Grid.Column="0" Text="{x:Static loc:DataText.Endpoint}"    FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="8 4" />
+              <TextBlock Grid.Column="1" Text="{x:Static loc:DataText.LastCalled}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+              <TextBlock Grid.Column="2" Text="{x:Static loc:DataText.NextCall}"   FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+              <TextBlock Grid.Column="3" Text="{x:Static loc:DataText.TimeUntil}"  FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
             </Grid>
 
             <!-- Schedule rows -->
@@ -222,10 +223,10 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ScheduleRowVm">
                   <Grid ColumnDefinitions="220,165,165,110" Margin="0 1">
-                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}"  FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8 2" />
-                    <TextBlock Grid.Column="1" Text="{Binding LastCalledText}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
-                    <TextBlock Grid.Column="2" Text="{Binding NextCallText}"  FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="4 2" />
-                    <TextBlock Grid.Column="3" Text="{Binding TimeUntilText}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
+                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}"  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8 2" />
+                    <TextBlock Grid.Column="1" Text="{Binding LastCalledText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
+                    <TextBlock Grid.Column="2" Text="{Binding NextCallText}"  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="4 2" />
+                    <TextBlock Grid.Column="3" Text="{Binding TimeUntilText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>
@@ -241,10 +242,10 @@
             <!-- Column headers -->
             <Grid Grid.Row="0" ColumnDefinitions="220,165,165,110"
                   Background="{DynamicResource SurfacePanelAltBrush}">
-              <TextBlock Grid.Column="0" Text="{x:Static loc:DataText.MarketSource}"  FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="8 4" />
-              <TextBlock Grid.Column="1" Text="{x:Static loc:DataText.LastRefresh}"   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
-              <TextBlock Grid.Column="2" Text="{x:Static loc:DataText.NextRefresh}"   FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
-              <TextBlock Grid.Column="3" Text="{x:Static loc:DataText.TimeUntil}"     FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+              <TextBlock Grid.Column="0" Text="{x:Static loc:DataText.MarketSource}"  FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="8 4" />
+              <TextBlock Grid.Column="1" Text="{x:Static loc:DataText.LastRefresh}"   FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+              <TextBlock Grid.Column="2" Text="{x:Static loc:DataText.NextRefresh}"   FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+              <TextBlock Grid.Column="3" Text="{x:Static loc:DataText.TimeUntil}"     FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
             </Grid>
 
             <!-- Market refresh rows -->
@@ -263,10 +264,10 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ScheduleRowVm">
                   <Grid ColumnDefinitions="220,165,165,110" Margin="0 1">
-                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}"  FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8 2" />
-                    <TextBlock Grid.Column="1" Text="{Binding LastCalledText}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
-                    <TextBlock Grid.Column="2" Text="{Binding NextCallText}"  FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="4 2" />
-                    <TextBlock Grid.Column="3" Text="{Binding TimeUntilText}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
+                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}"  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8 2" />
+                    <TextBlock Grid.Column="1" Text="{Binding LastCalledText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
+                    <TextBlock Grid.Column="2" Text="{Binding NextCallText}"  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="4 2" />
+                    <TextBlock Grid.Column="3" Text="{Binding TimeUntilText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>
@@ -284,16 +285,16 @@
 
         <!-- Running indicator -->
         <Border Grid.Row="0" Padding="0 0 0 8">
-          <TextBlock Text="{Binding HistoryState}" FontSize="12"
+          <TextBlock Text="{Binding HistoryState}" FontSize="{x:Static themes:FontSizes.Body}"
                      FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
         </Border>
 
         <!-- Column headers -->
         <Grid Grid.Row="1" ColumnDefinitions="240,160,120,*" Background="{DynamicResource SurfacePanelAltBrush}">
-          <TextBlock Grid.Column="0" Text="{x:Static loc:DataText.Region}"         FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="8 4" />
-          <TextBlock Grid.Column="1" Text="{x:Static loc:DataText.RefreshedTotal24h}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
-          <TextBlock Grid.Column="2" Text="{x:Static loc:DataText.Queued}"         FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
-          <TextBlock Grid.Column="3" Text="{x:Static loc:DataText.Status}"         FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+          <TextBlock Grid.Column="0" Text="{x:Static loc:DataText.Region}"         FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="8 4" />
+          <TextBlock Grid.Column="1" Text="{x:Static loc:DataText.RefreshedTotal24h}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+          <TextBlock Grid.Column="2" Text="{x:Static loc:DataText.Queued}"         FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
+          <TextBlock Grid.Column="3" Text="{x:Static loc:DataText.Status}"         FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextDimBrush}" Margin="4 4" />
         </Grid>
 
         <!-- Region rows -->
@@ -312,10 +313,10 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:HistoryRegionRowVm">
               <Grid ColumnDefinitions="240,160,120,*" Margin="0 1">
-                <TextBlock Grid.Column="0" Text="{Binding RegionName}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8 2" />
-                <TextBlock Grid.Column="1" Text="{Binding CountsText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="4 2" />
-                <TextBlock Grid.Column="2" Text="{Binding Queue}"      FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
-                <TextBlock Grid.Column="3" Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontSize="11" VerticalAlignment="Center" Margin="4 2" />
+                <TextBlock Grid.Column="0" Text="{Binding RegionName}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8 2" />
+                <TextBlock Grid.Column="1" Text="{Binding CountsText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="4 2" />
+                <TextBlock Grid.Column="2" Text="{Binding Queue}"      FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" Margin="4 2" />
+                <TextBlock Grid.Column="3" Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="4 2" />
               </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -328,7 +329,7 @@
     <TabItem Header="{x:Static loc:DataText.TabContractItems}">
       <Grid RowDefinitions="Auto,Auto,Auto" Margin="10 12 10 0">
 
-        <TextBlock Grid.Row="0" Text="{Binding ContractsState}" FontSize="12"
+        <TextBlock Grid.Row="0" Text="{Binding ContractsState}" FontSize="{x:Static themes:FontSizes.Body}"
                    FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0 0 0 10" />
 
         <!-- One row per source of contracts whose items are pulled, and one for those that cannot be. -->
@@ -342,7 +343,7 @@
           </DataGrid.Columns>
         </DataGrid>
 
-        <TextBlock Grid.Row="2" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" Margin="0 10 0 0"
+        <TextBlock Grid.Row="2" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" Margin="0 10 0 0"
                    Text="{x:Static loc:DataText.ItemsArePulledOneNote}" />
       </Grid>
     </TabItem>
@@ -350,13 +351,13 @@
     <TabItem Header="{x:Static loc:DataText.TabLpStore}">
       <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="10 12 10 0">
 
-        <TextBlock Grid.Row="0" Text="{Binding LpStoreState}" FontSize="12"
+        <TextBlock Grid.Row="0" Text="{Binding LpStoreState}" FontSize="{x:Static themes:FontSizes.Body}"
                    FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0 0 0 6" />
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="18" Margin="0 0 0 8">
-          <TextBlock Text="{Binding LpStoreProgressText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-          <TextBlock Text="{Binding LpStoreOffersText}"   FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-          <TextBlock Text="{Binding LpStoreDetail}"       FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding LpStoreProgressText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <TextBlock Text="{Binding LpStoreOffersText}"   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <TextBlock Text="{Binding LpStoreDetail}"       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
 
         <!-- One row per NPC corporation the sweep has looked at; those with a store first. -->
@@ -369,7 +370,7 @@
           </DataGrid.Columns>
         </DataGrid>
 
-        <TextBlock Grid.Row="3" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" Margin="0 10 0 0"
+        <TextBlock Grid.Row="3" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" Margin="0 10 0 0"
                    Text="{x:Static loc:DataText.LpStoreCataloguesComeNote}" />
       </Grid>
     </TabItem>
@@ -378,14 +379,14 @@
     <TabItem Header="{x:Static loc:DataText.TabKillmails}">
       <Grid RowDefinitions="Auto,Auto,Auto" Margin="10 12 10 0">
 
-        <TextBlock Grid.Row="0" Text="{Binding ZkbLiveState}" FontSize="12"
+        <TextBlock Grid.Row="0" Text="{Binding ZkbLiveState}" FontSize="{x:Static themes:FontSizes.Body}"
                    FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0 0 0 6" />
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="18" Margin="0 0 0 8">
-          <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}">
+          <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}">
             <Run Text="{x:Static loc:DataText.ScopeLabel}" Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding ZkbScopeText}" />
           </TextBlock>
-          <TextBlock FontSize="11" Foreground="{DynamicResource WarnBrush}">
+          <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}">
             <Run Text="{x:Static loc:DataText.CoverageLabel}" Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding ZkbCoverageText}" />
           </TextBlock>
         </StackPanel>
@@ -412,27 +413,27 @@
       <ScrollViewer Margin="10 12 10 0">
         <StackPanel Spacing="14">
 
-          <TextBlock Text="{Binding IntelState}" FontSize="12"
+          <TextBlock Text="{Binding IntelState}" FontSize="{x:Static themes:FontSizes.Body}"
                      FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
 
           <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto">
             <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:DataText.Channels}"
-                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding IntelChannelsText}"
-                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0 0 0 8" />
 
             <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:DataText.Parsing}"
-                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding IntelDetail}"
-                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0 0 0 8" />
 
             <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:DataText.Backlog}"
-                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                       FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding IntelBacklogText}"
-                       FontSize="12" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
           </Grid>
 
-          <TextBlock FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+          <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                      Text="{x:Static loc:DataText.ParsingRunsStraightAfterNote}" />
 
         </StackPanel>
@@ -443,7 +444,7 @@
     <!-- Whether Jabber is connected and anything is coming through, on any client: it runs under the worker lease. -->
     <TabItem x:Name="JabberTab" Header="{x:Static loc:ShellText.NavJabber}">
       <Grid RowDefinitions="Auto,*" Margin="10 12 10 0">
-        <TextBlock Grid.Row="0" Text="{Binding JabberWhere}" FontSize="12"
+        <TextBlock Grid.Row="0" Text="{Binding JabberWhere}" FontSize="{x:Static themes:FontSizes.Body}"
                    FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0 0 0 10" />
         <DataGrid Grid.Row="1" ItemsSource="{Binding JabberRows}" Classes="monitor">
           <DataGrid.Columns>
@@ -466,17 +467,17 @@
     <TabItem Header="{x:Static loc:DataText.TabAlarms}">
       <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="10 12 10 0">
 
-        <TextBlock Grid.Row="0" Text="{Binding AlarmState}" FontSize="12"
+        <TextBlock Grid.Row="0" Text="{Binding AlarmState}" FontSize="{x:Static themes:FontSizes.Body}"
                    FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0 0 0 6" />
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="18" Margin="0 0 0 8">
-          <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}">
+          <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}">
             <Run Text="{x:Static loc:DataText.NextCheckLabel}" Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding AlarmNextText}" />
           </TextBlock>
-          <TextBlock FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}">
+          <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}">
             <Run Text="{x:Static loc:DataText.LastFiringLabel}" Foreground="{DynamicResource TextMutedBrush}" /><Run Text="{Binding AlarmLastFireText}" />
           </TextBlock>
-          <TextBlock Text="{Binding AlarmDetail}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding AlarmDetail}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
 
         <!-- One row per alarm defined, as the loop sees it. -->
@@ -493,7 +494,7 @@
           </DataGrid.Columns>
         </DataGrid>
 
-        <TextBlock Grid.Row="3" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" Margin="0 10 0 0"
+        <TextBlock Grid.Row="3" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" Margin="0 10 0 0"
                    Text="{x:Static loc:DataText.EachAlarmIsCheckedNote}" />
       </Grid>
     </TabItem>
@@ -506,27 +507,27 @@
           <!-- Order fulfilment. A loop with no visible output is indistinguishable from one that is
                not running — this one failed silently for a whole session before the empty Source
                column gave it away. -->
-          <TextBlock Text="{x:Static loc:DataText.OrderFulfilment}" FontSize="13" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:DataText.OrderFulfilment}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}" Margin="0 18 0 6" />
 
           <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" Margin="0 0 0 6">
             <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:DataText.State}"
-                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding OrderFulfilState}"
-                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0 0 0 8" />
 
             <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:DataText.LastCheck}"
-                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OrderFulfilLast}"
-                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0 0 0 8" />
 
             <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:DataText.NextCheck}"
-                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                       FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding OrderFulfilNext}"
-                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
           </Grid>
 
-          <TextBlock FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+          <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                      Text="{x:Static loc:DataText.EveryThirtySecondsAndNote}" />
 
         </StackPanel>
@@ -537,7 +538,7 @@
     <TabItem Header="{x:Static loc:DataText.TabStructures}">
       <Grid RowDefinitions="Auto,Auto,Auto,Auto" Margin="10 12 10 0">
 
-        <TextBlock Grid.Row="0" Text="{Binding StructureState}" FontSize="12"
+        <TextBlock Grid.Row="0" Text="{Binding StructureState}" FontSize="{x:Static themes:FontSizes.Body}"
                    FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0 0 0 10" />
 
         <!-- One row per sweep: the hourly pass over the structures our own data names, and the
@@ -559,12 +560,12 @@
         </DataGrid>
 
         <Button Grid.Row="2" Content="{x:Static loc:DataText.SweepNow}" Margin="0 10 0 0"
-                HorizontalAlignment="Left" Padding="14 5" FontSize="11"
+                HorizontalAlignment="Left" Padding="14 5" FontSize="{x:Static themes:FontSizes.Body}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoSurfaceBrush}" BorderThickness="1"
                 Command="{Binding RunStructureSweep}"
                 IsEnabled="{Binding !StructureSweepRunning}" />
 
-        <TextBlock Grid.Row="3" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" Margin="0 10 0 0"
+        <TextBlock Grid.Row="3" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" Margin="0 10 0 0"
                    Text="{x:Static loc:DataText.CollectsPlayerStructureIdsNote}" />
       </Grid>
     </TabItem>
@@ -573,18 +574,18 @@
       <ScrollViewer Margin="10 12 10 0">
         <StackPanel Spacing="14">
 
-          <TextBlock Text="{Binding NameCacheState}" FontSize="12"
+          <TextBlock Text="{Binding NameCacheState}" FontSize="{x:Static themes:FontSizes.Body}"
                      FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
 
           <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto">
             <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:DataText.CachedNames}"
-                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 8" />
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding NameCacheCountText}"
-                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0 0 0 8" />
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0 0 0 8" />
 
             <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:DataText.WhatThisDoes}"
-                       FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Top" />
-            <TextBlock Grid.Row="1" Grid.Column="1" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+                       FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Top" />
+            <TextBlock Grid.Row="1" Grid.Column="1" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                        Text="{x:Static loc:DataText.ResolvesCharacterCorporationAndNote}" />
           </Grid>
 

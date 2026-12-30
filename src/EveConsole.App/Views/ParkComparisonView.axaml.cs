@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -186,7 +187,7 @@ public partial class ParkComparisonView : UserControl
         }
         static TextBlock Text(string text, IBrush brush, bool right, bool strong = false) => new()
         {
-            Text = text, Foreground = brush, FontSize = 11,
+            Text = text, Foreground = brush, FontSize = FontSizes.Body,
             FontWeight = strong ? FontWeight.SemiBold : FontWeight.Normal,
             Margin = new Thickness(8, 3), VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Left,
@@ -227,9 +228,9 @@ public partial class ParkComparisonView : UserControl
         var heading = new TextBlock
         {
             Text = $"{IndustryText.CompareSummaryTitle}  ·  {IndustryText.CompareSummaryRows}: {_vm.SummaryLayout.Label}",
-            Foreground = Palette.TextMuted, FontSize = 12, FontWeight = FontWeight.SemiBold,
+            Foreground = Palette.TextMuted, FontSize = FontSizes.Body, FontWeight = FontWeight.SemiBold,
         };
-        var note = new TextBlock { Text = IndustryText.CompareSummaryNote, Foreground = Palette.TextFaint, FontSize = 10.5 };
+        var note = new TextBlock { Text = IndustryText.CompareSummaryNote, Foreground = Palette.TextFaint, FontSize = FontSizes.Small };
         var picture = new Border
         {
             Background = Palette.SurfaceBase,

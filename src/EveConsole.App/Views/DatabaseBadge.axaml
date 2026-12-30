@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.DatabaseBadge"
              x:DataType="vm:MainWindowViewModel">
@@ -44,13 +45,13 @@
          does not. -->
     <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center"
                 IsVisible="{Binding DbIsPostgres}">
-      <TextBlock Text="Postgre" FontSize="11" VerticalAlignment="Center"
+      <TextBlock Text="Postgre" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                  Foreground="{DynamicResource TextMutedBrush}" />
-      <TextBlock Text="SQL" FontSize="11" VerticalAlignment="Center"
+      <TextBlock Text="SQL" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                  Foreground="{DynamicResource InfoBrush}" />
     </StackPanel>
 
-    <TextBlock Text="SQLite" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+    <TextBlock Text="SQLite" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                VerticalAlignment="Center"
                IsVisible="{Binding !DbIsPostgres}" />
   </StackPanel>

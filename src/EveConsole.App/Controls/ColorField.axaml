@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              x:Class="EveConsole.Controls.ColorField">
 
@@ -13,7 +14,7 @@
              PlaceholderText="{x:Static loc:CommonText.HintRrggbb}"
              Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
              CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-             FontSize="12" Padding="8 5" />
+             FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5" />
 
     <!-- The swatch doubles as the preview: what is in the box, shown as the colour it is. A hex
          value is not something anyone can picture, and the whole point of this control is not
@@ -27,7 +28,7 @@
       <Button.Flyout>
         <Flyout Placement="Bottom">
           <StackPanel Spacing="8" Width="228">
-            <TextBlock Text="{x:Static loc:CommonText.EveMailColoursLabel}" FontSize="10" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static loc:CommonText.EveMailColoursLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <!-- Filled in code-behind: a fixed palette chosen to stay legible on EVE's dark mail
                  background, which is most of what makes a colour usable here. -->
@@ -37,12 +38,12 @@
                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                       Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}"
                       BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1"
-                      Padding="6 3" FontSize="11" Cursor="Hand" Margin="0 0 3 0" />
+                      Padding="6 3" FontSize="{x:Static themes:FontSizes.Body}" Cursor="Hand" Margin="0 0 3 0" />
               <Button Grid.Column="1" x:Name="ClearButton" Content="{x:Static loc:CommonText.NoColour}"
                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                       Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
                       BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
-                      Padding="6 3" FontSize="11" Cursor="Hand" Margin="3 0 0 0" />
+                      Padding="6 3" FontSize="{x:Static themes:FontSizes.Body}" Cursor="Hand" Margin="3 0 0 0" />
             </Grid>
           </StackPanel>
         </Flyout>

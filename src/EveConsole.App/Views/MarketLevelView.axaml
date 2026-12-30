@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:conv="using:EveConsole.Views"
@@ -45,23 +46,23 @@
                 Content="{x:Static loc:MarketText.AddGroup}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}"
                 BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1"
-                Padding="12 4" FontSize="11" />
+                Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
 
         <Button Grid.Column="1"
                 Command="{Binding AddCollectionCommand}"
                 Content="{x:Static loc:MarketText.Collection}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
                 BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1"
-                Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+                Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="8 0 0 0" />
 
         <TextBlock Grid.Column="2"
                    Text="{Binding StatusText}"
-                   FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                    VerticalAlignment="Center" Margin="16 0 0 0" />
 
         <TextBlock Grid.Column="3"
                    Text="{Binding LastRefreshed}"
-                   FontSize="10" Foreground="{DynamicResource BorderStrongBrush}"
+                   FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                    VerticalAlignment="Center" />
       </Grid>
     </Border>
@@ -85,7 +86,7 @@
               GridLinesVisibility="Horizontal"
               HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}"
               HeadersVisibility="Column"
-              FontSize="11"
+              FontSize="{x:Static themes:FontSizes.Body}"
               RowHeight="25"
               BorderThickness="0"
               KeyDown="OnGridKeyDown"
@@ -117,9 +118,6 @@
       <DataGrid.Styles>
         <Style Selector="DataGridColumnHeader">
           <Setter Property="Background"                Value="{DynamicResource SurfacePanelBrush}" />
-          <Setter Property="Foreground"                Value="{DynamicResource TextFaintBrush}" />
-          <Setter Property="FontSize"                  Value="10" />
-          <Setter Property="FontWeight"                Value="SemiBold" />
           <Setter Property="Padding"                   Value="6 6 2 6" />
           <Setter Property="HorizontalContentAlignment" Value="Left" />
           <Setter Property="BorderBrush"               Value="{DynamicResource BorderSubtleBrush}" />
@@ -129,7 +127,6 @@
           <Setter Property="Padding"         Value="0" />
           <Setter Property="BorderThickness" Value="0" />
           <Setter Property="ClipToBounds"    Value="False" />
-          <Setter Property="FontSize"        Value="11" />
           <Setter Property="MinHeight"       Value="0" />
         </Style>
         <Style Selector="DataGridRow">
@@ -152,35 +149,35 @@
                   <Button Command="{Binding ToggleCommand}"
                           Content="{Binding ExpanderIcon}"
                           Background="Transparent" BorderThickness="0"
-                          Foreground="{DynamicResource InfoBrush}" Padding="2 0" FontSize="11"
+                          Foreground="{DynamicResource InfoBrush}" Padding="2 0" FontSize="{x:Static themes:FontSizes.Body}"
                           VerticalAlignment="Center" Cursor="Hand" />
                   <TextBlock Text="{Binding CollectionName}"
-                             FontSize="12" FontWeight="SemiBold"
+                             FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                              Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
                   <Button Command="{Binding ExpandAllCommand}"
                           Content="+"
                           ToolTip.Tip="{x:Static loc:MarketText.TipExpandAllGroups}"
                           Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource InfoBrush}"
                           BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1"
-                          Padding="6 2" FontSize="11" VerticalAlignment="Center" Cursor="Hand" Margin="6 0 0 0" />
+                          Padding="6 2" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Cursor="Hand" Margin="6 0 0 0" />
                   <Button Command="{Binding CollapseAllCommand}"
                           Content="−"
                           ToolTip.Tip="{x:Static loc:MarketText.TipCollapseAllGroups}"
                           Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource InfoBrush}"
                           BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1"
-                          Padding="6 2" FontSize="11" VerticalAlignment="Center" Cursor="Hand" />
+                          Padding="6 2" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Cursor="Hand" />
                   <Button Command="{Binding RenameCommand}"
                           Content="{x:Static loc:MarketText.Rename}"
                           IsVisible="{Binding !IsSynthetic}"
                           Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
                           BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
-                          Padding="8 2" FontSize="10" VerticalAlignment="Center" Cursor="Hand" />
+                          Padding="8 2" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Cursor="Hand" />
                   <Button Command="{Binding DeleteCommand}"
                           Content="{x:Static loc:MarketText.Delete}"
                           IsVisible="{Binding !IsSynthetic}"
                           Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
                           BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1"
-                          Padding="8 2" FontSize="10" VerticalAlignment="Center" Cursor="Hand" />
+                          Padding="8 2" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Cursor="Hand" />
                 </StackPanel>
 
                 <!-- Group row -->
@@ -189,18 +186,18 @@
                   <Button Command="{Binding ToggleCommand}"
                           Content="{Binding ExpanderIcon}"
                           Background="Transparent" BorderThickness="0"
-                          Foreground="{DynamicResource TextMutedBrush}" Padding="2 0" FontSize="11"
+                          Foreground="{DynamicResource TextMutedBrush}" Padding="2 0" FontSize="{x:Static themes:FontSizes.Body}"
                           VerticalAlignment="Center" Cursor="Hand" />
                   <TextBlock Text="{Binding GroupName}"
-                             FontSize="12" FontWeight="SemiBold"
+                             FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                              Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                  <TextBlock Text="×" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+                  <TextBlock Text="×" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                              VerticalAlignment="Center" Margin="6 0 0 0" />
                   <NumericUpDown
                                  Value="{Binding Multiplier, Converter={StaticResource IntConv}}"
                                  Minimum="1" Maximum="9999"
                                  ShowButtonSpinner="False"
-                                 Width="52" Height="20" MinHeight="0" FontSize="11"
+                                 Width="52" Height="20" MinHeight="0" FontSize="{x:Static themes:FontSizes.Body}"
                                  Background="Transparent"
                                  BorderThickness="0"
                                  VerticalAlignment="Center"
@@ -209,17 +206,17 @@
                           Content="{x:Static loc:MarketText.Item}"
                           Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource GoodBrush}"
                           BorderBrush="{DynamicResource GoodSurfaceBrush}" BorderThickness="1"
-                          Padding="8 2" FontSize="10" VerticalAlignment="Center" Cursor="Hand" Margin="4 0 0 0" />
+                          Padding="8 2" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Cursor="Hand" Margin="4 0 0 0" />
                   <Button Command="{Binding EditCommand}"
                           Content="{x:Static loc:MarketText.Edit}"
                           Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
                           BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
-                          Padding="8 2" FontSize="10" VerticalAlignment="Center" Cursor="Hand" />
+                          Padding="8 2" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Cursor="Hand" />
                   <Button Command="{Binding DeleteCommand}"
                           Content="{x:Static loc:MarketText.Delete}"
                           Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
                           BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1"
-                          Padding="8 2" FontSize="10" VerticalAlignment="Center" Cursor="Hand" />
+                          Padding="8 2" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Cursor="Hand" />
                 </StackPanel>
                 <!-- Item row. Two Canvas children rather than a Panel: a Canvas positions its
                      own children, so the link and the plain fallback each carry their own
@@ -228,11 +225,11 @@
                         Click="OnOpenItem" Canvas.Left="32" Canvas.Top="5"
                         ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
                   <TextBlock Text="{Binding TypeName}" Classes="linktext"
-                             FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                 </Button>
                 <TextBlock IsVisible="{Binding ShowItemPlain}"
                            Text="{Binding TypeName}"
-                           FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                            Canvas.Left="32" Canvas.Top="5" />
               </Canvas>
             </DataTemplate>
@@ -248,7 +245,7 @@
                              Value="{Binding TargetQty, Converter={StaticResource IntConv}}"
                              Minimum="1" Maximum="999999"
                              ShowButtonSpinner="False"
-                             FontSize="11"
+                             FontSize="{x:Static themes:FontSizes.Body}"
                              Background="Transparent" BorderThickness="0"
                              Foreground="{DynamicResource TextPrimaryBrush}"
                              HorizontalAlignment="Stretch" />

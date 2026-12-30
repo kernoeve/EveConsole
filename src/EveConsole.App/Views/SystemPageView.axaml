@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -10,23 +11,23 @@
 
   <UserControl.Styles>
     <Style Selector="TextBlock.hlabel">
-      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.hvalue">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Margin" Value="0 0 18 0" />
     </Style>
     <Style Selector="TextBlock.col">
-      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.colmuted">
-      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -50,19 +51,19 @@
          nothing about which ones matter. The cursor and the hover underline carry the
          affordance instead; at rest the row looks exactly as it did. -->
     <Style Selector="TextBlock.linktext">
-      <Setter Property="FontSize"          Value="11.5" />
+      <Setter Property="FontSize"          Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.link:pointerover TextBlock.linktext">
       <Setter Property="TextDecorations" Value="Underline" />
     </Style>
     <Style Selector="TextBlock.colhead">
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     </Style>
     <Style Selector="TextBlock.note">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="Margin" Value="0 0 0 8" />
@@ -77,7 +78,7 @@
          the middle of the label instead of sitting beneath it. 30 fits a 12px label plus the
          indicator and is still far shorter than the theme's own 48. -->
     <Style Selector="TabItem">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Padding" Value="12 6 12 8" />
       <Setter Property="MinHeight" Value="30" />
     </Style>
@@ -97,14 +98,14 @@
 
         <StackPanel Grid.Column="2" Spacing="6">
           <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}"
+            <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Display}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}"
                        Background="Transparent" ContextRequested="OnNameContextRequested" />
             <!-- The rounded band decides high/low/null, so it is the headline; true security
                  sits beside it because ore, spawns and bounties all scale off the real value. -->
-            <TextBlock Text="{Binding Security}" FontSize="14" FontWeight="SemiBold"
+            <TextBlock Text="{Binding Security}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold"
                        ToolTip.Tip="{Binding SecurityTip}"
                        Foreground="{Binding SecurityColor}" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding SecurityTrue}" FontSize="10" Foreground="{DynamicResource TextDimBrush}"
+            <TextBlock Text="{Binding SecurityTrue}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                        ToolTip.Tip="{x:Static loc:MapText.TipTrueSecurity}" VerticalAlignment="Center" Margin="-4 0 0 0" />
             <TextBlock Text="{Binding SecurityClass}" Classes="hlabel" />
           </StackPanel>
@@ -453,17 +454,17 @@
                         </Button>
                         <Button Grid.Column="2" Classes="link" Command="{Binding OpenTypeCommand}"
                                 ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                          <TextBlock Text="{Binding TypeName}" Classes="linktext" FontSize="10.5"
+                          <TextBlock Text="{Binding TypeName}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                      Foreground="{DynamicResource TextDimBrush}" />
                         </Button>
                         <Button Grid.Column="3" Classes="link" Command="{Binding OpenCorpCommand}"
                                 IsVisible="{Binding HasCorporation}">
-                          <TextBlock Text="{Binding Corporation}" Classes="linktext" FontSize="10.5"
+                          <TextBlock Text="{Binding Corporation}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                      Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                         </Button>
                         <Button Grid.Column="4" Classes="link" Command="{Binding OpenAllianceCommand}"
                                 IsVisible="{Binding HasAlliance}">
-                          <TextBlock Text="{Binding Alliance}" Classes="linktext" FontSize="10.5"
+                          <TextBlock Text="{Binding Alliance}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                      Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                         </Button>
                         <TextBlock Grid.Column="5" Classes="colmuted" Text="{Binding Location}"
@@ -496,13 +497,13 @@
                         </Button>
                         <Button Grid.Column="2" Classes="link" Command="{Binding OpenTypeCommand}"
                                 ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                          <TextBlock Text="{Binding TypeName}" Classes="linktext" FontSize="10.5"
+                          <TextBlock Text="{Binding TypeName}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                      Foreground="{DynamicResource TextDimBrush}" />
                         </Button>
                         <Button Grid.Column="3" Classes="link" Command="{Binding OpenCorpCommand}"
                                 IsVisible="{Binding HasCorporation}"
                                 ToolTip.Tip="{x:Static loc:MapText.TipOpenInNpcEntities}">
-                          <TextBlock Text="{Binding Corporation}" Classes="linktext" FontSize="10.5"
+                          <TextBlock Text="{Binding Corporation}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                      Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                         </Button>
                         <TextBlock Grid.Column="5" Classes="colmuted" Text="{Binding Location}"
@@ -551,7 +552,7 @@
                                      Foreground="{Binding NameColor}"
                                      TextTrimming="CharacterEllipsis" />
                         </Button>
-                        <TextBlock Text="{Binding Name}" FontSize="11.5"
+                        <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}"
                                    Foreground="{Binding NameColor}"
                                    IsVisible="{Binding !HasLocation}"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -563,14 +564,14 @@
                                   VerticalAlignment="Center">
                         <Button Classes="link" Command="{Binding OpenCorpCommand}"
                                 IsVisible="{Binding HasCorporation}">
-                          <TextBlock Text="{Binding Corporation}" Classes="linktext" FontSize="10.5"
+                          <TextBlock Text="{Binding Corporation}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                      Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                         </Button>
                         <TextBlock Text="·" Classes="colmuted"
                                    IsVisible="{Binding HasAlliance}" />
                         <Button Classes="link" Command="{Binding OpenAllianceCommand}"
                                 IsVisible="{Binding HasAlliance}">
-                          <TextBlock Text="{Binding Alliance}" Classes="linktext" FontSize="10.5"
+                          <TextBlock Text="{Binding Alliance}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                      Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                         </Button>
                         <TextBlock Classes="colmuted" Text="{Binding Owner}"
@@ -581,12 +582,12 @@
                       <Button Grid.Column="2" Classes="link" Command="{Binding OpenTypeCommand}"
                               IsVisible="{Binding HasType}"
                               ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                        <TextBlock Text="{Binding TypeName}" Classes="linktext" FontSize="10.5"
+                        <TextBlock Text="{Binding TypeName}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                    Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                       </Button>
                       <TextBlock Grid.Column="3" Classes="colmuted" Text="{Binding Power}" />
                       <TextBlock Grid.Column="4" Classes="colmuted" Text="{Binding Workforce}" />
-                      <TextBlock Grid.Column="5" Text="{Binding Reagent}" FontSize="10.5"
+                      <TextBlock Grid.Column="5" Text="{Binding Reagent}" FontSize="{x:Static themes:FontSizes.Small}"
                                  Foreground="{Binding ReagentColor}" VerticalAlignment="Center" />
                     </Grid>
                   </Border>
@@ -694,14 +695,14 @@
                                 IsVisible="{Binding HasStation}"
                                 ToolTip.Tip="{x:Static loc:MapText.TipOpenTheStationInNpc}">
                           <TextBlock Text="{Binding Location}" Classes="linktext"
-                                     FontSize="10.5" Foreground="{DynamicResource TextDimBrush}"
+                                     FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                                      TextTrimming="CharacterEllipsis" />
                         </Button>
                       </StackPanel>
                       <Button Grid.Column="1" Classes="link" Command="{Binding OpenCorpCommand}"
                               IsVisible="{Binding HasCorporation}"
                               ToolTip.Tip="{x:Static loc:MapText.TipOpenInNpcEntities}">
-                        <TextBlock Text="{Binding Corporation}" Classes="linktext" FontSize="10.5"
+                        <TextBlock Text="{Binding Corporation}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                    Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                       </Button>
                       <TextBlock Grid.Column="2" Classes="colmuted" Text="{Binding Division}" />
@@ -748,10 +749,10 @@
                     <Grid ColumnDefinitions="70,50,*,1.25*,1.25*" Margin="4">
 
                       <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center" Margin="0 0 6 0">
-                        <TextBlock Text="{Binding DateText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
-                        <TextBlock Text="{Binding TimeText}" FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}"
+                        <TextBlock Text="{Binding DateText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding TimeText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextPrimaryBrush}"
                                    FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding TotalIskText}" FontSize="10" Foreground="{DynamicResource AccentBrush}"
+                        <TextBlock Text="{Binding TotalIskText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource AccentBrush}"
                                    IsVisible="{Binding TotalIskText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       </StackPanel>
 
@@ -766,31 +767,31 @@
                            tooltip, as it does there. -->
                       <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center" Margin="0 0 6 0" ClipToBounds="True">
                         <Grid ColumnDefinitions="Auto,*">
-                          <TextBlock Text="{Binding SecurityText}" Margin="0 0 3 0" FontSize="10" FontWeight="SemiBold"
+                          <TextBlock Text="{Binding SecurityText}" Margin="0 0 3 0" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                      ToolTip.Tip="{Binding SecurityTip}" Foreground="{Binding SecurityColor}" />
                           <Panel Grid.Column="1">
                             <Button Classes="link" Command="{Binding OpenSystemCommand}"
                                     IsVisible="{Binding HasSystemLink}">
-                              <TextBlock Text="{Binding SystemName}" Classes="linktext" FontSize="10"
+                              <TextBlock Text="{Binding SystemName}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                          Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold"
                                          TextTrimming="CharacterEllipsis" />
                             </Button>
                             <TextBlock Text="{Binding SystemName}" IsVisible="{Binding !HasSystemLink}"
-                                       FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold"
+                                       FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                           </Panel>
                         </Grid>
-                        <TextBlock Text="{Binding ConstellationName}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                        <TextBlock Text="{Binding ConstellationName}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                    TextTrimming="CharacterEllipsis"
                                    IsVisible="{Binding ConstellationName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <Panel>
                           <Button Classes="link" Command="{Binding OpenRegionCommand}"
                                   IsVisible="{Binding HasRegionLink}">
-                            <TextBlock Text="{Binding RegionName}" Classes="linktext" FontSize="9"
+                            <TextBlock Text="{Binding RegionName}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                        Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                           </Button>
                           <TextBlock Text="{Binding RegionName}" IsVisible="{Binding !HasRegionLink}"
-                                     FontSize="9" Foreground="{DynamicResource TextDimBrush}"
+                                     FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </Panel>
                       </StackPanel>
@@ -803,17 +804,17 @@
                         </Button>
                         <StackPanel ClipToBounds="True" Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                           <Button Classes="link" Command="{Binding OpenVictimCommand}">
-                            <TextBlock Text="{Binding VictimName}" Classes="linktext" FontSize="10"
+                            <TextBlock Text="{Binding VictimName}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                        Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
                           </Button>
                           <Button Classes="link" Command="{Binding OpenVictimCorpCommand}">
-                            <TextBlock Text="{Binding VictimCorp}" Classes="linktext" FontSize="9"
+                            <TextBlock Text="{Binding VictimCorp}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                        Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
                           </Button>
                           <Button Classes="link" Command="{Binding OpenVictimAllianceCommand}"
                                   IsVisible="{Binding VictimAlliance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                            <TextBlock Text="{Binding VictimAlliance}" Classes="linktext" FontSize="9"
+                            <TextBlock Text="{Binding VictimAlliance}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                        Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                           </Button>
                         </StackPanel>
@@ -827,17 +828,17 @@
                         </Button>
                         <StackPanel ClipToBounds="True" Grid.Column="1" Spacing="1" VerticalAlignment="Center">
                           <Button Classes="link" Command="{Binding OpenFbCommand}">
-                            <TextBlock Text="{Binding FbName}" Classes="linktext" FontSize="10"
+                            <TextBlock Text="{Binding FbName}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                        Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
                           </Button>
                           <Button Classes="link" Command="{Binding OpenFbCorpCommand}">
-                            <TextBlock Text="{Binding FbCorp}" Classes="linktext" FontSize="9"
+                            <TextBlock Text="{Binding FbCorp}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                        Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
                           </Button>
                           <Button Classes="link" Command="{Binding OpenFbAllianceCommand}"
                                   IsVisible="{Binding FbAlliance, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                            <TextBlock Text="{Binding FbAlliance}" Classes="linktext" FontSize="9"
+                            <TextBlock Text="{Binding FbAlliance}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Small}"
                                        Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                           </Button>
                         </StackPanel>
@@ -904,12 +905,12 @@
                           Opacity="{Binding RowOpacity}">
                     <Grid ColumnDefinitions="120,40,34,3*,150,2*,190,80"
                           ToolTip.Tip="{Binding Message}">
-                      <TextBlock Grid.Column="0" Text="{Binding When}" FontSize="11"
+                      <TextBlock Grid.Column="0" Text="{Binding When}" FontSize="{x:Static themes:FontSizes.Body}"
                                  Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="11"
+                      <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="{x:Static themes:FontSizes.Body}"
                                  Foreground="{Binding CountColor}"
                                  VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="2" Text="{Binding NoVisual}" FontSize="10"
+                      <TextBlock Grid.Column="2" Text="{Binding NoVisual}" FontSize="{x:Static themes:FontSizes.Small}"
                                  Foreground="{DynamicResource BadBrush}" VerticalAlignment="Center"
                                  ToolTip.Tip="{x:Static loc:MapText.TipNoVisualReportedPresent}" />
                       <ItemsControl Grid.Column="3" ItemsSource="{Binding Pilots}" Margin="0 0 8 0"
@@ -943,7 +944,7 @@
                               <Button Classes="link" Command="{Binding OpenCommand}"
                                       Margin="2 0 0 0" ToolTip.Tip="{x:Static loc:MapText.TipOpenInPlayerEntities}">
                                 <TextBlock Text="{Binding Name}" Classes="linktext"
-                                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11" />
+                                           Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" />
                               </Button>
                             </StackPanel>
                           </DataTemplate>
@@ -965,7 +966,7 @@
                                       HorizontalContentAlignment="Left" Cursor="Hand"
                                       VerticalAlignment="Center"
                                       ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                                <TextBlock Text="{Binding Ship}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                <TextBlock Text="{Binding Ship}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextDecorations="Underline"
                                            TextTrimming="CharacterEllipsis" />
                               </Button>
@@ -978,11 +979,11 @@
                            note, so the facts read first and the commentary after. -->
                       <StackPanel Grid.Column="5" Margin="0 0 8 0" VerticalAlignment="Center"
                                   ToolTip.Tip="{Binding NoteTip}">
-                        <TextBlock Text="{Binding Facts}" IsVisible="{Binding HasFacts}" FontSize="11" FontWeight="SemiBold"
+                        <TextBlock Text="{Binding Facts}" IsVisible="{Binding HasFacts}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource WarnBrush}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Ships}" IsVisible="{Binding HasShips}" FontSize="11"
+                        <TextBlock Text="{Binding Ships}" IsVisible="{Binding HasShips}" FontSize="{x:Static themes:FontSizes.Body}"
                                    Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" FontSize="11"
+                        <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" FontSize="{x:Static themes:FontSizes.Body}"
                                    Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
                       <!-- The reporter, shown and linked exactly like the pilots they called.
@@ -1008,11 +1009,11 @@
                         </Button>
                         <Button Classes="link" Command="{Binding ReportedBy.OpenCommand}"
                                 Margin="2 0 0 0" ToolTip.Tip="{Binding Channel}">
-                          <TextBlock Text="{Binding Reporter}" Classes="linktext" FontSize="11"
+                          <TextBlock Text="{Binding Reporter}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Body}"
                                      Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
                         </Button>
                       </StackPanel>
-                      <TextBlock Grid.Column="7" Text="{Binding Status}" FontSize="10"
+                      <TextBlock Grid.Column="7" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Small}"
                                  Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
                     </Grid>
                   </Border>

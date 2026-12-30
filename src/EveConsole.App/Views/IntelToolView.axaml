@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
              xmlns:loc="using:EveConsole.Localization"
@@ -23,9 +24,9 @@
           </Border>
         </Panel>
         <Button Classes="link" IsVisible="{Binding IsLink}" Click="OnOpenPicture" ToolTip.Tip="{Binding Tip}">
-          <TextBlock Text="{Binding Text}" FontSize="11" FontWeight="{Binding TextWeight}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <TextBlock Text="{Binding Text}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="{Binding TextWeight}" Foreground="{DynamicResource TextPrimaryBrush}" />
         </Button>
-        <TextBlock Text="{Binding Text}" IsVisible="{Binding !IsLink}" FontSize="11" VerticalAlignment="Center"
+        <TextBlock Text="{Binding Text}" IsVisible="{Binding !IsLink}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                    Foreground="{DynamicResource TextSecondaryBrush}" />
       </StackPanel>
     </DataTemplate>
@@ -52,12 +53,12 @@
         </Button>
         <Panel IsVisible="{Binding IsName}">
           <Button Classes="link" IsVisible="{Binding Source.IsLink}" Click="OnOpenPicture" ToolTip.Tip="{Binding Source.Tip}">
-            <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="{Binding Source.TextWeight}" Foreground="{DynamicResource TextPrimaryBrush}" />
+            <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="{Binding Source.TextWeight}" Foreground="{DynamicResource TextPrimaryBrush}" />
           </Button>
-          <TextBlock Text="{Binding Label}" IsVisible="{Binding !Source.IsLink}" FontSize="11" VerticalAlignment="Center"
+          <TextBlock Text="{Binding Label}" IsVisible="{Binding !Source.IsLink}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                      Foreground="{DynamicResource TextSecondaryBrush}" />
         </Panel>
-        <TextBlock IsVisible="{Binding IsCount}" Text="{Binding Source.CountText}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+        <TextBlock IsVisible="{Binding IsCount}" Text="{Binding Source.CountText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" VerticalAlignment="Center"
                    Margin="-2 0 0 0" Foreground="{DynamicResource TextPrimaryBrush}" />
       </Panel>
     </DataTemplate>
@@ -131,7 +132,7 @@
       </Setter>
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Lead}" />
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="RadioButton.tab:checked">
@@ -143,18 +144,18 @@
     </Style>
 
     <Style Selector="TextBlock.label">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.head">
-      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.cell">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -168,7 +169,7 @@
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="8 2" />
       <Setter Property="MinHeight" Value="0" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Opacity" Value="0.5" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
@@ -192,7 +193,7 @@
     </Style>
     <Style Selector="Border.badge > TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
@@ -216,7 +217,7 @@
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.state > TextBlock">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
     </Style>
     <Style Selector="Border.state.hostile"><Setter Property="Background" Value="{DynamicResource BadSurfaceBrush}" /></Style>
@@ -244,7 +245,7 @@
     <Style Selector="Path.flag.novisual, Path.flag.bubbles"><Setter Property="Stroke" Value="{DynamicResource InfoBrush}" /></Style>
     <Style Selector="Path.flag.clear"><Setter Property="Stroke" Value="{DynamicResource GoodBrush}" /></Style>
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="Margin" Value="0 6 0 2" />
@@ -278,7 +279,7 @@
 
     <!-- The Feed: a kind label coloured by what it is. -->
     <Style Selector="TextBlock.kind">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -328,10 +329,10 @@
       <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
         <Path Data="M8,1 L15,14 L1,14 Z M8,6 L8,9.5 M8,11.5 L8,12" Stroke="{DynamicResource WarnBrush}" StrokeThickness="1.5"
               Width="16" Height="15" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{x:Static loc:IntelText.FeedWarning}" TextWrapping="Wrap" FontSize="11"
+        <TextBlock Grid.Column="1" Text="{x:Static loc:IntelText.FeedWarning}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}"
                    VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
         <Button Grid.Column="2" Classes="link" Command="{Binding OpenKillMailsCommand}">
-          <TextBlock Text="{x:Static loc:IntelText.FeedWarningOpen}" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Text="{x:Static loc:IntelText.FeedWarningOpen}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" />
         </Button>
         <Button Grid.Column="3" Classes="link" Command="{Binding DismissWarningCommand}"
                 ToolTip.Tip="{x:Static loc:IntelText.FeedWarningDismiss}" Padding="6 0">
@@ -345,15 +346,15 @@
       <WrapPanel Orientation="Horizontal" ItemSpacing="18" LineSpacing="8">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock Classes="label" Text="{x:Static loc:IntelText.DistanceFrom}" />
-          <ComboBox ItemsSource="{Binding FromChoices}" SelectedItem="{Binding SelectedFrom}" FontSize="11" MinWidth="170" />
+          <ComboBox ItemsSource="{Binding FromChoices}" SelectedItem="{Binding SelectedFrom}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="170" />
           <AutoCompleteBox Text="{Binding FromSystemText}" ItemsSource="{Binding FromPlaces}" SelectedItem="{Binding FromPlace}"
-                           FilterMode="None" MinimumPrefixLength="2" FontSize="11" Width="150"
+                           FilterMode="None" MinimumPrefixLength="2" FontSize="{x:Static themes:FontSizes.Body}" Width="150"
                            PlaceholderText="{x:Static loc:IntelText.FromSystemSearch}" ToolTip.Tip="{x:Static loc:IntelText.TipFromSystem}">
             <AutoCompleteBox.ItemTemplate>
               <DataTemplate x:DataType="svc:PlaceMatch">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                  <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
-                  <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
                 </StackPanel>
               </DataTemplate>
             </AutoCompleteBox.ItemTemplate>
@@ -361,10 +362,10 @@
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowsAreaFilters}">
           <TextBlock Classes="label" Text="{x:Static loc:IntelText.Within}" />
-          <ComboBox ItemsSource="{Binding JumpsChoices}" SelectedItem="{Binding SelectedJumps}" FontSize="11" />
+          <ComboBox ItemsSource="{Binding JumpsChoices}" SelectedItem="{Binding SelectedJumps}" FontSize="{x:Static themes:FontSizes.Body}" />
         </StackPanel>
-        <CheckBox IsChecked="{Binding UseBridges}" FontSize="11" ToolTip.Tip="{x:Static loc:IntelText.TipBridges}">
-          <TextBlock Text="{x:Static loc:IntelText.MyJumpBridges}" FontSize="11" />
+        <CheckBox IsChecked="{Binding UseBridges}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:IntelText.TipBridges}">
+          <TextBlock Text="{x:Static loc:IntelText.MyJumpBridges}" FontSize="{x:Static themes:FontSizes.Body}" />
         </CheckBox>
         <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowsTierFilters}">
           <TextBlock Classes="label" Text="{x:Static loc:IntelText.Standings}" />
@@ -401,16 +402,16 @@
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowsAreaFilters}">
           <TextBlock Classes="label" Text="{x:Static loc:IntelText.Sources}" />
-          <DropDownButton FontSize="11" Padding="8 3" MinWidth="170">
-            <TextBlock Text="{Binding SourcesText}" FontSize="11" />
+          <DropDownButton FontSize="{x:Static themes:FontSizes.Body}" Padding="8 3" MinWidth="170">
+            <TextBlock Text="{Binding SourcesText}" FontSize="{x:Static themes:FontSizes.Body}" />
             <DropDownButton.Flyout>
               <Flyout Placement="BottomEdgeAlignedLeft">
                 <ScrollViewer MaxHeight="360">
                   <ItemsControl ItemsSource="{Binding Sources}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:IntelSourceChoice">
-                        <CheckBox IsChecked="{Binding IsOn}" FontSize="11" Margin="0 1">
-                          <TextBlock Text="{Binding Label}" FontSize="11" />
+                        <CheckBox IsChecked="{Binding IsOn}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 1">
+                          <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" />
                         </CheckBox>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -420,7 +421,7 @@
             </DropDownButton.Flyout>
           </DropDownButton>
         </StackPanel>
-        <TextBox Text="{Binding SearchText}" PlaceholderText="{Binding SearchHint}" FontSize="11" Width="210" IsVisible="{Binding ShowsSearch}" />
+        <TextBox Text="{Binding SearchText}" PlaceholderText="{Binding SearchHint}" FontSize="{x:Static themes:FontSizes.Body}" Width="210" IsVisible="{Binding ShowsSearch}" />
       </WrapPanel>
     </Border>
 
@@ -435,19 +436,19 @@
           <TextBlock Classes="label" Text="{Binding WorkerText}" />
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Classes="label" Text="{x:Static loc:IntelText.SortBy}" />
-            <ComboBox ItemsSource="{Binding SortChoices}" SelectedItem="{Binding SelectedSort}" FontSize="11" />
+            <ComboBox ItemsSource="{Binding SortChoices}" SelectedItem="{Binding SelectedSort}" FontSize="{x:Static themes:FontSizes.Body}" />
           </StackPanel>
         </WrapPanel>
         <WrapPanel IsVisible="{Binding IsFeedTab}" ItemSpacing="18" LineSpacing="4">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Classes="label" Text="{x:Static loc:IntelText.Last}" />
-            <ComboBox ItemsSource="{Binding WindowChoices}" SelectedItem="{Binding SelectedWindow}" FontSize="11" />
+            <ComboBox ItemsSource="{Binding WindowChoices}" SelectedItem="{Binding SelectedWindow}" FontSize="{x:Static themes:FontSizes.Body}" />
           </StackPanel>
           <CheckBox IsChecked="{Binding ShowKills}">
-            <TextBlock Text="{x:Static loc:IntelText.ShowKills}" FontSize="11" />
+            <TextBlock Text="{x:Static loc:IntelText.ShowKills}" FontSize="{x:Static themes:FontSizes.Body}" />
           </CheckBox>
           <CheckBox IsChecked="{Binding ShowChatter}" ToolTip.Tip="{x:Static loc:IntelText.TipChatter}">
-            <TextBlock Text="{x:Static loc:IntelText.UnlinkedChatter}" FontSize="11" />
+            <TextBlock Text="{x:Static loc:IntelText.UnlinkedChatter}" FontSize="{x:Static themes:FontSizes.Body}" />
           </CheckBox>
           <TextBlock Classes="label" Text="{Binding FeedCountText}" />
           <TextBlock Classes="label" Text="{Binding WorkerText}" />
@@ -455,7 +456,7 @@
         <WrapPanel IsVisible="{Binding IsPilotsTab}" ItemSpacing="18" LineSpacing="4">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Classes="label" Text="{x:Static loc:IntelText.PilotsSeenIn}" />
-            <ComboBox ItemsSource="{Binding PilotWindowChoices}" SelectedItem="{Binding SelectedPilotWindow}" FontSize="11" />
+            <ComboBox ItemsSource="{Binding PilotWindowChoices}" SelectedItem="{Binding SelectedPilotWindow}" FontSize="{x:Static themes:FontSizes.Body}" />
           </StackPanel>
           <TextBlock Classes="label" Text="{Binding PilotsCountText}" Foreground="{DynamicResource TextPrimaryBrush}" />
           <TextBlock Classes="label" Text="{x:Static loc:IntelText.PilotsSearching}" IsVisible="{Binding PilotsBusy}" />
@@ -466,7 +467,7 @@
           <TextBlock Classes="label" Text="{x:Static loc:IntelText.CampsNote}" />
           <TextBlock Classes="label" Text="{Binding WorkerText}" />
         </WrapPanel>
-        <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" FontSize="11" TextWrapping="Wrap"
+        <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                    Foreground="{DynamicResource WarnBrush}" />
       </StackPanel>
     </Border>
@@ -508,9 +509,9 @@
                       <!-- The system as text, its region small under it: no picture for a system. -->
                       <StackPanel Grid.Column="2" VerticalAlignment="Center" ClipToBounds="True">
                         <Button Classes="link" Command="{Binding OpenSystemCommand}" ToolTip.Tip="{x:Static loc:IntelText.TipOpenSystem}">
-                          <TextBlock Text="{Binding SystemName}" FontSize="12" FontWeight="{Binding NameWeight}" Foreground="{DynamicResource TextBrightBrush}" />
+                          <TextBlock Text="{Binding SystemName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="{Binding NameWeight}" Foreground="{DynamicResource TextBrightBrush}" />
                         </Button>
-                        <TextBlock Classes="cell" Text="{Binding RegionText}" IsVisible="{Binding HasRegion}" FontSize="9.5" Margin="0 -1 0 0"
+                        <TextBlock Classes="cell" Text="{Binding RegionText}" IsVisible="{Binding HasRegion}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 -1 0 0"
                                    Foreground="{DynamicResource TextMutedBrush}" />
                       </StackPanel>
                       <Border Grid.Column="3" Classes="state" Classes.hostile="{Binding IsHostileState}" Classes.camp="{Binding IsCampState}"
@@ -524,20 +525,20 @@
                       <views:IntelFitPanel Grid.Column="5" VerticalAlignment="Center" ToolTip.Tip="{Binding Who.Tip}" Background="Transparent">
                         <ContentControl Content="{Binding Who.First}" ContentTemplate="{StaticResource WhoPicture}" IsVisible="{Binding Who.HasTokens}"
                                         VerticalAlignment="Center" />
-                        <TextBlock views:IntelFitPanel.Drop="2" Text="{Binding Who.First.Name}" IsVisible="{Binding Who.HasTokens}" FontSize="11"
+                        <TextBlock views:IntelFitPanel.Drop="2" Text="{Binding Who.First.Name}" IsVisible="{Binding Who.HasTokens}" FontSize="{x:Static themes:FontSizes.Body}"
                                    VerticalAlignment="Center" Margin="5 0 0 0" MaxWidth="150" TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="{Binding Who.First.TimesText}" IsVisible="{Binding Who.First.HasCount, FallbackValue=False}" FontSize="11"
+                        <TextBlock Text="{Binding Who.First.TimesText}" IsVisible="{Binding Who.First.HasCount, FallbackValue=False}" FontSize="{x:Static themes:FontSizes.Body}"
                                    FontWeight="SemiBold" VerticalAlignment="Center" Margin="4 0 0 0" Foreground="{DynamicResource TextPrimaryBrush}" />
                         <ContentControl views:IntelFitPanel.Drop="3" Content="{Binding Who.Second}" ContentTemplate="{StaticResource WhoPicture}"
                                         IsVisible="{Binding Who.HasSecond}" VerticalAlignment="Center" Margin="8 0 0 0" />
-                        <TextBlock views:IntelFitPanel.Drop="1" Text="{Binding Who.Second.Name}" IsVisible="{Binding Who.HasSecond}" FontSize="11"
+                        <TextBlock views:IntelFitPanel.Drop="1" Text="{Binding Who.Second.Name}" IsVisible="{Binding Who.HasSecond}" FontSize="{x:Static themes:FontSizes.Body}"
                                    VerticalAlignment="Center" Margin="5 0 0 0" MaxWidth="130" TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
                         <TextBlock views:IntelFitPanel.Drop="3" Text="{Binding Who.Second.TimesText}" IsVisible="{Binding Who.Second.HasCount, FallbackValue=False}"
-                                   FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4 0 0 0"
+                                   FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4 0 0 0"
                                    Foreground="{DynamicResource TextSecondaryBrush}" />
-                        <TextBlock views:IntelFitPanel.Drop="3" Text="{Binding Who.MoreText}" IsVisible="{Binding Who.HasMore}" FontSize="11"
+                        <TextBlock views:IntelFitPanel.Drop="3" Text="{Binding Who.MoreText}" IsVisible="{Binding Who.HasMore}" FontSize="{x:Static themes:FontSizes.Body}"
                                    VerticalAlignment="Center" Margin="6 0 0 0" Foreground="{DynamicResource TextMutedBrush}" />
                       </views:IntelFitPanel>
                       <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="8" ClipToBounds="True" VerticalAlignment="Center">
@@ -563,7 +564,7 @@
                           <Image Source="{Binding NearestPicture}" Width="16" Height="16" />
                         </Border>
                         <Button Classes="link" Command="{Binding OpenNearestCommand}" ToolTip.Tip="{x:Static loc:IntelText.TipOpenPilot}">
-                          <TextBlock Text="{Binding NearestName}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <TextBlock Text="{Binding NearestName}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </Button>
                       </StackPanel>
                       <TextBlock Grid.Column="11" Classes="cell" Text="{Binding SourcesText}" Foreground="{DynamicResource TextMutedBrush}" />
@@ -601,10 +602,10 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Text="{Binding BoardEmptyText}" FontSize="11" Margin="16 14" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+          <TextBlock Text="{Binding BoardEmptyText}" FontSize="{x:Static themes:FontSizes.Body}" Margin="16 14" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
         </StackPanel>
       </ScrollViewer>
-      <TextBlock Grid.Row="2" Text="{Binding BoardMoreText}" FontSize="11" Margin="16 6" Foreground="{DynamicResource TextMutedBrush}" />
+      <TextBlock Grid.Row="2" Text="{Binding BoardMoreText}" FontSize="{x:Static themes:FontSizes.Body}" Margin="16 6" Foreground="{DynamicResource TextMutedBrush}" />
     </Grid>
 
     <!-- ══ Feed ══ -->
@@ -630,8 +631,8 @@
                   <Border Classes="stripe" Background="{Binding Row.TierBrush}" ToolTip.Tip="{Binding Row.StandingsTip}" />
                   <Border Classes="stripe clear" IsVisible="{Binding Row.IsClear}" />
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Row.AgeText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock Text="{Binding Row.TimeText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+                    <TextBlock Text="{Binding Row.AgeText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding Row.TimeText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                ToolTip.Tip="{x:Static loc:IntelText.TipEveTime}" />
                   </StackPanel>
                   <Border Grid.Column="2" Classes="badge" IsVisible="{Binding Row.HasJumps}" ToolTip.Tip="{Binding Row.JumpsTip}"
@@ -642,21 +643,21 @@
                   <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" ClipToBounds="True"
                               Margin="{Binding IsFollowUp, Converter={x:Static views:IntelToolView.IndentOf}}">
                     <Button Classes="link" Command="{Binding Row.OpenSystemCommand}" ToolTip.Tip="{x:Static loc:IntelText.TipOpenSystem}">
-                      <TextBlock Text="{Binding Row.SystemName}" FontSize="12" FontWeight="{Binding Row.NameWeight}" Foreground="{DynamicResource TextBrightBrush}" />
+                      <TextBlock Text="{Binding Row.SystemName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="{Binding Row.NameWeight}" Foreground="{DynamicResource TextBrightBrush}" />
                     </Button>
                     <TextBlock Classes="kind" Text="{Binding Row.KindText}" Classes.kill="{Binding Row.IsKillState}"
                                Classes.camp="{Binding Row.IsCampState}" Classes.clear="{Binding Row.IsClear}" />
                     <!-- Heard in more than one place: "×2", the channels in its tooltip. A relay is no more hostiles. -->
                     <Border IsVisible="{Binding Row.HasEchoes}" Background="{DynamicResource SurfacePanelAltBrush}" CornerRadius="3"
                             Padding="4 0" VerticalAlignment="Center" ToolTip.Tip="{Binding Row.EchoTip}">
-                      <TextBlock Text="{Binding Row.EchoText}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBlock Text="{Binding Row.EchoText}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                     </Border>
                   </StackPanel>
                   <!-- What, then who and what they fly: every line answers who. Narrow, names give way to their pictures
                        (each name stays in its picture's tooltip), then the long words trim. -->
                   <views:IntelFitPanel Grid.Column="4" VerticalAlignment="Center"
                                        Margin="{Binding IsFollowUp, Converter={x:Static views:IntelToolView.IndentOf}}">
-                    <TextBlock Text="{Binding Row.StateText}" FontSize="11" FontWeight="{Binding Row.StateWeight}" VerticalAlignment="Center"
+                    <TextBlock Text="{Binding Row.StateText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="{Binding Row.StateWeight}" VerticalAlignment="Center"
                                Margin="0 0 8 0" Foreground="{DynamicResource TextPrimaryBrush}" />
                     <ItemsControl views:IntelFitPanel.Shrinks="True" ItemsSource="{Binding Row.Tokens}" ItemTemplate="{StaticResource Token}"
                                   VerticalAlignment="Center">
@@ -664,16 +665,16 @@
                         <ItemsPanelTemplate><views:IntelFitPanel /></ItemsPanelTemplate>
                       </ItemsControl.ItemsPanel>
                     </ItemsControl>
-                    <TextBlock Text="{Binding Row.MoreText}" IsVisible="{Binding Row.HasMore}" FontSize="11" VerticalAlignment="Center"
+                    <TextBlock Text="{Binding Row.MoreText}" IsVisible="{Binding Row.HasMore}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                Margin="0 0 8 0" Foreground="{DynamicResource TextMutedBrush}" />
-                    <TextBlock views:IntelFitPanel.Shrinks="True" Text="{Binding Row.DetailText}" IsVisible="{Binding Row.HasDetail}" FontSize="11"
+                    <TextBlock views:IntelFitPanel.Shrinks="True" Text="{Binding Row.DetailText}" IsVisible="{Binding Row.HasDetail}" FontSize="{x:Static themes:FontSizes.Body}"
                                VerticalAlignment="Center" Margin="0 0 8 0" Foreground="{DynamicResource TextSecondaryBrush}"
                                TextTrimming="CharacterEllipsis" MaxWidth="420" />
-                    <TextBlock Text="{Binding Row.TailText}" IsVisible="{Binding Row.HasTail}" FontSize="11" VerticalAlignment="Center"
+                    <TextBlock Text="{Binding Row.TailText}" IsVisible="{Binding Row.HasTail}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                Margin="0 0 8 0" Foreground="{DynamicResource WarnBrush}" />
-                    <TextBlock views:IntelFitPanel.Drop="2" Text="{Binding Row.DirectionText}" IsVisible="{Binding Row.HasDirection}" FontSize="11"
+                    <TextBlock views:IntelFitPanel.Drop="2" Text="{Binding Row.DirectionText}" IsVisible="{Binding Row.HasDirection}" FontSize="{x:Static themes:FontSizes.Body}"
                                VerticalAlignment="Center" Margin="0 0 8 0" Foreground="{DynamicResource InfoBrush}" />
-                    <TextBlock views:IntelFitPanel.Drop="1" Text="{Binding Row.StatusText}" IsVisible="{Binding Row.HasStatus}" FontSize="11" FontStyle="Italic"
+                    <TextBlock views:IntelFitPanel.Drop="1" Text="{Binding Row.StatusText}" IsVisible="{Binding Row.HasStatus}" FontSize="{x:Static themes:FontSizes.Body}" FontStyle="Italic"
                                VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
                   </views:IntelFitPanel>
                   <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" MaxWidth="280">
@@ -681,7 +682,7 @@
                             Background="{DynamicResource SurfacePanelAltBrush}">
                       <Image Source="{Binding Row.ReporterPicture}" Width="16" Height="16" />
                     </Border>
-                    <TextBlock Text="{Binding Row.SourceText}" FontSize="11" TextTrimming="CharacterEllipsis"
+                    <TextBlock Text="{Binding Row.SourceText}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis"
                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                   </StackPanel>
                 </Grid>
@@ -691,20 +692,20 @@
               <Border Classes="feedLine" Opacity="0.6">
                 <Grid ColumnDefinitions="3,70,40,170,*,Auto" ColumnSpacing="10">
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding AgeText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-                    <TextBlock Text="{Binding TimeText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding AgeText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding TimeText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
                   </StackPanel>
                   <TextBlock Grid.Column="3" Classes="kind" Text="{Binding KindText}" FontStyle="Italic" />
-                  <TextBlock Grid.Column="4" Text="{Binding Message}" FontSize="11" FontStyle="Italic" TextTrimming="CharacterEllipsis"
+                  <TextBlock Grid.Column="4" Text="{Binding Message}" FontSize="{x:Static themes:FontSizes.Body}" FontStyle="Italic" TextTrimming="CharacterEllipsis"
                              VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" ToolTip.Tip="{Binding Message}" />
-                  <TextBlock Grid.Column="5" Text="{Binding SourceText}" FontSize="11" MaxWidth="280" TextTrimming="CharacterEllipsis"
+                  <TextBlock Grid.Column="5" Text="{Binding SourceText}" FontSize="{x:Static themes:FontSizes.Body}" MaxWidth="280" TextTrimming="CharacterEllipsis"
                              VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
                 </Grid>
               </Border>
             </DataTemplate>
           </ItemsControl.DataTemplates>
         </ItemsControl>
-        <TextBlock Text="{Binding FeedEmptyText}" FontSize="11" Margin="16 14" TextWrapping="Wrap" VerticalAlignment="Top"
+        <TextBlock Text="{Binding FeedEmptyText}" FontSize="{x:Static themes:FontSizes.Body}" Margin="16 14" TextWrapping="Wrap" VerticalAlignment="Top"
                    IsHitTestVisible="False" Foreground="{DynamicResource TextMutedBrush}" />
     </Grid>
 
@@ -750,18 +751,18 @@
                                     VerticalAlignment="Center" ClipToBounds="True" />
                     <Button Grid.Column="3" Classes="link" Command="{Binding OpenSystemCommand}" ToolTip.Tip="{x:Static loc:IntelText.TipOpenSystem}"
                             HorizontalAlignment="Left">
-                      <TextBlock Text="{Binding SystemName}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}"
+                      <TextBlock Text="{Binding SystemName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}"
                                  TextTrimming="CharacterEllipsis" />
                     </Button>
                     <StackPanel Grid.Column="4" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding AgeText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-                      <TextBlock Text="{Binding TimeText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+                      <TextBlock Text="{Binding AgeText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                      <TextBlock Text="{Binding TimeText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                  ToolTip.Tip="{x:Static loc:IntelText.TipEveTime}" />
                     </StackPanel>
                     <ContentControl Grid.Column="5" Content="{Binding Hull}" ContentTemplate="{StaticResource Picture}" IsVisible="{Binding HasHull}"
                                     VerticalAlignment="Center" ClipToBounds="True" />
                     <Button Grid.Column="6" Classes="link" Command="{Binding OpenSourceCommand}" ToolTip.Tip="{Binding SourceTip}" HorizontalAlignment="Left">
-                      <TextBlock Text="{Binding SourceText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding SourceText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                     </Button>
                     <ContentControl Grid.Column="7" Content="{Binding Corporation}" ContentTemplate="{StaticResource Picture}"
                                     IsVisible="{Binding HasCorporation}" VerticalAlignment="Center" ClipToBounds="True" />
@@ -772,7 +773,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Grid.Row="1" Text="{Binding PilotsEmptyText}" FontSize="11" Margin="16 14" TextWrapping="Wrap" VerticalAlignment="Top"
+      <TextBlock Grid.Row="1" Text="{Binding PilotsEmptyText}" FontSize="{x:Static themes:FontSizes.Body}" Margin="16 14" TextWrapping="Wrap" VerticalAlignment="Top"
                  IsHitTestVisible="False" Foreground="{DynamicResource TextMutedBrush}" />
     </Grid>
 
@@ -804,9 +805,9 @@
                     </Border>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" ClipToBounds="True">
                       <Button Classes="link" Command="{Binding OpenSystemCommand}" ToolTip.Tip="{x:Static loc:IntelText.TipOpenSystem}" HorizontalAlignment="Left">
-                        <TextBlock Text="{Binding SystemName}" FontSize="12" FontWeight="{Binding NameWeight}" Foreground="{DynamicResource TextBrightBrush}" />
+                        <TextBlock Text="{Binding SystemName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="{Binding NameWeight}" Foreground="{DynamicResource TextBrightBrush}" />
                       </Button>
-                      <TextBlock Text="{Binding GateText}" IsVisible="{Binding HasGate}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+                      <TextBlock Text="{Binding GateText}" IsVisible="{Binding HasGate}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                  TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                     <Border Grid.Column="3" Classes="state" Classes.camp="{Binding IsActive}">
@@ -814,7 +815,7 @@
                     </Border>
                     <Button Grid.Column="4" Classes="link" Command="{Binding OpenKillsCommand}" IsEnabled="{Binding HasKills}"
                             ToolTip.Tip="{x:Static loc:IntelText.TipOpenKills}" HorizontalAlignment="Left">
-                      <TextBlock Text="{Binding KillsText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{Binding KillsText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </Button>
                     <TextBlock Grid.Column="5" Classes="cell" Text="{Binding AgeText}" Foreground="{DynamicResource TextMutedBrush}" />
                     <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="8" ClipToBounds="True" VerticalAlignment="Center">
@@ -833,9 +834,9 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Text="{Binding CampsEmptyText}" FontSize="11" Margin="0 14 0 4" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+          <TextBlock Text="{Binding CampsEmptyText}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 14 0 4" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
           <Button Classes="link" IsVisible="{Binding CampsNeedFeed}" Command="{Binding OpenKillMailsCommand}" HorizontalAlignment="Left">
-            <TextBlock Text="{x:Static loc:IntelText.FeedWarningOpen}" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
+            <TextBlock Text="{x:Static loc:IntelText.FeedWarningOpen}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" />
           </Button>
         </StackPanel>
       </ScrollViewer>
@@ -844,28 +845,28 @@
     <!-- ══ Watch list: always alert, or ignore ══ -->
     <ScrollViewer Grid.Row="5" IsVisible="{Binding IsWatchTab}" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Margin="16 14 16 16" Spacing="12" DataContext="{Binding WatchList}" x:DataType="vm:IntelWatchTabVm">
-        <TextBlock Text="{x:Static loc:IntelText.WatchIntro}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+        <TextBlock Text="{x:Static loc:IntelText.WatchIntro}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
         <Border Classes="section" IsVisible="{Binding CanEdit}">
           <WrapPanel ItemSpacing="12" LineSpacing="8">
-            <ComboBox ItemsSource="{Binding KindChoices}" SelectedItem="{Binding SelectedKind}" FontSize="11" MinWidth="130" />
+            <ComboBox ItemsSource="{Binding KindChoices}" SelectedItem="{Binding SelectedKind}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="130" />
             <AutoCompleteBox Text="{Binding SearchText}" ItemsSource="{Binding Candidates}" SelectedItem="{Binding SelectedCandidate}"
-                             FilterMode="None" MinimumPrefixLength="2" FontSize="11" Width="260"
+                             FilterMode="None" MinimumPrefixLength="2" FontSize="{x:Static themes:FontSizes.Body}" Width="260"
                              PlaceholderText="{x:Static loc:IntelText.WatchSearchHint}">
               <AutoCompleteBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:IntelWatchCandidate">
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
                   </StackPanel>
                 </DataTemplate>
               </AutoCompleteBox.ItemTemplate>
             </AutoCompleteBox>
-            <ComboBox ItemsSource="{Binding ModeChoices}" SelectedItem="{Binding SelectedMode}" FontSize="11" MinWidth="130" />
-            <TextBox Text="{Binding NoteText}" PlaceholderText="{x:Static loc:IntelText.WatchNoteHint}" FontSize="11" Width="220" />
+            <ComboBox ItemsSource="{Binding ModeChoices}" SelectedItem="{Binding SelectedMode}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="130" />
+            <TextBox Text="{Binding NoteText}" PlaceholderText="{x:Static loc:IntelText.WatchNoteHint}" FontSize="{x:Static themes:FontSizes.Body}" Width="220" />
             <Button Classes="action" Command="{Binding AddCommand}" Content="{x:Static loc:IntelText.WatchAdd}" />
           </WrapPanel>
         </Border>
-        <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource BadBrush}" />
+        <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource BadBrush}" />
         <StackPanel>
           <Grid ColumnDefinitions="110,1.6*,150,1.4*,1.2*,28" ColumnSpacing="10" Margin="0 0 0 6">
             <!-- Every column sorts by its header; again, the other way round. -->
@@ -883,7 +884,7 @@
                     <TextBlock Classes="cell" Text="{Binding KindText}" />
                     <ContentControl Grid.Column="1" Content="{Binding Picture}" ContentTemplate="{StaticResource Picture}"
                                     VerticalAlignment="Center" ClipToBounds="True" />
-                    <ComboBox Grid.Column="2" ItemsSource="{Binding ModeChoices}" SelectedItem="{Binding SelectedMode}" FontSize="11"
+                    <ComboBox Grid.Column="2" ItemsSource="{Binding ModeChoices}" SelectedItem="{Binding SelectedMode}" FontSize="{x:Static themes:FontSizes.Body}"
                               HorizontalAlignment="Stretch" />
                     <TextBlock Grid.Column="3" Classes="cell" Text="{Binding Note}" ToolTip.Tip="{Binding Note}" />
                     <TextBlock Grid.Column="4" Classes="cell" Text="{Binding AddedText}" Foreground="{DynamicResource TextMutedBrush}" />
@@ -896,7 +897,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Text="{Binding EmptyText}" FontSize="11" Margin="0 14" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+          <TextBlock Text="{Binding EmptyText}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 14" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
         </StackPanel>
       </StackPanel>
     </ScrollViewer>
@@ -909,24 +910,24 @@
           <WrapPanel ItemSpacing="18" LineSpacing="8">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <TextBlock Classes="label" Text="{x:Static loc:IntelText.PasteSystem}" />
-              <ComboBox ItemsSource="{Binding SystemChoices}" SelectedItem="{Binding SelectedSystem}" FontSize="11" MinWidth="200"
+              <ComboBox ItemsSource="{Binding SystemChoices}" SelectedItem="{Binding SelectedSystem}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="200"
                         PlaceholderText="{x:Static loc:IntelText.PasteSystemNone}" />
             </StackPanel>
             <AutoCompleteBox Text="{Binding OtherSystemText}" ItemsSource="{Binding OtherPlaces}" SelectedItem="{Binding OtherPlace}"
-                             FilterMode="None" MinimumPrefixLength="2" FontSize="11" Width="180"
+                             FilterMode="None" MinimumPrefixLength="2" FontSize="{x:Static themes:FontSizes.Body}" Width="180"
                              PlaceholderText="{x:Static loc:IntelText.PasteOtherSystem}">
               <AutoCompleteBox.ItemTemplate>
                 <DataTemplate x:DataType="svc:PlaceMatch">
                   <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
                   </StackPanel>
                 </DataTemplate>
               </AutoCompleteBox.ItemTemplate>
             </AutoCompleteBox>
             <StackPanel Orientation="Horizontal" Spacing="6">
               <TextBlock Classes="label" Text="{x:Static loc:IntelText.PasteByLabel}" />
-              <ComboBox ItemsSource="{Binding CharacterChoices}" SelectedItem="{Binding SelectedCharacter}" FontSize="11" MinWidth="150"
+              <ComboBox ItemsSource="{Binding CharacterChoices}" SelectedItem="{Binding SelectedCharacter}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="150"
                         DropDownClosed="OnPastedByPicked" />
             </StackPanel>
           </WrapPanel>
@@ -967,52 +968,52 @@
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="label" Text="{x:Static loc:IntelText.PasteBoxLabel}" VerticalAlignment="Bottom" />
             <Button Grid.Column="1" Command="{Binding ClearCommand}" Content="{x:Static loc:IntelText.PasteClear}"
-                    ToolTip.Tip="{x:Static loc:IntelText.PasteClearTip}" FontSize="11" Padding="10 2" MinHeight="0" />
+                    ToolTip.Tip="{x:Static loc:IntelText.PasteClearTip}" FontSize="{x:Static themes:FontSizes.Body}" Padding="10 2" MinHeight="0" />
           </Grid>
           <TextBox x:Name="PasteBox" Text="{Binding Text}" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
-                   MinHeight="300" MaxHeight="520" FontFamily="Consolas, Menlo, monospace" FontSize="12"
+                   MinHeight="300" MaxHeight="520" FontFamily="Consolas, Menlo, monospace" FontSize="{x:Static themes:FontSizes.Body}"
                    PlaceholderText="{x:Static loc:IntelText.PasteBoxHint}"
                    ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" />
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="{Binding DetectedText}" FontSize="11" TextWrapping="Wrap"
+            <TextBlock Text="{Binding DetectedText}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                        Foreground="{DynamicResource TextSecondaryBrush}" />
-            <TextBlock Grid.Column="1" Text="{Binding CountsText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+            <TextBlock Grid.Column="1" Text="{Binding CountsText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
           </Grid>
-          <TextBlock Text="{x:Static loc:IntelText.PasteNoClipboard}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextFaintBrush}" />
+          <TextBlock Text="{x:Static loc:IntelText.PasteNoClipboard}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap" Foreground="{DynamicResource TextFaintBrush}" />
         </StackPanel>
 
         <!-- What it would do. -->
         <StackPanel Grid.Column="1" Spacing="12">
           <Border Classes="section">
             <StackPanel Spacing="6">
-              <TextBlock Text="{Binding PlacesText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+              <TextBlock Text="{Binding PlacesText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
                          IsVisible="{Binding IsLocal}" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding BlockText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}"
+              <TextBlock Text="{Binding BlockText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}"
                          IsVisible="{Binding HasBlock}" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding ReplacesText}" FontSize="11" Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding IsLocal}"
+              <TextBlock Text="{Binding ReplacesText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding IsLocal}"
                          ToolTip.Tip="{x:Static loc:IntelText.TipReplaces}" />
-              <TextBlock Text="{x:Static loc:IntelText.PasteClearNote}" FontSize="11" TextWrapping="Wrap" IsVisible="{Binding IsClearPaste}"
+              <TextBlock Text="{x:Static loc:IntelText.PasteClearNote}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" IsVisible="{Binding IsClearPaste}"
                          Foreground="{DynamicResource TextSecondaryBrush}" />
-              <TextBlock Text="{Binding LeftOutText}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding HasLeftOut}"
+              <TextBlock Text="{Binding LeftOutText}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding HasLeftOut}"
                          ToolTip.Tip="{x:Static loc:IntelText.PasteSaveTip}" />
-              <TextBlock Text="{Binding UnknownText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding HasUnknown}" />
-              <TextBlock Text="{Binding OwnText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding HasOwn}" />
+              <TextBlock Text="{Binding UnknownText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding HasUnknown}" />
+              <TextBlock Text="{Binding OwnText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding HasOwn}" />
               <StackPanel IsVisible="{Binding IsDscan}" Spacing="6">
-                <TextBlock Text="{Binding DscanShipsText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding DscanShipsText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                 <ItemsControl ItemsSource="{Binding DscanHulls}" ItemTemplate="{StaticResource Picture}">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel ItemSpacing="12" LineSpacing="4" /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                 </ItemsControl>
-                <TextBlock Text="{Binding DscanFlagsText}" IsVisible="{Binding HasDscanFlags}" FontSize="11" Foreground="{DynamicResource WarnBrush}" />
-                <TextBlock Text="{x:Static loc:IntelText.PasteDscanNote}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
-                <TextBlock Text="{x:Static loc:IntelText.PasteDscanTiersNote}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Text="{Binding DscanFlagsText}" IsVisible="{Binding HasDscanFlags}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" />
+                <TextBlock Text="{x:Static loc:IntelText.PasteDscanNote}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Text="{x:Static loc:IntelText.PasteDscanTiersNote}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
               </StackPanel>
-              <TextBlock Text="{x:Static loc:IntelText.PasteNothingYet}" IsVisible="{Binding !HasPreview}" FontSize="11" TextWrapping="Wrap"
+              <TextBlock Text="{x:Static loc:IntelText.PasteNothingYet}" IsVisible="{Binding !HasPreview}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                          Foreground="{DynamicResource TextMutedBrush}" />
               <StackPanel Orientation="Horizontal" Spacing="10" Margin="0 4 0 0">
                 <Button Classes="action" Command="{Binding SaveCommand}" Content="{x:Static loc:IntelText.PasteSave}" />
-                <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" FontSize="11" VerticalAlignment="Center"
+                <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                            TextWrapping="Wrap" Foreground="{DynamicResource GoodBrush}" />
               </StackPanel>
             </StackPanel>
@@ -1026,17 +1027,17 @@
                   <StackPanel Spacing="4" Opacity="{Binding RowOpacity}">
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
                       <Border Width="4" Height="16" CornerRadius="1" Background="{Binding TierBrush}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="2" Text="{Binding TierName}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-                      <TextBlock Grid.Column="3" Text="{Binding CountText}" FontSize="12" FontWeight="SemiBold" MinWidth="24" TextAlignment="Right"
+                      <TextBlock Grid.Column="2" Text="{Binding TierName}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="3" Text="{Binding CountText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" MinWidth="24" TextAlignment="Right"
                                  Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                     </Grid>
                     <ItemsControl ItemsSource="{Binding Corps}" Margin="12 0 0 0">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:IntelPasteCorpVm">
                           <Grid ColumnDefinitions="200,*" ColumnSpacing="10" Margin="0 2">
-                            <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis"
+                            <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis"
                                        Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Top" Margin="0 1 0 0" />
                             <ItemsControl Grid.Column="1" ItemsSource="{Binding Pilots}" ItemTemplate="{StaticResource Picture}">
                               <ItemsControl.ItemsPanel>
@@ -1060,11 +1061,11 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:IntelRecentPasteVm">
                   <StackPanel Orientation="Horizontal" Spacing="8" Margin="0 2">
-                    <TextBlock Text="{Binding SystemName}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding KindText}" FontSize="11" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding CountText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding SystemName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding KindText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding CountText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                     <ContentControl Content="{Binding Reporter}" ContentTemplate="{StaticResource Picture}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding AgeText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding AgeText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

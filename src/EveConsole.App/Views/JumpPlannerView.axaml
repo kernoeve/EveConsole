@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:svc="using:EveConsole.Services"
@@ -10,13 +11,13 @@
 
   <UserControl.Styles>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="9.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="Margin" Value="2 0 0 2" />
     </Style>
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource InfoBrush}" />
       <Setter Property="Margin" Value="0 0 0 6" />
@@ -27,15 +28,10 @@
       <Setter Property="BorderBrush" Value="{DynamicResource InfoSurfaceBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="12 4" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
-    <Style Selector="TextBox">   <Setter Property="FontSize" Value="11" /></Style>
-    <Style Selector="ComboBox">  <Setter Property="FontSize" Value="11" /></Style>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
-    <Style Selector="DataGridColumnHeader">
-      <Setter Property="FontSize" Value="10" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-    </Style>
+    <Style Selector="TextBox">   <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="ComboBox">  <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
 
     <!-- A name that opens something. ⚠️ No Foreground: a link keeps whatever colour its column
          already had, with the cursor and a hover underline as the only cues — the same rule the
@@ -57,7 +53,7 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid ColumnDefinitions="330,1,*">
+  <Grid ColumnDefinitions="346,1,*">
 
     <!-- ── Setup ────────────────────────────────────────────────────────── -->
     <ScrollViewer Grid.Column="0" Background="{DynamicResource SurfaceBaseBrush}" Padding="12 12">
@@ -90,13 +86,13 @@
             </StackPanel>
           </Grid>
 
-          <TextBlock Text="{Binding RangeText}" FontSize="10.5" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Text="{Binding RangeText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource AccentBrush}" />
 
           <StackPanel>
             <TextBlock Classes="flabel" Text="{x:Static loc:MapText.JumpThroughLabel}" />
             <ComboBox ItemsSource="{Binding MidpointOptions}" SelectedItem="{Binding SelectedMidpoints}"
                       HorizontalAlignment="Stretch" />
-            <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 3 0 0"
+            <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 3 0 0"
                        Text="{x:Static loc:MapText.LimitsWhereTheRouteNote}" />
           </StackPanel>
         </StackPanel>
@@ -116,15 +112,15 @@
                              MinimumPrefixLength="2"
                              MinimumPopulateDelay="0:0:0.2"
                              MaxDropDownHeight="260"
-                             FontSize="11"
+                             FontSize="{x:Static themes:FontSizes.Body}"
                              PlaceholderText="{x:Static loc:MapText.HintSystemName}">
               <AutoCompleteBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:SystemMatch">
                   <Grid ColumnDefinitions="*,Auto" MinWidth="240">
                     <TextBlock Grid.Column="0" Text="{Binding Label}"
-                               FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" />
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                     <TextBlock Grid.Column="1" Text="{Binding RegionLabel}"
-                               FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="10 0 0 0"
+                               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" Margin="10 0 0 0"
                                VerticalAlignment="Center" />
                   </Grid>
                 </DataTemplate>
@@ -144,17 +140,17 @@
                         DragDrop.DragOver="OnWaypointDragOver"
                         DragDrop.Drop="OnWaypointDrop">
                   <Grid ColumnDefinitions="Auto,*,Auto">
-                    <TextBlock Grid.Column="0" Text="⋮⋮" FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
+                    <TextBlock Grid.Column="0" Text="⋮⋮" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                                VerticalAlignment="Center" Margin="0 0 8 0"
                                ToolTip.Tip="{x:Static loc:MapText.TipDragToReorder}" />
                     <StackPanel Grid.Column="1" Spacing="1">
-                      <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"
+                      <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                  FontWeight="SemiBold" />
-                      <TextBlock Text="{Binding Detail}" FontSize="9.5" Foreground="{DynamicResource TextDimBrush}" />
+                      <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
                       <TextBlock Text="{x:Static loc:MapText.JumpStopAvoided}" IsVisible="{Binding IsAvoided}"
-                                 FontSize="9.5" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
+                                 FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
                     </StackPanel>
-                    <Button Grid.Column="2" Content="✕" FontSize="11"
+                    <Button Grid.Column="2" Content="✕" FontSize="{x:Static themes:FontSizes.Body}"
                             Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextDimBrush}"
                             Padding="6 0" VerticalAlignment="Center"
                             Command="{Binding $parent[ItemsControl].((vm:JumpPlannerViewModel)DataContext).RemoveWaypointCommand}"
@@ -173,9 +169,9 @@
         </StackPanel>
 
         <CheckBox IsChecked="{Binding ShowOnMap}" Content="{x:Static loc:MapText.RouteShowOnMap}"
-                  ToolTip.Tip="{x:Static loc:MapText.TipShowOnMap}" FontSize="11" />
+                  ToolTip.Tip="{x:Static loc:MapText.TipShowOnMap}" FontSize="{x:Static themes:FontSizes.Body}" />
 
-        <TextBlock Text="{Binding StatusText}" FontSize="10.5" Foreground="{DynamicResource InfoBrush}"
+        <TextBlock Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource InfoBrush}"
                    TextWrapping="Wrap" />
       </StackPanel>
     </ScrollViewer>
@@ -187,12 +183,12 @@
 
       <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" Padding="12 8">
         <StackPanel Spacing="2">
-          <TextBlock Text="{Binding TotalsText}" FontSize="12" FontWeight="SemiBold"
+          <TextBlock Text="{Binding TotalsText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}" />
           <StackPanel Spacing="2" ToolTip.Tip="{x:Static loc:MapText.TipJumpTimes}" Background="Transparent"
                       IsVisible="{Binding TimesText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock Text="{Binding TimesText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding StartText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding TimesText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StartText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -223,9 +219,9 @@
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="svc:JumpAlternative">
                   <StackPanel Spacing="1" Margin="0 1">
-                    <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"
+                    <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Detail}" FontSize="9.5" Foreground="{DynamicResource TextDimBrush}" />
+                    <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
                   </StackPanel>
                 </DataTemplate>
               </ListBox.ItemTemplate>

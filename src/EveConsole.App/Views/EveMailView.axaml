@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -36,18 +37,18 @@
       <Grid ColumnDefinitions="Auto,16,Auto,16,*,Auto">
 
         <!-- Character selector -->
-        <TextBlock Grid.Column="0" Text="{x:Static loc:CommsText.CharacterLabel}" FontSize="9" FontWeight="SemiBold"
+        <TextBlock Grid.Column="0" Text="{x:Static loc:CommsText.CharacterLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1.2" VerticalAlignment="Center" />
         <ComboBox Grid.Column="2"
                   ItemsSource="{Binding Characters}"
                   SelectedItem="{Binding SelectedChar}"
                   Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
-                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
+                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                   MinWidth="160" Padding="6 3" />
 
         <!-- Status -->
         <TextBlock Grid.Column="4" Text="{Binding StatusText}"
-                   FontSize="11" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
 
         <!-- Reply and Forward (of the selected mail), then Compose. The first two are enabled
              by their commands, which are only executable while a mail is selected. -->
@@ -56,17 +57,17 @@
                   Command="{Binding ReplyCommand}"
                   Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource AccentBrush}"
                   BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1"
-                  Padding="10 4" FontSize="11" Cursor="Hand" />
+                  Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Cursor="Hand" />
           <Button Content="{x:Static loc:CommsText.Forward}"
                   Command="{Binding ForwardCommand}"
                   Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource AccentBrush}"
                   BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1"
-                  Padding="10 4" FontSize="11" Cursor="Hand" />
+                  Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Cursor="Hand" />
           <Button Content="{x:Static loc:CommsText.Compose}"
                   Command="{Binding ComposeCommand}"
                   Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource AccentBrush}"
                   BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1"
-                  Padding="10 4" FontSize="11" Cursor="Hand" />
+                  Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Cursor="Hand" />
         </StackPanel>
 
       </Grid>
@@ -94,7 +95,7 @@
           </ListBox.Styles>
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:EveMailFolderVm">
-              <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+              <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
@@ -133,16 +134,16 @@
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
                       <TextBlock Grid.Column="0"
                                  Text="{Binding PartyText}"
-                                 FontSize="12" FontWeight="SemiBold"
+                                 FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                                  Foreground="{Binding FromColor}" />
                       <TextBlock Grid.Column="1"
                                  Text="{Binding TimeText}"
-                                 FontSize="10" Foreground="{DynamicResource InfoBrush}"
+                                 FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource InfoBrush}"
                                  VerticalAlignment="Center" />
                     </Grid>
                     <TextBlock Grid.Row="1"
                                Text="{Binding Subject}"
-                               FontSize="11"
+                               FontSize="{x:Static themes:FontSizes.Body}"
                                Foreground="{Binding SubjectColor}"
                                Margin="0 2 0 0" TextTrimming="CharacterEllipsis" />
                   </Grid>
@@ -174,24 +175,24 @@
             <!-- Subject / From / To / Date -->
             <StackPanel Grid.Column="1" Spacing="3">
               <TextBlock Text="{Binding SelectedMail.Subject}"
-                         FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}"
+                         FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}"
                          TextTrimming="CharacterEllipsis" />
               <Grid ColumnDefinitions="36,*">
-                <TextBlock Grid.Column="0" Text="{x:Static loc:CommsText.FromLabel2}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+                <TextBlock Grid.Column="0" Text="{x:Static loc:CommsText.FromLabel2}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
                 <Panel Grid.Column="1">
                   <Button Classes="link" Click="OnOpenMailFrom"
                           IsVisible="{Binding SelectedMail.HasFromLink}"
                           ToolTip.Tip="{x:Static loc:CommsText.TipOpenInTheEntityBrowser}">
                     <TextBlock Text="{Binding SelectedMail.FromText}" Classes="linktext"
-                               FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
                   </Button>
                   <TextBlock Text="{Binding SelectedMail.FromText}"
                              IsVisible="{Binding !SelectedMail.HasFromLink}"
-                             FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                 </Panel>
               </Grid>
               <Grid ColumnDefinitions="36,*">
-                <TextBlock Grid.Column="0" Text="{x:Static loc:CommsText.ToLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+                <TextBlock Grid.Column="0" Text="{x:Static loc:CommsText.ToLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
                 <!-- Each addressee on its own, so a mail to five people gives five links rather
                      than one unclickable joined string. -->
                 <ItemsControl Grid.Column="1" ItemsSource="{Binding SelectedMail.Recipients}">
@@ -206,19 +207,19 @@
                         <Button Classes="link" Click="OnOpenRecipient" IsVisible="{Binding HasLink}"
                                 ToolTip.Tip="{x:Static loc:CommsText.TipOpenInTheEntityBrowser}">
                           <TextBlock Text="{Binding Name}" Classes="linktext"
-                                     FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
                         </Button>
                         <TextBlock Text="{Binding Name}" IsVisible="{Binding !HasLink}"
-                                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                       </Panel>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
               </Grid>
               <Grid ColumnDefinitions="36,*">
-                <TextBlock Grid.Column="0" Text="{x:Static loc:CommsText.DateLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+                <TextBlock Grid.Column="0" Text="{x:Static loc:CommsText.DateLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
                 <TextBlock Grid.Column="1" Text="{Binding SelectedMail.TimeText}"
-                           FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
               </Grid>
             </StackPanel>
 
@@ -229,7 +230,7 @@
         <TextBlock Grid.Row="0"
                    IsVisible="{Binding SelectedMail, Converter={x:Static ObjectConverters.IsNull}}"
                    Text="{x:Static loc:CommsText.SelectAMessageToRead}"
-                   FontSize="13" Foreground="{DynamicResource TextFaintBrush}"
+                   FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextFaintBrush}"
                    HorizontalAlignment="Center" VerticalAlignment="Center"
                    Margin="0 24 0 0" />
 
@@ -240,7 +241,7 @@
              stripped text this used to show. -->
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
           <views:EveMailBodyBlock Markup="{Binding BodyMarkup}"
-                                  FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"
+                                  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                   TextWrapping="Wrap" Padding="14 12"
                                   LineHeight="20" />
         </ScrollViewer>

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
@@ -8,16 +9,12 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="11" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.kpi">
@@ -30,11 +27,11 @@
       <Setter Property="MinWidth" Value="150" />
     </Style>
     <Style Selector="Border.kpi TextBlock.k">
-      <Setter Property="FontSize" Value="9" /><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" /><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="LetterSpacing" Value="1" />
     </Style>
     <Style Selector="Border.kpi TextBlock.v">
-      <Setter Property="FontSize" Value="20" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Figure}" /><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="FontWeight" Value="Bold" />
     </Style>
     <Style Selector="Border.chartcard">
@@ -45,11 +42,11 @@
       <Setter Property="Padding" Value="10 8" />
     </Style>
     <Style Selector="Border.chartcard TextBlock.title">
-      <Setter Property="FontSize" Value="11" /><Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     </Style>
     <Style Selector="TextBlock.nodata">
-      <Setter Property="FontSize" Value="11" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="HorizontalAlignment" Value="Center" /><Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
@@ -260,10 +257,10 @@
       <TextBlock Text="{Binding StatusText}" Classes="flabel" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 6 0" />
       <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.PeriodLabel}" />
       <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}"
-                MinWidth="130" FontSize="11" Height="26" VerticalAlignment="Center" />
+                MinWidth="130" FontSize="{x:Static themes:FontSizes.Body}" Height="26" VerticalAlignment="Center" />
       <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.RegionLabel}" />
       <ComboBox ItemsSource="{Binding Regions}" SelectedItem="{Binding SelectedRegion}"
-                MinWidth="150" FontSize="11" Height="26" VerticalAlignment="Center" />
+                MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" Height="26" VerticalAlignment="Center" />
     </StackPanel>
   </Grid>
 </UserControl>

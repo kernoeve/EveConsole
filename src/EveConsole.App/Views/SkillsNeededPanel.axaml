@@ -1,23 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.SkillsNeededPanel"
              x:DataType="vm:SkillsNeededViewModel">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock">
-      <Setter Property="FontSize" Value="11" />
-    </Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize"   Value="11" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -41,7 +36,7 @@
   <!-- Who has the skills for something, and what the one picked still has to train for it. Shown in
        its own window from Fitting, and under an item's requirements in the Item Browser. -->
   <Panel>
-    <TextBlock Text="{x:Static loc:CharactersText.SkillsNeedNothing}" IsVisible="{Binding NeedsNothing}" FontSize="12"
+    <TextBlock Text="{x:Static loc:CharactersText.SkillsNeedNothing}" IsVisible="{Binding NeedsNothing}" FontSize="{x:Static themes:FontSizes.Body}"
                Foreground="{DynamicResource TextFaintBrush}" FontStyle="Italic" />
     <Grid ColumnDefinitions="260,*" RowDefinitions="Auto,*,Auto" IsVisible="{Binding HasPilots}">
       <TextBlock Text="{x:Static loc:CharactersText.SkillsWhoCan}" Classes="flabel" Margin="0 0 0 6" />
@@ -50,8 +45,8 @@
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:SkillPilotRow">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-              <TextBlock Grid.Column="1" Text="{Binding StateText}" FontSize="11" Foreground="{Binding StateColor}" Margin="8 0 0 0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding StateText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding StateColor}" Margin="8 0 0 0" VerticalAlignment="Center" />
             </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>
@@ -59,8 +54,8 @@
 
       <TextBlock Grid.Column="1" Text="{x:Static loc:CharactersText.SkillsToTrain}" Classes="flabel" Margin="0 0 0 6" />
       <DockPanel Grid.Row="1" Grid.Column="1">
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0 0 0 6" />
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Limited}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" Margin="0 0 0 6"
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Summary}" FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0 0 0 6" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Limited}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" Margin="0 0 0 6"
                    IsVisible="{Binding HasLimited}" />
         <DataGrid ItemsSource="{Binding Rows}" IsVisible="{Binding HasRows}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" Background="{DynamicResource SurfaceBaseBrush}">
@@ -100,11 +95,11 @@
       </DockPanel>
       <StackPanel Grid.Row="2" Grid.Column="1" Spacing="6" Margin="0 8 0 0">
         <WrapPanel IsVisible="{Binding HasRows}">
-          <Button Content="{x:Static loc:CharactersText.SkillsCopyList}" Click="OnCopy" FontSize="11" Margin="0 0 16 4" ToolTip.Tip="{x:Static loc:CharactersText.TipSkillsCopyList}" />
-          <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan}" MinWidth="180" FontSize="11" Margin="0 0 6 4" />
-          <Button Content="{x:Static loc:CharactersText.SkillsAddToPlan}" Command="{Binding AddToPlanCommand}" FontSize="11" Margin="0 0 0 4" />
+          <Button Content="{x:Static loc:CharactersText.SkillsCopyList}" Click="OnCopy" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 16 4" ToolTip.Tip="{x:Static loc:CharactersText.TipSkillsCopyList}" />
+          <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan}" MinWidth="180" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 6 4" />
+          <Button Content="{x:Static loc:CharactersText.SkillsAddToPlan}" Command="{Binding AddToPlanCommand}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 0 4" />
         </WrapPanel>
-        <TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="11" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" />
       </StackPanel>
     </Grid>
   </Panel>

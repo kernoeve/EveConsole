@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
              xmlns:loc="using:EveConsole.Localization"
@@ -37,7 +38,7 @@
             HorizontalAlignment="Left" VerticalAlignment="Top"
             Background="{DynamicResource SurfaceOverlayBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
             BorderThickness="2" CornerRadius="4">
-      <TextBlock Text="{x:Static loc:ShellText.DropToDetach}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center"
+      <TextBlock Text="{x:Static loc:ShellText.DropToDetach}" FontSize="{x:Static themes:FontSizes.Heading}" TextWrapping="Wrap" TextAlignment="Center"
                  Foreground="{DynamicResource TextBrightBrush}" Margin="20"
                  HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Border>
@@ -47,7 +48,7 @@
       <Border Grid.Column="1" x:Name="SplitDropZone"
               Background="{DynamicResource SurfaceOverlayBrush}" BorderBrush="{DynamicResource AccentBrush}"
               BorderThickness="2" CornerRadius="4">
-        <TextBlock Text="{x:Static loc:ShellText.DropToSplit}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center"
+        <TextBlock Text="{x:Static loc:ShellText.DropToSplit}" FontSize="{x:Static themes:FontSizes.Heading}" TextWrapping="Wrap" TextAlignment="Center"
                    Foreground="{DynamicResource TextBrightBrush}" Margin="20"
                    HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Border>

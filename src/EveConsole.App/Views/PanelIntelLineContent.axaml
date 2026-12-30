@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:views="using:EveConsole.Views"
@@ -28,7 +29,7 @@
   <!-- The character, then the nearest live threat to them, then how many more; clicked, the full
        list drops down. The two icons are buttons, so clicking them doesn't drop it. -->
   <DockPanel LastChildFill="True" Background="Transparent">
-    <TextBlock DockPanel.Dock="Left" Text="{Binding LineName}" FontSize="11" FontWeight="SemiBold" Margin="0 0 10 0"
+    <TextBlock DockPanel.Dock="Left" Text="{Binding LineName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Margin="0 0 10 0"
                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="160"
                Foreground="{DynamicResource TextBrightBrush}" />
     <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding OpenToolCommand}" IsVisible="{Binding CanOpenTool}"
@@ -45,11 +46,11 @@
           Fill="{DynamicResource TextMutedBrush}" />
 
     <Panel ClipToBounds="True">
-      <TextBlock Text="{Binding LineEmptyText}" IsVisible="{Binding !HasNearest}" FontSize="11" VerticalAlignment="Center"
+      <TextBlock Text="{Binding LineEmptyText}" IsVisible="{Binding !HasNearest}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                  Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
       <!-- The nearest system, in the same form as the list's line; then how many more. -->
       <DockPanel LastChildFill="True" IsVisible="{Binding HasNearest}">
-        <TextBlock DockPanel.Dock="Right" Text="{Binding MoreShort}" IsVisible="{Binding HasMore}" FontSize="11" FontWeight="SemiBold"
+        <TextBlock DockPanel.Dock="Right" Text="{Binding MoreShort}" IsVisible="{Binding HasMore}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                    VerticalAlignment="Center" Margin="8 0 0 0" ToolTip.Tip="{Binding MoreText}" Background="Transparent"
                    Foreground="{DynamicResource TextMutedBrush}" />
         <Border Classes="chip" Classes.fresh="{Binding IsFresh}" BorderThickness="1"

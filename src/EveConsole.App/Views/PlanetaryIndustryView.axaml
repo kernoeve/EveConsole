@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -11,7 +12,7 @@
     <!-- Cell text at the size the app's grids use: a DataGrid's own FontSize does not reach
          templated cells. -->
     <Style Selector="DataGrid TextBlock">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
     <Style Selector="DataGridCell.num TextBlock">
       <Setter Property="TextAlignment" Value="Right" />
@@ -27,17 +28,17 @@
     </Style>
     <Style Selector="TextBlock.heading">
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
       <Setter Property="Margin" Value="0 0 0 4" />
     </Style>
     <Style Selector="TextBlock.label">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.value">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -50,26 +51,26 @@
       <Grid RowDefinitions="Auto,Auto,*" Margin="0 8 0 0">
 
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0 0 0 4">
-          <TextBlock Grid.Column="0" Text="{Binding Summary}" FontSize="14" FontWeight="SemiBold"
+          <TextBlock Grid.Column="0" Text="{Binding Summary}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
-            <Button Content="{x:Static loc:PiText.OpenColony}" Command="{Binding OpenColonyCommand}" Padding="12 4" FontSize="12"
+            <TextBlock Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+            <Button Content="{x:Static loc:PiText.OpenColony}" Command="{Binding OpenColonyCommand}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}"
                     ToolTip.Tip="{x:Static loc:PiText.TipOpenColony}" />
-            <Button Content="{x:Static loc:PiText.Refresh}" Command="{Binding RefreshCommand}" Padding="12 4" FontSize="12"
+            <Button Content="{x:Static loc:PiText.Refresh}" Command="{Binding RefreshCommand}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}"
                     ToolTip.Tip="{x:Static loc:PiText.TipRefresh}" />
           </StackPanel>
         </Grid>
 
         <StackPanel Grid.Row="1" Spacing="4" Margin="0 0 0 8">
-          <TextBlock Text="{x:Static loc:PiText.EstimatesNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
-          <TextBlock Text="{x:Static loc:PiText.EmptyNote}" IsVisible="{Binding IsEmpty}" FontSize="12"
+          <TextBlock Text="{x:Static loc:PiText.EstimatesNote}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+          <TextBlock Text="{x:Static loc:PiText.EmptyNote}" IsVisible="{Binding IsEmpty}" FontSize="{x:Static themes:FontSizes.Body}"
                      Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0 8 0 0" />
         </StackPanel>
 
         <DataGrid Grid.Row="2" x:Name="ColoniesGrid"
                   ItemsSource="{Binding Colonies}" SelectedItem="{Binding Selected}"
-                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                   CanUserReorderColumns="False" SelectionMode="Single"
                   DoubleTapped="OnColonyDoubleTapped">
@@ -161,7 +162,7 @@
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
                   <StackPanel VerticalAlignment="Center" Margin="4 1" ToolTip.Tip="{Binding ExtractorsTip}">
                     <TextBlock Text="{Binding ExtractorsText}" Foreground="{Binding ExtractorsColor}" />
-                    <TextBlock Text="{Binding ExtractorsWhen}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="{Binding ExtractorsWhen}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
                   </StackPanel>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -172,7 +173,7 @@
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
                   <StackPanel VerticalAlignment="Center" Margin="4 1" ToolTip.Tip="{Binding StorageTip}">
                     <TextBlock Text="{Binding StorageText}" Foreground="{Binding StorageColor}" />
-                    <TextBlock Text="{Binding StorageWhen}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="{Binding StorageWhen}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
                   </StackPanel>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -183,7 +184,7 @@
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
                   <StackPanel VerticalAlignment="Center" Margin="4 1" ToolTip.Tip="{Binding InputsTip}">
                     <TextBlock Text="{Binding InputsText}" Foreground="{Binding InputsColor}" />
-                    <TextBlock Text="{Binding InputsWhen}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="{Binding InputsWhen}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
                   </StackPanel>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -197,7 +198,7 @@
                           CornerRadius="8" Padding="7 1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4 0"
                           ToolTip.Tip="{Binding StateTip}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                      <TextBlock Text="{Binding StateGlyph}" Foreground="{Binding StateColor}" FontSize="9" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding StateGlyph}" Foreground="{Binding StateColor}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" />
                       <TextBlock Text="{Binding StateText}" Foreground="{Binding StateColor}" VerticalAlignment="Center" />
                     </StackPanel>
                   </Border>
@@ -240,12 +241,12 @@
       <ScrollViewer HorizontalScrollBarVisibility="Disabled" Margin="0 8 0 0">
         <StackPanel Spacing="12" Margin="0 0 8 8" DataContext="{Binding Visits}" x:DataType="vm:PiVisitsViewModel">
 
-          <TextBlock x:Name="LogInByText" Text="{Binding LogInByText}" Foreground="{Binding LogInByColor}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock x:Name="LogInByText" Text="{Binding LogInByText}" Foreground="{Binding LogInByColor}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold" TextWrapping="Wrap" />
 
           <Border Classes="section">
             <StackPanel Spacing="6">
               <TextBlock Classes="heading" Text="{x:Static loc:PiText.VisitsComing}" />
-        <DataGrid x:Name="ComingGrid" ItemsSource="{Binding Coming}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+        <DataGrid x:Name="ComingGrid" ItemsSource="{Binding Coming}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                   CanUserReorderColumns="False" SelectionMode="Single" MaxHeight="220">
           <DataGrid.Columns>
@@ -309,17 +310,17 @@
                 <TextBlock Classes="label" Text="{x:Static loc:PiText.VisitsLogin}" />
                 <DatePicker SelectedDate="{Binding Date}" />
                 <TimePicker SelectedTime="{Binding Time}" ClockIdentifier="24HourClock" />
-                <Button x:Name="NowButton" Content="{x:Static loc:PiText.VisitsNow}" Command="{Binding NowCommand}" Padding="10 4" FontSize="12" VerticalAlignment="Center" />
-                <Button x:Name="LogInByButton" Content="{x:Static loc:PiText.VisitsUseLogInBy}" Command="{Binding LogInByCommand}" Padding="10 4" FontSize="12"
+                <Button x:Name="NowButton" Content="{x:Static loc:PiText.VisitsNow}" Command="{Binding NowCommand}" Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+                <Button x:Name="LogInByButton" Content="{x:Static loc:PiText.VisitsUseLogInBy}" Command="{Binding LogInByCommand}" Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}"
                         VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:PiText.TipVisitsUseLogInBy}" />
                 <TextBlock Classes="label" Text="{x:Static loc:PiText.VisitsDays}" Margin="12 0 0 0" />
                 <NumericUpDown x:Name="DaysBox" Value="{Binding Days}" Minimum="1" Maximum="30" Increment="1" FormatString="0" Width="110"
                                ToolTip.Tip="{x:Static loc:PiText.TipVisitsDays}" />
-                <ComboBox x:Name="CharacterBox" ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" MinWidth="160" FontSize="12" Margin="12 0 0 0" />
+                <ComboBox x:Name="CharacterBox" ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" MinWidth="160" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
               </WrapPanel>
               <TextBlock Text="{Binding Heading}" Classes="value" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0 4 0 0" />
               <TextBlock Text="{x:Static loc:PiText.VisitsNothingToDo}" IsVisible="{Binding NothingToDo}" Classes="label" />
-        <DataGrid x:Name="VisitsGrid" ItemsSource="{Binding Visits}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+        <DataGrid x:Name="VisitsGrid" ItemsSource="{Binding Visits}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                   CanUserReorderColumns="False" SelectionMode="Single" MaxHeight="420">
           <DataGrid.Columns>
@@ -387,13 +388,13 @@
           <Border Classes="section" IsVisible="{Binding Bring.Count}">
             <StackPanel Spacing="6">
               <DockPanel>
-                <Button x:Name="CopyBring" DockPanel.Dock="Right" Content="{x:Static loc:PiText.VisitsCopy}" Click="OnCopyBringClick" Padding="10 3" FontSize="11"
+                <Button x:Name="CopyBring" DockPanel.Dock="Right" Content="{x:Static loc:PiText.VisitsCopy}" Click="OnCopyBringClick" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}"
                         ToolTip.Tip="{x:Static loc:PiText.TipVisitsCopy}" />
                 <TextBlock DockPanel.Dock="Left" Classes="heading" Text="{x:Static loc:PiText.VisitsBring}" Margin="0" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding BringTotal}" Classes="value" Margin="12 0" />
               </DockPanel>
               <TextBlock Classes="label" Text="{x:Static loc:PiText.TipHave}" />
-        <DataGrid x:Name="BringGrid" ItemsSource="{Binding Bring}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+        <DataGrid x:Name="BringGrid" ItemsSource="{Binding Bring}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                   CanUserReorderColumns="False" SelectionMode="Single" MaxHeight="360">
           <DataGrid.Columns>
@@ -461,12 +462,12 @@
           <Border Classes="section" IsVisible="{Binding Fetch.Count}">
             <StackPanel Spacing="6">
               <DockPanel>
-                <Button x:Name="CopyFetch" DockPanel.Dock="Right" Content="{x:Static loc:PiText.VisitsCopy}" Click="OnCopyFetchClick" Padding="10 3" FontSize="11"
+                <Button x:Name="CopyFetch" DockPanel.Dock="Right" Content="{x:Static loc:PiText.VisitsCopy}" Click="OnCopyFetchClick" Padding="10 3" FontSize="{x:Static themes:FontSizes.Body}"
                         ToolTip.Tip="{x:Static loc:PiText.TipVisitsCopy}" />
                 <TextBlock DockPanel.Dock="Left" Classes="heading" Text="{x:Static loc:PiText.VisitsFetch}" Margin="0" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding FetchTotal}" Classes="value" Margin="12 0" />
               </DockPanel>
-        <DataGrid x:Name="FetchGrid" ItemsSource="{Binding Fetch}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+        <DataGrid x:Name="FetchGrid" ItemsSource="{Binding Fetch}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                   CanUserReorderColumns="False" SelectionMode="Single" MaxHeight="360">
           <DataGrid.Columns>
@@ -513,7 +514,7 @@
     <!-- ══ Colony ═════════════════════════════════════════════════════════════ -->
     <TabItem Header="{x:Static loc:PiText.TabColony}">
       <Grid Margin="0 8 0 0">
-        <TextBlock Text="{x:Static loc:PiText.NoColonySelected}" IsVisible="{Binding NoDetail}" FontSize="12"
+        <TextBlock Text="{x:Static loc:PiText.NoColonySelected}" IsVisible="{Binding NoDetail}" FontSize="{x:Static themes:FontSizes.Body}"
                    Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
 
         <ScrollViewer IsVisible="{Binding HasDetail}" HorizontalScrollBarVisibility="Disabled">
@@ -526,12 +527,12 @@
                 <views:TypeIcon TypeId="{Binding PlanetTypeId}" IconSize="128" Stretch="UniformToFill" />
               </Border>
               <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Top">
-                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" />
-                <TextBlock Text="{Binding Subtitle}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding AgeText}" FontSize="11" Foreground="{Binding AgeColor}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" />
+                <TextBlock Text="{Binding Subtitle}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding AgeText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding AgeColor}" TextWrapping="Wrap" />
                 <WrapPanel ItemSpacing="8" LineSpacing="6" Margin="0 8 0 0">
-                  <Button Content="{x:Static loc:PiText.TemplateColonyCopy}" Click="OnCopyColonyClick" Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:PiText.TipTemplateColonyCopy}" />
-                  <Button Content="{x:Static loc:PiText.TemplateColonyKeep}" Click="OnKeepColonyClick" Padding="12 4" FontSize="12" />
+                  <Button Content="{x:Static loc:PiText.TemplateColonyCopy}" Click="OnCopyColonyClick" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:PiText.TipTemplateColonyCopy}" />
+                  <Button Content="{x:Static loc:PiText.TemplateColonyKeep}" Click="OnKeepColonyClick" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
                 </WrapPanel>
               </StackPanel>
 
@@ -580,7 +581,7 @@
             <Border Classes="section" IsVisible="{Binding HasPeriod}">
               <StackPanel Spacing="6" DataContext="{Binding Period}" x:DataType="vm:PiPeriodVm">
                 <TextBlock Classes="heading" Text="{Binding Heading}" />
-                <TextBlock Text="{x:Static loc:PiText.PeriodStoppedNote}" IsVisible="{Binding IsStopped}" FontSize="11"
+                <TextBlock Text="{x:Static loc:PiText.PeriodStoppedNote}" IsVisible="{Binding IsStopped}" FontSize="{x:Static themes:FontSizes.Body}"
                            Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
 
                 <Grid ColumnDefinitions="Auto,16,*" RowDefinitions="Auto,4,Auto,4,Auto" IsVisible="{Binding HasNumbers}">
@@ -606,7 +607,7 @@
                   <ItemsControl ItemsSource="{Binding Destroyed}" Margin="12 0 0 0">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:PiPeriodLineVm">
-                        <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontSize="11" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
@@ -621,7 +622,7 @@
                   <ItemsControl ItemsSource="{Binding Idle}" Margin="12 0 0 0">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:PiPeriodLineVm">
-                        <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontSize="11" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
@@ -636,15 +637,15 @@
                   <ItemsControl ItemsSource="{Binding RawOverflow}" Margin="12 0 0 0">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:PiPeriodLineVm">
-                        <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontSize="11" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Text}" Foreground="{Binding Color}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
                 </StackPanel>
 
-                <TextBlock Text="{x:Static loc:PiText.PeriodNothingLost}" IsVisible="{Binding NothingLost}" FontSize="11"
+                <TextBlock Text="{x:Static loc:PiText.PeriodNothingLost}" IsVisible="{Binding NothingLost}" FontSize="{x:Static themes:FontSizes.Body}"
                            Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
-                <TextBlock Text="{x:Static loc:PiText.PeriodNote}" IsVisible="{Binding HasNumbers}" FontSize="11"
+                <TextBlock Text="{x:Static loc:PiText.PeriodNote}" IsVisible="{Binding HasNumbers}" FontSize="{x:Static themes:FontSizes.Body}"
                            Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" Margin="0 4 0 0" />
               </StackPanel>
             </Border>
@@ -671,8 +672,8 @@
                     <DataTemplate x:DataType="vm:PiExtractorVm">
                       <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="300,*" Margin="0 0 0 12">
                         <StackPanel Grid.Column="0" Spacing="3">
-                          <TextBlock Text="{Binding ProductName}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                          <TextBlock Text="{Binding StateText}" FontSize="11" Foreground="{Binding StateColor}" />
+                          <TextBlock Text="{Binding ProductName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                          <TextBlock Text="{Binding StateText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding StateColor}" />
                           <TextBlock Text="{Binding HeadsText}" Classes="label" />
                           <TextBlock Text="{Binding ProgramText}" Classes="label" TextWrapping="Wrap" />
                           <TextBlock Text="{Binding CyclesText}" Classes="label" TextWrapping="Wrap" />
@@ -693,7 +694,7 @@
             <Border Classes="section" IsVisible="{Binding HasProcessors}">
               <StackPanel Spacing="6">
                 <TextBlock Classes="heading" Text="{x:Static loc:PiText.SectionProcessors}" />
-                <DataGrid ItemsSource="{Binding Processors}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                <DataGrid ItemsSource="{Binding Processors}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                           Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent" MaxHeight="320"
                           CanUserReorderColumns="False">
                   <DataGrid.Columns>
@@ -717,7 +718,7 @@
             <Border Classes="section">
               <StackPanel Spacing="6">
                 <TextBlock Classes="heading" Text="{x:Static loc:PiText.SectionStorage}" />
-                <DataGrid ItemsSource="{Binding Storage}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                <DataGrid ItemsSource="{Binding Storage}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                           Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                           CanUserReorderColumns="False">
                   <DataGrid.Columns>
@@ -770,8 +771,8 @@
             <Border Classes="section">
               <StackPanel Spacing="6">
                 <TextBlock Classes="heading" Text="{x:Static loc:PiText.SectionFlows}" />
-                <TextBlock Text="{x:Static loc:PiText.FlowsNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
-                <DataGrid ItemsSource="{Binding Flows}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                <TextBlock Text="{x:Static loc:PiText.FlowsNote}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+                <DataGrid ItemsSource="{Binding Flows}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                           Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                           CanUserReorderColumns="False">
                   <DataGrid.Columns>
@@ -816,24 +817,24 @@
     <TabItem Header="{x:Static loc:PiText.TabFinder}">
       <Grid RowDefinitions="Auto,Auto,Auto,3*,2*" Margin="0 8 0 0" DataContext="{Binding Finder}" x:DataType="vm:PiFinderViewModel">
 
-        <TextBlock Grid.Row="0" Text="{x:Static loc:PiText.FinderIntro}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="0" Text="{x:Static loc:PiText.FinderIntro}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
 
         <WrapPanel Grid.Row="1" ItemSpacing="8" LineSpacing="6" Margin="0 8 0 0">
           <TextBlock Classes="label" Text="{x:Static loc:PiText.FinderProduct}" />
-          <ComboBox x:Name="FinderProductBox" ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" IsTextSearchEnabled="True" MinWidth="220" FontSize="12" />
+          <ComboBox x:Name="FinderProductBox" ItemsSource="{Binding Products}" SelectedItem="{Binding Product}" IsTextSearchEnabled="True" MinWidth="220" FontSize="{x:Static themes:FontSizes.Body}" />
           <TextBlock Classes="label" Text="{x:Static loc:PiText.FinderWhere}" Margin="12 0 0 0" />
-          <ComboBox x:Name="FinderRegionBox" ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" IsTextSearchEnabled="True" MinWidth="170" FontSize="12" />
+          <ComboBox x:Name="FinderRegionBox" ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" IsTextSearchEnabled="True" MinWidth="170" FontSize="{x:Static themes:FontSizes.Body}" />
           <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding AroundSystem}">
             <TextBlock Classes="value" x:Name="FinderStart" Text="{Binding SystemText}" FontWeight="SemiBold" />
             <Panel>
-              <TextBox x:Name="FinderSystemBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:PiText.FinderSystemHint}" Width="170" FontSize="12">
+              <TextBox x:Name="FinderSystemBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:PiText.FinderSystemHint}" Width="170" FontSize="{x:Static themes:FontSizes.Body}">
                 <TextBox.KeyBindings>
                   <KeyBinding Gesture="Enter" Command="{Binding TakeFirstCommand}" />
                 </TextBox.KeyBindings>
               </TextBox>
               <Popup IsOpen="{Binding ShowSuggestions}" PlacementTarget="{Binding #FinderSystemBox}" Placement="BottomEdgeAlignedLeft">
                 <Border MaxHeight="220" Width="300" Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="3">
-                  <ListBox x:Name="FinderSuggestions" ItemsSource="{Binding Suggestions}" SelectedItem="{Binding Suggested}" Background="Transparent" FontSize="12">
+                  <ListBox x:Name="FinderSuggestions" ItemsSource="{Binding Suggestions}" SelectedItem="{Binding Suggested}" Background="Transparent" FontSize="{x:Static themes:FontSizes.Body}">
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:SystemSearchResult">
                         <TextBlock Text="{Binding Label}" />
@@ -847,7 +848,7 @@
             <NumericUpDown x:Name="FinderJumpsBox" Value="{Binding Jumps}" Minimum="0" Maximum="20" Increment="1" FormatString="0" Width="110"
                            ToolTip.Tip="{x:Static loc:PiText.TipFinderJumps}" />
           </StackPanel>
-          <CheckBox x:Name="FinderCompleteBox" IsChecked="{Binding CompleteOnly}" IsVisible="{Binding HasProduct}" Content="{x:Static loc:PiText.FinderCompleteOnly}" FontSize="12" Margin="12 0 0 0" />
+          <CheckBox x:Name="FinderCompleteBox" IsChecked="{Binding CompleteOnly}" IsVisible="{Binding HasProduct}" Content="{x:Static loc:PiText.FinderCompleteOnly}" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0" />
         </WrapPanel>
 
         <DockPanel Grid.Row="2" Margin="0 8 0 4">
@@ -855,7 +856,7 @@
           <TextBlock x:Name="FinderNeeds" Text="{Binding Needs}" Classes="value" TextWrapping="Wrap" />
         </DockPanel>
 
-        <DataGrid Grid.Row="3" x:Name="FinderSystemsGrid" ItemsSource="{Binding Systems}" SelectedItem="{Binding System}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+        <DataGrid Grid.Row="3" x:Name="FinderSystemsGrid" ItemsSource="{Binding Systems}" SelectedItem="{Binding System}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                       Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                       CanUserReorderColumns="False" SelectionMode="Single">
           <DataGrid.Columns>
@@ -916,7 +917,7 @@
         <Grid Grid.Row="4" ColumnDefinitions="3*,2*" ColumnSpacing="12" Margin="0 10 0 0">
           <DockPanel Grid.Column="0">
             <TextBlock DockPanel.Dock="Top" Classes="heading" Text="{Binding PlanetsHeading}" />
-            <DataGrid x:Name="FinderPlanetsGrid" ItemsSource="{Binding Planets}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+            <DataGrid x:Name="FinderPlanetsGrid" ItemsSource="{Binding Planets}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                       Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                       CanUserReorderColumns="False" SelectionMode="Single">
               <DataGrid.Columns>
@@ -981,7 +982,7 @@
           </DockPanel>
           <DockPanel Grid.Column="1">
             <TextBlock DockPanel.Dock="Top" Classes="heading" Text="{Binding MadeHeading}" />
-            <DataGrid x:Name="FinderMadeGrid" ItemsSource="{Binding MadeHere}" DoubleTapped="OnFinderProductDoubleTapped" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+            <DataGrid x:Name="FinderMadeGrid" ItemsSource="{Binding MadeHere}" DoubleTapped="OnFinderProductDoubleTapped" IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                       Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                       CanUserReorderColumns="False" SelectionMode="Single">
               <DataGrid.Columns>
@@ -1028,15 +1029,15 @@
     <TabItem Header="{x:Static loc:PiText.TabCharacters}">
       <Grid RowDefinitions="Auto,*" Margin="0 8 0 0">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0 0 0 8">
-          <TextBlock Grid.Column="0" Text="{x:Static loc:PiText.CharactersNote}" FontSize="11"
+          <TextBlock Grid.Column="0" Text="{x:Static loc:PiText.CharactersNote}" FontSize="{x:Static themes:FontSizes.Body}"
                      Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
           <Button Grid.Column="1" Content="{x:Static loc:PiText.OpenPiSwitch}" Command="{Binding OpenSettingsCommand}"
-                  Padding="12 4" FontSize="12" Margin="12 0 0 0"
+                  Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0"
                   ToolTip.Tip="{x:Static loc:PiText.TipOpenPiSwitch}" />
         </Grid>
 
         <DataGrid Grid.Row="1" ItemsSource="{Binding Characters}"
-                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                   CanUserReorderColumns="False">
           <DataGrid.Columns>

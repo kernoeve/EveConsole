@@ -1,6 +1,7 @@
 <!-- An IRC channel's settings (modes) and its lists, for an operator. Only what the server says it has is offered. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="using:EveConsole.ViewModels"
         x:Class="EveConsole.Views.IrcChannelSettingsWindow"
@@ -11,10 +12,10 @@
         Background="{DynamicResource SurfaceBaseBrush}">
 
   <Window.Styles>
-    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="11" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
-    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="11" /><Setter Property="Margin" Value="0 10 0 3" /></Style>
-    <Style Selector="TextBox, Button, CheckBox"><Setter Property="FontSize" Value="12" /></Style>
-    <Style Selector="TabItem"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Margin" Value="0 10 0 3" /></Style>
+    <Style Selector="TextBox, Button, CheckBox"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="TabItem"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Lead}" /></Style>
     <Style Selector="ListBoxItem"><Setter Property="Padding" Value="8 3" /></Style>
   </Window.Styles>
 
@@ -28,9 +29,9 @@
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:IrcModeListEntryVm">
                 <Grid ColumnDefinitions="*,Auto,Auto">
-                  <TextBlock Text="{Binding Mask}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="1" Text="{Binding SetBy}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="8 0" />
-                  <Button Grid.Column="2" Content="{x:Static loc:IrcText.ModeListRemove}" Click="OnRemoveEntry" FontSize="11" Padding="8 2" />
+                  <TextBlock Text="{Binding Mask}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding SetBy}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="8 0" />
+                  <Button Grid.Column="2" Content="{x:Static loc:IrcText.ModeListRemove}" Click="OnRemoveEntry" FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -48,7 +49,7 @@
 
   <Grid RowDefinitions="Auto,*,Auto" Margin="16 12 16 12">
     <StackPanel Spacing="3">
-      <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+      <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
       <TextBlock Classes="note" Text="{x:Static loc:IrcText.ChannelSettingsNote}" />
       <TextBlock Classes="note" Text="{x:Static loc:IrcText.ChannelSettingsNotRead}" IsVisible="{Binding NotKnown}" Foreground="{DynamicResource WarnBrush}" />
     </StackPanel>
@@ -64,7 +65,7 @@
                   <CheckBox IsChecked="{Binding IsOn}" IsEnabled="{Binding CanChange}" ToolTip.Tip="{Binding Tip}" ToolTip.ShowOnDisabled="True" Margin="0 1">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <TextBlock Text="{Binding Label}" />
-                      <TextBlock Text="{Binding Letter, StringFormat='+{0}'}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Letter, StringFormat='+{0}'}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
                     </StackPanel>
                   </CheckBox>
                 </DataTemplate>
@@ -78,7 +79,7 @@
                     <CheckBox IsChecked="{Binding IsOn}" ToolTip.Tip="{Binding Tip}">
                       <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Text="{Binding Label}" />
-                        <TextBlock Text="{Binding Letter, StringFormat='+{0}'}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Letter, StringFormat='+{0}'}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
                       </StackPanel>
                     </CheckBox>
                     <TextBox Grid.Column="1" Text="{Binding Value}" IsEnabled="{Binding IsOn}" PlaceholderText="{Binding Hint}" ToolTip.Tip="{Binding Hint}" MinHeight="26" Padding="6 3" />
@@ -92,7 +93,7 @@
                 <CheckBox IsChecked="{Binding KeyOn}" ToolTip.Tip="{x:Static loc:IrcText.ModeKeyTip}">
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="{x:Static loc:IrcText.ModeKey}" />
-                    <TextBlock Text="+k" Foreground="{DynamicResource TextFaintBrush}" FontSize="11" VerticalAlignment="Center" />
+                    <TextBlock Text="+k" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
                   </StackPanel>
                 </CheckBox>
                 <TextBox Grid.Column="1" Text="{Binding NewKey}" IsEnabled="{Binding KeyOn}" PasswordChar="•" RevealPassword="{Binding #ShowKey.IsChecked}"
@@ -100,7 +101,7 @@
               </Grid>
               <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Classes="note" Text="{Binding KeyNote}" />
-                <CheckBox x:Name="ShowKey" Grid.Column="1" Content="{x:Static loc:IrcText.ModeKeyShow}" FontSize="11" />
+                <CheckBox x:Name="ShowKey" Grid.Column="1" Content="{x:Static loc:IrcText.ModeKeyShow}" FontSize="{x:Static themes:FontSizes.Body}" />
               </Grid>
             </StackPanel>
 
@@ -127,7 +128,7 @@
     </TabControl>
 
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" Margin="0 10 0 0">
-      <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}" />
+      <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}" />
       <Button Grid.Column="1" Content="{x:Static loc:IrcText.ChannelSettingsSave}" Click="OnSave" IsEnabled="{Binding !IsBusy}" Classes="accent" Margin="8 0 0 0" />
       <Button Grid.Column="2" Content="{x:Static loc:IrcText.ChannelSettingsClose}" Click="OnClose" Margin="8 0 0 0" />
     </Grid>

@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Globalization;
 using System.Reactive.Linq;
 using System.Text;
@@ -194,7 +195,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                         Padding             = new Thickness(2, 0),
                         VerticalAlignment   = VerticalAlignment.Center,
                         HorizontalAlignment = HorizontalAlignment.Center,
-                        FontSize            = 15,
+                        FontSize            = FontSizes.Title,
                         Foreground          = Palette.TextPrimary,
                         Background          = Brushes.Transparent,
                         Cursor              = new Cursor(StandardCursorType.Hand),
@@ -211,7 +212,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                         Padding             = new Thickness(2, 0),
                         VerticalAlignment   = VerticalAlignment.Center,
                         HorizontalAlignment = HorizontalAlignment.Center,
-                        FontSize            = 9,
+                        FontSize            = FontSizes.Small,
                         Foreground          = Palette.TextFaint,
                     };
 
@@ -565,7 +566,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         var colPicker = new ComboBox
         {
             Width             = 155,
-            FontSize          = 11,
+            FontSize          = FontSizes.Body,
             ItemsSource       = AssetBrowserViewModel.FilterableColumnChoices,
             PlaceholderText   = AssetsText.HintColumn,
             MaxDropDownHeight = 300,
@@ -579,7 +580,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         var opPicker = new ComboBox
         {
             Width             = 155,
-            FontSize          = 11,
+            FontSize          = FontSizes.Body,
             ItemsSource       = EsiExplorerViewModel.Operators,
             SelectedIndex     = 0,
             MaxDropDownHeight = 300,
@@ -589,7 +590,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         {
             PlaceholderText = AssetsText.HintValue,
             Width           = 200,
-            FontSize        = 11,
+            FontSize        = FontSizes.Body,
         };
         valBox.KeyDown += OnFilterKeyDown;
 
@@ -605,7 +606,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
             var removeBtn = new Button
             {
                 Content           = "×",
-                FontSize          = 13,
+                FontSize          = FontSizes.Lead,
                 Padding           = new Thickness(8, 2),
                 VerticalAlignment = VerticalAlignment.Center,
             };

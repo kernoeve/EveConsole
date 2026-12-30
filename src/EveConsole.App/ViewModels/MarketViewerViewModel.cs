@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using EveConsole.Services;
@@ -184,7 +185,7 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
             },
             UnitWidth       = TimeSpan.FromDays(1).Ticks,
             MinStep         = TimeSpan.FromDays(1).Ticks,
-            TextSize        = 11,
+            TextSize        = FontSizes.Small,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
         }
@@ -194,7 +195,7 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         new Axis
         {
             Labeler         = MarketFmt.Num,
-            TextSize        = 11,
+            TextSize        = FontSizes.Small,
             MinLimit        = 0,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,

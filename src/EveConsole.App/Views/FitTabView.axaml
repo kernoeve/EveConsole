@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:fit="using:EveConsole.Services.Fitting"
              xmlns:ctl="using:EveConsole.Controls"
@@ -37,14 +38,14 @@
         </Border>
         <DockPanel Grid.Column="1" Margin="0 0 0 6">
           <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding SkillSources}" SelectedItem="{Binding SelectedSkillSource}"
-                    MinWidth="150" FontSize="12" ToolTip.Tip="{x:Static loc:FittingText.TipPilot}" />
+                    MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:FittingText.TipPilot}" />
           <TextBlock DockPanel.Dock="Right" Text="{x:Static loc:FittingText.PilotLabel}" Classes="section" Margin="8 0 6 0" VerticalAlignment="Center" />
           <!-- A tactical destroyer's mode; only for hulls that have them. -->
           <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" IsVisible="{Binding HasModes}"
-                    MinWidth="150" FontSize="12" ToolTip.Tip="{x:Static loc:FittingText.TipMode}" />
+                    MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:FittingText.TipMode}" />
           <TextBlock DockPanel.Dock="Right" Text="{x:Static loc:FittingText.ModeLabel}" Classes="section" Margin="8 0 6 0" VerticalAlignment="Center"
                      IsVisible="{Binding HasModes}" />
-          <TextBlock DockPanel.Dock="Left" Text="⚠" FontSize="14" Foreground="{DynamicResource WarnBrush}" Margin="0 0 6 0" VerticalAlignment="Center"
+          <TextBlock DockPanel.Dock="Left" Text="⚠" FontSize="{x:Static themes:FontSizes.Heading}" Foreground="{DynamicResource WarnBrush}" Margin="0 0 6 0" VerticalAlignment="Center"
                      IsVisible="{Binding ShipLacksSkills}" ToolTip.Tip="{Binding ShipSkillLack}" />
           <TextBlock Text="{Binding ShipName}" Classes="big" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         </DockPanel>
@@ -56,7 +57,7 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          <TextBox Text="{Binding FitName}" PlaceholderText="{x:Static loc:FittingText.FitNameWatermark}" FontSize="12" />
+          <TextBox Text="{Binding FitName}" PlaceholderText="{x:Static loc:FittingText.FitNameWatermark}" FontSize="{x:Static themes:FontSizes.Body}" />
           <Button Grid.Column="1" Classes="tool" Content="{x:Static loc:FittingText.CopyEft}" Command="{Binding CopyEftCommand}" Margin="6 0 0 0"
                   ToolTip.Tip="{x:Static loc:FittingText.TipCopyEft}" />
           <!-- Save writes back where the fit came from, without asking; Save As asks where. -->
@@ -69,12 +70,12 @@
         </Grid>
         <!-- Where Save writes: EVE Console, a character's fittings in the game, or nowhere yet. -->
         <WrapPanel Grid.Row="2" Grid.Column="1" Margin="0 4 0 0">
-          <TextBlock Text="{Binding SaveLocationText}" FontSize="11" Margin="0 0 18 0"
+          <TextBlock Text="{Binding SaveLocationText}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 18 0"
                      Foreground="{DynamicResource InfoBrush}" ToolTip.Tip="{Binding GameSourceText}" />
           <!-- Whether the pilot has the skills; a click shows it for every character. -->
           <Button Command="{Binding ShowSkillsCommand}" IsVisible="{Binding HasSkillLine}" Background="Transparent" BorderThickness="0" Padding="0" MinHeight="0"
                   Cursor="Hand" ToolTip.Tip="{x:Static loc:FittingText.TipSkillLine}">
-            <TextBlock Text="{Binding SkillLine}" Classes="skillline" Classes.warn="{Binding LacksSkills}" FontSize="11" TextDecorations="Underline" />
+            <TextBlock Text="{Binding SkillLine}" Classes="skillline" Classes.warn="{Binding LacksSkills}" FontSize="{x:Static themes:FontSizes.Body}" TextDecorations="Underline" />
           </Button>
         </WrapPanel>
       </Grid>
@@ -99,7 +100,7 @@
                         <Border Background="Transparent" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="0 0 0 1"
                                 Padding="2 3" PointerPressed="OnRowPressed">
                           <Panel>
-                            <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" FontSize="11"
+                            <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" FontSize="{x:Static themes:FontSizes.Body}"
                                        Foreground="{DynamicResource TextFaintBrush}" Margin="78 4 0 4" />
                             <Grid ColumnDefinitions="Auto,Auto,*,Auto,70,Auto" IsVisible="{Binding !IsEmpty}">
                               <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="3" Width="74" VerticalAlignment="Center">
@@ -115,16 +116,16 @@
                               <Image Grid.Column="1" Source="{Binding Icon}" Width="32" Height="32" Margin="6 0" />
                               <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                 <DockPanel>
-                                  <TextBlock Text="⚠" FontSize="12" Foreground="{DynamicResource WarnBrush}" Margin="0 0 5 0" IsVisible="{Binding LacksSkills}" ToolTip.Tip="{Binding SkillLack}" />
-                                  <TextBlock Text="{Binding DisplayName}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"
+                                  <TextBlock Text="⚠" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" Margin="0 0 5 0" IsVisible="{Binding LacksSkills}" ToolTip.Tip="{Binding SkillLack}" />
+                                  <TextBlock Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                              TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
-                                <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" />
                               </StackPanel>
                               <ComboBox Grid.Column="3" IsVisible="{Binding HasCharges}" ItemsSource="{Binding Charges}"
                                         SelectedItem="{Binding Charge}" PlaceholderText="{x:Static loc:FittingText.NoCharge}" MinWidth="200" MaxWidth="260"
-                                        FontSize="11" VerticalAlignment="Center" Margin="6 0" />
-                              <TextBlock Grid.Column="4" Text="{Binding Price}" FontSize="11" HorizontalAlignment="Right"
+                                        FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="6 0" />
+                              <TextBlock Grid.Column="4" Text="{Binding Price}" FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Right"
                                          VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}"
                                          ToolTip.Tip="{x:Static loc:FittingText.TipModuleValue}" />
                               <Button Grid.Column="5" Classes="remove" Content="✕" Command="{Binding RemoveCommand}"
@@ -152,33 +153,33 @@
                       <Image Grid.Column="0" Source="{Binding Icon}" Width="32" Height="32" Margin="78 0 6 0" />
                       <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <DockPanel>
-                          <TextBlock Text="⚠" FontSize="12" Foreground="{DynamicResource WarnBrush}" Margin="0 0 5 0" IsVisible="{Binding LacksSkills}" ToolTip.Tip="{Binding SkillLack}" />
-                          <TextBlock Text="{Binding DisplayName}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="⚠" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" Margin="0 0 5 0" IsVisible="{Binding LacksSkills}" ToolTip.Tip="{Binding SkillLack}" />
+                          <TextBlock Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
                         <!-- A squadron's line runs long (abilities, speed, propulsion): wrapped, not cut off. -->
-                        <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                        <TextBlock Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                                    IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       </StackPanel>
 
-                      <TextBlock Grid.Column="2" Text="{x:Static loc:FittingText.InBay}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 4 0"
+                      <TextBlock Grid.Column="2" Text="{x:Static loc:FittingText.InBay}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 4 0"
                                  IsVisible="{Binding !IsFighter}" />
                       <NumericUpDown Grid.Column="3" Value="{Binding CountValue}" Minimum="1" Maximum="500" Increment="1"
-                                     FormatString="0" Width="56" FontSize="11" IsVisible="{Binding !IsFighter}" />
-                      <TextBlock Grid.Column="4" Text="{x:Static loc:FittingText.Launched}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="8 0 4 0"
+                                     FormatString="0" Width="56" FontSize="{x:Static themes:FontSizes.Body}" IsVisible="{Binding !IsFighter}" />
+                      <TextBlock Grid.Column="4" Text="{x:Static loc:FittingText.Launched}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="8 0 4 0"
                                  IsVisible="{Binding !IsFighter}" />
                       <NumericUpDown Grid.Column="5" Value="{Binding ActiveValue}" Minimum="0" Maximum="500" Increment="1"
-                                     FormatString="0" Width="56" FontSize="11" IsVisible="{Binding !IsFighter}" />
+                                     FormatString="0" Width="56" FontSize="{x:Static themes:FontSizes.Body}" IsVisible="{Binding !IsFighter}" />
 
-                      <TextBlock Grid.Column="2" Text="{Binding ClassLabel}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 4 0"
+                      <TextBlock Grid.Column="2" Text="{Binding ClassLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 4 0"
                                  IsVisible="{Binding IsFighter}" />
                       <NumericUpDown Grid.Column="3" Value="{Binding CountValue}" Minimum="1" Maximum="{Binding MaxSquadron}" Increment="1"
-                                     FormatString="0" Width="56" FontSize="11" IsVisible="{Binding IsFighter}"
+                                     FormatString="0" Width="56" FontSize="{x:Static themes:FontSizes.Body}" IsVisible="{Binding IsFighter}"
                                      ToolTip.Tip="{Binding SquadronTip}" />
-                      <CheckBox Grid.Column="5" IsChecked="{Binding Launched}" Content="{x:Static loc:FittingText.InTube}" FontSize="10" Margin="8 0 0 0"
+                      <CheckBox Grid.Column="5" IsChecked="{Binding Launched}" Content="{x:Static loc:FittingText.InTube}" FontSize="{x:Static themes:FontSizes.Small}" Margin="8 0 0 0"
                                 Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding IsFighter}"
                                 ToolTip.Tip="{x:Static loc:FittingText.TipInTube}" />
 
-                      <TextBlock Grid.Column="6" Text="{Binding Price}" FontSize="11" HorizontalAlignment="Right"
+                      <TextBlock Grid.Column="6" Text="{Binding Price}" FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Right"
                                  VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}"
                                  ToolTip.Tip="{x:Static loc:FittingText.TipStackValue}" />
                       <Button Grid.Column="7" Classes="remove" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static loc:FittingText.Remove}" />
@@ -207,12 +208,12 @@
                 <Border BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="0 0 0 1" Padding="2 3">
                   <Grid ColumnDefinitions="Auto,*,Auto,Auto,70,Auto">
                     <Image Grid.Column="0" Source="{Binding Icon}" Width="32" Height="32" Margin="78 0 6 0" />
-                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="12" VerticalAlignment="Center"
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="2" Text="{x:Static loc:FittingText.Quantity}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 4 0" />
+                    <TextBlock Grid.Column="2" Text="{x:Static loc:FittingText.Quantity}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 4 0" />
                     <NumericUpDown Grid.Column="3" Value="{Binding QuantityValue}" Minimum="1" Maximum="1000000000" Increment="1"
-                                   FormatString="N0" Width="130" FontSize="11" />
-                    <TextBlock Grid.Column="4" Text="{Binding Price}" FontSize="11" HorizontalAlignment="Right"
+                                   FormatString="N0" Width="130" FontSize="{x:Static themes:FontSizes.Body}" />
+                    <TextBlock Grid.Column="4" Text="{Binding Price}" FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Right"
                                VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}"
                                ToolTip.Tip="{x:Static loc:FittingText.TipStackValue}" />
                     <Button Grid.Column="5" Classes="remove" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static loc:FittingText.Remove}" />
@@ -228,10 +229,10 @@
               <DataTemplate x:DataType="vm:FittingImplantRowVm">
                 <Grid ColumnDefinitions="*,Auto,Auto" Margin="78 2 0 2">
                   <DockPanel Grid.Column="0">
-                    <TextBlock Text="⚠" FontSize="12" Foreground="{DynamicResource WarnBrush}" Margin="0 0 5 0" IsVisible="{Binding LacksSkills}" ToolTip.Tip="{Binding SkillLack}" />
-                    <TextBlock Text="{Binding DisplayName}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="⚠" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" Margin="0 0 5 0" IsVisible="{Binding LacksSkills}" ToolTip.Tip="{Binding SkillLack}" />
+                    <TextBlock Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                   </DockPanel>
-                  <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" Margin="8 0" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" Margin="8 0" VerticalAlignment="Center" />
                   <Button Grid.Column="2" Classes="remove" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static loc:FittingText.Remove}" />
                 </Grid>
               </DataTemplate>
@@ -244,15 +245,15 @@
           <TextBlock Text="{x:Static loc:FittingText.BoostsHeading}" Classes="section" IsVisible="{Binding HasShip}"
                      ToolTip.Tip="{x:Static loc:FittingText.TipAddBooster}" />
           <CheckBox IsChecked="{Binding BoostsItself}" Content="{x:Static loc:FittingText.BoostSelf}" IsVisible="{Binding HasOwnBursts}"
-                    FontSize="11" Margin="78 2 0 2" Foreground="{DynamicResource TextMutedBrush}" ToolTip.Tip="{x:Static loc:FittingText.TipBoostSelf}" />
+                    FontSize="{x:Static themes:FontSizes.Body}" Margin="78 2 0 2" Foreground="{DynamicResource TextMutedBrush}" ToolTip.Tip="{x:Static loc:FittingText.TipBoostSelf}" />
           <ItemsControl ItemsSource="{Binding Boosters}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:BoosterRowVm">
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="78 2 0 2">
                   <CheckBox Grid.Column="0" IsChecked="{Binding IsOn}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="2" Text="{Binding Owner}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" Margin="8 0" VerticalAlignment="Center" />
-                  <ComboBox Grid.Column="3" ItemsSource="{Binding Pilots}" SelectedItem="{Binding Pilot}" MinWidth="140" FontSize="11"
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding Owner}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" Margin="8 0" VerticalAlignment="Center" />
+                  <ComboBox Grid.Column="3" ItemsSource="{Binding Pilots}" SelectedItem="{Binding Pilot}" MinWidth="140" FontSize="{x:Static themes:FontSizes.Body}"
                             VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:FittingText.TipBoosterPilot}" />
                   <Button Grid.Column="4" Classes="remove" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static loc:FittingText.Remove}" />
                 </Grid>
@@ -264,7 +265,7 @@
           <ItemsControl ItemsSource="{Binding BoostLines}" IsVisible="{Binding HasBoostLines}" Margin="78 2 0 8">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="sys:String">
-                <TextBlock Text="{Binding}" FontSize="11" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -321,34 +322,34 @@
           <Grid ColumnDefinitions="Auto,*" Margin="0 0 0 6">
             <TextBlock Text="{x:Static loc:FittingText.Against}" Classes="line" VerticalAlignment="Center" Margin="0 0 8 0" />
             <ComboBox Grid.Column="1" ItemsSource="{Binding DamageProfiles}" SelectedItem="{Binding SelectedProfile}"
-                      HorizontalAlignment="Stretch" FontSize="11" ToolTip.Tip="{x:Static loc:FittingText.TipAgainst}" />
+                      HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:FittingText.TipAgainst}" />
           </Grid>
           <Grid ColumnDefinitions="*,*,*,*" Margin="0 0 0 6" IsVisible="{Binding IsCustomProfile}"
                 ToolTip.Tip="{x:Static loc:FittingText.TipCustomProfile}">
             <StackPanel Grid.Column="0" Margin="0 0 4 0">
               <TextBlock Text="{x:Static loc:FittingText.DamageEm}" Classes="line" />
-              <NumericUpDown Value="{Binding CustomEm}" Minimum="0" Maximum="100000" Increment="5" FormatString="0.#" FontSize="11"
+              <NumericUpDown Value="{Binding CustomEm}" Minimum="0" Maximum="100000" Increment="5" FormatString="0.#" FontSize="{x:Static themes:FontSizes.Body}"
                              ShowButtonSpinner="False" Padding="6 3" />
             </StackPanel>
             <StackPanel Grid.Column="1" Margin="0 0 4 0">
               <TextBlock Text="{x:Static loc:FittingText.DamageThermal}" Classes="line" />
-              <NumericUpDown Value="{Binding CustomThermal}" Minimum="0" Maximum="100000" Increment="5" FormatString="0.#" FontSize="11"
+              <NumericUpDown Value="{Binding CustomThermal}" Minimum="0" Maximum="100000" Increment="5" FormatString="0.#" FontSize="{x:Static themes:FontSizes.Body}"
                              ShowButtonSpinner="False" Padding="6 3" />
             </StackPanel>
             <StackPanel Grid.Column="2" Margin="0 0 4 0">
               <TextBlock Text="{x:Static loc:FittingText.DamageKinetic}" Classes="line" />
-              <NumericUpDown Value="{Binding CustomKinetic}" Minimum="0" Maximum="100000" Increment="5" FormatString="0.#" FontSize="11"
+              <NumericUpDown Value="{Binding CustomKinetic}" Minimum="0" Maximum="100000" Increment="5" FormatString="0.#" FontSize="{x:Static themes:FontSizes.Body}"
                              ShowButtonSpinner="False" Padding="6 3" />
             </StackPanel>
             <StackPanel Grid.Column="3">
               <TextBlock Text="{x:Static loc:FittingText.DamageExplosive}" Classes="line" />
-              <NumericUpDown Value="{Binding CustomExplosive}" Minimum="0" Maximum="100000" Increment="5" FormatString="0.#" FontSize="11"
+              <NumericUpDown Value="{Binding CustomExplosive}" Minimum="0" Maximum="100000" Increment="5" FormatString="0.#" FontSize="{x:Static themes:FontSizes.Body}"
                              ShowButtonSpinner="False" Padding="6 3" />
             </StackPanel>
           </Grid>
           <TextBlock Text="{Binding EhpText}" Classes="big" ToolTip.Tip="{x:Static loc:FittingText.TipEhp}" />
-          <!-- HP and EHP get the wider share; the four resistances are never more than "100.0%". -->
-          <Grid ColumnDefinitions="60,1.35*,*,*,*,*,1.35*" Margin="0 4 0 0">
+          <!-- The four resistances are never more than "100.0%", and need room beside each other to be told apart. -->
+          <Grid ColumnDefinitions="60,1.1*,*,*,*,*,1.1*" Margin="0 4 0 0">
             <TextBlock Grid.Column="1" Text="{x:Static loc:FittingText.ColHp}"  Classes="line" HorizontalAlignment="Right" />
             <TextBlock Grid.Column="2" Text="{x:Static loc:FittingText.ColEm}"  Classes="line" HorizontalAlignment="Right" />
             <TextBlock Grid.Column="3" Text="{x:Static loc:FittingText.ColTh}"  Classes="line" HorizontalAlignment="Right" />
@@ -359,15 +360,15 @@
           <ItemsControl ItemsSource="{Binding TankRows}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:TankLayerRow">
-                <Grid ColumnDefinitions="60,1.35*,*,*,*,*,1.35*">
-                  <TextBlock Grid.Column="0" Text="{Binding Layer}"     FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="1" Text="{Binding Hp}"        FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Right"
+                <Grid ColumnDefinitions="60,1.1*,*,*,*,*,1.1*">
+                  <TextBlock Grid.Column="0" Text="{Binding Layer}"     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding Hp}"        FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Right"
                              ToolTip.Tip="{Binding HpExact}" />
-                  <TextBlock Grid.Column="2" Text="{Binding Em}"        FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="3" Text="{Binding Thermal}"   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="4" Text="{Binding Kinetic}"   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="5" Text="{Binding Explosive}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="6" Text="{Binding Ehp}"       FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Right"
+                  <TextBlock Grid.Column="2" Text="{Binding Em}"        FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="3" Text="{Binding Thermal}"   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="4" Text="{Binding Kinetic}"   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="5" Text="{Binding Explosive}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="6" Text="{Binding Ehp}"       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Right"
                              ToolTip.Tip="{Binding EhpExact}" />
                 </Grid>
               </DataTemplate>
@@ -383,9 +384,9 @@
           <TextBlock Text="{x:Static loc:FittingText.CapacitorHeading}" Classes="section" />
           <StackPanel Orientation="Horizontal" Spacing="10">
             <TextBlock Text="{Binding CapText}" Classes="big" />
-            <TextBlock Text="{Binding CapStateText}" FontSize="12" VerticalAlignment="Center"
+            <TextBlock Text="{Binding CapStateText}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                        Foreground="{DynamicResource GoodBrush}" IsVisible="{Binding CapStable}" />
-            <TextBlock Text="{Binding CapStateText}" FontSize="12" VerticalAlignment="Center"
+            <TextBlock Text="{Binding CapStateText}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                        Foreground="{DynamicResource WarnBrush}" IsVisible="{Binding !CapStable}" />
           </StackPanel>
           <TextBlock Text="{Binding CapFlowText}" Classes="line" />

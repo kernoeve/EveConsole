@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:m="using:EveConsole.Models"
@@ -9,8 +10,6 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
-    <Style Selector="DataGridColumnHeader"><Setter Property="FontSize" Value="10" /></Style>
     <Style Selector="DataGridCell"><Setter Property="Padding" Value="4 0" /></Style>
 
     <!-- A section of the detail panel: a header strip over a panel. -->
@@ -26,21 +25,21 @@
       <Setter Property="Padding"    Value="10 5" />
     </Style>
     <Style Selector="TextBlock.sectionTitle">
-      <Setter Property="FontSize"   Value="11" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
     <Style Selector="TextBlock.label">
-      <Setter Property="FontSize"   Value="11" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
     <Style Selector="TextBlock.value">
-      <Setter Property="FontSize"     Value="11" />
+      <Setter Property="FontSize"     Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground"   Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <Style Selector="TextBlock.note">
-      <Setter Property="FontSize"     Value="10" />
+      <Setter Property="FontSize"     Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="Foreground"   Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
@@ -79,30 +78,30 @@
     <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" Padding="12 8"
             BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
       <Grid ColumnDefinitions="Auto,8,Auto,16,Auto,12,Auto,Auto,*,Auto">
-        <TextBlock Grid.Column="0" Text="{x:Static loc:CorpText.CorporationLabel}" FontSize="11"
+        <TextBlock Grid.Column="0" Text="{x:Static loc:CorpText.CorporationLabel}" FontSize="{x:Static themes:FontSizes.Body}"
                    Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
         <ComboBox Grid.Column="2" ItemsSource="{Binding Corps}" SelectedItem="{Binding SelectedCorp}"
-                  Width="220" FontSize="11">
+                  Width="220" FontSize="{x:Static themes:FontSizes.Body}">
           <ComboBox.ItemTemplate>
             <DataTemplate x:DataType="m:Corporation">
-              <TextBlock Text="{Binding Name}" FontSize="11" />
+              <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" />
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <TextBox Grid.Column="4" Text="{Binding Search}" Width="220" FontSize="11"
+        <TextBox Grid.Column="4" Text="{Binding Search}" Width="220" FontSize="{x:Static themes:FontSizes.Body}"
                  PlaceholderText="{x:Static loc:CorpText.CsSearchHint}" />
         <CheckBox Grid.Column="6" IsChecked="{Binding ShowUpwell}" Content="{x:Static loc:CorpText.CsShowUpwell}"
-                  FontSize="11" Margin="0 0 12 0" />
+                  FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 12 0" />
         <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="12">
-          <CheckBox IsChecked="{Binding ShowTowers}" Content="{x:Static loc:CorpText.CsShowTowers}" FontSize="11" />
-          <CheckBox IsChecked="{Binding ShowSkyhooks}" Content="{x:Static loc:CorpText.CsShowSkyhooks}" FontSize="11" />
+          <CheckBox IsChecked="{Binding ShowTowers}" Content="{x:Static loc:CorpText.CsShowTowers}" FontSize="{x:Static themes:FontSizes.Body}" />
+          <CheckBox IsChecked="{Binding ShowSkyhooks}" Content="{x:Static loc:CorpText.CsShowSkyhooks}" FontSize="{x:Static themes:FontSizes.Body}" />
         </StackPanel>
         <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="12" Margin="16 0 0 0" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
-          <TextBlock Text="{Binding Status}"  FontSize="11" Foreground="{DynamicResource TextDimBrush}" />
+          <TextBlock Text="{Binding Summary}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
+          <TextBlock Text="{Binding Status}"  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" />
         </StackPanel>
         <Button Grid.Column="9" Command="{Binding RefreshCommand}" Content="{x:Static loc:CorpText.Refresh}"
-                Padding="12 4" FontSize="11" />
+                Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
       </Grid>
     </Border>
 
@@ -110,7 +109,7 @@
                 Background="{DynamicResource SurfaceBaseBrush}" BorderThickness="0">
       <TabControl.Styles>
         <Style Selector="TabItem">
-          <Setter Property="FontSize"   Value="11" />
+          <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
           <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
           <Setter Property="Background" Value="Transparent" />
           <Setter Property="Padding"    Value="14 6" />
@@ -133,7 +132,7 @@
       <Border DockPanel.Dock="Top" IsVisible="{Binding HasStaleNote}" Padding="12 6"
               Background="{DynamicResource SurfacePanelBrush}"
               BorderBrush="{DynamicResource WarnBrush}" BorderThickness="0 0 0 1">
-        <TextBlock Text="{Binding StaleNote}" FontSize="11" TextWrapping="Wrap"
+        <TextBlock Text="{Binding StaleNote}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                    Foreground="{DynamicResource WarnBrush}" />
       </Border>
       <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
@@ -204,7 +203,7 @@
                         Width="16" Height="16" CornerRadius="8" BorderThickness="1.5"
                         BorderBrush="{DynamicResource BadBrush}" Background="Transparent"
                         HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <TextBlock Text="i" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource BadBrush}"
+                  <TextBlock Text="i" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="Bold" Foreground="{DynamicResource BadBrush}"
                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
               </DataTemplate>
@@ -228,7 +227,7 @@
       </DataGrid>
       </DockPanel>
       <TextBlock Grid.Column="0" Text="{Binding EmptyText}" IsVisible="{Binding !HasRows}"
-                 FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
+                 FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                  HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420" />
 
       <GridSplitter Grid.Column="1" Background="{DynamicResource BorderSubtleBrush}" ResizeDirection="Columns" />
@@ -243,9 +242,9 @@
               <Image Source="{Binding DetailRender}" Stretch="UniformToFill" />
             </Border>
             <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="3">
-              <SelectableTextBlock Text="{Binding DetailTitle}" FontSize="15" FontWeight="SemiBold"
+              <SelectableTextBlock Text="{Binding DetailTitle}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextBrightBrush}" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding DetailSubtitle}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBlock Text="{Binding DetailSubtitle}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
             </StackPanel>
           </Grid>
 
@@ -315,11 +314,11 @@
                       <TextBlock Grid.Column="0" Classes="value" Text="{Binding Name}" />
                       <Border Grid.Column="1" CornerRadius="3" Padding="7 1"
                               Background="{DynamicResource GoodSurfaceBrush}" IsVisible="{Binding IsOnline}">
-                        <TextBlock Text="{Binding StateText}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource GoodBrush}" />
+                        <TextBlock Text="{Binding StateText}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Foreground="{DynamicResource GoodBrush}" />
                       </Border>
                       <Border Grid.Column="1" CornerRadius="3" Padding="7 1"
                               Background="{DynamicResource BadSurfaceBrush}" IsVisible="{Binding !IsOnline}">
-                        <TextBlock Text="{Binding StateText}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource BadBrush}" />
+                        <TextBlock Text="{Binding StateText}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Foreground="{DynamicResource BadBrush}" />
                       </Border>
                     </Grid>
                   </DataTemplate>
@@ -523,7 +522,7 @@
     <!-- ══ Config: the fit each structure type should carry ════════ -->
     <TabItem Header="{x:Static loc:CorpText.CsTabConfig}">
       <Grid RowDefinitions="Auto,*" Margin="12 8">
-        <TextBlock Grid.Row="0" Classes="note" FontSize="11" MaxWidth="900" HorizontalAlignment="Left" Margin="0 0 0 10"
+        <TextBlock Grid.Row="0" Classes="note" FontSize="{x:Static themes:FontSizes.Body}" MaxWidth="900" HorizontalAlignment="Left" Margin="0 0 0 10"
                    Text="{x:Static loc:CorpText.CsConfigNote}" />
         <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
           <StackPanel Spacing="2">
@@ -539,10 +538,10 @@
                     <Image Grid.Column="0" Source="{Binding Icon}" Width="22" Height="22" HorizontalAlignment="Left" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Classes="value" Text="{Binding TypeName}" VerticalAlignment="Center" />
                     <ComboBox Grid.Column="2" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}"
-                              HorizontalAlignment="Stretch" FontSize="11">
+                              HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="svc:CorpFitChoice">
-                          <TextBlock Text="{Binding Display}" FontSize="11" />
+                          <TextBlock Text="{Binding Display}" FontSize="{x:Static themes:FontSizes.Body}" />
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
@@ -551,7 +550,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Classes="note" FontSize="11" Text="{x:Static loc:CorpText.CsConfigNone}" IsVisible="{Binding !HasConfigRows}" />
+            <TextBlock Classes="note" FontSize="{x:Static themes:FontSizes.Body}" Text="{x:Static loc:CorpText.CsConfigNone}" IsVisible="{Binding !HasConfigRows}" />
           </StackPanel>
         </ScrollViewer>
       </Grid>

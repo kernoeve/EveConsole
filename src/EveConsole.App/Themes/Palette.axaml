@@ -60,11 +60,11 @@
       <Color x:Key="BorderStrong">#454560</Color>     <!-- emphasis, focus outlines -->
 
       <!-- ── Text, faintest to brightest ─────────────────────────────────── -->
-      <Color x:Key="TextFaint">#6b6b80</Color>        <!-- column headers, hints    -->
-      <Color x:Key="TextDim">#7c7c92</Color>
-      <Color x:Key="TextMuted">#9a9ab0</Color>        <!-- captions, secondary rows -->
-      <Color x:Key="TextSecondary">#b6b6cc</Color>
-      <Color x:Key="TextPrimary">#d2d2e2</Color>      <!-- body text                -->
+      <Color x:Key="TextFaint">#8e8ea6</Color>        <!-- column headers, hints    -->
+      <Color x:Key="TextDim">#9d9db4</Color>
+      <Color x:Key="TextMuted">#b0b0c5</Color>        <!-- captions, secondary rows -->
+      <Color x:Key="TextSecondary">#c3c3d6</Color>
+      <Color x:Key="TextPrimary">#dcdcea</Color>      <!-- body text                -->
       <Color x:Key="TextBright">#eeeef6</Color>       <!-- headings, emphasis       -->
 
       <!-- ── Accent: EVE amber, and the wash it sits on ──────────────────── -->
@@ -148,11 +148,11 @@
       <!-- ── Text. ⚠️ Nothing reaches #000: full black on off-white is a harsher
            edge than any of this needs, and the brightest step is where the dark
            theme's brightest step is — at headings. ────────────────────────── -->
-      <Color x:Key="TextFaint">#7a7688</Color>
-      <Color x:Key="TextDim">#656172</Color>
-      <Color x:Key="TextMuted">#5d596a</Color>
-      <Color x:Key="TextSecondary">#454152</Color>
-      <Color x:Key="TextPrimary">#2e2a3a</Color>
+      <Color x:Key="TextFaint">#524f5d</Color>
+      <Color x:Key="TextDim">#494653</Color>
+      <Color x:Key="TextMuted">#3f3c49</Color>
+      <Color x:Key="TextSecondary">#312e3b</Color>
+      <Color x:Key="TextPrimary">#1f1c28</Color>
       <Color x:Key="TextBright">#17141f</Color>
 
       <!-- ── Accent. ⚠️ Darkened, not reused. #c8a84b on white is barely legible
@@ -210,11 +210,11 @@
       <Color x:Key="BorderDefault">#364c66</Color>
       <Color x:Key="BorderStrong">#47617f</Color>
 
-      <Color x:Key="TextFaint">#6b7f96</Color>
-      <Color x:Key="TextDim">#7d92aa</Color>
-      <Color x:Key="TextMuted">#9aaec5</Color>
-      <Color x:Key="TextSecondary">#b6c8dc</Color>
-      <Color x:Key="TextPrimary">#d2e0ee</Color>
+      <Color x:Key="TextFaint">#8e9eb0</Color>
+      <Color x:Key="TextDim">#9dadc0</Color>
+      <Color x:Key="TextMuted">#b0c0d3</Color>
+      <Color x:Key="TextSecondary">#c6d5e5</Color>
+      <Color x:Key="TextPrimary">#e6eef7</Color>
       <Color x:Key="TextBright">#eef4fa</Color>
 
       <Color x:Key="Accent">#5fb0d8</Color>
@@ -255,11 +255,11 @@
       <Color x:Key="BorderDefault">#a6b6c6</Color>
       <Color x:Key="BorderStrong">#8599ae</Color>
 
-      <Color x:Key="TextFaint">#6d7f92</Color>
-      <Color x:Key="TextDim">#58697c</Color>
-      <Color x:Key="TextMuted">#4f6072</Color>
-      <Color x:Key="TextSecondary">#3a4959</Color>
-      <Color x:Key="TextPrimary">#26333f</Color>
+      <Color x:Key="TextFaint">#485563</Color>
+      <Color x:Key="TextDim">#3e4c5a</Color>
+      <Color x:Key="TextMuted">#35424f</Color>
+      <Color x:Key="TextSecondary">#293440</Color>
+      <Color x:Key="TextPrimary">#19232c</Color>
       <Color x:Key="TextBright">#141d26</Color>
 
       <Color x:Key="Accent">#1f5f8a</Color>
@@ -299,11 +299,11 @@
       <Color x:Key="BorderDefault">#4b3a55</Color>
       <Color x:Key="BorderStrong">#63506e</Color>
 
-      <Color x:Key="TextFaint">#8a7a92</Color>
-      <Color x:Key="TextDim">#9c8ba4</Color>
-      <Color x:Key="TextMuted">#b6a3be</Color>
-      <Color x:Key="TextSecondary">#cdbcd4</Color>
-      <Color x:Key="TextPrimary">#e4d6e9</Color>
+      <Color x:Key="TextFaint">#a193a8</Color>
+      <Color x:Key="TextDim">#b1a2b7</Color>
+      <Color x:Key="TextMuted">#c4b4cb</Color>
+      <Color x:Key="TextSecondary">#d7c8dd</Color>
+      <Color x:Key="TextPrimary">#efe4f2</Color>
       <Color x:Key="TextBright">#f6eef8</Color>
 
       <Color x:Key="Accent">#e08aa8</Color>
@@ -344,11 +344,11 @@
       <Color x:Key="BorderDefault">#beaab6</Color>
       <Color x:Key="BorderStrong">#a28a98</Color>
 
-      <Color x:Key="TextFaint">#8a7a82</Color>
-      <Color x:Key="TextDim">#75636d</Color>
-      <Color x:Key="TextMuted">#6b5a64</Color>
-      <Color x:Key="TextSecondary">#52434c</Color>
-      <Color x:Key="TextPrimary">#3a2d35</Color>
+      <Color x:Key="TextFaint">#5a4e54</Color>
+      <Color x:Key="TextDim">#52454c</Color>
+      <Color x:Key="TextMuted">#473b42</Color>
+      <Color x:Key="TextSecondary">#392e35</Color>
+      <Color x:Key="TextPrimary">#261c22</Color>
       <Color x:Key="TextBright">#241a20</Color>
 
       <Color x:Key="Accent">#a03a5e</Color>
@@ -388,11 +388,11 @@
       <Color x:Key="BorderDefault">#4b4235</Color>
       <Color x:Key="BorderStrong">#635745</Color>
 
-      <Color x:Key="TextFaint">#8a8175</Color>
-      <Color x:Key="TextDim">#9c9285</Color>
-      <Color x:Key="TextMuted">#b6ab9c</Color>
-      <Color x:Key="TextSecondary">#cdc3b4</Color>
-      <Color x:Key="TextPrimary">#e4dbcd</Color>
+      <Color x:Key="TextFaint">#a69e93</Color>
+      <Color x:Key="TextDim">#b5ada1</Color>
+      <Color x:Key="TextMuted">#c9c0b3</Color>
+      <Color x:Key="TextSecondary">#ddd5c8</Color>
+      <Color x:Key="TextPrimary">#f5f0e6</Color>
       <Color x:Key="TextBright">#f7f2e9</Color>
 
       <Color x:Key="Accent">#d0a870</Color>
@@ -433,11 +433,11 @@
       <Color x:Key="BorderDefault">#b6ab97</Color>
       <Color x:Key="BorderStrong">#998c76</Color>
 
-      <Color x:Key="TextFaint">#847a69</Color>
-      <Color x:Key="TextDim">#6d6456</Color>
-      <Color x:Key="TextMuted">#635b50</Color>
-      <Color x:Key="TextSecondary">#4c453c</Color>
-      <Color x:Key="TextPrimary">#35302a</Color>
+      <Color x:Key="TextFaint">#564f44</Color>
+      <Color x:Key="TextDim">#4d463c</Color>
+      <Color x:Key="TextMuted">#423c35</Color>
+      <Color x:Key="TextSecondary">#342f29</Color>
+      <Color x:Key="TextPrimary">#201d19</Color>
       <Color x:Key="TextBright">#201c18</Color>
 
       <Color x:Key="Accent">#8a6a3a</Color>
@@ -472,11 +472,11 @@
       <Color x:Key="BorderDefault">#333236</Color>
       <Color x:Key="BorderStrong">#424145</Color>
       <Color x:Key="SurfaceSelected">#3a302c</Color>
-      <Color x:Key="TextFaint">#6e7176</Color>
-      <Color x:Key="TextDim">#808287</Color>
-      <Color x:Key="TextMuted">#9c9fa4</Color>
-      <Color x:Key="TextSecondary">#b7babe</Color>
-      <Color x:Key="TextPrimary">#d2d4d6</Color>
+      <Color x:Key="TextFaint">#888a8f</Color>
+      <Color x:Key="TextDim">#96989c</Color>
+      <Color x:Key="TextMuted">#a7aaae</Color>
+      <Color x:Key="TextSecondary">#babdc0</Color>
+      <Color x:Key="TextPrimary">#d3d5d7</Color>
       <Color x:Key="TextBright">#ecedee</Color>
       <Color x:Key="Accent">#a6876a</Color>
       <Color x:Key="AccentHover">#cfb67b</Color>
@@ -507,11 +507,11 @@
       <Color x:Key="BorderDefault">#32383c</Color>
       <Color x:Key="BorderStrong">#41474b</Color>
       <Color x:Key="SurfaceSelected">#36484f</Color>
-      <Color x:Key="TextFaint">#6e747a</Color>
-      <Color x:Key="TextDim">#7f858c</Color>
-      <Color x:Key="TextMuted">#9ca2a8</Color>
-      <Color x:Key="TextSecondary">#b7bdc2</Color>
-      <Color x:Key="TextPrimary">#d2d7db</Color>
+      <Color x:Key="TextFaint">#8a9095</Color>
+      <Color x:Key="TextDim">#989ea3</Color>
+      <Color x:Key="TextMuted">#aab0b5</Color>
+      <Color x:Key="TextSecondary">#bdc3c8</Color>
+      <Color x:Key="TextPrimary">#d7dcdf</Color>
       <Color x:Key="TextBright">#ecf0f2</Color>
       <Color x:Key="Accent">#9ccfe0</Color>
       <Color x:Key="AccentHover">#72ccd0</Color>
@@ -542,9 +542,9 @@
       <Color x:Key="BorderDefault">#333333</Color>
       <Color x:Key="BorderStrong">#424242</Color>
       <Color x:Key="SurfaceSelected">#4a4a4a</Color>
-      <Color x:Key="TextFaint">#71757a</Color>
-      <Color x:Key="TextDim">#82868c</Color>
-      <Color x:Key="TextMuted">#9fa3a8</Color>
+      <Color x:Key="TextFaint">#888c90</Color>
+      <Color x:Key="TextDim">#969a9f</Color>
+      <Color x:Key="TextMuted">#a7abb0</Color>
       <Color x:Key="TextSecondary">#babec2</Color>
       <Color x:Key="TextPrimary">#d5d8db</Color>
       <Color x:Key="TextBright">#eff0f2</Color>
@@ -577,11 +577,11 @@
       <Color x:Key="BorderDefault">#2e3734</Color>
       <Color x:Key="BorderStrong">#3d4643</Color>
       <Color x:Key="SurfaceSelected">#1e4033</Color>
-      <Color x:Key="TextFaint">#6b7377</Color>
-      <Color x:Key="TextDim">#7c8488</Color>
-      <Color x:Key="TextMuted">#99a1a5</Color>
-      <Color x:Key="TextSecondary">#b4bcbf</Color>
-      <Color x:Key="TextPrimary">#cfd6d8</Color>
+      <Color x:Key="TextFaint">#868e91</Color>
+      <Color x:Key="TextDim">#949c9f</Color>
+      <Color x:Key="TextMuted">#a5adb0</Color>
+      <Color x:Key="TextSecondary">#b8c0c3</Color>
+      <Color x:Key="TextPrimary">#d2d9db</Color>
       <Color x:Key="TextBright">#e8efef</Color>
       <Color x:Key="Accent">#4cb48c</Color>
       <Color x:Key="AccentHover">#58ae8e</Color>
@@ -612,11 +612,11 @@
       <Color x:Key="BorderDefault">#39302e</Color>
       <Color x:Key="BorderStrong">#48403d</Color>
       <Color x:Key="SurfaceSelected">#462418</Color>
-      <Color x:Key="TextFaint">#706f74</Color>
-      <Color x:Key="TextDim">#818085</Color>
-      <Color x:Key="TextMuted">#9e9da2</Color>
-      <Color x:Key="TextSecondary">#b9b8bc</Color>
-      <Color x:Key="TextPrimary">#d4d2d4</Color>
+      <Color x:Key="TextFaint">#8a898d</Color>
+      <Color x:Key="TextDim">#98979b</Color>
+      <Color x:Key="TextMuted">#aaa9ad</Color>
+      <Color x:Key="TextSecondary">#bdbcbf</Color>
+      <Color x:Key="TextPrimary">#d6d4d6</Color>
       <Color x:Key="TextBright">#edebec</Color>
       <Color x:Key="Accent">#c85c38</Color>
       <Color x:Key="AccentHover">#b45336</Color>
@@ -647,11 +647,11 @@
       <Color x:Key="BorderDefault">#38362d</Color>
       <Color x:Key="BorderStrong">#47453c</Color>
       <Color x:Key="SurfaceSelected">#4c4014</Color>
-      <Color x:Key="TextFaint">#717373</Color>
-      <Color x:Key="TextDim">#828484</Color>
-      <Color x:Key="TextMuted">#9fa1a1</Color>
-      <Color x:Key="TextSecondary">#babcbb</Color>
-      <Color x:Key="TextPrimary">#d4d6d4</Color>
+      <Color x:Key="TextFaint">#8c8e8d</Color>
+      <Color x:Key="TextDim">#9b9d9c</Color>
+      <Color x:Key="TextMuted">#acaeae</Color>
+      <Color x:Key="TextSecondary">#bfc1c0</Color>
+      <Color x:Key="TextPrimary">#d8dad8</Color>
       <Color x:Key="TextBright">#eeefeb</Color>
       <Color x:Key="Accent">#e0b82a</Color>
       <Color x:Key="AccentHover">#96a65f</Color>
@@ -682,11 +682,11 @@
       <Color x:Key="BorderDefault">#2e3439</Color>
       <Color x:Key="BorderStrong">#3d4349</Color>
       <Color x:Key="SurfaceSelected">#1e3742</Color>
-      <Color x:Key="TextFaint">#6b7278</Color>
-      <Color x:Key="TextDim">#7c838a</Color>
-      <Color x:Key="TextMuted">#99a0a7</Color>
-      <Color x:Key="TextSecondary">#b4bbc0</Color>
-      <Color x:Key="TextPrimary">#cfd4d9</Color>
+      <Color x:Key="TextFaint">#858c91</Color>
+      <Color x:Key="TextDim">#939aa0</Color>
+      <Color x:Key="TextMuted">#a5acb2</Color>
+      <Color x:Key="TextSecondary">#b8bec3</Color>
+      <Color x:Key="TextPrimary">#d2d7db</Color>
       <Color x:Key="TextBright">#e8edf0</Color>
       <Color x:Key="Accent">#4c98b4</Color>
       <Color x:Key="AccentHover">#52a0ba</Color>
@@ -717,11 +717,11 @@
       <Color x:Key="BorderDefault">#363233</Color>
       <Color x:Key="BorderStrong">#454142</Color>
       <Color x:Key="SurfaceSelected">#4c2324</Color>
-      <Color x:Key="TextFaint">#716f75</Color>
-      <Color x:Key="TextDim">#828086</Color>
-      <Color x:Key="TextMuted">#9f9da3</Color>
-      <Color x:Key="TextSecondary">#bab8bd</Color>
-      <Color x:Key="TextPrimary">#d5d2d6</Color>
+      <Color x:Key="TextFaint">#8d8a8f</Color>
+      <Color x:Key="TextDim">#9b989d</Color>
+      <Color x:Key="TextMuted">#acaaaf</Color>
+      <Color x:Key="TextSecondary">#bfbdc1</Color>
+      <Color x:Key="TextPrimary">#d8d5d9</Color>
       <Color x:Key="TextBright">#efebed</Color>
       <Color x:Key="Accent">#e45454</Color>
       <Color x:Key="AccentHover">#c4989a</Color>

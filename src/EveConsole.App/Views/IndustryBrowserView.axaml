@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -42,27 +43,27 @@
         <Grid Grid.Column="0"
               ColumnDefinitions="86,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
               VerticalAlignment="Top">
-          <TextBlock Grid.Row="0"  Grid.Column="0" Text="{x:Static loc:IndustryText.OwnerType}"     Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
-          <TextBlock Grid.Row="1"  Grid.Column="0" Text="{x:Static loc:IndustryText.Owner}"          Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
-          <TextBlock Grid.Row="2"  Grid.Column="0" Text="{x:Static loc:IndustryText.Installer}"      Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
-          <TextBlock Grid.Row="3"  Grid.Column="0" Text="{x:Static loc:IndustryText.StartDate}"     Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
-          <TextBlock Grid.Row="4"  Grid.Column="0" Text="{x:Static loc:IndustryText.EndDate}"       Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
-          <TextBlock Grid.Row="5"  Grid.Column="0" Text="{x:Static loc:IndustryText.CompletedBy}"   Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
-          <TextBlock Grid.Row="6"  Grid.Column="0" Text="{x:Static loc:IndustryText.Activity}"       Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
-          <TextBlock Grid.Row="7"  Grid.Column="0" Text="{x:Static loc:IndustryText.Status}"         Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
-          <TextBlock Grid.Row="8"  Grid.Column="0" Text="{x:Static loc:IndustryText.Runs}"           Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
-          <TextBlock Grid.Row="9"  Grid.Column="0" Text="{x:Static loc:IndustryText.Items}"          Foreground="{DynamicResource TextFaintBrush}" FontSize="10" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="0"  Grid.Column="0" Text="{x:Static loc:IndustryText.OwnerType}"     Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="1"  Grid.Column="0" Text="{x:Static loc:IndustryText.Owner}"          Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="2"  Grid.Column="0" Text="{x:Static loc:IndustryText.Installer}"      Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="3"  Grid.Column="0" Text="{x:Static loc:IndustryText.StartDate}"     Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="4"  Grid.Column="0" Text="{x:Static loc:IndustryText.EndDate}"       Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="5"  Grid.Column="0" Text="{x:Static loc:IndustryText.CompletedBy}"   Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="6"  Grid.Column="0" Text="{x:Static loc:IndustryText.Activity}"       Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="7"  Grid.Column="0" Text="{x:Static loc:IndustryText.Status}"         Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="8"  Grid.Column="0" Text="{x:Static loc:IndustryText.Runs}"           Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
+          <TextBlock Grid.Row="9"  Grid.Column="0" Text="{x:Static loc:IndustryText.Items}"          Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 6 3" VerticalAlignment="Center"/>
 
-          <TextBlock x:Name="DetailOwnerType"    Grid.Row="0"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10" Margin="0 0 0 3" VerticalAlignment="Center"/>
-          <TextBlock x:Name="DetailOwner"        Grid.Row="1"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10" Margin="0 0 0 3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-          <TextBlock x:Name="DetailInstaller"    Grid.Row="2"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10" Margin="0 0 0 3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-          <TextBlock x:Name="DetailStartDate"    Grid.Row="3"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10" Margin="0 0 0 3" VerticalAlignment="Center"/>
-          <TextBlock x:Name="DetailEndDate"      Grid.Row="4"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10" Margin="0 0 0 3" VerticalAlignment="Center"/>
-          <TextBlock x:Name="DetailCompletedBy"  Grid.Row="5"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10" Margin="0 0 0 3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-          <TextBlock x:Name="DetailActivity"     Grid.Row="6"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10" Margin="0 0 0 3" VerticalAlignment="Center"/>
-          <TextBlock x:Name="DetailStatus"       Grid.Row="7"  Grid.Column="1" Foreground="{DynamicResource AccentBrush}" FontSize="10" FontWeight="SemiBold" Margin="0 0 0 3" VerticalAlignment="Center"/>
-          <TextBlock x:Name="DetailRuns"         Grid.Row="8"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10" Margin="0 0 0 3" VerticalAlignment="Center"/>
-          <TextBlock x:Name="DetailItemsProduced"  Grid.Row="9"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10" Margin="0 0 0 3" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DetailOwnerType"    Grid.Row="0"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 0 3" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DetailOwner"        Grid.Row="1"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 0 3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="DetailInstaller"    Grid.Row="2"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 0 3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="DetailStartDate"    Grid.Row="3"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 0 3" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DetailEndDate"      Grid.Row="4"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 0 3" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DetailCompletedBy"  Grid.Row="5"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 0 3" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="DetailActivity"     Grid.Row="6"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 0 3" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DetailStatus"       Grid.Row="7"  Grid.Column="1" Foreground="{DynamicResource AccentBrush}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Margin="0 0 0 3" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DetailRuns"         Grid.Row="8"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 0 3" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DetailItemsProduced"  Grid.Row="9"  Grid.Column="1" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}" Margin="0 0 0 3" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Separator -->
@@ -76,19 +77,19 @@
           <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0 0 0 8">
             <Image x:Name="FacilityImage" Width="40" Height="40" Stretch="Uniform" VerticalAlignment="Top" Margin="0 2 0 0"/>
             <StackPanel Orientation="Vertical" Spacing="2" VerticalAlignment="Center">
-              <TextBlock x:Name="DetailFacility" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold"
+              <TextBlock x:Name="DetailFacility" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                          TextTrimming="CharacterEllipsis" MaxWidth="440"/>
               <!-- System and region split out so each can link. Security travels with them but is
                    a value rather than a place, so it stays plain. Separators hide when the part
                    after them is empty, which is how the old single joined string behaved. -->
               <StackPanel Orientation="Horizontal" Spacing="0" MaxWidth="440">
-                <TextBlock x:Name="DetailSystem"   Foreground="{DynamicResource TextFaintBrush}" FontSize="10"
+                <TextBlock x:Name="DetailSystem"   Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}"
                            TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="DetailLocSep1"  Text="  ·  " Foreground="{DynamicResource TextFaintBrush}" FontSize="10"/>
-                <TextBlock x:Name="DetailRegion"   Foreground="{DynamicResource TextFaintBrush}" FontSize="10"
+                <TextBlock x:Name="DetailLocSep1"  Text="  ·  " Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}"/>
+                <TextBlock x:Name="DetailRegion"   Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}"
                            TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="DetailLocSep2"  Text="  ·  " Foreground="{DynamicResource TextFaintBrush}" FontSize="10"/>
-                <TextBlock x:Name="DetailSecurity" Foreground="{DynamicResource TextFaintBrush}" FontSize="10"/>
+                <TextBlock x:Name="DetailLocSep2"  Text="  ·  " Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}"/>
+                <TextBlock x:Name="DetailSecurity" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}"/>
               </StackPanel>
             </StackPanel>
           </StackPanel>
@@ -99,19 +100,19 @@
             <!-- Blueprint -->
             <Grid Grid.Column="0" RowDefinitions="64,Auto,Auto,Auto" Width="150">
               <Image x:Name="BlueprintImage" Grid.Row="0" Width="64" Height="64" Stretch="Uniform" HorizontalAlignment="Center"/>
-              <TextBlock x:Name="DetailBlueprint" Grid.Row="1" Foreground="{DynamicResource InfoBrush}" FontSize="10"
+              <TextBlock x:Name="DetailBlueprint" Grid.Row="1" Foreground="{DynamicResource InfoBrush}" FontSize="{x:Static themes:FontSizes.Small}"
                          HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="148" Margin="0 4 0 2"/>
               <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <Border Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource GoodSurfaceBrush}" BorderThickness="1" CornerRadius="2" Padding="4 1">
                   <StackPanel Orientation="Horizontal" Spacing="3">
-                    <TextBlock Text="ME" Foreground="{DynamicResource GoodBrush}" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="DetailME" Foreground="{DynamicResource GoodBrush}" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Text="ME" Foreground="{DynamicResource GoodBrush}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="DetailME" Foreground="{DynamicResource GoodBrush}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Border>
                 <Border Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1" CornerRadius="2" Padding="4 1">
                   <StackPanel Orientation="Horizontal" Spacing="3">
-                    <TextBlock Text="TE" Foreground="{DynamicResource TextFaintBrush}" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="DetailTE" Foreground="{DynamicResource InfoBrush}" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Text="TE" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="DetailTE" Foreground="{DynamicResource InfoBrush}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Border>
               </StackPanel>
@@ -119,12 +120,12 @@
 
             <!-- Arrow -->
             <StackPanel Grid.Column="1" Orientation="Vertical" MinWidth="28" MaxWidth="76" Margin="0 18 0 0">
-              <TextBlock Text="→" Foreground="{DynamicResource InfoBrush}" FontSize="20" HorizontalAlignment="Center"/>
+              <TextBlock Text="→" Foreground="{DynamicResource InfoBrush}" FontSize="{x:Static themes:FontSizes.Figure}" HorizontalAlignment="Center"/>
               <!-- Invention alone can fail, so the chance sits on the step from input to output. -->
               <StackPanel x:Name="DetailChancePanel" Orientation="Vertical" IsVisible="False" Margin="4 2 4 0">
-                <TextBlock x:Name="DetailSuccessChance" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11" FontWeight="SemiBold"
+                <TextBlock x:Name="DetailSuccessChance" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                            HorizontalAlignment="Center"/>
-                <TextBlock Text="{x:Static loc:IndustryText.SuccessChance}" Foreground="{DynamicResource TextFaintBrush}" FontSize="9"
+                <TextBlock Text="{x:Static loc:IndustryText.SuccessChance}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}"
                            TextAlignment="Center" TextWrapping="Wrap"/>
               </StackPanel>
             </StackPanel>
@@ -132,24 +133,24 @@
             <!-- Product -->
             <Grid Grid.Column="2" RowDefinitions="64,Auto,Auto,Auto" Width="150">
               <Image x:Name="ProductImage" Grid.Row="0" Width="64" Height="64" Stretch="Uniform" HorizontalAlignment="Center"/>
-              <TextBlock x:Name="DetailProduct" Grid.Row="1" Foreground="{DynamicResource InfoBrush}" FontSize="10"
+              <TextBlock x:Name="DetailProduct" Grid.Row="1" Foreground="{DynamicResource InfoBrush}" FontSize="{x:Static themes:FontSizes.Small}"
                          HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="148" Margin="0 4 0 2"/>
               <!-- The levels the print leaves the job at, which the job's input side cannot show. -->
               <StackPanel x:Name="DetailOutputLevels" Grid.Row="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" IsVisible="False">
                 <Border Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource GoodSurfaceBrush}" BorderThickness="1" CornerRadius="2" Padding="4 1">
                   <StackPanel Orientation="Horizontal" Spacing="3">
-                    <TextBlock Text="ME" Foreground="{DynamicResource GoodBrush}" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="DetailOutputME" Foreground="{DynamicResource GoodBrush}" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Text="ME" Foreground="{DynamicResource GoodBrush}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="DetailOutputME" Foreground="{DynamicResource GoodBrush}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Border>
                 <Border Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1" CornerRadius="2" Padding="4 1">
                   <StackPanel Orientation="Horizontal" Spacing="3">
-                    <TextBlock Text="TE" Foreground="{DynamicResource TextFaintBrush}" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="DetailOutputTE" Foreground="{DynamicResource InfoBrush}" FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Text="TE" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="DetailOutputTE" Foreground="{DynamicResource InfoBrush}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="Bold" VerticalAlignment="Center"/>
                   </StackPanel>
                 </Border>
               </StackPanel>
-              <TextBlock x:Name="DetailItemsProducedImg" Grid.Row="3" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="10"
+              <TextBlock x:Name="DetailItemsProducedImg" Grid.Row="3" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Small}"
                          HorizontalAlignment="Center" Margin="0 2 0 0"/>
             </Grid>
 
@@ -157,13 +158,13 @@
             <StackPanel Grid.Column="3" Orientation="Vertical" Spacing="8"
                         VerticalAlignment="Center" Margin="20 0 0 0">
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Text="{x:Static loc:IndustryText.TimeLeft}" Foreground="{DynamicResource TextFaintBrush}" FontSize="10" VerticalAlignment="Center"/>
-                <TextBlock x:Name="DetailTimeLeft" Foreground="{DynamicResource AccentBrush}" FontSize="13"
+                <TextBlock Text="{x:Static loc:IndustryText.TimeLeft}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="DetailTimeLeft" Foreground="{DynamicResource AccentBrush}" FontSize="{x:Static themes:FontSizes.Lead}"
                            FontWeight="SemiBold" VerticalAlignment="Center"/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Text="{x:Static loc:IndustryText.Cost}" Foreground="{DynamicResource TextFaintBrush}" FontSize="10" VerticalAlignment="Center"/>
-                <TextBlock x:Name="DetailCost" Foreground="{DynamicResource GoodBrush}" FontSize="13"
+                <TextBlock Text="{x:Static loc:IndustryText.Cost}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="DetailCost" Foreground="{DynamicResource GoodBrush}" FontSize="{x:Static themes:FontSizes.Lead}"
                            FontWeight="SemiBold" VerticalAlignment="Center"/>
               </StackPanel>
             </StackPanel>
@@ -182,41 +183,41 @@
       <WrapPanel x:Name="Filters" Orientation="Horizontal" IsEnabled="{Binding AlertFilter.IsOff}">
 
         <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 0 8 0" VerticalAlignment="Center">
-          <TextBlock Text="{x:Static loc:IndustryText.OwnerLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
-          <ComboBox x:Name="OwnerPicker" Width="160" FontSize="11" MaxDropDownHeight="300"
+          <TextBlock Text="{x:Static loc:IndustryText.OwnerLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+          <ComboBox x:Name="OwnerPicker" Width="160" FontSize="{x:Static themes:FontSizes.Body}" MaxDropDownHeight="300"
                     ItemsSource="{Binding OwnerOptions}"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 0 8 0" VerticalAlignment="Center">
-          <TextBlock Text="{x:Static loc:IndustryText.ActivityLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
-          <ComboBox x:Name="ActivityPicker" Width="145" FontSize="11" MaxDropDownHeight="250"/>
+          <TextBlock Text="{x:Static loc:IndustryText.ActivityLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+          <ComboBox x:Name="ActivityPicker" Width="145" FontSize="{x:Static themes:FontSizes.Body}" MaxDropDownHeight="250"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 0 8 0" VerticalAlignment="Center">
-          <TextBlock Text="{x:Static loc:IndustryText.StatusLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
-          <ComboBox x:Name="StatusPicker" Width="120" FontSize="11" MaxDropDownHeight="250"/>
+          <TextBlock Text="{x:Static loc:IndustryText.StatusLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+          <ComboBox x:Name="StatusPicker" Width="120" FontSize="{x:Static themes:FontSizes.Body}" MaxDropDownHeight="250"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 0 8 0" VerticalAlignment="Center">
-          <TextBlock Text="{x:Static loc:IndustryText.StartedLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
-          <CalendarDatePicker x:Name="FromDatePicker" Width="115" FontSize="11"
+          <TextBlock Text="{x:Static loc:IndustryText.StartedLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+          <CalendarDatePicker x:Name="FromDatePicker" Width="115" FontSize="{x:Static themes:FontSizes.Body}"
                               PlaceholderText="{x:Static loc:IndustryText.HintFrom}" IsTodayHighlighted="True" SelectedDateFormat="Short"/>
-          <TextBlock Text="–" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"/>
-          <CalendarDatePicker x:Name="ThruDatePicker" Width="115" FontSize="11"
+          <TextBlock Text="–" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"/>
+          <CalendarDatePicker x:Name="ThruDatePicker" Width="115" FontSize="{x:Static themes:FontSizes.Body}"
                               PlaceholderText="{x:Static loc:IndustryText.HintThru}" IsTodayHighlighted="True" SelectedDateFormat="Short"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 0 8 0" VerticalAlignment="Center">
-          <TextBlock Text="{x:Static loc:IndustryText.SearchLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+          <TextBlock Text="{x:Static loc:IndustryText.SearchLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
           <TextBox x:Name="SearchBox" PlaceholderText="{x:Static loc:IndustryText.HintBlueprintOrProduct}"
-                   Width="180" FontSize="11" KeyDown="OnSearchKeyDown"/>
+                   Width="180" FontSize="{x:Static themes:FontSizes.Body}" KeyDown="OnSearchKeyDown"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
           <Button Content="{x:Static loc:IndustryText.Apply}" Click="OnApplyClick" Padding="14 3"
                   Background="{DynamicResource BorderSubtleBrush}" Foreground="{DynamicResource AccentBrush}"
-                  BorderThickness="1" BorderBrush="{DynamicResource AccentSurfaceBrush}" FontSize="11"/>
-          <Button Content="{x:Static loc:IndustryText.Clear}" Click="OnClearClick" Padding="14 3" FontSize="11"/>
+                  BorderThickness="1" BorderBrush="{DynamicResource AccentSurfaceBrush}" FontSize="{x:Static themes:FontSizes.Body}"/>
+          <Button Content="{x:Static loc:IndustryText.Clear}" Click="OnClearClick" Padding="14 3" FontSize="{x:Static themes:FontSizes.Body}"/>
         </StackPanel>
 
       </WrapPanel>
@@ -239,7 +240,7 @@
     <!-- ── Status bar ──────────────────────────────────────────────────────── -->
     <Border Grid.Row="4" Background="{DynamicResource SurfaceInputBrush}" Padding="12 6">
       <TextBlock Text="{Binding StatusText}"
-                 Foreground="{DynamicResource TextFaintBrush}" FontSize="11" VerticalAlignment="Center"/>
+                 Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"/>
     </Border>
 
   </Grid>

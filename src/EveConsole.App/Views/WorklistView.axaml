@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:svc="using:EveConsole.Services"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
@@ -25,17 +26,13 @@
       <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
 
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="10" /></Style>
     <Style Selector="TextBlock.fieldLabel">
-      <Setter Property="FontSize"   Value="10" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="Margin"     Value="0 0 8 3" />
     </Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
 
@@ -81,25 +78,25 @@
   <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="14 12">
 
     <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0 0 0 8">
-      <TextBlock Text="{x:Static loc:WorklistText.Worklist}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+      <TextBlock Text="{x:Static loc:WorklistText.Worklist}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                  VerticalAlignment="Center"/>
       <!-- No status line here. Everything it said — ready, blocked, waiting — is in the strip
            immediately below, in larger type, and a second copy beside Refresh was one more place
            for the same numbers to be read and reconciled. -->
       <Button Content="{x:Static loc:WorklistText.Refresh}" Command="{Binding RefreshCommand}"
-              IsEnabled="{Binding !IsLoading}" FontSize="11" Padding="10 4"/>
+              IsEnabled="{Binding !IsLoading}" FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
       <!-- Off while flying a plan: a rebuild replans from where everyone is now. -->
       <CheckBox Content="{x:Static loc:WorklistText.AutoRefresh}" IsChecked="{Binding AutoRefresh}"
-                FontSize="11" VerticalAlignment="Center"
+                FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                 ToolTip.Tip="{x:Static loc:WorklistText.TipAutoRefresh}"/>
       <!-- When the run happened. The rows carry their own data age, but nothing said when the list
            itself was last built. -->
-      <TextBlock Text="{Binding RefreshedText}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+      <TextBlock Text="{Binding RefreshedText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                  VerticalAlignment="Center"/>
     </StackPanel>
 
     <TextBlock Grid.Row="1" Text="{Binding Errors}" IsVisible="{Binding HasErrors}"
-               FontSize="10" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" Margin="0 0 0 8"/>
+               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" Margin="0 0 0 8"/>
 
     <StackPanel Grid.Row="2" Spacing="6" Margin="0 0 0 8">
 
@@ -121,13 +118,13 @@
               <DataTemplate x:DataType="vm:TopSlotVm">
                 <Button Classes="topstat" Classes.active="{Binding Stat.IsActive}" Command="{Binding Stat.Pick}"
                         ToolTip.Tip="{x:Static loc:WorklistText.TipTopStat}" Margin="0 0 10 0">
-                  <TextBlock Text="{Binding Stat.Label}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding Color}"/>
+                  <TextBlock Text="{Binding Stat.Label}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{Binding Color}"/>
                 </Button>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
 
-          <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SinceText}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SinceText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding SinceText}"/>
 
           <ItemsControl Grid.Row="1" Grid.Column="0" ItemsSource="{Binding TopGroups}">
@@ -140,11 +137,11 @@
               <DataTemplate x:DataType="vm:TopGroupVm">
                 <Border BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="0 0 1 0" Padding="0 0 10 0" Margin="0 0 10 2">
                   <StackPanel>
-                    <TextBlock Text="{Binding Title}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="7 0 0 0"/>
+                    <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" Margin="7 0 0 0"/>
                     <StackPanel Orientation="Horizontal" Spacing="2">
                       <Button Classes="topstat" Classes.active="{Binding Headline.IsActive}" Command="{Binding Headline.Pick}"
                               ToolTip.Tip="{x:Static loc:WorklistText.TipTopStat}" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Headline.Value}" FontSize="24" FontWeight="SemiBold" Foreground="{Binding HeadlineColor}"/>
+                        <TextBlock Text="{Binding Headline.Value}" FontSize="{x:Static themes:FontSizes.Display}" FontWeight="SemiBold" Foreground="{Binding HeadlineColor}"/>
                       </Button>
                       <ItemsControl ItemsSource="{Binding Parts}" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
@@ -157,8 +154,8 @@
                             <Button Classes="topstat" Classes.active="{Binding IsActive}" Command="{Binding Pick}"
                                     ToolTip.Tip="{x:Static loc:WorklistText.TipTopStat}">
                               <StackPanel>
-                                <TextBlock Text="{Binding Value}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <TextBlock Text="{Binding Label}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock Text="{Binding Value}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"/>
                               </StackPanel>
                             </Button>
                           </DataTemplate>
@@ -172,19 +169,19 @@
           </ItemsControl>
 
           <StackPanel Grid.Row="1" Grid.Column="1">
-            <TextBlock Text="{x:Static loc:WorklistText.TopBestNext}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="7 0 0 1"/>
+            <TextBlock Text="{x:Static loc:WorklistText.TopBestNext}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" Margin="7 0 0 1"/>
             <ItemsControl ItemsSource="{Binding NextMoves}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:NextMoveVm">
                   <Button Classes="topstat" Command="{Binding Go}" HorizontalAlignment="Stretch"
                           ToolTip.Tip="{x:Static loc:WorklistText.TipTopMove}" Padding="6 0">
                     <Grid ColumnDefinitions="52,Auto,*,Auto">
-                      <TextBlock Grid.Column="0" Text="{Binding Verb}" FontSize="10" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                      <TextBlock Grid.Column="0" Text="{Binding Verb}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                  Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                       <Image Grid.Column="1" Source="{Binding Row.Icon}" Width="14" Height="14" Margin="0 0 5 0" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="2" Text="{Binding Line}" FontSize="11" TextTrimming="CharacterEllipsis"
+                      <TextBlock Grid.Column="2" Text="{Binding Line}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis"
                                  Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                      <TextBlock Grid.Column="3" Text="{Binding Frees}" FontSize="10" Margin="6 0 0 0"
+                      <TextBlock Grid.Column="3" Text="{Binding Frees}" FontSize="{x:Static themes:FontSizes.Small}" Margin="6 0 0 0"
                                  Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                     </Grid>
                   </Button>
@@ -201,10 +198,10 @@
       <StackPanel Orientation="Horizontal" Spacing="14">
         <CheckBox Content="{Binding NotReadyLabel}" IsChecked="{Binding ShowNotReady}"
                   ToolTip.Tip="{x:Static loc:WorklistText.TipIncludeWorkThatCannot}"
-                  FontSize="11" VerticalAlignment="Center"/>
+                  FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"/>
         <CheckBox Content="{Binding SnoozedLabel}" IsChecked="{Binding ShowSnoozed}"
                   ToolTip.Tip="{x:Static loc:WorklistText.TipIncludeItemsHiddenBy}"
-                  FontSize="11" VerticalAlignment="Center"/>
+                  FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"/>
       </StackPanel>
 
       <!-- ⚠️ One row, with each control naming itself. Labels above doubled the height of the
@@ -215,30 +212,30 @@
            English "Blocked" and "Decompress". The two search boxes gave up the width. -->
       <Grid ColumnDefinitions="110,160,180,150,190,190,180,Auto,*">
         <ComboBox Grid.Column="0" ItemsSource="{Binding StateOptions}"
-                  SelectedItem="{Binding StateFilter}" FontSize="11"
+                  SelectedItem="{Binding StateFilter}" FontSize="{x:Static themes:FontSizes.Body}"
                   PlaceholderText="{x:Static loc:WorklistText.HintState}" HorizontalAlignment="Stretch" Margin="0 0 2 0"
                   ToolTip.Tip="{x:Static loc:WorklistText.TipReadyBlockedOrWaiting}"/>
         <ComboBox Grid.Column="1" ItemsSource="{Binding TaskOptions}"
-                  SelectedItem="{Binding TaskFilter}" FontSize="11"
+                  SelectedItem="{Binding TaskFilter}" FontSize="{x:Static themes:FontSizes.Body}"
                   PlaceholderText="{x:Static loc:WorklistText.HintType}" HorizontalAlignment="Stretch" Margin="0 0 2 0"
                   ToolTip.Tip="{x:Static loc:WorklistText.TipBuyHaulJobAndThe}"/>
-        <TextBox  Grid.Column="2" Text="{Binding DescriptionFilter}" FontSize="11"
+        <TextBox  Grid.Column="2" Text="{Binding DescriptionFilter}" FontSize="{x:Static themes:FontSizes.Body}"
                   PlaceholderText="{x:Static loc:WorklistText.HintSearchTask}" Margin="0 0 2 0"/>
         <ComboBox Grid.Column="3" ItemsSource="{Binding CharacterOptions}"
-                  SelectedItem="{Binding CharacterFilter}" FontSize="11"
+                  SelectedItem="{Binding CharacterFilter}" FontSize="{x:Static themes:FontSizes.Body}"
                   PlaceholderText="{x:Static loc:WorklistText.HintCharacter}" HorizontalAlignment="Stretch" Margin="0 0 2 0"/>
         <ComboBox Grid.Column="4" ItemsSource="{Binding SourceOptions}"
-                  SelectedItem="{Binding SourceFilter}" FontSize="11"
+                  SelectedItem="{Binding SourceFilter}" FontSize="{x:Static themes:FontSizes.Body}"
                   PlaceholderText="{x:Static loc:WorklistText.HintSource}" HorizontalAlignment="Stretch" Margin="0 0 2 0"/>
         <ComboBox Grid.Column="5" ItemsSource="{Binding DestOptions}"
-                  SelectedItem="{Binding DestFilter}" FontSize="11"
+                  SelectedItem="{Binding DestFilter}" FontSize="{x:Static themes:FontSizes.Body}"
                   PlaceholderText="{x:Static loc:WorklistText.HintDestination}" HorizontalAlignment="Stretch" Margin="0 0 2 0"/>
-        <TextBox  Grid.Column="6" Text="{Binding NoteFilter}" FontSize="11"
+        <TextBox  Grid.Column="6" Text="{Binding NoteFilter}" FontSize="{x:Static themes:FontSizes.Body}"
                   PlaceholderText="{x:Static loc:WorklistText.HintSearchNote}" Margin="0 0 2 0"
                   ToolTip.Tip="{x:Static loc:WorklistText.TipSearchesTheDetailThe}"/>
         <Button   Grid.Column="7" Content="{x:Static loc:WorklistText.Clear}" Command="{Binding ClearFiltersCommand}"
                   IsVisible="{Binding HasFilters}"
-                  FontSize="11" Padding="8 3" Background="Transparent"
+                  FontSize="{x:Static themes:FontSizes.Body}" Padding="8 3" Background="Transparent"
                   BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"/>
       </Grid>
     </StackPanel>
@@ -247,11 +244,11 @@
          in the same cell as the grid rather than above it, so it costs nothing when there are rows. -->
     <TextBlock Grid.Row="3" IsVisible="{Binding !Rows.Count}"
                Text="{x:Static vm:WorklistViewModel.HelpText}"
-               FontSize="11" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" MaxWidth="520"
+               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" MaxWidth="520"
                HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
     <DataGrid x:Name="TaskGrid" LoadingRow="OnRowLoading" Grid.Row="3" ItemsSource="{Binding RowsView}"
-              IsReadOnly="True" AutoGenerateColumns="False" FontSize="12"
+              IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
               Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
 
       <!-- ⚠️ A resource, not a style. DataGridDetailsPresenter takes its background straight from
@@ -279,11 +276,6 @@
           <Setter Property="Opacity" Value="1"/>
         </Style>
 
-        <!-- Right-aligned figures deserve right-aligned headers, or the label sits away from the
-             digits it names. -->
-        <Style Selector="DataGridColumnHeader.num">
-          <Setter Property="HorizontalContentAlignment" Value="Right"/>
-        </Style>
         <Style Selector="DataGridRowGroupHeader">
           <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}"/>
           <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
@@ -302,21 +294,21 @@
                                 Background="Transparent" BorderThickness="0"/>
                   <!-- The name still leads, but the figures are read too, so they are only one
                        step down rather than the footnote they were. -->
-                  <TextBlock Text="{Binding Key}" FontSize="16" FontWeight="SemiBold"
+                  <TextBlock Text="{Binding Key}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold"
                              Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                  <TextBlock FontSize="13" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
                              Text="{Binding Items, Converter={x:Static conv:GroupTotalConverter.Instance},
                                              ConverterParameter=Count}"/>
-                  <TextBlock FontSize="13" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
                              Text="{Binding Items, Converter={x:Static conv:GroupTotalConverter.Instance},
                                              ConverterParameter=Volume}"/>
-                  <TextBlock FontSize="13" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                  <TextBlock FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
                              Text="{Binding Items, Converter={x:Static conv:GroupTotalConverter.Instance},
                                              ConverterParameter=Value}"/>
                   <Button Content="{x:Static loc:IndustryText.ShoppingList}" Click="OnCopyBuyList"
                           IsVisible="{Binding ((vm:WorklistRowVm)Items[0]).IsBuy}"
                           IsEnabled="{Binding !$parent[UserControl].((vm:WorklistViewModel)DataContext).IsLoading}"
-                          FontSize="11" Padding="6 2" Background="Transparent"
+                          FontSize="{x:Static themes:FontSizes.Body}" Padding="6 2" Background="Transparent"
                           BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"
                           ToolTip.Tip="{x:Static loc:IndustryText.TipCopyItemNameAnd}"/>
                 </StackPanel>
@@ -390,7 +382,7 @@
               <Panel>
                 <Button Classes="expander" Click="OnManifestToggle"
                         IsVisible="{Binding CanExpand}"
-                        Content="{Binding ExpandGlyph}" FontSize="14" FontWeight="Bold"
+                        Content="{Binding ExpandGlyph}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="Bold"
                         Padding="0" Width="16" Height="16" MinWidth="0" MinHeight="0"
                         Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextMutedBrush}" Cursor="Hand"
                         HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -403,7 +395,7 @@
         </DataGridTemplateColumn>
 
         <!-- Sort here to get back to the tool's own ranking after sorting on anything else. -->
-        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Header="#" Binding="{Binding SequenceText}" SortMemberPath="Sequence" FontSize="12" Width="44"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Header="#" Binding="{Binding SequenceText}" SortMemberPath="Sequence" FontSize="{x:Static themes:FontSizes.Body}" Width="44"
                             IsReadOnly="True"/>
 
         <!-- No Task column: it is the group header now. -->
@@ -449,44 +441,44 @@
                      there. Rows rather than a drawer — see WorklistRowVm on why every row must be one
                      height. Indented under the loop's route so the family reads as one. -->
                 <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsChildStop}" Margin="16 0 0 0">
-                  <TextBlock Text="{Binding ChildLabel}" FontSize="14" FontWeight="SemiBold"
+                  <TextBlock Text="{Binding ChildLabel}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold"
                              Foreground="{DynamicResource TextBrightBrush}" VerticalAlignment="Center"
                              TextTrimming="CharacterEllipsis"/>
                   <TextBlock Text="{x:Static loc:WorklistText.HaulStopTurn}" IsVisible="{Binding ChildTurn}"
-                             FontSize="12" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center"
+                             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center"
                              ToolTip.Tip="{x:Static loc:WorklistText.TipHaulStopTurn}"/>
-                  <TextBlock Text="{Binding ChildTotals}" FontSize="12"
+                  <TextBlock Text="{Binding ChildTotals}" FontSize="{x:Static themes:FontSizes.Body}"
                              Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                   <!-- Tick a stop off as flown: its pick-ups go into the hold and its drop-offs are
                        delivered, ahead of the asset poll. On a trip's manifest, the whole trip. -->
                   <Button Content="{Binding MarkHauledText}" Click="OnMarkHauled"
                           IsVisible="{Binding CanMarkHauled}"
-                          FontSize="11" Padding="8 1" VerticalAlignment="Center"
+                          FontSize="{x:Static themes:FontSizes.Body}" Padding="8 1" VerticalAlignment="Center"
                           ToolTip.Tip="{Binding MarkHauledTip}"/>
                 </StackPanel>
                 <TextBlock Text="{Binding ChildLabel}" IsVisible="{Binding IsChildText}" Margin="16 0 0 0"
-                           FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ChildLabel}"/>
                 <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsChildLine}" Margin="40 0 0 0">
-                  <TextBlock Text="{Binding ChildAction}" FontSize="12" MinWidth="64"
+                  <TextBlock Text="{Binding ChildAction}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="64"
                              Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"/>
                   <Panel>
                     <Button Classes="link" Click="OnOpenChildItem" IsVisible="{Binding ChildHasLink}"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipOpenInTheItemBrowser}">
-                      <TextBlock Text="{Binding ChildLabel}" Classes="linktext" FontSize="14"
+                      <TextBlock Text="{Binding ChildLabel}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Heading}"
                                  Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
                     </Button>
-                    <TextBlock Text="{Binding ChildLabel}" IsVisible="{Binding ShowsPlainChild}" FontSize="14"
+                    <TextBlock Text="{Binding ChildLabel}" IsVisible="{Binding ShowsPlainChild}" FontSize="{x:Static themes:FontSizes.Heading}"
                                Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis"/>
                   </Panel>
-                  <TextBlock Text="{Binding ChildQty}" FontSize="14"
+                  <TextBlock Text="{Binding ChildQty}" FontSize="{x:Static themes:FontSizes.Heading}"
                              Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
-                  <TextBlock Text="{Binding ChildOther}" FontSize="12" IsVisible="{Binding ShowsPlainOther}"
+                  <TextBlock Text="{Binding ChildOther}" FontSize="{x:Static themes:FontSizes.Body}" IsVisible="{Binding ShowsPlainOther}"
                              Foreground="{Binding ChildOtherColor}" VerticalAlignment="Center"/>
                   <!-- A build waiting on a trip: "needs N more items", and on hover which, how many
                        of each and their m³. -->
-                  <TextBlock Text="{Binding ChildOther}" FontSize="12" IsVisible="{Binding HasChildMissing}"
+                  <TextBlock Text="{Binding ChildOther}" FontSize="{x:Static themes:FontSizes.Body}" IsVisible="{Binding HasChildMissing}"
                              Foreground="{Binding ChildOtherColor}" VerticalAlignment="Center"
                              TextDecorations="Underline" Cursor="Help">
                     <ToolTip.Tip>
@@ -494,10 +486,10 @@
                         <StackPanel Spacing="2" MinWidth="380">
                           <Grid ColumnDefinitions="20,*,80,80" Margin="0 0 0 4">
                             <TextBlock Grid.ColumnSpan="2" Text="{x:Static loc:WorklistText.WaitTipMissingHead}"
-                                       FontWeight="SemiBold" FontSize="11" VerticalAlignment="Bottom"/>
-                            <TextBlock Grid.Column="2" Text="{x:Static loc:WorklistText.ColUnits}" FontSize="9"
+                                       FontWeight="SemiBold" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Bottom"/>
+                            <TextBlock Grid.Column="2" Text="{x:Static loc:WorklistText.ColUnits}" FontSize="{x:Static themes:FontSizes.Small}"
                                        Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
-                            <TextBlock Grid.Column="3" Text="m³" FontSize="9"
+                            <TextBlock Grid.Column="3" Text="m³" FontSize="{x:Static themes:FontSizes.Small}"
                                        Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
                           </Grid>
                           <ItemsControl ItemsSource="{Binding ChildMissing}">
@@ -505,11 +497,11 @@
                               <DataTemplate x:DataType="vm:WaitMissingLineVm">
                                 <Grid ColumnDefinitions="20,*,80,80" Height="20">
                                   <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center"/>
-                                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" Margin="4 0 12 0"
+                                  <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Margin="4 0 12 0"
                                              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                  <TextBlock Grid.Column="2" Text="{Binding Qty}" FontSize="11"
+                                  <TextBlock Grid.Column="2" Text="{Binding Qty}" FontSize="{x:Static themes:FontSizes.Body}"
                                              HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                                  <TextBlock Grid.Column="3" Text="{Binding Volume}" FontSize="11"
+                                  <TextBlock Grid.Column="3" Text="{Binding Volume}" FontSize="{x:Static themes:FontSizes.Body}"
                                              Foreground="{DynamicResource TextMutedBrush}"
                                              HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
@@ -524,16 +516,16 @@
 
                 <!-- Haul: where from, where to, and how much of it. -->
                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsHaul}">
-                  <TextBlock Text="{Binding RouteText}" Foreground="{DynamicResource TextBrightBrush}" FontSize="16"
+                  <TextBlock Text="{Binding RouteText}" Foreground="{DynamicResource TextBrightBrush}" FontSize="{x:Static themes:FontSizes.Title}"
                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RouteText}"/>
                   <!-- How many items are on the run: it decides whether this is a quick courier
                        trip or a packing job, so it sits with the route rather than under it. -->
-                  <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextMutedBrush}" FontSize="14"
+                  <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}"
                              VerticalAlignment="Center"/>
                   <!-- How the lane makes the trip: method and gates between systems, the ship, and
                        how many loads it comes to. Fainter than the count: context, not the task. -->
                   <TextBlock Text="{Binding HaulPlanText}" IsVisible="{Binding HasHaulPlan}"
-                             Foreground="{DynamicResource TextFaintBrush}" FontSize="12"
+                             Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                              VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                              ToolTip.Tip="{x:Static loc:WorklistText.TipHaulPlan}"/>
                 </StackPanel>
@@ -546,37 +538,37 @@
                   <Panel>
                     <Button Classes="link" Click="OnOpenRowItem" IsVisible="{Binding HasItemLink}"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipOpenThisItem}">
-                      <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrightBrush}" FontSize="16"
+                      <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrightBrush}" FontSize="{x:Static themes:FontSizes.Title}"
                                  TextTrimming="CharacterEllipsis"/>
                     </Button>
                     <TextBlock Text="{Binding Title}" IsVisible="{Binding !HasItemLink}"
-                               Foreground="{DynamicResource TextBrightBrush}" FontSize="16"
+                               Foreground="{DynamicResource TextBrightBrush}" FontSize="{x:Static themes:FontSizes.Title}"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}"/>
                   </Panel>
                   <!-- The efficiency the materials were planned at. Sits with the station and the
                        character because it is the same sort of fact — context for the job rather
                        than part of its name. Manufacturing only; see BlueprintMeText. -->
                   <TextBlock Text="{Binding BlueprintMeText}" IsVisible="{Binding HasBlueprintMe}"
-                             Foreground="{DynamicResource TextMutedBrush}" FontSize="14" VerticalAlignment="Center"
+                             Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}" VerticalAlignment="Center"
                              ToolTip.Tip="{x:Static loc:WorklistText.TipMaterialAndTimeEfficiency}"/>
                   <Panel>
                     <Button Classes="link" Click="OnOpenLocation" IsVisible="{Binding HasLocationLink}"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipOpenThisStationOrStructure}">
                       <TextBlock Text="{Binding LocationName}" Classes="linktext"
-                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}" TextTrimming="CharacterEllipsis"/>
                     </Button>
                     <TextBlock Text="{Binding LocationName}" IsVisible="{Binding !HasLocationLink}"
-                               Foreground="{DynamicResource TextMutedBrush}" FontSize="14"
+                               Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                   </Panel>
                   <Panel>
                     <Button Classes="link" Click="OnOpenCharacter" IsVisible="{Binding HasCharacterLink}"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipOpenInTheEntityBrowser}">
                       <TextBlock Text="{Binding CharacterName}" Classes="linktext"
-                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="14"/>
+                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}"/>
                     </Button>
                     <TextBlock Text="{Binding CharacterName}" IsVisible="{Binding !HasCharacterLink}"
-                               Foreground="{DynamicResource TextMutedBrush}" FontSize="14" VerticalAlignment="Center"/>
+                               Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}" VerticalAlignment="Center"/>
                   </Panel>
                 </StackPanel>
 
@@ -586,31 +578,31 @@
                   <Panel>
                     <Button Classes="link" Click="OnOpenRowItem" IsVisible="{Binding HasItemLink}"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipOpenThisItem}">
-                      <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrightBrush}" FontSize="16"
+                      <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrightBrush}" FontSize="{x:Static themes:FontSizes.Title}"
                                  TextTrimming="CharacterEllipsis"/>
                     </Button>
                     <TextBlock Text="{Binding Title}" IsVisible="{Binding !HasItemLink}"
-                               Foreground="{DynamicResource TextBrightBrush}" FontSize="16"
+                               Foreground="{DynamicResource TextBrightBrush}" FontSize="{x:Static themes:FontSizes.Title}"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}"/>
                   </Panel>
                   <Panel>
                     <Button Classes="link" Click="OnOpenLocation" IsVisible="{Binding HasLocationLink}"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipOpenThisStationOrStructure}">
                       <TextBlock Text="{Binding LocationName}" Classes="linktext"
-                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}" TextTrimming="CharacterEllipsis"/>
                     </Button>
                     <TextBlock Text="{Binding LocationName}" IsVisible="{Binding !HasLocationLink}"
-                               Foreground="{DynamicResource TextMutedBrush}" FontSize="14"
+                               Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                   </Panel>
                   <Panel>
                     <Button Classes="link" Click="OnOpenCharacter" IsVisible="{Binding HasCharacterLink}"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipOpenInTheEntityBrowser}">
                       <TextBlock Text="{Binding CharacterName}" Classes="linktext"
-                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="14"/>
+                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}"/>
                     </Button>
                     <TextBlock Text="{Binding CharacterName}" IsVisible="{Binding !HasCharacterLink}"
-                               Foreground="{DynamicResource TextMutedBrush}" FontSize="14" VerticalAlignment="Center"/>
+                               Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}" VerticalAlignment="Center"/>
                   </Panel>
                 </StackPanel>
 
@@ -618,16 +610,16 @@
                      No character, because the action needs whoever is already there rather than a
                      particular pilot. -->
                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsRefining}">
-                  <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrightBrush}" FontSize="16"
+                  <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrightBrush}" FontSize="{x:Static themes:FontSizes.Title}"
                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}"/>
                   <Panel>
                     <Button Classes="link" Click="OnOpenLocation" IsVisible="{Binding HasLocationLink}"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipOpenThisStationOrStructure}">
                       <TextBlock Text="{Binding LocationName}" Classes="linktext"
-                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}" TextTrimming="CharacterEllipsis"/>
                     </Button>
                     <TextBlock Text="{Binding LocationName}" IsVisible="{Binding !HasLocationLink}"
-                               Foreground="{DynamicResource TextMutedBrush}" FontSize="14"
+                               Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                   </Panel>
                 </StackPanel>
@@ -635,7 +627,7 @@
                 <!-- Corp projects, asset safety, skill queues: no shared shape between them, so
                      they keep the plain title. -->
                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsOther}">
-                  <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrightBrush}" FontSize="16"
+                  <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrightBrush}" FontSize="{x:Static themes:FontSizes.Title}"
                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}"/>
                   <!-- Skill-queue rows land here and name a character; corp projects and asset
                        safety do not, and their link simply never shows. -->
@@ -643,7 +635,7 @@
                     <Button Classes="link" Click="OnOpenCharacter"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipOpenInTheEntityBrowser}">
                       <TextBlock Text="{Binding CharacterName}" Classes="linktext"
-                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="14"/>
+                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Heading}"/>
                     </Button>
                   </Panel>
                 </StackPanel>
@@ -660,7 +652,7 @@
         <DataGridTemplateColumn Header="" Width="26" CanUserSort="False" CanUserResize="False">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:WorklistRowVm">
-              <TextBlock Text="&#x24D8;" FontSize="16"
+              <TextBlock Text="&#x24D8;" FontSize="{x:Static themes:FontSizes.Title}"
                          IsVisible="{Binding HasDetailTip}"
                          Foreground="{Binding InfoColor}"
                          HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -672,7 +664,7 @@
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:DetailLine">
                           <TextBlock views:DetailInlines.Runs="{Binding Runs}" Margin="{Binding Margin}"
-                                     TextWrapping="Wrap" FontSize="12" LineHeight="20"/>
+                                     TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" LineHeight="20"/>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -689,15 +681,15 @@
              moment "why is this above that" comes up, because nothing else can answer it.
              ⚠️ SortPriority is NOT debug-only — the row order itself sorts on it, since the
              stamped priority and the one the planner used are different numbers. -->
-        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgPriority}" FontSize="11" Width="55"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgPriority}" FontSize="{x:Static themes:FontSizes.Body}" Width="55"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColPrio}" IsVisible="False" />
-        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgFinal}" FontSize="11" Width="50"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgFinal}" FontSize="{x:Static themes:FontSizes.Body}" Width="50"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColFin}" IsVisible="False" />
-        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgBlocked}" FontSize="11" Width="55"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgBlocked}" FontSize="{x:Static themes:FontSizes.Body}" Width="55"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColBlkd}" IsVisible="False" />
-        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgCoverage}" FontSize="11" Width="65"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgCoverage}" FontSize="{x:Static themes:FontSizes.Body}" Width="65"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColCover}" IsVisible="False" />
-        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgSeq}" FontSize="11" Width="50"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgSeq}" FontSize="{x:Static themes:FontSizes.Body}" Width="50"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColSeq}" IsVisible="False" />
 
         <!-- How many stopped tasks this row would release: the key that separates hauls and
@@ -706,26 +698,26 @@
              priority a haul or purchase inherits. Switch it on with them when asking why one
              delivery or market order outranks another. Sorted on the number so 9 does not
              outrank 50. -->
-        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding UnblocksText}" FontSize="11" Width="70"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding UnblocksText}" FontSize="{x:Static themes:FontSizes.Body}" Width="70"
                             SortMemberPath="Unblocks" CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColFrees}" IsVisible="False" />
 
         <!-- Value and Volume: the two figures worth comparing across every kind, and the pair a
              hauler and a buyer each reach for. Blank rather than zero when unpriced — a science
              job has no stored blueprint value per ME level. -->
-        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding ValueText}" FontSize="12" Width="100"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding ValueText}" FontSize="{x:Static themes:FontSizes.Body}" Width="100"
                             CellStyleClasses="num child" SortMemberPath="Value">
           <DataGridTextColumn.Header>
             <TextBlock Text="{x:Static loc:WorklistText.Value}" HorizontalAlignment="Right"/>
           </DataGridTextColumn.Header>
         </DataGridTextColumn>
-        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding VolumeText}" FontSize="12" Width="110"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding VolumeText}" FontSize="{x:Static themes:FontSizes.Body}" Width="110"
                             CellStyleClasses="num child" SortMemberPath="VolumeRaw">
           <DataGridTextColumn.Header>
             <TextBlock Text="{x:Static loc:WorklistText.Volume}" HorizontalAlignment="Right"/>
           </DataGridTextColumn.Header>
         </DataGridTextColumn>
 
-        <DataGridTemplateColumn Header="" Width="80">
+        <DataGridTemplateColumn Header="" Width="106">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:WorklistRowVm">
               <!-- Shown on row hover. A button on all 166 rows is a lot of permanent chrome for
@@ -734,7 +726,7 @@
               <Button Content="{x:Static loc:WorklistText.Snooze}" Classes="snooze" IsVisible="{Binding !IsChild}"
                       Command="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).SnoozeCommand}"
                       CommandParameter="{Binding Key}"
-                      FontSize="11" Padding="6 2" Background="Transparent"
+                      FontSize="{x:Static themes:FontSizes.Body}" Padding="6 2" Background="Transparent"
                       BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"
                       ToolTip.Tip="{x:Static loc:WorklistText.TipHideThisItemFor8}"/>
             </DataTemplate>
@@ -754,23 +746,20 @@
       <Grid RowDefinitions="Auto,Auto,*" Margin="14 12">
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0 0 0 8">
-          <TextBlock Text="{x:Static loc:WorklistText.StationNeeds}" FontSize="15" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:WorklistText.StationNeeds}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
           <Button Content="{x:Static loc:WorklistText.Refresh}" Command="{Binding RefreshNeedsCommand}"
-                  IsEnabled="{Binding !NeedsLoading}" FontSize="11" Padding="10 4"/>
+                  IsEnabled="{Binding !NeedsLoading}" FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
         </StackPanel>
 
-        <TextBlock Grid.Row="1" Text="{Binding NeedsStatus}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+        <TextBlock Grid.Row="1" Text="{Binding NeedsStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                    TextWrapping="Wrap" Margin="0 0 0 8"/>
 
         <DataGrid LoadingRow="OnRowLoading" Grid.Row="2" ItemsSource="{Binding NeedsView}"
-                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                   CanUserSortColumns="True"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
           <DataGrid.Styles>
-            <Style Selector="DataGridCell TextBlock">
-              <Setter Property="FontSize" Value="10" />
-            </Style>
 
             <!-- Group header: the station once, with what its rows add up to, rather than the
                  Station column repeating it on every line. Same retemplate as the task grid above
@@ -792,9 +781,9 @@
                       <ToggleButton Name="PART_ExpanderButton" Width="12" Height="12"
                                     Theme="{DynamicResource FluentDataGridRowGroupExpanderButtonTheme}"
                                     Background="Transparent" BorderThickness="0"/>
-                      <TextBlock Text="{Binding Key}" FontSize="13" FontWeight="SemiBold"
+                      <TextBlock Text="{Binding Key}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                      <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                      <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
                                  Text="{Binding Items, Converter={x:Static conv:GroupTotalConverter.Instance},
                                                  ConverterParameter=Count}"/>
                     </StackPanel>
@@ -819,14 +808,14 @@
                       <Button Classes="expander" Click="OnNeedToggle"
                               Background="Transparent" BorderThickness="0" Cursor="Hand"
                               Padding="0" Width="24" Height="24" MinWidth="0" MinHeight="0"
-                              FontSize="20" Foreground="{DynamicResource TextMutedBrush}"
+                              FontSize="{x:Static themes:FontSizes.Figure}" Foreground="{DynamicResource TextMutedBrush}"
                               HorizontalAlignment="Center" VerticalAlignment="Center"
                               HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                               IsVisible="{Binding HasDrivers}" Content="{Binding Glyph}"
                               ToolTip.Tip="{x:Static loc:WorklistText.TipWhatIsAskingForThis}"/>
 
                     </Panel>
-                    <TextBlock Text="—" FontSize="12" Foreground="{DynamicResource TextFaintBrush}" Margin="6 0"
+                    <TextBlock Text="—" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" Margin="6 0"
                                VerticalAlignment="Center" IsVisible="{Binding !HasDrivers}"
                                ToolTip.Tip="{x:Static loc:WorklistText.TipNothingItemisedThisNeed}"/>
                   </Panel>
@@ -921,23 +910,20 @@
       <Grid RowDefinitions="Auto,Auto,*" Margin="14 12">
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0 0 0 8">
-          <TextBlock Text="{x:Static loc:WorklistText.ItemNeeds}" FontSize="15" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:WorklistText.ItemNeeds}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
           <Button Content="{x:Static loc:WorklistText.Refresh}" Command="{Binding RefreshNeedsCommand}"
-                  IsEnabled="{Binding !NeedsLoading}" FontSize="11" Padding="10 4"/>
+                  IsEnabled="{Binding !NeedsLoading}" FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
         </StackPanel>
 
-        <TextBlock Grid.Row="1" Text="{Binding NeedsStatus}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+        <TextBlock Grid.Row="1" Text="{Binding NeedsStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                    TextWrapping="Wrap" Margin="0 0 0 8"/>
 
         <DataGrid x:Name="ItemNeedsGrid" LoadingRow="OnRowLoading" Grid.Row="2" ItemsSource="{Binding ItemNeedsView}"
-                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                   CanUserSortColumns="True"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
           <DataGrid.Styles>
-            <Style Selector="DataGridCell TextBlock">
-              <Setter Property="FontSize" Value="10" />
-            </Style>
 
             <!-- Group header: the item once, with what its stations add up to, each total under
                  its own column, rather than the Item column repeating it on every line. Same
@@ -964,7 +950,7 @@
                                       Background="Transparent" BorderThickness="0"/>
                         <Button Classes="link" Click="OnOpenNeedGroupItem" VerticalAlignment="Center"
                                 ToolTip.Tip="{x:Static loc:WorklistText.TipOpenInTheItemBrowser}">
-                          <TextBlock Text="{Binding Key}" Classes="linktext" FontSize="13" FontWeight="SemiBold"
+                          <TextBlock Text="{Binding Key}" Classes="linktext" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                                      Foreground="{DynamicResource AccentBrush}"/>
                         </Button>
                       </StackPanel>
@@ -990,14 +976,14 @@
                       <Button Classes="expander" Click="OnNeedToggle"
                               Background="Transparent" BorderThickness="0" Cursor="Hand"
                               Padding="0" Width="24" Height="24" MinWidth="0" MinHeight="0"
-                              FontSize="20" Foreground="{DynamicResource TextMutedBrush}"
+                              FontSize="{x:Static themes:FontSizes.Figure}" Foreground="{DynamicResource TextMutedBrush}"
                               HorizontalAlignment="Center" VerticalAlignment="Center"
                               HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                               IsVisible="{Binding HasDrivers}" Content="{Binding Glyph}"
                               ToolTip.Tip="{x:Static loc:WorklistText.TipWhatIsAskingForThis}"/>
 
                     </Panel>
-                    <TextBlock Text="—" FontSize="12" Foreground="{DynamicResource TextFaintBrush}" Margin="6 0"
+                    <TextBlock Text="—" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" Margin="6 0"
                                VerticalAlignment="Center" IsVisible="{Binding !HasDrivers}"
                                ToolTip.Tip="{x:Static loc:WorklistText.TipNothingItemisedThisNeed}"/>
                   </Panel>
@@ -1099,13 +1085,13 @@
       <Grid RowDefinitions="Auto,Auto,*" Margin="14 12">
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0 0 0 8">
-          <TextBlock Text="{x:Static loc:WorklistText.Bottlenecks}" FontSize="15" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:WorklistText.Bottlenecks}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
           <Button Content="{x:Static loc:WorklistText.Refresh}" Command="{Binding RefreshBottlenecksCommand}"
-                  IsEnabled="{Binding !BottlenecksLoading}" FontSize="11" Padding="10 4"/>
+                  IsEnabled="{Binding !BottlenecksLoading}" FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
         </StackPanel>
 
-        <TextBlock Grid.Row="1" Text="{Binding BottleneckStatus}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+        <TextBlock Grid.Row="1" Text="{Binding BottleneckStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                    TextWrapping="Wrap" Margin="0 0 0 8"/>
 
 
@@ -1114,14 +1100,14 @@
              Summary will exist to prevent: buying capacity for a shortage of prints. -->
         <TabControl Grid.Row="2" Padding="0">
 
-          <TabItem Header="{x:Static loc:WorklistText.TabSummary}" FontSize="12">
+          <TabItem Header="{x:Static loc:WorklistText.TabSummary}" FontSize="{x:Static themes:FontSizes.Body}">
             <!-- ⚠️ Not a grid. Everything here is already available as figures on the other four
                  tabs; what is missing is the sentence that says which of them matters, and a
                  table would hand the reader the same sorting problem in a fifth place. -->
             <ScrollViewer VerticalScrollBarVisibility="Auto">
               <StackPanel Margin="0 10 14 14" Spacing="14">
 
-                <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+                <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                            Text="{x:Static loc:WorklistText.WhatToDoInNote}"/>
 
                 <ItemsControl ItemsSource="{Binding Observations}">
@@ -1148,11 +1134,11 @@
                           <Border Grid.Column="0" Background="{Binding RuleColor}"
                                   CornerRadius="3 0 0 3"/>
                           <StackPanel Grid.Column="1" Margin="14 12 14 12" Spacing="6">
-                          <TextBlock Text="{Binding Marker}" FontSize="10" FontWeight="SemiBold"
+                          <TextBlock Text="{Binding Marker}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                      Foreground="{Binding MarkerColor}" LetterSpacing="1"/>
-                          <TextBlock Text="{Binding Headline}" FontSize="15" FontWeight="SemiBold"
+                          <TextBlock Text="{Binding Headline}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold"
                                      Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
-                          <TextBlock Text="{Binding Body}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}"
+                          <TextBlock Text="{Binding Body}" FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextMutedBrush}"
                                      TextWrapping="Wrap" LineHeight="19"/>
 
                           <ItemsControl ItemsSource="{Binding Points}" IsVisible="{Binding HasPoints}"
@@ -1162,7 +1148,7 @@
                                 <Grid ColumnDefinitions="24,*" Margin="0 0 0 4">
                                   <!-- The item's picture where the line is about one, the bullet
                                        where it is not: a slot finding names no item. -->
-                                  <TextBlock Grid.Column="0" Text="·" FontSize="14"
+                                  <TextBlock Grid.Column="0" Text="·" FontSize="{x:Static themes:FontSizes.Heading}"
                                              IsVisible="{Binding !HasIcon}"
                                              Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Top"/>
                                   <Image Grid.Column="0" Source="{Binding Icon}" Width="18" Height="18"
@@ -1173,14 +1159,14 @@
                                        name back out of it would mean splitting prose on a dash. The
                                        link style adds a cursor and a hover underline and leaves the
                                        colour alone, so a bullet still reads as a bullet. -->
-                                  <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="13"
+                                  <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="{x:Static themes:FontSizes.Lead}"
                                              IsVisible="{Binding !HasItem}"
                                              Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="19"/>
                                   <Button Grid.Column="1" Classes="link" Click="OnOpenPoint"
                                           IsVisible="{Binding HasItem}" Padding="0"
                                           HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                           ToolTip.Tip="{x:Static loc:WorklistText.TipOpenThisItemIn}">
-                                    <TextBlock Text="{Binding Text}" FontSize="13"
+                                    <TextBlock Text="{Binding Text}" FontSize="{x:Static themes:FontSizes.Lead}"
                                                Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="19"/>
                                   </Button>
                                 </Grid>
@@ -1194,21 +1180,21 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <TextBlock FontSize="11" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                            IsVisible="{Binding !Observations.Count}"
                            Text="{x:Static loc:WorklistText.NothingIsHoldingTheNote}"/>
               </StackPanel>
             </ScrollViewer>
           </TabItem>
 
-          <TabItem Header="{x:Static loc:WorklistText.TabSlots}" FontSize="12">
+          <TabItem Header="{x:Static loc:WorklistText.TabSlots}" FontSize="{x:Static themes:FontSizes.Body}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
               <StackPanel Spacing="16" Margin="0 8 0 0">
             <!-- ── Slots ──────────────────────────────────────────────────── -->
             <StackPanel Spacing="6">
-              <TextBlock Text="{x:Static loc:WorklistText.SlotsLabel}" FontSize="10" FontWeight="SemiBold"
+              <TextBlock Text="{x:Static loc:WorklistText.SlotsLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                          Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1"/>
-              <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+              <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                          Text="{x:Static loc:WorklistText.SlotsAreBandwidthNotNote}"/>
 
               <ItemsControl ItemsSource="{Binding SlotPressure}">
@@ -1219,38 +1205,38 @@
                       <StackPanel Spacing="8">
 
                         <Grid ColumnDefinitions="170,*,Auto">
-                          <TextBlock Grid.Column="0" Text="{Binding Pool}" FontSize="13"
+                          <TextBlock Grid.Column="0" Text="{Binding Pool}" FontSize="{x:Static themes:FontSizes.Lead}"
                                      FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-                          <TextBlock Grid.Column="1" Text="{Binding Headline}" FontSize="11"
+                          <TextBlock Grid.Column="1" Text="{Binding Headline}" FontSize="{x:Static themes:FontSizes.Body}"
                                      Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                          <TextBlock Grid.Column="2" Text="{Binding Utilised}" FontSize="16"
+                          <TextBlock Grid.Column="2" Text="{Binding Utilised}" FontSize="{x:Static themes:FontSizes.Title}"
                                      Foreground="{Binding UtilisedColor}" VerticalAlignment="Center"/>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,*,*,*,*,*">
                           <StackPanel Grid.Column="0" Spacing="1">
-                            <TextBlock Text="{x:Static loc:WorklistText.Capacity}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}"/>
-                            <TextBlock Text="{Binding Capacity}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="{x:Static loc:WorklistText.Capacity}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"/>
+                            <TextBlock Text="{Binding Capacity}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"/>
                           </StackPanel>
                           <StackPanel Grid.Column="1" Spacing="1">
-                            <TextBlock Text="{x:Static loc:WorklistText.InUse}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}"/>
-                            <TextBlock Text="{Binding InUse}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="{x:Static loc:WorklistText.InUse}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"/>
+                            <TextBlock Text="{Binding InUse}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"/>
                           </StackPanel>
                           <StackPanel Grid.Column="2" Spacing="1">
-                            <TextBlock Text="{x:Static loc:WorklistText.Free}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}"/>
-                            <TextBlock Text="{Binding Free}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="{x:Static loc:WorklistText.Free}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"/>
+                            <TextBlock Text="{Binding Free}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"/>
                           </StackPanel>
                           <StackPanel Grid.Column="3" Spacing="1">
-                            <TextBlock Text="{x:Static loc:WorklistText.WaitingOnASlot}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}"/>
-                            <TextBlock Text="{Binding Waiting}" FontSize="12" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="{x:Static loc:WorklistText.WaitingOnASlot}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"/>
+                            <TextBlock Text="{Binding Waiting}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"/>
                           </StackPanel>
                           <StackPanel Grid.Column="4" Spacing="1">
-                            <TextBlock Text="{x:Static loc:WorklistText.Blocked}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}"/>
-                            <TextBlock Text="{Binding Blocked}" FontSize="12" Foreground="{DynamicResource BadBrush}"/>
+                            <TextBlock Text="{x:Static loc:WorklistText.Blocked}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"/>
+                            <TextBlock Text="{Binding Blocked}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}"/>
                           </StackPanel>
                           <StackPanel Grid.Column="5" Spacing="1">
-                            <TextBlock Text="{x:Static loc:WorklistText.DaysToCatchUp}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}"/>
-                            <TextBlock Text="{Binding ClearDays}" FontSize="12" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="{x:Static loc:WorklistText.DaysToCatchUp}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"/>
+                            <TextBlock Text="{Binding ClearDays}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"/>
                             <!-- kept -->
                           </StackPanel>
                         </Grid>
@@ -1259,13 +1245,13 @@
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="wl:SlotRemedy">
                               <Grid ColumnDefinitions="320,110,230,*" Margin="0 2">
-                                <TextBlock Grid.Column="0" Text="{Binding Action}" FontSize="11"
+                                <TextBlock Grid.Column="0" Text="{Binding Action}" FontSize="{x:Static themes:FontSizes.Body}"
                                            Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0 0 10 0"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Gain}" FontSize="11"
+                                <TextBlock Grid.Column="1" Text="{Binding Gain}" FontSize="{x:Static themes:FontSizes.Body}"
                                            Foreground="{DynamicResource InfoBrush}" HorizontalAlignment="Left"/>
-                                <TextBlock Grid.Column="2" Text="{Binding Effect}" FontSize="10"
+                                <TextBlock Grid.Column="2" Text="{Binding Effect}" FontSize="{x:Static themes:FontSizes.Small}"
                                            Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="3" Text="{Binding Detail}" FontSize="10"
+                                <TextBlock Grid.Column="3" Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}"
                                            Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"/>
                               </Grid>
                             </DataTemplate>
@@ -1283,18 +1269,18 @@
           </TabItem>
 
 
-          <TabItem Header="{x:Static loc:WorklistText.TabItemContention}" FontSize="12">
+          <TabItem Header="{x:Static loc:WorklistText.TabItemContention}" FontSize="{x:Static themes:FontSizes.Body}">
             <!-- Notes fixed at the top, the list takes the rest. -->
             <Grid RowDefinitions="Auto,*" Margin="0 8 0 0">
               <StackPanel Grid.Row="0" Spacing="6">
-                <TextBlock Text="{x:Static loc:WorklistText.MaterialsLabel}" FontSize="10" FontWeight="SemiBold"
+                <TextBlock Text="{x:Static loc:WorklistText.MaterialsLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1"/>
-                <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+                <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                            Text="{x:Static loc:WorklistText.MaterialsThePipelineRunsNote}"/>
               </StackPanel>
 
               <DataGrid LoadingRow="OnRowLoading" Grid.Row="1" ItemsSource="{Binding ItemShortagesView}" IsReadOnly="True"
-                        AutoGenerateColumns="False" FontSize="11"
+                        AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
                 <DataGrid.Columns>
                   <!-- Expander. Only drawn where there are tasks to show, so an empty cell reads
@@ -1305,7 +1291,7 @@
                         <Panel>
                           <Button Classes="expander" Click="OnShortageToggle"
                                   IsVisible="{Binding CanExpand}"
-                                  Content="{Binding Glyph}" FontSize="20"
+                                  Content="{Binding Glyph}" FontSize="{x:Static themes:FontSizes.Figure}"
                                   Padding="0" Width="24" Height="24" MinWidth="0" MinHeight="0"
                                   Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextMutedBrush}"
                                   Cursor="Hand"
@@ -1476,19 +1462,19 @@
               </DataGrid>
             </Grid>
           </TabItem>
-          <TabItem Header="{x:Static loc:WorklistText.TabBpoFormula}" FontSize="12">
+          <TabItem Header="{x:Static loc:WorklistText.TabBpoFormula}" FontSize="{x:Static themes:FontSizes.Body}">
             <!-- A grid, not a stack in a scroller: the notes above it are three fixed lines and
                  everything left over belongs to the list. -->
             <Grid RowDefinitions="Auto,*" Margin="0 8 0 0">
             <StackPanel Grid.Row="0" Spacing="6">
-              <TextBlock Text="{x:Static loc:WorklistText.BlueprintsLabel}" FontSize="10" FontWeight="SemiBold"
+              <TextBlock Text="{x:Static loc:WorklistText.BlueprintsLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                          Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1"/>
-              <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+              <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                          Text="{x:Static loc:WorklistText.ABlueprintBottleneckIsNote}"/>
             </StackPanel>
 
               <DataGrid LoadingRow="OnRowLoading" Grid.Row="1" ItemsSource="{Binding PrintPressureView}" IsReadOnly="True"
-                        AutoGenerateColumns="False" FontSize="11"
+                        AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
 
                 <!-- The tasks the counts are made of, same shape as Item Contention. -->
@@ -1500,7 +1486,7 @@
                         <Panel>
                           <Button Classes="expander" Click="OnPrintToggle"
                                   IsVisible="{Binding CanExpand}"
-                                  Content="{Binding Glyph}" FontSize="20"
+                                  Content="{Binding Glyph}" FontSize="{x:Static themes:FontSizes.Figure}"
                                   Padding="0" Width="24" Height="24" MinWidth="0" MinHeight="0"
                                   Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextMutedBrush}"
                                   Cursor="Hand"
@@ -1675,12 +1661,12 @@
           </TabItem>
 
 
-          <TabItem Header="{x:Static loc:WorklistText.TabHauling}" FontSize="12">
+          <TabItem Header="{x:Static loc:WorklistText.TabHauling}" FontSize="{x:Static themes:FontSizes.Body}">
             <Grid RowDefinitions="Auto,*" Margin="0 8 0 0">
               <StackPanel Grid.Row="0" Spacing="6">
-                <TextBlock Text="{x:Static loc:WorklistText.TripsLabel}" FontSize="10" FontWeight="SemiBold"
+                <TextBlock Text="{x:Static loc:WorklistText.TripsLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                            Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1"/>
-                <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+                <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                            Text="{x:Static loc:WorklistText.JobsStoppedForWantNote}"/>
 
                 <!-- ⚠️ Above the grid, not in it. One row per stopped job is right for "what is
@@ -1690,12 +1676,12 @@
                         Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
                         CornerRadius="3" HorizontalAlignment="Left">
                   <StackPanel Spacing="4">
-                    <TextBlock Text="{x:Static loc:WorklistText.OneTripSeveralJobsLabel}" FontSize="9" FontWeight="SemiBold"
+                    <TextBlock Text="{x:Static loc:WorklistText.OneTripSeveralJobsLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                Foreground="{DynamicResource AccentBrush}" LetterSpacing="1"/>
                     <ItemsControl ItemsSource="{Binding SharedTrips}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="x:String">
-                          <TextBlock Text="{Binding}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+                          <TextBlock Text="{Binding}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                                      TextWrapping="Wrap" Margin="0 1"/>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -1705,7 +1691,7 @@
               </StackPanel>
 
               <DataGrid LoadingRow="OnRowLoading" Grid.Row="1" ItemsSource="{Binding HaulPressuresView}" IsReadOnly="True"
-                        AutoGenerateColumns="False" FontSize="11"
+                        AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
 
                 <DataGrid.Columns>
@@ -1716,7 +1702,7 @@
                         <Panel>
                           <Button Classes="expander" Click="OnHaulToggle"
                                   IsVisible="{Binding CanExpand}"
-                                  Content="{Binding Glyph}" FontSize="20"
+                                  Content="{Binding Glyph}" FontSize="{x:Static themes:FontSizes.Figure}"
                                   Padding="0" Width="24" Height="24" MinWidth="0" MinHeight="0"
                                   Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextMutedBrush}"
                                   Cursor="Hand"
@@ -1875,21 +1861,21 @@
         <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*"
               Margin="0 0 0 8">
           <TextBlock Grid.Column="0" Text="{x:Static loc:WorklistText.Completed}" VerticalAlignment="Center"
-                     FontSize="11" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 8 0" />
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 8 0" />
           <TextBox Grid.Column="1" Text="{Binding From}" PlaceholderText="{x:Static loc:WorklistText.HintFromYyyyMmDd}"
-                   FontSize="11" MinWidth="120" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" MinWidth="120" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                    BorderBrush="{DynamicResource BorderDefaultBrush}" />
           <TextBox Grid.Column="2" Text="{Binding Thru}" PlaceholderText="{x:Static loc:WorklistText.HintThruYyyyMmDd}"
-                   FontSize="11" MinWidth="120" Margin="6 0 0 0" Background="{DynamicResource SurfaceRaisedBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" MinWidth="120" Margin="6 0 0 0" Background="{DynamicResource SurfaceRaisedBrush}"
                    Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
 
           <!-- What the output is worth. A shop selling at a fixed margin over cost never sees the
                market price, so valuing its work by one describes somebody else's business. -->
           <TextBlock Grid.Column="3" Text="{x:Static loc:WorklistText.ValueAt}" VerticalAlignment="Center"
-                     FontSize="11" Foreground="{DynamicResource TextFaintBrush}" Margin="16 0 8 0" />
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" Margin="16 0 8 0" />
           <ComboBox Grid.Column="4" ItemsSource="{Binding Valuations}"
                     SelectedItem="{Binding Valuation}"
-                    FontSize="11" MinWidth="120" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                    FontSize="{x:Static themes:FontSizes.Body}" MinWidth="120" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                     BorderBrush="{DynamicResource BorderDefaultBrush}" />
 
           <!-- ⚠️ Wide enough for the DIGITS: a NumericUpDown spends most of its width on the two
@@ -1898,20 +1884,20 @@
           <NumericUpDown Grid.Column="5" Value="{Binding OverBuildPercent}"
                          IsVisible="{Binding IsOverBuild}"
                          Minimum="0" Maximum="1000" Increment="1" FormatString="0"
-                         Width="120" FontSize="11" Margin="6 0 0 0"
+                         Width="120" FontSize="{x:Static themes:FontSizes.Body}" Margin="6 0 0 0"
                          Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
 
           <TextBlock Grid.Column="6" Text="{x:Static loc:WorklistText.ChartBy}" VerticalAlignment="Center"
-                     FontSize="11" Foreground="{DynamicResource TextFaintBrush}" Margin="16 0 8 0" />
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" Margin="16 0 8 0" />
           <ComboBox Grid.Column="7" ItemsSource="{Binding Grains}" SelectedItem="{Binding Grain}"
-                    FontSize="11" MinWidth="100" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                    FontSize="{x:Static themes:FontSizes.Body}" MinWidth="100" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                     BorderBrush="{DynamicResource BorderDefaultBrush}" />
 
           <Button Grid.Column="8" Command="{Binding RefreshCommand}" Content="{x:Static loc:WorklistText.Refresh}"
-                  FontSize="11" Padding="12 4" Margin="16 0 0 0"
+                  FontSize="{x:Static themes:FontSizes.Body}" Padding="12 4" Margin="16 0 0 0"
                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
 
-          <TextBlock Grid.Column="9" Text="{Binding StatusText}" FontSize="11"
+          <TextBlock Grid.Column="9" Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}"
                      Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
                      HorizontalAlignment="Right" Margin="16 0 0 0" />
         </Grid>
@@ -1956,7 +1942,7 @@
           <Border Grid.Column="0" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
                   CornerRadius="4" Padding="10 8">
             <DockPanel>
-              <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:WorklistText.MarketValue}" FontSize="12"
+              <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:WorklistText.MarketValue}" FontSize="{x:Static themes:FontSizes.Body}"
                          FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" Margin="0 0 0 6" />
               <lvc:CartesianChart Series="{Binding MarketSeries}"
                                   XAxes="{Binding XAxes}" YAxes="{Binding YAxes}"
@@ -1968,7 +1954,7 @@
           <Border Grid.Column="2" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
                   CornerRadius="4" Padding="10 8">
             <DockPanel>
-              <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:WorklistText.PotentialProfit}" FontSize="12"
+              <TextBlock DockPanel.Dock="Top" Text="{x:Static loc:WorklistText.PotentialProfit}" FontSize="{x:Static themes:FontSizes.Body}"
                          FontWeight="SemiBold" Foreground="{DynamicResource GoodBrush}" Margin="0 0 0 6" />
               <lvc:CartesianChart Series="{Binding ProfitSeries}"
                                   XAxes="{Binding XAxes}" YAxes="{Binding YAxes}"
@@ -1993,15 +1979,15 @@
         <StackPanel Margin="14 12" Spacing="16" MaxWidth="640" HorizontalAlignment="Left">
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{x:Static loc:WorklistText.Sources}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-            <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+            <TextBlock Text="{x:Static loc:WorklistText.Sources}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+            <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                        Text="{x:Static loc:WorklistText.ASourceThatIsNote}"/>
             <ItemsControl ItemsSource="{Binding Sources}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:WorklistToggleVm">
                   <StackPanel Margin="0 6 0 0">
-                    <CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn}" FontSize="11"/>
-                    <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+                    <CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn}" FontSize="{x:Static themes:FontSizes.Body}"/>
+                    <TextBlock Text="{Binding Description}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                                Margin="24 0 0 0" TextWrapping="Wrap"/>
                   </StackPanel>
                 </DataTemplate>
@@ -2010,16 +1996,16 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="{x:Static loc:WorklistText.StandingBuyOrdersWhatTo}" FontSize="12"
+            <TextBlock Text="{x:Static loc:WorklistText.StandingBuyOrdersWhatTo}" FontSize="{x:Static themes:FontSizes.Body}"
                        FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-            <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+            <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                        Text="{x:Static loc:WorklistText.WhichConditionsBecomeTasksNote}"/>
             <ItemsControl ItemsSource="{Binding Conditions}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:WorklistToggleVm">
                   <StackPanel Margin="0 6 0 0">
-                    <CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn}" FontSize="11"/>
-                    <TextBlock Text="{Binding Description}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+                    <CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn}" FontSize="{x:Static themes:FontSizes.Body}"/>
+                    <TextBlock Text="{Binding Description}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                                Margin="24 0 0 0" TextWrapping="Wrap"/>
                   </StackPanel>
                 </DataTemplate>
@@ -2040,7 +2026,7 @@
       <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" Margin="14 12"
             DataContext="{Binding MarketAltsVm}" x:DataType="vm:WorklistMarketAltsViewModel">
 
-        <TextBlock Grid.Row="0" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+        <TextBlock Grid.Row="0" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                    Margin="0 0 0 10"
                    Text="{x:Static loc:WorklistText.WhereShortfallsAreBoughtNote}"/>
 
@@ -2056,28 +2042,28 @@
                            AsyncPopulator="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintTradeHub}"
+                           FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:WorklistText.HintTradeHub}"
                            ToolTip.Tip="{x:Static loc:WorklistText.TipWherePurchasesAreRaised}"/>
           <TextBlock Text="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyWarning}"
                      IsVisible="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.HasBuyWarning}"
-                     FontSize="10" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" MaxWidth="560"/>
+                     FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" MaxWidth="560"/>
 
           <!-- Minerals, ice products and gas bought as ore, ice or compressed gas when cheaper
                delivered (RefineBuyPlanner). -->
-          <CheckBox Margin="0 6 0 0" FontSize="11"
+          <CheckBox Margin="0 6 0 0" FontSize="{x:Static themes:FontSizes.Body}"
                     Content="{x:Static loc:WorklistText.BuyRefined}"
                     IsChecked="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyRefined}"
                     ToolTip.Tip="{x:Static loc:WorklistText.TipBuyRefined}"/>
           <StackPanel Orientation="Horizontal" Spacing="8" Margin="22 0 0 0"
                       IsEnabled="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyRefined}">
             <TextBlock Text="{x:Static loc:WorklistText.BuyHaulCost}" Classes="fieldLabel" VerticalAlignment="Center"/>
-            <TextBox Width="80" FontSize="11"
+            <TextBox Width="80" FontSize="{x:Static themes:FontSizes.Body}"
                      Text="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyHaulIskPerM3}"
                      ToolTip.Tip="{x:Static loc:WorklistText.TipBuyHaulCost}"/>
             <TextBlock Text="{x:Static loc:WorklistText.BuyHaulUnit}" Classes="fieldLabel" VerticalAlignment="Center"/>
             <TextBlock Text="{x:Static loc:WorklistText.LeftoverValue}" Classes="fieldLabel" VerticalAlignment="Center"
                        Margin="16 0 0 0"/>
-            <TextBox Width="50" FontSize="11"
+            <TextBox Width="50" FontSize="{x:Static themes:FontSizes.Body}"
                      Text="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.LeftoverValuePercent}"
                      ToolTip.Tip="{x:Static loc:WorklistText.TipLeftoverValue}"/>
             <TextBlock Text="{x:Static loc:WorklistText.LeftoverValueUnit}" Classes="fieldLabel" VerticalAlignment="Center"/>
@@ -2095,25 +2081,25 @@
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintStationOrStructure}"/>
-          <ComboBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" FontSize="11"
+                           FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:WorklistText.HintStationOrStructure}"/>
+          <ComboBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                     ItemsSource="{Binding Characters}"
                     SelectedItem="{Binding SelectedCharacter}"
                     PlaceholderText="{x:Static loc:WorklistText.HintCharacter2}" HorizontalAlignment="Stretch"/>
-          <TextBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="11"
+          <TextBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                    Text="{Binding Note}" PlaceholderText="{x:Static loc:WorklistText.HintOptional}"/>
           <Button Grid.Row="1" Grid.Column="3" Content="{x:Static loc:WorklistText.Add}" Command="{Binding AddCommand}"
-                  FontSize="11" Padding="10 4"/>
+                  FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
         </Grid>
 
-        <TextBlock Grid.Row="3" Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+        <TextBlock Grid.Row="3" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                    TextWrapping="Wrap" Margin="0 0 0 8"/>
 
         <DataGrid Grid.Row="5" ItemsSource="{Binding MarketAlts}"
-                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
           <DataGrid.Columns>
-            <DataGridTextColumn x:DataType="vm:MarketAltRow" Header="{x:Static loc:WorklistText.ColLocation}" Binding="{Binding LocationName}" FontSize="10" Width="*"
+            <DataGridTextColumn x:DataType="vm:MarketAltRow" Header="{x:Static loc:WorklistText.ColLocation}" Binding="{Binding LocationName}" FontSize="{x:Static themes:FontSizes.Small}" Width="*"
                                 IsReadOnly="True"/>
 
             <!-- Character and note edit in place and save on change. The station does not: it is
@@ -2123,7 +2109,7 @@
                 <DataTemplate x:DataType="vm:MarketAltRow">
                   <ComboBox ItemsSource="{Binding CharacterOptions}"
                             SelectedItem="{Binding Character, Mode=TwoWay}"
-                            FontSize="10" Background="Transparent" BorderThickness="0"
+                            FontSize="{x:Static themes:FontSizes.Body}" Background="Transparent" BorderThickness="0"
                             HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -2133,7 +2119,7 @@
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:MarketAltRow">
                   <TextBox Text="{Binding Note, Mode=TwoWay}" PlaceholderText="{x:Static loc:WorklistText.HintOptional}"
-                           FontSize="10" Background="Transparent" BorderThickness="0"
+                           FontSize="{x:Static themes:FontSizes.Body}" Background="Transparent" BorderThickness="0"
                            Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -2145,7 +2131,7 @@
                   <Button Content="{x:Static loc:WorklistText.Remove}"
                           Command="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).MarketAltsVm.DeleteCommand}"
                           CommandParameter="{Binding}"
-                          FontSize="9" Padding="6 2" Background="Transparent"
+                          FontSize="{x:Static themes:FontSizes.Small}" Padding="6 2" Background="Transparent"
                           BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -2159,13 +2145,13 @@
       <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="14 12"
             DataContext="{Binding RulesVm}" x:DataType="vm:WorklistInvRulesViewModel">
 
-        <TextBlock Grid.Row="0" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+        <TextBlock Grid.Row="0" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                    Margin="0 0 0 10"
                    Text="{x:Static loc:WorklistText.WhenAGroupDropsNote}"/>
 
         <!-- Labels above the fields rather than watermarks: both percentages default to 100,
              and a watermark only shows while a field is empty, so they were two bare numbers. -->
-        <Grid Grid.Row="1" ColumnDefinitions="200,*,90,120,120,Auto"
+        <Grid Grid.Row="1" ColumnDefinitions="200,*,Auto,120,120,Auto"
               RowDefinitions="Auto,Auto" Margin="0 0 0 6">
 
           <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:WorklistText.InventoryGroup}" Classes="fieldLabel"/>
@@ -2177,7 +2163,7 @@
           <TextBlock Grid.Row="0" Grid.Column="3" Text="{x:Static loc:WorklistText.TriggerBelow}" Classes="fieldLabel"/>
           <TextBlock Grid.Row="0" Grid.Column="4" Text="{x:Static loc:WorklistText.FillUpTo}"  Classes="fieldLabel"/>
 
-          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="11"
+          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                     ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}"
                     PlaceholderText="{x:Static loc:WorklistText.HintPickAGroup}" HorizontalAlignment="Stretch"/>
           <AutoCompleteBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" Classes="selectall"
@@ -2187,35 +2173,35 @@
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
+                           FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
                            IsVisible="{Binding NeedsLocation}"/>
           <!-- A Build rule runs wherever the park assigns the job, so there is nothing to pick. -->
-          <TextBlock Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" FontSize="10" Foreground="{DynamicResource TextDimBrush}"
+          <TextBlock Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                      VerticalAlignment="Center" TextWrapping="Wrap"
                      IsVisible="{Binding !NeedsLocation}"
                      Text="{x:Static loc:WorklistText.DecidedByTheIndyNote}"/>
-          <ComboBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="11"
-                    ItemsSource="{Binding Actions}" SelectedItem="{Binding Action}"
+          <ComboBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
+                    ItemsSource="{Binding Actions}" SelectedItem="{Binding Action}" MinWidth="82"
                     HorizontalAlignment="Stretch"
                     ToolTip.Tip="{x:Static loc:WorklistText.TipBuyPlacesAMarket}"/>
-          <TextBox Grid.Row="1" Grid.Column="3" Margin="0 0 8 0" FontSize="11" Text="{Binding Threshold}"
+          <TextBox Grid.Row="1" Grid.Column="3" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}" Text="{Binding Threshold}"
                    ToolTip.Tip="{x:Static loc:WorklistText.TipRaiseATaskWhen}"/>
-          <TextBox Grid.Row="1" Grid.Column="4" Margin="0 0 8 0" FontSize="11" Text="{Binding Fill}"
+          <TextBox Grid.Row="1" Grid.Column="4" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}" Text="{Binding Fill}"
                    ToolTip.Tip="{x:Static loc:WorklistText.TipFillBackUpTo}"/>
           <Button Grid.Row="1" Grid.Column="5" Content="{x:Static loc:WorklistText.AddRule}" Command="{Binding AddCommand}"
-                  FontSize="11" Padding="10 4"/>
+                  FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
         </Grid>
 
-        <TextBlock Grid.Row="2" Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+        <TextBlock Grid.Row="2" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                    TextWrapping="Wrap" Margin="0 0 0 8"/>
 
         <!-- Amber, like the park and buy warnings on the Other tab: the rule is saved and valid,
              it just cannot produce work anybody can do. -->
         <TextBlock Grid.Row="3" Text="{Binding AltWarning}" IsVisible="{Binding HasAltWarning}"
-                   FontSize="11" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0 0 0 8"/>
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0 0 0 8"/>
 
         <DataGrid Grid.Row="4" ItemsSource="{Binding Rules}"
-                  IsReadOnly="False" AutoGenerateColumns="False" FontSize="10"
+                  IsReadOnly="False" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
           <!-- Editable in place. Each cell is a live control rather than a click-to-edit one, so a
                rule can be corrected where it is read, and every change saves immediately. -->
@@ -2225,18 +2211,18 @@
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <ComboBox ItemsSource="{Binding GroupOptions}"
                             SelectedItem="{Binding Group, Mode=TwoWay}"
-                            FontSize="10" Background="Transparent" BorderThickness="0"
+                            FontSize="{x:Static themes:FontSizes.Body}" Background="Transparent" BorderThickness="0"
                             HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColAction}" Width="80" SortMemberPath="Action" IsReadOnly="True" ClipboardContentBinding="{Binding Action}">
+            <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColAction}" Width="Auto" MinWidth="100" SortMemberPath="Action" IsReadOnly="True" ClipboardContentBinding="{Binding Action}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <ComboBox ItemsSource="{Binding ActionOptions}"
                             SelectedItem="{Binding Action, Mode=TwoWay}"
-                            FontSize="10" Background="Transparent" BorderThickness="0"
+                            FontSize="{x:Static themes:FontSizes.Body}" Background="Transparent" BorderThickness="0"
                             HorizontalAlignment="Stretch" VerticalAlignment="Center"
                             ToolTip.Tip="{x:Static loc:WorklistText.TipBuyPlacesAMarket}"/>
                 </DataTemplate>
@@ -2248,7 +2234,7 @@
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <NumericUpDown Value="{Binding Threshold, Mode=TwoWay, Converter={StaticResource PctConv}}"
                                  Minimum="0.1" Maximum="10000" Increment="5" FormatString="0.#"
-                                 ShowButtonSpinner="False" FontSize="10"
+                                 ShowButtonSpinner="False" FontSize="{x:Static themes:FontSizes.Body}"
                                  Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}"
                                  HorizontalAlignment="Stretch" VerticalAlignment="Center"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipRaiseATaskWhen}"/>
@@ -2261,7 +2247,7 @@
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <NumericUpDown Value="{Binding Fill, Mode=TwoWay, Converter={StaticResource PctConv}}"
                                  Minimum="0.1" Maximum="10000" Increment="5" FormatString="0.#"
-                                 ShowButtonSpinner="False" FontSize="10"
+                                 ShowButtonSpinner="False" FontSize="{x:Static themes:FontSizes.Body}"
                                  Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}"
                                  HorizontalAlignment="Stretch" VerticalAlignment="Center"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipFillBackUpTo}"/>
@@ -2298,10 +2284,10 @@
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <Panel>
                     <TextBlock IsVisible="{Binding NeedsLocation}" Text="{Binding LocationShown}"
-                               FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
                                ToolTip.Tip="{x:Static loc:WorklistText.TipDoubleClickToChangeThe}"/>
                     <TextBlock IsVisible="{Binding !NeedsLocation}" Text="{Binding LocationDisplay}"
-                               FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
                   </Panel>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -2315,16 +2301,16 @@
                                      AsyncPopulator="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).RulesVm.LocationPopulator}"
                                      FilterMode="None" MinimumPrefixLength="2"
                                      MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                                     FontSize="10" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
+                                     FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
                                      VerticalAlignment="Center"/>
                     <TextBlock IsVisible="{Binding !NeedsLocation}" Text="{Binding LocationDisplay}"
-                               FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
                   </Panel>
                 </DataTemplate>
               </DataGridTemplateColumn.CellEditingTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColCharacter}" Binding="{Binding AltText}" FontSize="10" Width="160"
+            <DataGridTextColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColCharacter}" Binding="{Binding AltText}" FontSize="{x:Static themes:FontSizes.Small}" Width="160"
                                 IsReadOnly="True"/>
             <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="" Width="80">
               <DataGridTemplateColumn.CellTemplate>
@@ -2332,7 +2318,7 @@
                   <Button Content="{x:Static loc:WorklistText.Remove}"
                           Command="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).RulesVm.DeleteCommand}"
                           CommandParameter="{Binding}"
-                          FontSize="9" Padding="6 2" Background="Transparent"
+                          FontSize="{x:Static themes:FontSizes.Small}" Padding="6 2" Background="Transparent"
                           BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -2346,14 +2332,14 @@
       <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="14 12"
             DataContext="{Binding StationLevelsVm}" x:DataType="vm:WorklistStationLevelsViewModel">
 
-        <TextBlock Grid.Row="0" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+        <TextBlock Grid.Row="0" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                    Margin="0 0 0 10"
                    Text="{x:Static loc:WorklistText.WhereEachGroupsStockNote}"/>
 
         <Grid Grid.Row="1" ColumnDefinitions="240,*,Auto,Auto" RowDefinitions="Auto,Auto" Margin="0 0 0 6">
           <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:WorklistText.InventoryGroup}"     Classes="fieldLabel"/>
           <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static loc:WorklistText.StationOrStructure}" Classes="fieldLabel"/>
-          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="11"
+          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                     ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}"
                     PlaceholderText="{x:Static loc:WorklistText.HintGroup}" HorizontalAlignment="Stretch"/>
           <AutoCompleteBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" Classes="selectall"
@@ -2363,12 +2349,12 @@
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintNeedNotBeInThe}"/>
-          <CheckBox Grid.Row="1" Grid.Column="2" Content="{x:Static loc:WorklistText.AcceptsSurplus}" FontSize="11"
+                           FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:WorklistText.HintNeedNotBeInThe}"/>
+          <CheckBox Grid.Row="1" Grid.Column="2" Content="{x:Static loc:WorklistText.AcceptsSurplus}" FontSize="{x:Static themes:FontSizes.Body}"
                     Margin="0 0 8 0" IsChecked="{Binding AcceptsSurplus}"
                     ToolTip.Tip="{x:Static loc:WorklistText.TipSpareStockOfThis}"/>
           <Button Grid.Row="1" Grid.Column="3" Content="{x:Static loc:WorklistText.Add}" Command="{Binding AddCommand}"
-                  FontSize="11" Padding="10 4"/>
+                  FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
         </Grid>
 
         <!-- How far a station may drift before anything moves. Without a band, a level held to
@@ -2378,21 +2364,21 @@
                      VerticalAlignment="Center" Margin="0 0 6 0"/>
           <NumericUpDown Grid.Column="1" Value="{Binding RestockBand, Mode=TwoWay}"
                          Minimum="0" Maximum="100" Increment="5" FormatString="0.#"
-                         ShowButtonSpinner="False" Width="70" FontSize="11"
+                         ShowButtonSpinner="False" Width="70" FontSize="{x:Static themes:FontSizes.Body}"
                          ToolTip.Tip="{x:Static loc:WorklistText.TipAStationIsLeft}"/>
           <TextBlock Grid.Column="3" Text="{x:Static loc:WorklistText.SweepSurplusWhenAboveLevel}" Classes="fieldLabel"
                      VerticalAlignment="Center" Margin="0 0 6 0"/>
           <NumericUpDown Grid.Column="4" Value="{Binding SurplusBand, Mode=TwoWay}"
                          Minimum="0" Maximum="100" Increment="5" FormatString="0.#"
-                         ShowButtonSpinner="False" Width="70" FontSize="11"
+                         ShowButtonSpinner="False" Width="70" FontSize="{x:Static themes:FontSizes.Body}"
                          ToolTip.Tip="{x:Static loc:WorklistText.TipExcessIsLeftWhere}"/>
         </Grid>
 
-        <TextBlock Grid.Row="3" Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+        <TextBlock Grid.Row="3" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                    TextWrapping="Wrap" Margin="0 0 0 8"/>
 
         <DataGrid Grid.Row="4" ItemsSource="{Binding Levels}"
-                  IsReadOnly="False" AutoGenerateColumns="False" FontSize="10"
+                  IsReadOnly="False" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
           <!-- Editable in place, saving on change, as on the Inventory Rules tab. -->
           <DataGrid.Columns>
@@ -2401,7 +2387,7 @@
                 <DataTemplate x:DataType="vm:StationLevelRow">
                   <ComboBox ItemsSource="{Binding GroupOptions}"
                             SelectedItem="{Binding Group, Mode=TwoWay}"
-                            FontSize="10" Background="Transparent" BorderThickness="0"
+                            FontSize="{x:Static themes:FontSizes.Body}" Background="Transparent" BorderThickness="0"
                             HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -2412,7 +2398,7 @@
             <DataGridTemplateColumn x:DataType="vm:StationLevelRow" Header="{x:Static loc:WorklistText.ColStation}" Width="*" SortMemberPath="LocationShown" IsReadOnly="False" ClipboardContentBinding="{Binding LocationShown}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationLevelRow">
-                  <TextBlock Text="{Binding LocationShown}" FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}"
+                  <TextBlock Text="{Binding LocationShown}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                              VerticalAlignment="Center"
                              ToolTip.Tip="{x:Static loc:WorklistText.TipDoubleClickToChangeThe}"/>
                 </DataTemplate>
@@ -2425,7 +2411,7 @@
                                    AsyncPopulator="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).StationLevelsVm.LocationPopulator}"
                                    FilterMode="None" MinimumPrefixLength="2"
                                    MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                                   FontSize="10" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
+                                   FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
                                    VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellEditingTemplate>
@@ -2446,7 +2432,7 @@
                   <Button Content="{x:Static loc:WorklistText.Remove}"
                           Command="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).StationLevelsVm.DeleteCommand}"
                           CommandParameter="{Binding}"
-                          FontSize="9" Padding="6 2" Background="Transparent"
+                          FontSize="{x:Static themes:FontSizes.Small}" Padding="6 2" Background="Transparent"
                           BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -2462,20 +2448,20 @@
       <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*" Margin="14 12"
             DataContext="{Binding CharacterLevelsVm}" x:DataType="vm:WorklistCharacterLevelsViewModel">
 
-        <TextBlock Grid.Row="0" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+        <TextBlock Grid.Row="0" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                    Text="{x:Static loc:WorklistText.DefaultCorpTitle}" Margin="0 0 0 4"/>
-        <TextBlock Grid.Row="1" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+        <TextBlock Grid.Row="1" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                    Margin="0 0 0 6" MaxWidth="760" HorizontalAlignment="Left"
                    Text="{x:Static loc:WorklistText.DefaultCorpNote}"/>
         <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" Margin="0 0 0 16">
-          <ComboBox Width="260" FontSize="11"
+          <ComboBox Width="260" FontSize="{x:Static themes:FontSizes.Body}"
                     ItemsSource="{Binding Corporations}" SelectedItem="{Binding DefaultCorp}"/>
-          <CheckBox Content="{x:Static loc:WorklistText.DefaultCorpFromOtherCorps}" FontSize="11"
+          <CheckBox Content="{x:Static loc:WorklistText.DefaultCorpFromOtherCorps}" FontSize="{x:Static themes:FontSizes.Body}"
                     IsChecked="{Binding FromOtherCorps}"
                     ToolTip.Tip="{x:Static loc:WorklistText.DefaultCorpFromOtherCorpsTip}"/>
         </StackPanel>
 
-        <TextBlock Grid.Row="3" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+        <TextBlock Grid.Row="3" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                    Margin="0 0 0 10" MaxWidth="760" HorizontalAlignment="Left"
                    Text="{x:Static loc:WorklistText.CharacterLevelsNote}"/>
 
@@ -2483,7 +2469,7 @@
           <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:WorklistText.InventoryGroup}"     Classes="fieldLabel"/>
           <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static loc:WorklistText.StationOrStructure}" Classes="fieldLabel"/>
           <TextBlock Grid.Row="0" Grid.Column="2" Text="{x:Static loc:WorklistText.ColCharacter}"       Classes="fieldLabel"/>
-          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="11"
+          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                     ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}"
                     PlaceholderText="{x:Static loc:WorklistText.HintGroup}" HorizontalAlignment="Stretch"/>
           <AutoCompleteBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" Classes="selectall"
@@ -2493,12 +2479,12 @@
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"/>
-          <ComboBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="11"
+                           FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"/>
+          <ComboBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                     ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}"
                     HorizontalAlignment="Stretch"/>
           <Button Grid.Row="1" Grid.Column="3" Content="{x:Static loc:WorklistText.Add}" Command="{Binding AddCommand}"
-                  FontSize="11" Padding="10 4"/>
+                  FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
         </Grid>
 
         <!-- How far off its level a character may be before a Transfer task gives or takes back:
@@ -2509,21 +2495,21 @@
                        VerticalAlignment="Center" Margin="0 0 6 0"/>
             <NumericUpDown Grid.Column="1" Value="{Binding RestockBand, Mode=TwoWay}"
                            Minimum="0" Maximum="100" Increment="5" FormatString="0.#"
-                           ShowButtonSpinner="False" Width="70" FontSize="11"
+                           ShowButtonSpinner="False" Width="70" FontSize="{x:Static themes:FontSizes.Body}"
                            ToolTip.Tip="{x:Static loc:WorklistText.CharacterRestockBandTip}"/>
             <TextBlock Grid.Column="3" Text="{x:Static loc:WorklistText.SweepSurplusWhenAboveLevel}" Classes="fieldLabel"
                        VerticalAlignment="Center" Margin="0 0 6 0"/>
             <NumericUpDown Grid.Column="4" Value="{Binding SurplusBand, Mode=TwoWay}"
                            Minimum="0" Maximum="100" Increment="5" FormatString="0.#"
-                           ShowButtonSpinner="False" Width="70" FontSize="11"
+                           ShowButtonSpinner="False" Width="70" FontSize="{x:Static themes:FontSizes.Body}"
                            ToolTip.Tip="{x:Static loc:WorklistText.CharacterSurplusBandTip}"/>
           </Grid>
-          <TextBlock Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+          <TextBlock Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                      TextWrapping="Wrap" Margin="0 0 0 8"/>
         </StackPanel>
 
         <DataGrid Grid.Row="6" ItemsSource="{Binding Levels}"
-                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                  IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
           <DataGrid.Columns>
             <DataGridTemplateColumn x:DataType="vm:CharacterLevelRow" Header="{x:Static loc:WorklistText.CharacterLevelColOn}" Width="50" SortMemberPath="Enabled" ClipboardContentBinding="{Binding Enabled}">
@@ -2543,7 +2529,7 @@
                   <Button Content="{x:Static loc:WorklistText.Remove}"
                           Command="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).CharacterLevelsVm.DeleteCommand}"
                           CommandParameter="{Binding}"
-                          FontSize="9" Padding="6 2" Background="Transparent"
+                          FontSize="{x:Static themes:FontSizes.Small}" Padding="6 2" Background="Transparent"
                           BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
@@ -2562,13 +2548,13 @@
       <StackPanel Margin="14 12" Spacing="16" MaxWidth="760" HorizontalAlignment="Left"
                   DataContext="{Binding HaulingVm}" x:DataType="vm:WorklistHaulingViewModel">
 
-        <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+        <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:WorklistText.HaulingSettingsNote}"/>
 
         <StackPanel Orientation="Horizontal" Spacing="8">
           <TextBlock Text="{x:Static loc:WorklistText.HaulNearbyUpTo}" Classes="fieldLabel" VerticalAlignment="Center"/>
           <NumericUpDown Value="{Binding NearJumps, Mode=TwoWay}" Minimum="1" Maximum="100" Increment="1"
-                         FormatString="0" ShowButtonSpinner="False" Width="60" FontSize="11"
+                         FormatString="0" ShowButtonSpinner="False" Width="60" FontSize="{x:Static themes:FontSizes.Body}"
                          ToolTip.Tip="{x:Static loc:WorklistText.TipHaulNearbyUpTo}"/>
           <TextBlock Text="{x:Static loc:WorklistText.HaulJumpsSuffix}" Classes="fieldLabel" VerticalAlignment="Center"/>
         </StackPanel>
@@ -2584,27 +2570,27 @@
               <Border Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                       BorderThickness="1" CornerRadius="3" Padding="14 10">
                 <StackPanel Spacing="8">
-                  <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
-                  <TextBlock Text="{Binding Note}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                  <TextBlock Text="{Binding Note}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
 
                   <Grid ColumnDefinitions="Auto,Auto,Auto,Auto" RowDefinitions="Auto,Auto">
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:WorklistText.HaulMethodLabel}" Classes="fieldLabel"
                                IsVisible="{Binding ShowsMethod}"/>
-                    <ComboBox Grid.Row="1" Grid.Column="0" Width="190" Margin="0 0 12 0" FontSize="11"
+                    <ComboBox Grid.Row="1" Grid.Column="0" Width="190" Margin="0 0 12 0" FontSize="{x:Static themes:FontSizes.Body}"
                               ItemsSource="{Binding Methods}" SelectedItem="{Binding SelectedMethod}"
                               IsVisible="{Binding ShowsMethod}"/>
 
                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static loc:WorklistText.HaulShipLabel}" Classes="fieldLabel"
                                IsVisible="{Binding ShowsShip}"/>
-                    <ComboBox Grid.Row="1" Grid.Column="1" Width="250" Margin="0 0 12 0" FontSize="11"
+                    <ComboBox Grid.Row="1" Grid.Column="1" Width="250" Margin="0 0 12 0" FontSize="{x:Static themes:FontSizes.Body}"
                               ItemsSource="{Binding Hulls}" SelectedItem="{Binding SelectedHull}"
                               IsVisible="{Binding ShowsShip}" MaxDropDownHeight="360"
                               ToolTip.Tip="{x:Static loc:WorklistText.TipHaulShip}">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:HaulHullOption">
                           <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="11"/>
-                            <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="10" Margin="10 0 0 0"
+                            <TextBlock Grid.Column="0" Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="{x:Static themes:FontSizes.Small}" Margin="10 0 0 0"
                                        Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                           </Grid>
                         </DataTemplate>
@@ -2615,7 +2601,7 @@
                                IsVisible="{Binding ShowsShip}"/>
                     <NumericUpDown Grid.Row="1" Grid.Column="2" Value="{Binding CargoM3, Mode=TwoWay}"
                                    Minimum="0" Maximum="10000000" Increment="1000" FormatString="N0"
-                                   ShowButtonSpinner="False" Width="120" FontSize="11"
+                                   ShowButtonSpinner="False" Width="120" FontSize="{x:Static themes:FontSizes.Body}"
                                    IsVisible="{Binding ShowsShip}"
                                    PlaceholderText="{x:Static loc:WorklistText.HintHullsOwnHold}"
                                    ToolTip.Tip="{x:Static loc:WorklistText.TipHaulHold}"/>
@@ -2625,7 +2611,7 @@
                                IsVisible="{Binding ShowsContract}"/>
                     <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding ContractM3, Mode=TwoWay}"
                                    Minimum="0" Maximum="100000000" Increment="10000" FormatString="N0"
-                                   ShowButtonSpinner="False" Width="140" FontSize="11"
+                                   ShowButtonSpinner="False" Width="140" FontSize="{x:Static themes:FontSizes.Body}"
                                    IsVisible="{Binding ShowsContract}"
                                    PlaceholderText="{x:Static loc:WorklistText.HintContractDefault}"
                                    ToolTip.Tip="{x:Static loc:WorklistText.TipHaulContract}"/>
@@ -2637,22 +2623,22 @@
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:HaulPilotRow">
                           <Grid ColumnDefinitions="70,220,Auto,Auto" Margin="0 1">
-                            <TextBlock Grid.Column="0" Text="{Binding Position}" FontSize="11" VerticalAlignment="Center"
+                            <TextBlock Grid.Column="0" Text="{Binding Position}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextMutedBrush}"/>
-                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" VerticalAlignment="Center"
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis"/>
-                            <Button Grid.Column="2" Content="▲" FontSize="10" Padding="6 1" Margin="0 0 4 0"
+                            <Button Grid.Column="2" Content="▲" FontSize="{x:Static themes:FontSizes.Small}" Padding="6 1" Margin="0 0 4 0"
                                     Command="{Binding Lane.MovePilotUpCommand}" CommandParameter="{Binding}"
                                     IsVisible="{Binding CanMoveUp}"
                                     ToolTip.Tip="{x:Static loc:WorklistText.TipHaulPilotUp}"/>
-                            <Button Grid.Column="3" Content="✕" FontSize="10" Padding="6 1"
+                            <Button Grid.Column="3" Content="✕" FontSize="{x:Static themes:FontSizes.Small}" Padding="6 1"
                                     Command="{Binding Lane.RemovePilotCommand}" CommandParameter="{Binding}"
                                     ToolTip.Tip="{x:Static loc:WorklistText.TipHaulPilotRemove}"/>
                           </Grid>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <ComboBox Width="290" FontSize="11" HorizontalAlignment="Left"
+                    <ComboBox Width="290" FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Left"
                               ItemsSource="{Binding AvailablePilots}" SelectedItem="{Binding PilotToAdd}"
                               PlaceholderText="{x:Static loc:WorklistText.HintAddPilot}" MaxDropDownHeight="360"/>
                   </StackPanel>
@@ -2660,7 +2646,7 @@
                   <!-- Long distance: one station every trip goes to, taken on from there. -->
                   <StackPanel Spacing="4" IsVisible="{Binding ShowsDeliverTo}">
                     <TextBlock Text="{x:Static loc:WorklistText.HaulDeliverToLabel}" Classes="fieldLabel"/>
-                    <ComboBox Width="380" FontSize="11" HorizontalAlignment="Left"
+                    <ComboBox Width="380" FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Left"
                               ItemsSource="{Binding DeliverToOptions}" SelectedItem="{Binding SelectedDeliverTo}"
                               MaxDropDownHeight="360" ToolTip.Tip="{x:Static loc:WorklistText.TipHaulDeliverTo}"/>
                   </StackPanel>
@@ -2668,24 +2654,24 @@
                   <!-- Nearby: each system's drop-off station, for trips with several stops there. -->
                   <StackPanel Spacing="4" IsVisible="{Binding ShowsDropStations}">
                     <TextBlock Text="{x:Static loc:WorklistText.HaulDropStationsLabel}" Classes="fieldLabel"/>
-                    <TextBlock Text="{x:Static loc:WorklistText.HaulDropStationsNote}" FontSize="10"
+                    <TextBlock Text="{x:Static loc:WorklistText.HaulDropStationsNote}" FontSize="{x:Static themes:FontSizes.Small}"
                                Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
                     <ItemsControl ItemsSource="{Binding DropStations}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:HaulDropRow">
                           <Grid ColumnDefinitions="110,340,Auto" Margin="0 1">
-                            <TextBlock Grid.Column="0" Text="{Binding SystemName}" FontSize="11" VerticalAlignment="Center"
+                            <TextBlock Grid.Column="0" Text="{Binding SystemName}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Grid.Column="1" Text="{Binding Station.Name}" FontSize="11" VerticalAlignment="Center"
+                            <TextBlock Grid.Column="1" Text="{Binding Station.Name}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis"/>
-                            <Button Grid.Column="2" Content="✕" FontSize="10" Padding="6 1"
+                            <Button Grid.Column="2" Content="✕" FontSize="{x:Static themes:FontSizes.Small}" Padding="6 1"
                                     Command="{Binding Lane.RemoveDropCommand}" CommandParameter="{Binding}"
                                     ToolTip.Tip="{x:Static loc:WorklistText.TipHaulDropRemove}"/>
                           </Grid>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <ComboBox Width="380" FontSize="11" HorizontalAlignment="Left"
+                    <ComboBox Width="380" FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Left"
                               ItemsSource="{Binding DropOptions}" SelectedItem="{Binding DropToAdd}"
                               PlaceholderText="{x:Static loc:WorklistText.HintAddDropStation}" MaxDropDownHeight="360"/>
                   </StackPanel>
@@ -2706,14 +2692,14 @@
       <StackPanel Margin="14 12" Spacing="16" MaxWidth="760" HorizontalAlignment="Left"
                   DataContext="{Binding StructuresVm}" x:DataType="vm:WorklistStructuresViewModel">
 
-        <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+        <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:WorklistText.StructuresNote}"/>
 
         <!-- ── Corporations ───────────────────────────────────────────── -->
         <StackPanel Spacing="6">
-          <TextBlock Text="{x:Static loc:WorklistText.StructureCorpsLabel}" FontSize="12" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:WorklistText.StructureCorpsLabel}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}"/>
-          <CheckBox Content="{x:Static loc:WorklistText.StructureAllCorps}" IsChecked="{Binding AllCorps}" FontSize="11"
+          <CheckBox Content="{x:Static loc:WorklistText.StructureAllCorps}" IsChecked="{Binding AllCorps}" FontSize="{x:Static themes:FontSizes.Body}"
                     ToolTip.Tip="{x:Static loc:WorklistText.TipStructureAllCorps}"/>
           <ItemsControl ItemsSource="{Binding Corps}" IsEnabled="{Binding !AllCorps}" Margin="24 0 0 0">
             <ItemsControl.ItemsPanel>
@@ -2721,7 +2707,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:StructureCorpOption">
-                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" FontSize="11" Margin="0 0 16 2"/>
+                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 16 2"/>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -2729,51 +2715,51 @@
 
         <!-- ── Tasks ──────────────────────────────────────────────────── -->
         <StackPanel Spacing="10">
-          <TextBlock Text="{x:Static loc:WorklistText.StructureTasksLabel}" FontSize="12" FontWeight="SemiBold"
+          <TextBlock Text="{x:Static loc:WorklistText.StructureTasksLabel}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}"/>
 
           <StackPanel Spacing="4">
-            <CheckBox Content="{x:Static loc:WorklistText.StructureTaskFuel}" IsChecked="{Binding FuelOn}" FontSize="11"/>
-            <TextBlock Text="{x:Static loc:WorklistText.StructureTaskFuelTip}" FontSize="10" Margin="24 0 0 0"
+            <CheckBox Content="{x:Static loc:WorklistText.StructureTaskFuel}" IsChecked="{Binding FuelOn}" FontSize="{x:Static themes:FontSizes.Body}"/>
+            <TextBlock Text="{x:Static loc:WorklistText.StructureTaskFuelTip}" FontSize="{x:Static themes:FontSizes.Small}" Margin="24 0 0 0"
                        Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="24 2 0 0" IsEnabled="{Binding FuelOn}">
               <TextBlock Text="{x:Static loc:WorklistText.StructureMinFuel}" Classes="fieldLabel" VerticalAlignment="Center"/>
               <NumericUpDown Value="{Binding MinFuelDays, Mode=TwoWay}" Minimum="0" Maximum="365" Increment="1"
-                             FormatString="0.#" ShowButtonSpinner="False" Width="60" FontSize="11"
+                             FormatString="0.#" ShowButtonSpinner="False" Width="60" FontSize="{x:Static themes:FontSizes.Body}"
                              ToolTip.Tip="{x:Static loc:WorklistText.TipStructureMinFuel}"/>
               <TextBlock Text="{x:Static loc:WorklistText.Days}" Classes="fieldLabel" VerticalAlignment="Center"/>
               <TextBlock Text="{x:Static loc:WorklistText.StructureFillTo}" Classes="fieldLabel" VerticalAlignment="Center"
                          Margin="16 0 0 0"/>
               <NumericUpDown Value="{Binding FillFuelDays, Mode=TwoWay}" Minimum="0" Maximum="365" Increment="1"
-                             FormatString="0.#" ShowButtonSpinner="False" Width="60" FontSize="11"
+                             FormatString="0.#" ShowButtonSpinner="False" Width="60" FontSize="{x:Static themes:FontSizes.Body}"
                              ToolTip.Tip="{x:Static loc:WorklistText.TipStructureFillTo}"/>
               <TextBlock Text="{x:Static loc:WorklistText.Days}" Classes="fieldLabel" VerticalAlignment="Center"/>
             </StackPanel>
           </StackPanel>
 
           <StackPanel Spacing="4">
-            <CheckBox Content="{x:Static loc:WorklistText.StructureTaskPickup}" IsChecked="{Binding PickupOn}" FontSize="11"/>
-            <TextBlock Text="{x:Static loc:WorklistText.StructureTaskPickupTip}" FontSize="10" Margin="24 0 0 0"
+            <CheckBox Content="{x:Static loc:WorklistText.StructureTaskPickup}" IsChecked="{Binding PickupOn}" FontSize="{x:Static themes:FontSizes.Body}"/>
+            <TextBlock Text="{x:Static loc:WorklistText.StructureTaskPickupTip}" FontSize="{x:Static themes:FontSizes.Small}" Margin="24 0 0 0"
                        Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
             <StackPanel Orientation="Horizontal" Spacing="8" Margin="24 2 0 0" IsEnabled="{Binding PickupOn}">
               <TextBlock Text="{x:Static loc:WorklistText.StructurePickupWhen}" Classes="fieldLabel" VerticalAlignment="Center"/>
-              <ComboBox ItemsSource="{Binding PickupMeasures}" SelectedItem="{Binding PickupMeasure}" Width="150" FontSize="11"/>
+              <ComboBox ItemsSource="{Binding PickupMeasures}" SelectedItem="{Binding PickupMeasure}" Width="150" FontSize="{x:Static themes:FontSizes.Body}"/>
               <NumericUpDown Value="{Binding PickupAt, Mode=TwoWay}" Minimum="0" Maximum="1000000000000" Increment="1"
-                             FormatString="#,0.##" ShowButtonSpinner="False" Width="120" FontSize="11"
+                             FormatString="#,0.##" ShowButtonSpinner="False" Width="120" FontSize="{x:Static themes:FontSizes.Body}"
                              ToolTip.Tip="{x:Static loc:WorklistText.TipStructurePickupAt}"/>
               <TextBlock Text="{Binding PickupUnit}" Classes="fieldLabel" VerticalAlignment="Center"/>
             </StackPanel>
           </StackPanel>
 
           <StackPanel Spacing="4">
-            <CheckBox Content="{x:Static loc:WorklistText.StructureTaskAmmo}" IsChecked="{Binding AmmoOn}" FontSize="11"/>
-            <TextBlock Text="{x:Static loc:WorklistText.StructureTaskAmmoTip}" FontSize="10" Margin="24 0 0 0"
+            <CheckBox Content="{x:Static loc:WorklistText.StructureTaskAmmo}" IsChecked="{Binding AmmoOn}" FontSize="{x:Static themes:FontSizes.Body}"/>
+            <TextBlock Text="{x:Static loc:WorklistText.StructureTaskAmmoTip}" FontSize="{x:Static themes:FontSizes.Small}" Margin="24 0 0 0"
                        Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
           </StackPanel>
 
           <StackPanel Spacing="4">
-            <CheckBox Content="{x:Static loc:WorklistText.StructureTaskFit}" IsChecked="{Binding FitOn}" FontSize="11"/>
-            <TextBlock Text="{x:Static loc:WorklistText.StructureTaskFitTip}" FontSize="10" Margin="24 0 0 0"
+            <CheckBox Content="{x:Static loc:WorklistText.StructureTaskFit}" IsChecked="{Binding FitOn}" FontSize="{x:Static themes:FontSizes.Body}"/>
+            <TextBlock Text="{x:Static loc:WorklistText.StructureTaskFitTip}" FontSize="{x:Static themes:FontSizes.Small}" Margin="24 0 0 0"
                        Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
           </StackPanel>
         </StackPanel>
@@ -2787,11 +2773,11 @@
       <StackPanel Margin="14 12" Spacing="18"
             DataContext="{Binding IndustryVm}" x:DataType="vm:WorklistIndustryViewModel">
 
-        <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+        <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:WorklistText.WhereIndustryWorkIsNote}"/>
 
         <!-- ── Industry ──────────────────────────────────────────────────── -->
-        <TextBlock Text="{x:Static loc:WorklistText.Industry}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+        <TextBlock Text="{x:Static loc:WorklistText.Industry}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
 
         <Grid ColumnDefinitions="240,Auto,Auto,Auto,*" RowDefinitions="Auto,Auto">
           <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="6">
@@ -2802,17 +2788,17 @@
           <TextBlock Grid.Row="0" Grid.Column="2" Text="{x:Static loc:WorklistText.Reactions}" Classes="fieldLabel"/>
           <TextBlock Grid.Row="0" Grid.Column="3" Text="{x:Static loc:WorklistText.Science}" Classes="fieldLabel"/>
 
-          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 16 0" FontSize="11"
+          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 16 0" FontSize="{x:Static themes:FontSizes.Body}"
                     ItemsSource="{Binding Parks}" SelectedItem="{Binding SelectedPark}"
                     HorizontalAlignment="Stretch"
                     ToolTip.Tip="{x:Static loc:WorklistText.TipDefaultFollowsWhicheverPark}"/>
-          <TextBox Grid.Row="1" Grid.Column="1" Width="70" Margin="0 0 8 0" FontSize="11"
+          <TextBox Grid.Row="1" Grid.Column="1" Width="70" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                    Text="{Binding MaxJobDaysMfg}"
                    ToolTip.Tip="{x:Static loc:WorklistText.TipDaysAShortfallNeeding}"/>
-          <TextBox Grid.Row="1" Grid.Column="2" Width="70" Margin="0 0 8 0" FontSize="11"
+          <TextBox Grid.Row="1" Grid.Column="2" Width="70" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                    Text="{Binding MaxJobDaysRxn}"
                    ToolTip.Tip="{x:Static loc:WorklistText.TipDaysReactionsAreSet}"/>
-          <TextBox Grid.Row="1" Grid.Column="3" Width="70" Margin="0 0 8 0" FontSize="11"
+          <TextBox Grid.Row="1" Grid.Column="3" Width="70" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                    Text="{Binding MaxJobDaysSci}"
                    ToolTip.Tip="{x:Static loc:WorklistText.TipDaysCoveringCopyingAnd}"/>
           <TextBlock Grid.Row="1" Grid.Column="4" Text="{x:Static loc:WorklistText.Days}" Classes="fieldLabel"
@@ -2820,24 +2806,24 @@
         </Grid>
 
         <TextBlock Text="{Binding ParkWarning}" IsVisible="{Binding HasParkWarning}"
-                   FontSize="10" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/>
+                   FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap"/>
 
         <!-- Materials held for a job waiting on a busy blueprint that frees within these hours. -->
         <StackPanel Orientation="Horizontal" Spacing="8">
           <TextBlock Text="{x:Static loc:WorklistText.HoldForBusyPrint}" Classes="fieldLabel" VerticalAlignment="Center"/>
-          <TextBox Width="70" FontSize="11" Text="{Binding HoldForBusyPrintHours}"
+          <TextBox Width="70" FontSize="{x:Static themes:FontSizes.Body}" Text="{Binding HoldForBusyPrintHours}"
                    ToolTip.Tip="{x:Static loc:WorklistText.TipHoldForBusyPrint}"/>
           <TextBlock Text="{x:Static loc:WorklistText.Hours}" Classes="fieldLabel" VerticalAlignment="Center"/>
         </StackPanel>
 
         <!-- ── Asset Scope ───────────────────────────────────────────────── -->
-        <TextBlock Text="{x:Static loc:WorklistText.AssetScope}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+        <TextBlock Text="{x:Static loc:WorklistText.AssetScope}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
 
         <Grid ColumnDefinitions="130,240,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
           <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:WorklistText.CountMaterial}" Classes="fieldLabel"/>
           <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static loc:WorklistText.RegionSystem}" Classes="fieldLabel"/>
 
-          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="11"
+          <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                     ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}"
                     HorizontalAlignment="Stretch"
                     ToolTip.Tip="{x:Static loc:WorklistText.TipHowFarToLook}"/>
@@ -2848,20 +2834,20 @@
                            AsyncPopulator="{Binding ScopePlacePopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}">
+                           FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}">
             <AutoCompleteBox.ItemTemplate>
               <DataTemplate x:DataType="vm:ScopePlaceOption">
                 <!-- A system's region beside it, as every system picker shows it. -->
                 <Grid ColumnDefinitions="*,Auto" MinWidth="220">
                   <TextBlock Grid.Column="0" Text="{Binding Shown}" />
-                  <TextBlock Grid.Column="1" Text="{Binding Region}" FontSize="10" Margin="10 0 0 0"
+                  <TextBlock Grid.Column="1" Text="{Binding Region}" FontSize="{x:Static themes:FontSizes.Small}" Margin="10 0 0 0"
                              Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
                 </Grid>
               </DataTemplate>
             </AutoCompleteBox.ItemTemplate>
           </AutoCompleteBox>
           <CheckBox Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" VerticalAlignment="Center"
-                    Content="{x:Static loc:WorklistText.IncludeNonPersonalCorpAssets}" FontSize="11"
+                    Content="{x:Static loc:WorklistText.IncludeNonPersonalCorpAssets}" FontSize="{x:Static themes:FontSizes.Body}"
                     IsChecked="{Binding IncludeNonPersonalCorps}"
                     ToolTip.Tip="{x:Static loc:WorklistText.TipOffByDefaultOnly}"/>
 
@@ -2875,9 +2861,9 @@
                              AsyncPopulator="{Binding LocationPopulator}"
                              FilterMode="None" MinimumPrefixLength="2"
                              MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                             FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintJitaAmarr}"
+                             FontSize="{x:Static themes:FontSizes.Body}" PlaceholderText="{x:Static loc:WorklistText.HintJitaAmarr}"
                              ToolTip.Tip="{x:Static loc:WorklistText.TipTradeHubsYouImport}"/>
-            <Button Content="{x:Static loc:WorklistText.Add}" Command="{Binding AddScopeStationCommand}" FontSize="11" Padding="10 4"/>
+            <Button Content="{x:Static loc:WorklistText.Add}" Command="{Binding AddScopeStationCommand}" FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
           </StackPanel>
           <ItemsControl Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" ItemsSource="{Binding ScopeStations}"
                         Margin="8 0 0 0" VerticalAlignment="Center">
@@ -2889,50 +2875,50 @@
                 <Button Command="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.DeleteScopeStationCommand}"
                         CommandParameter="{Binding}"
                         Content="{Binding LocationName}" ToolTip.Tip="{x:Static loc:WorklistText.TipClickToRemoveFromThe}"
-                        FontSize="9" Padding="6 2" Margin="0 0 4 4" Cursor="Hand"
+                        FontSize="{x:Static themes:FontSizes.Small}" Padding="6 2" Margin="0 0 4 4" Cursor="Hand"
                         Background="Transparent" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"/>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </Grid>
 
-        <TextBlock Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+        <TextBlock Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                    TextWrapping="Wrap"/>
 
         <!-- ── Corp Projects ─────────────────────────────────────────────── -->
         <!-- Its own view model, reached explicitly because the panel around it is bound to the
              industry settings. -->
-        <TextBlock Text="{x:Static loc:WorklistText.CorpProjects}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+        <TextBlock Text="{x:Static loc:WorklistText.CorpProjects}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
 
         <StackPanel Spacing="6"
                     DataContext="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).CorpAltsVm}">
-          <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+          <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                      Text="{x:Static loc:WorklistText.StandingProjectsAreDefinedNote}"/>
 
           <Grid ColumnDefinitions="*,200,200,Auto" RowDefinitions="Auto,Auto" Margin="0 0 0 6">
             <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:WorklistText.Corporation}" Classes="fieldLabel"/>
             <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static loc:WorklistText.MaintainedBy}" Classes="fieldLabel"/>
             <TextBlock Grid.Row="0" Grid.Column="2" Text="{x:Static loc:WorklistText.Note}" Classes="fieldLabel"/>
-            <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="11"
+            <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                       ItemsSource="{Binding Corps}" SelectedItem="{Binding SelectedCorp}"
                       PlaceholderText="{x:Static loc:WorklistText.HintPickACorporation}" HorizontalAlignment="Stretch"/>
-            <ComboBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" FontSize="11"
+            <ComboBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                       ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}"
                       PlaceholderText="{x:Static loc:WorklistText.HintCharacter2}" HorizontalAlignment="Stretch"/>
-            <TextBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="11"
+            <TextBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="{x:Static themes:FontSizes.Body}"
                      Text="{Binding Note}" PlaceholderText="{x:Static loc:WorklistText.HintOptional}"/>
             <Button Grid.Row="1" Grid.Column="3" Content="{x:Static loc:WorklistText.Add}" Command="{Binding AddCommand}"
-                    FontSize="11" Padding="10 4"/>
+                    FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
           </Grid>
 
-          <TextBlock Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+          <TextBlock Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                      TextWrapping="Wrap" Margin="0 0 0 8"/>
 
           <DataGrid ItemsSource="{Binding Alts}" MinHeight="140" MaxHeight="320"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTextColumn x:DataType="vm:CorpAltRow" Header="{x:Static loc:WorklistText.ColCorporation}" Binding="{Binding CorporationName}" FontSize="10" Width="*"
+              <DataGridTextColumn x:DataType="vm:CorpAltRow" Header="{x:Static loc:WorklistText.ColCorporation}" Binding="{Binding CorporationName}" FontSize="{x:Static themes:FontSizes.Small}" Width="*"
                                   IsReadOnly="True"/>
 
               <!-- Character and note edit in place and save on change, as on Market. -->
@@ -2941,7 +2927,7 @@
                   <DataTemplate x:DataType="vm:CorpAltRow">
                     <ComboBox ItemsSource="{Binding CharacterOptions}"
                               SelectedItem="{Binding Character, Mode=TwoWay}"
-                              FontSize="10" Background="Transparent" BorderThickness="0"
+                              FontSize="{x:Static themes:FontSizes.Body}" Background="Transparent" BorderThickness="0"
                               HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
@@ -2951,7 +2937,7 @@
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:CorpAltRow">
                     <TextBox Text="{Binding Note, Mode=TwoWay}" PlaceholderText="{x:Static loc:WorklistText.HintOptional}"
-                             FontSize="10" Background="Transparent" BorderThickness="0"
+                             FontSize="{x:Static themes:FontSizes.Body}" Background="Transparent" BorderThickness="0"
                              Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
@@ -2962,7 +2948,7 @@
                     <Button Content="{x:Static loc:WorklistText.Remove}"
                             Command="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).CorpAltsVm.DeleteCommand}"
                             CommandParameter="{Binding}"
-                            FontSize="9" Padding="6 2" Background="Transparent"
+                            FontSize="{x:Static themes:FontSizes.Small}" Padding="6 2" Background="Transparent"
                             BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>

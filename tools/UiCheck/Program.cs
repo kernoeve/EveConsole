@@ -66,6 +66,9 @@ DbEngine.Pin(DbBackend.Sqlite);
 var profile = Path.Combine(outDir, "profile");
 if (Directory.Exists(profile)) Directory.Delete(profile, recursive: true);
 AppConfig.UseProfile(profile);
+// UICHECK_LANGUAGE=de shows the app in another language, to see whether its words fit; CI never sets it. The checks that
+// read a text off the screen fail in it, cut.tsv is what it is for.
+if (Environment.GetEnvironmentVariable("UICHECK_LANGUAGE") is { Length: > 0 } language) Languages.Choose(language);
 Languages.ApplyAtStartup([]);
 
 // No network but the fake (see the header).
@@ -108,6 +111,8 @@ async void Run()
     {
         if (await Start.UpAsync())
         {
+            // UICHECK_THEME=light takes the pictures in another theme; CI never sets it.
+            if (Environment.GetEnvironmentVariable("UICHECK_THEME") is { Length: > 0 } theme) EveConsole.Services.ThemeService.Apply(theme);
             // UICHECK_USE_ONLY=1 skips straight to the use pass, and UICHECK_CHAT_ONLY=1 to the chat
             // pass, for working on them; CI sets neither.
             // UICHECK_SCENARIO=<name> runs that scenario alone.
@@ -164,6 +169,7 @@ void Finish()
         foreach (var (what, n) in AppLog.Tolerated.OrderBy(p => p.Key)) Console.WriteLine($"  {n,5}  {what}");
     }
     Console.WriteLine($"time         {clock.Elapsed.TotalSeconds:0.0} s");
+    CutText.Report();
     Console.WriteLine($"UI check: {Check.Count} check(s), {Check.Failures.Count} failure(s).");
     Console.Out.Flush();
     exitCode = Check.Failures.Count == 0 ? 0 : 1;

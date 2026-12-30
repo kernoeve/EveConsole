@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Avalonia;
@@ -358,7 +359,7 @@ public partial class ClientPanelWindow : Window
         into.Children.Add(new TextBlock
         {
             Text = name.Length > 0 ? name : ClientLayoutsText.PanelDefaultName,
-            FontSize = 12,
+            FontSize = FontSizes.Body,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -367,7 +368,7 @@ public partial class ClientPanelWindow : Window
         into.Children.Add(new TextBlock
         {
             Text = string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.CanvasSize, rect.Width, rect.Height),
-            FontSize = 10,
+            FontSize = FontSizes.Small,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             [!TextBlock.ForegroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("TextFaintBrush"),

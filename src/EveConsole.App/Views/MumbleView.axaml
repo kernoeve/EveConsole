@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.MumbleView"
@@ -11,13 +12,13 @@
     <Style Selector="Ellipse.dot.good"><Setter Property="Fill" Value="{DynamicResource GoodBrush}" /></Style>
     <Style Selector="Ellipse.dot.warn"><Setter Property="Fill" Value="{DynamicResource WarnBrush}" /></Style>
     <Style Selector="Ellipse.dot.bad"><Setter Property="Fill" Value="{DynamicResource BadBrush}" /></Style>
-    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="11" /><Setter Property="Margin" Value="0 8 0 3" /></Style>
-    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="10" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0 3 0 0" /></Style>
-    <Style Selector="TextBox"><Setter Property="FontSize" Value="12" /></Style>
-    <Style Selector="Button"><Setter Property="FontSize" Value="12" /></Style>
-    <Style Selector="ToggleButton"><Setter Property="FontSize" Value="12" /></Style>
+    <Style Selector="TextBlock.label"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Margin" Value="0 8 0 3" /></Style>
+    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0 3 0 0" /></Style>
+    <Style Selector="TextBox"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="Button"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="ToggleButton"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
     <!-- A key that another place listens for too: a warning; one just refused, an error. -->
-    <Style Selector="TextBlock.keyproblem"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}" /><Setter Property="FontSize" Value="11" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0 3 0 0" /></Style>
+    <Style Selector="TextBlock.keyproblem"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="Margin" Value="0 3 0 0" /></Style>
     <Style Selector="TextBlock.keyproblem.bad"><Setter Property="Foreground" Value="{DynamicResource BadBrush}" /></Style>
   </UserControl.Styles>
 
@@ -35,8 +36,8 @@
                 <Grid ColumnDefinitions="14,*" Margin="0 3">
                   <Ellipse Classes="dot" Classes.good="{Binding Good}" Classes.warn="{Binding Warn}" Classes.bad="{Binding Bad}" HorizontalAlignment="Left" />
                   <StackPanel Grid.Column="1">
-                    <TextBlock Text="{Binding Text}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" FontSize="10" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFaintBrush}" ToolTip.Tip="{Binding Detail}" />
+                    <TextBlock Text="{Binding Text}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" FontSize="{x:Static themes:FontSizes.Small}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFaintBrush}" ToolTip.Tip="{Binding Detail}" />
                   </StackPanel>
                 </Grid>
                 </DataTemplate>
@@ -65,7 +66,7 @@
               </Grid>
               <Border IsVisible="{Binding HasCertificateProblem}" Background="{DynamicResource WarnSurfaceBrush}" CornerRadius="4" Padding="10" MaxWidth="620" HorizontalAlignment="Left">
                 <StackPanel Spacing="8">
-                  <TextBlock Text="{Binding CertificateText}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding CertificateText}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
                   <Button Content="{x:Static loc:MumbleText.TrustCertificate}" Command="{Binding TrustCertificateCommand}" />
                 </StackPanel>
               </Border>
@@ -132,8 +133,8 @@
                                   <DataTemplate x:DataType="vm:MumbleTargetChannelVm">
                                     <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0 0 0 4">
                                       <ComboBox SelectedItem="{Binding Text}" ItemsSource="{Binding Choices}" HorizontalAlignment="Stretch" />
-                                      <CheckBox Grid.Column="1" IsChecked="{Binding Links}" FontSize="11" Margin="10 0 0 0" Content="{x:Static loc:MumbleText.TargetLinks}" />
-                                      <CheckBox Grid.Column="2" IsChecked="{Binding Subchannels}" FontSize="11" Margin="10 0 0 0" Content="{x:Static loc:MumbleText.TargetSubchannels}" />
+                                      <CheckBox Grid.Column="1" IsChecked="{Binding Links}" FontSize="{x:Static themes:FontSizes.Body}" Margin="10 0 0 0" Content="{x:Static loc:MumbleText.TargetLinks}" />
+                                      <CheckBox Grid.Column="2" IsChecked="{Binding Subchannels}" FontSize="{x:Static themes:FontSizes.Body}" Margin="10 0 0 0" Content="{x:Static loc:MumbleText.TargetSubchannels}" />
                                       <Button Grid.Column="3" Content="{x:Static loc:MumbleText.Delete}" Command="{Binding RemoveCommand}" Margin="10 0 0 0" />
                                     </Grid>
                                   </DataTemplate>
@@ -183,8 +184,8 @@
                         <TextBlock Classes="keyproblem" Classes.bad="{Binding PickKey.KeyRefused}" Text="{Binding PickKey.KeyProblem}" IsVisible="{Binding PickKey.HasKeyProblem}" />
                         <TextBlock Classes="label" Text="{x:Static loc:MumbleText.PickChannelAlso}" />
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                          <CheckBox IsChecked="{Binding PickLinks}" FontSize="11" Content="{x:Static loc:MumbleText.TargetLinks}" />
-                          <CheckBox IsChecked="{Binding PickSubchannels}" FontSize="11" Content="{x:Static loc:MumbleText.TargetSubchannels}" />
+                          <CheckBox IsChecked="{Binding PickLinks}" FontSize="{x:Static themes:FontSizes.Body}" Content="{x:Static loc:MumbleText.TargetLinks}" />
+                          <CheckBox IsChecked="{Binding PickSubchannels}" FontSize="{x:Static themes:FontSizes.Body}" Content="{x:Static loc:MumbleText.TargetSubchannels}" />
                         </StackPanel>
                       </StackPanel>
                     </Border>
@@ -224,6 +225,6 @@
       </TabItem>
     </TabControl>
 
-    <TextBlock Grid.Row="1" IsVisible="{Binding HasStatus}" Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="11" Margin="14 4" Foreground="{DynamicResource BadBrush}" />
+    <TextBlock Grid.Row="1" IsVisible="{Binding HasStatus}" Text="{Binding StatusText}" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Margin="14 4" Foreground="{DynamicResource BadBrush}" />
   </Grid>
 </UserControl>

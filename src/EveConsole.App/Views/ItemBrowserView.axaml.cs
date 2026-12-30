@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
+using EveConsole.Themes;
 using ReactiveUI.Avalonia.Reactive;
 using EveConsole.ViewModels;
 using Avalonia.Interactivity;
@@ -99,7 +100,7 @@ public partial class ItemBrowserView : ReactiveUserControl<ItemBrowserViewModel>
     /// colour: the tree's grey and gold were the dark theme's, and faded out on Light.</summary>
     private static TextBlock Line(string text, string brushKey, FontWeight weight = FontWeight.Normal)
     {
-        var line = new TextBlock { Text = text, FontSize = 12, FontWeight = weight, Padding = new Avalonia.Thickness(2, 1) };
+        var line = new TextBlock { Text = text, FontSize = FontSizes.Body, FontWeight = weight, Padding = new Avalonia.Thickness(2, 1) };
         line.Bind(TextBlock.ForegroundProperty, line.GetResourceObservable(brushKey));
         return line;
     }

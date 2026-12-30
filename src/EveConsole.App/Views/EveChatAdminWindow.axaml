@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="using:EveConsole.ViewModels"
         x:Class="EveConsole.Views.EveChatAdminWindow"
@@ -11,17 +12,17 @@
         Background="{DynamicResource SurfaceBaseBrush}">
 
   <Window.Styles>
-    <Style Selector="TextBlock.label"><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /><Setter Property="Margin" Value="0 10 0 3" /></Style>
-    <Style Selector="TextBlock.note"><Setter Property="FontSize" Value="11" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
-    <Style Selector="CheckBox"><Setter Property="FontSize" Value="12" /></Style>
-    <Style Selector="ComboBox"><Setter Property="FontSize" Value="12" /></Style>
-    <Style Selector="TextBox"><Setter Property="FontSize" Value="12" /></Style>
-    <Style Selector="Button"><Setter Property="FontSize" Value="12" /><Setter Property="Padding" Value="12 5" /></Style>
-    <Style Selector="TabItem"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="TextBlock.label"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /><Setter Property="Margin" Value="0 10 0 3" /></Style>
+    <Style Selector="TextBlock.note"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    <Style Selector="CheckBox"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="ComboBox"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="TextBox"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /></Style>
+    <Style Selector="Button"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" /><Setter Property="Padding" Value="12 5" /></Style>
+    <Style Selector="TabItem"><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Lead}" /></Style>
   </Window.Styles>
 
   <Grid RowDefinitions="Auto,*,Auto" Margin="20">
-    <TextBlock Text="{Binding Heading}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}" />
+    <TextBlock Text="{Binding Heading}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}" />
 
     <TabControl x:Name="Tabs" Grid.Row="1" Margin="0 10" Padding="0 12 0 0">
       <TabItem Header="{x:Static loc:EveChatText.TabSettings}">
@@ -45,7 +46,7 @@
           <Grid RowDefinitions="*,Auto">
             <ListBox x:Name="ChannelList" ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}" Background="{DynamicResource SurfacePanelBrush}">
               <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:ChatChannelEditVm"><TextBlock Text="{Binding Shown}" FontSize="12" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                <DataTemplate x:DataType="vm:ChatChannelEditVm"><TextBlock Text="{Binding Shown}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis" /></DataTemplate>
               </ListBox.ItemTemplate>
             </ListBox>
             <StackPanel Grid.Row="1" Spacing="6" Margin="0 8 0 0">
@@ -69,7 +70,7 @@
             <ItemsControl ItemsSource="{Binding ReadGroups}" IsVisible="{Binding ReadByGroups}" Margin="12 0 0 0">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:ChatGroupVm"><CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" FontSize="12" Margin="0 0 14 0" /></DataTemplate>
+                <DataTemplate x:DataType="vm:ChatGroupVm"><CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 14 0" /></DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
                 <TextBlock Classes="label" Text="{x:Static loc:EveChatText.LabelPost}" />
@@ -77,7 +78,7 @@
             <ItemsControl ItemsSource="{Binding PostGroups}" IsVisible="{Binding PostByGroups}" Margin="12 0 0 0">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:ChatGroupVm"><CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" FontSize="12" Margin="0 0 14 0" /></DataTemplate>
+                <DataTemplate x:DataType="vm:ChatGroupVm"><CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 14 0" /></DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
                 <CheckBox Content="{x:Static loc:EveChatText.LabelOpenThreads}" IsChecked="{Binding OpenThreads}" />
@@ -85,7 +86,7 @@
             <ItemsControl ItemsSource="{Binding ModGroups}" Margin="12 0 0 0">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:ChatGroupVm"><CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" FontSize="12" Margin="0 0 14 0" /></DataTemplate>
+                <DataTemplate x:DataType="vm:ChatGroupVm"><CheckBox Content="{Binding Name}" IsChecked="{Binding IsOn}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 0 14 0" /></DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
                 <TextBlock Classes="note" Text="{x:Static loc:EveChatText.ModerateNote}" />
@@ -111,18 +112,18 @@
                 <DataTemplate x:DataType="vm:ChatReportVm">
                   <Border Background="{DynamicResource SurfacePanelBrush}" CornerRadius="4" Padding="14 10" Margin="0 0 12 10">
                     <StackPanel Spacing="4">
-                      <TextBlock Text="{Binding Where}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{Binding Where}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
                       <ItemsControl ItemsSource="{Binding Reports}">
-                        <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}" /></DataTemplate></ItemsControl.ItemTemplate>
+                        <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}" /></DataTemplate></ItemsControl.ItemTemplate>
                       </ItemsControl>
                       <Border BorderBrush="{DynamicResource WarnBrush}" BorderThickness="2 0 0 0" Padding="10 2" Margin="0 4">
                     <ContentControl Content="{Binding Message}">
                       <ContentControl.ContentTemplate><DataTemplate x:DataType="vm:ChatSeenVm"><StackPanel Margin="0 2">
                       <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding Who}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
-                        <TextBlock Text="{Binding When}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                        <TextBlock Text="{Binding Who}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
+                        <TextBlock Text="{Binding When}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
                       </StackPanel>
-                      <SelectableTextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <SelectableTextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
                       <ItemsControl ItemsSource="{Binding Pictures}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:ChatPictureVm">
@@ -136,17 +137,17 @@
                       <StackPanel IsVisible="{Binding HasEarlier}">
                         <TextBlock Classes="label" Text="{x:Static loc:EveChatText.ReportEarlier}" Margin="0 2" />
                         <ItemsControl ItemsSource="{Binding Earlier}">
-                          <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" /></DataTemplate></ItemsControl.ItemTemplate>
+                          <ItemsControl.ItemTemplate><DataTemplate x:DataType="x:String"><SelectableTextBlock Text="{Binding}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" /></DataTemplate></ItemsControl.ItemTemplate>
                         </ItemsControl>
                       </StackPanel>
-                      <Expander IsVisible="{Binding HasBefore}" Header="{x:Static loc:EveChatText.ReportBefore}" HorizontalAlignment="Stretch" FontSize="12">
+                      <Expander IsVisible="{Binding HasBefore}" Header="{x:Static loc:EveChatText.ReportBefore}" HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}">
                         <ItemsControl ItemsSource="{Binding Before}">
                           <ItemsControl.ItemTemplate><DataTemplate x:DataType="vm:ChatSeenVm"><StackPanel Margin="0 2">
                       <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding Who}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
-                        <TextBlock Text="{Binding When}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                        <TextBlock Text="{Binding Who}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
+                        <TextBlock Text="{Binding When}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
                       </StackPanel>
-                      <SelectableTextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <SelectableTextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
                       <ItemsControl ItemsSource="{Binding Pictures}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:ChatPictureVm">
@@ -180,10 +181,10 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:ChatMutedVm">
                   <Grid ColumnDefinitions="180,120,180,*,Auto" Margin="0 3 12 3">
-                    <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
-                    <TextBlock Grid.Column="1" Text="{Binding Where}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
-                    <TextBlock Grid.Column="2" Text="{Binding Until}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
-                    <TextBlock Grid.Column="3" Text="{Binding Reason}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reason}" Foreground="{DynamicResource TextFaintBrush}" />
+                    <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Where}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Until}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Grid.Column="3" Text="{Binding Reason}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Reason}" Foreground="{DynamicResource TextFaintBrush}" />
                     <Button Grid.Column="4" Content="{x:Static loc:EveChatText.Lift}" Command="{Binding LiftCommand}" />
                   </Grid>
                 </DataTemplate>
@@ -195,8 +196,8 @@
     </TabControl>
 
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
-      <TextBlock Text="{Binding Good}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource GoodBrush}" />
-      <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0 0 12 0" Foreground="{DynamicResource BadBrush}" />
+      <TextBlock Text="{Binding Good}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource GoodBrush}" />
+      <TextBlock Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0 0 12 0" Foreground="{DynamicResource BadBrush}" />
       <Button Grid.Column="1" Content="{x:Static loc:CommunityText.Done}" Click="OnDone" Padding="20 5" IsCancel="True" />
     </Grid>
   </Grid>

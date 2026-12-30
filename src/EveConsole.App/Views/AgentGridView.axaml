@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.AgentGridView"
@@ -7,16 +8,12 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
     <Style Selector="Button.bar">
-      <Setter Property="FontSize"        Value="10" />
+      <Setter Property="FontSize"        Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="Padding"         Value="10 3" />
       <Setter Property="Background"      Value="{DynamicResource SurfaceRaisedBrush}" />
       <Setter Property="Foreground"      Value="{DynamicResource TextMutedBrush}" />
@@ -33,9 +30,9 @@
 
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+            <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                        Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding RowCountText}" FontSize="11"
+            <TextBlock Text="{Binding RowCountText}" FontSize="{x:Static themes:FontSizes.Body}"
                        Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
           </StackPanel>
 
@@ -49,9 +46,9 @@
         </Grid>
 
         <TextBlock Text="{Binding Caption}" IsVisible="{Binding HasCaption}"
-                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
 
-        <TextBlock Text="{Binding StatusText}" FontSize="11"
+        <TextBlock Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}"
                    Foreground="{DynamicResource TextDimBrush}"
                    IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </StackPanel>

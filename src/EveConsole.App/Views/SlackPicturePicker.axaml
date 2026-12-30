@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:svc="using:EveConsole.Services"
@@ -26,9 +27,9 @@
       <AutoCompleteBox.ItemTemplate>
         <DataTemplate x:DataType="svc:EntityMatch">
           <Grid ColumnDefinitions="*,Auto" MinWidth="320">
-            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11.5"
+            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}"
                        Foreground="{DynamicResource TextPrimaryBrush}" />
-            <TextBlock Grid.Column="1" Text="{Binding Subtitle}" FontSize="10"
+            <TextBlock Grid.Column="1" Text="{Binding Subtitle}" FontSize="{x:Static themes:FontSizes.Small}"
                        Foreground="{DynamicResource TextMutedBrush}"
                        Margin="12 0 0 0" VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" MaxWidth="260" />

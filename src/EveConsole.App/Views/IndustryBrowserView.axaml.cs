@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -121,7 +122,7 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
                     Text = "▶", Padding = new Thickness(2, 0),
                     VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Center,
-                    FontSize = 9, Foreground = Brushes.Gray,
+                    FontSize = FontSizes.Small, Foreground = Brushes.Gray,
                 }),
         });
 

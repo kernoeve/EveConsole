@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -37,7 +38,7 @@
 
     <!-- Status bar -->
     <Border Grid.Row="1" Background="{DynamicResource SurfaceBaseBrush}" Padding="12 4" BorderThickness="0 1 0 0" BorderBrush="{DynamicResource BorderSubtleBrush}">
-      <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
     </Border>
 
     <!-- Main content: left tree + right detail -->
@@ -53,7 +54,7 @@
             <Button Command="{Binding GoBackCommand}"
                     ToolTip.Tip="{x:Static loc:AssetsText.TipGoBack}"
                     Width="26" Height="22" Padding="2 0"
-                    FontSize="14" FontWeight="SemiBold"
+                    FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold"
                     Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextSecondaryBrush}"
                     BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                     CornerRadius="3"
@@ -63,7 +64,7 @@
             <Button Command="{Binding GoForwardCommand}"
                     ToolTip.Tip="{x:Static loc:AssetsText.TipGoForward}"
                     Width="26" Height="22" Padding="2 0"
-                    FontSize="14" FontWeight="SemiBold"
+                    FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold"
                     Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextSecondaryBrush}"
                     BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                     CornerRadius="3"
@@ -81,7 +82,7 @@
                    BorderBrush="{DynamicResource BorderDefaultBrush}"
                    BorderThickness="1"
                    CornerRadius="3"
-                   FontSize="12"
+                   FontSize="{x:Static themes:FontSizes.Body}"
                    Foreground="{DynamicResource TextPrimaryBrush}"
                    CaretBrush="{DynamicResource AccentBrush}"
                    Padding="8 5" />
@@ -91,7 +92,7 @@
         <TextBlock Grid.Row="2"
                    IsVisible="{Binding IsLoading}"
                    Text="{x:Static loc:AssetsText.LoadingCategories}"
-                   FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                    Margin="12 8" />
 
         <!-- Fill area: Browse (the tree OR search results) and the Quickbar, both fill row 3.
@@ -103,7 +104,7 @@
                     Padding="0">
           <TabControl.Styles>
             <Style Selector="TabItem">
-              <Setter Property="FontSize" Value="12" />
+              <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
               <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
               <Setter Property="Padding" Value="10 6" />
               <Setter Property="Background" Value="Transparent" />
@@ -132,7 +133,7 @@
                 <!-- Binds IsExpanded so code can expand ancestor nodes programmatically -->
                 <Setter Property="IsExpanded" Value="{Binding IsExpanded}" />
                 <Setter Property="Padding"    Value="2 2" />
-                <Setter Property="FontSize"   Value="12" />
+                <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
               </Style>
               <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
                 <Setter Property="Background" Value="{DynamicResource SurfaceHeaderBrush}" />
@@ -155,8 +156,8 @@
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:TypeSearchResult">
                 <StackPanel Spacing="1">
-                  <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" />
-                  <TextBlock Text="{Binding GroupPath}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+                  <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding GroupPath}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                              TextTrimming="CharacterEllipsis" />
                 </StackPanel>
               </DataTemplate>
@@ -179,7 +180,7 @@
                 <Style Selector="TreeViewItem" x:DataType="vm:QuickbarNodeVm">
                   <Setter Property="IsExpanded" Value="{Binding IsExpanded}" />
                   <Setter Property="Padding"    Value="2 2" />
-                  <Setter Property="FontSize"   Value="12" />
+                  <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
                 </Style>
                 <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
                   <Setter Property="Background" Value="{DynamicResource SurfaceHeaderBrush}" />
@@ -188,7 +189,7 @@
             </TreeView>
             <TextBlock IsVisible="{Binding QuickbarEmpty}" IsHitTestVisible="False"
                        Text="{x:Static loc:AssetsText.QuickbarEmptyNote}"
-                       FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
+                       FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                        TextWrapping="Wrap" Margin="12 10" />
           </Grid>
         </TabItem>
@@ -205,7 +206,7 @@
         <!-- Empty state -->
         <TextBlock IsVisible="{Binding NoItem}"
                    Text="{x:Static loc:AssetsText.SelectAnItemFromNote}"
-                   Foreground="{DynamicResource TextFaintBrush}" FontSize="13"
+                   Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Lead}"
                    HorizontalAlignment="Center" VerticalAlignment="Center"
                    TextWrapping="Wrap" Margin="40" />
 
@@ -220,7 +221,7 @@
                     Content="{Binding QuickbarButtonText}"
                     ToolTip.Tip="{Binding QuickbarButtonTip}"
                     Command="{Binding ToggleQuickbarCommand}"
-                    FontSize="12" Padding="10 4"
+                    FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"
                     Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextSecondaryBrush}"
                     BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                     CornerRadius="3" />
@@ -235,7 +236,7 @@
               <!-- Name + path + stats -->
               <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                  <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextBrightBrush}">
+                  <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.PageTitle}" FontWeight="Bold" Foreground="{DynamicResource TextBrightBrush}">
                     <TextBlock.ContextMenu>
                       <ContextMenu>
                         <MenuItem Header="{x:Static loc:AssetsText.MenuCopyName}" Click="OnCopyName" />
@@ -244,32 +245,32 @@
                   </TextBlock>
                   <conv:CopyTextButton Text="{Binding Name}" />
                 </StackPanel>
-                <TextBlock Text="{Binding GroupPath}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+                <TextBlock Text="{Binding GroupPath}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
                 <StackPanel Orientation="Horizontal" Spacing="16" Margin="0 4 0 0">
                   <StackPanel Orientation="Horizontal" Spacing="4"
                               IsVisible="{Binding VolumeText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                    <TextBlock Text="{x:Static loc:AssetsText.VolumeLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}" />
-                    <TextBlock Text="{Binding VolumeText}" FontSize="12" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{x:Static loc:AssetsText.VolumeLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" />
+                    <TextBlock Text="{Binding VolumeText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" />
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="4"
                               IsVisible="{Binding MarketValueText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                    <TextBlock Text="{Binding MarketValueLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}" />
-                    <TextBlock Text="{Binding MarketValueText}"  FontSize="12" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{Binding MarketValueLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" />
+                    <TextBlock Text="{Binding MarketValueText}"  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" />
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="4"
                               IsVisible="{Binding HasBuildCost}">
-                    <TextBlock Text="{x:Static loc:AssetsText.BuildCostLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}" />
+                    <TextBlock Text="{x:Static loc:AssetsText.BuildCostLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" />
                     <TextBlock Text="{Binding BuildCostText}"
-                               FontSize="12" Foreground="{DynamicResource AccentBrush}"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                                IsVisible="{Binding BuildCostText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    <TextBlock Text="—" FontSize="12" Foreground="{DynamicResource BorderStrongBrush}"
+                    <TextBlock Text="—" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                                IsVisible="{Binding BuildCostText, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="4"
                               ToolTip.Tip="{Binding YieldsText}" Background="Transparent"
                               IsVisible="{Binding ReprocessedValueText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                    <TextBlock Text="{x:Static loc:AssetsText.ReprocValueLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}" />
-                    <TextBlock Text="{Binding ReprocessedValueText}" FontSize="12" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{x:Static loc:AssetsText.ReprocValueLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" />
+                    <TextBlock Text="{Binding ReprocessedValueText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" />
                   </StackPanel>
                 </StackPanel>
               </StackPanel>
@@ -293,7 +294,7 @@
               <!-- ⚠️ No bottom border here. Fluent draws its own selected-tab pipe, so adding a
                    BorderThickness underline on top of it gives the tab two lines. Colour only. -->
               <Style Selector="TabItem">
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Lead}" />
                 <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
                 <Setter Property="Padding" Value="12 8" />
                 <Setter Property="Background" Value="Transparent" />
@@ -311,7 +312,7 @@
             <TabItem Header="{x:Static loc:AssetsText.TabDescription}">
               <ScrollViewer Padding="20 16">
                 <TextBlock Text="{Binding SelectedItem.Description}"
-                           FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                           FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextSecondaryBrush}"
                            TextWrapping="Wrap"
                            LineHeight="20" />
               </ScrollViewer>
@@ -327,9 +328,9 @@
                       <DataTemplate x:DataType="vm:AttrDisplayVm">
                         <Grid ColumnDefinitions="*,Auto" Margin="4 3">
                           <TextBlock Grid.Column="0" Text="{Binding Name}"
-                                     FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
                           <TextBlock Grid.Column="1" Text="{Binding ValueText}"
-                                     FontSize="12" Foreground="{DynamicResource AccentBrush}"
+                                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                                      HorizontalAlignment="Right" />
                         </Grid>
                       </DataTemplate>
@@ -344,16 +345,16 @@
                           <TextBlock
                             IsVisible="{Binding CategoryName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                             Text="{Binding CategoryName}"
-                            FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextFaintBrush}"
+                            FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Foreground="{DynamicResource TextFaintBrush}"
                             Margin="4 0 0 2" />
                           <ItemsControl ItemsSource="{Binding Attrs}">
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="vm:AttrDisplayVm">
                                 <Grid ColumnDefinitions="*,Auto" Margin="4 2">
                                   <TextBlock Grid.Column="0" Text="{Binding Name}"
-                                             FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
                                   <TextBlock Grid.Column="1" Text="{Binding ValueText}"
-                                             FontSize="12" Foreground="{DynamicResource AccentBrush}"
+                                             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                                              HorizontalAlignment="Right" />
                                 </Grid>
                               </DataTemplate>
@@ -382,10 +383,10 @@
                                   Background="Transparent" BorderThickness="0"
                                   Padding="0" Cursor="Hand" HorizontalAlignment="Left">
                             <TextBlock Text="{Binding SkillName}"
-                                       FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
+                                       FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
                           </Button>
                           <TextBlock Grid.Column="1" Text="{Binding LevelRoman}"
-                                     FontSize="13" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"
+                                     FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"
                                      HorizontalAlignment="Right" MinWidth="20" TextAlignment="Right" />
                         </Grid>
                       </DataTemplate>
@@ -394,7 +395,7 @@
 
                   <TextBlock IsVisible="{Binding !SelectedItem.HasRequirements}"
                              Text="{x:Static loc:AssetsText.NoSkillRequirements}"
-                             FontSize="12" Foreground="{DynamicResource TextFaintBrush}" FontStyle="Italic" />
+                             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" FontStyle="Italic" />
 
                   <!-- Which of the user's characters have them, and what the others lack. -->
                   <views:SkillsNeededPanel DataContext="{Binding Skills}" Height="380" Margin="0 12 0 0"
@@ -449,7 +450,7 @@
                         <DataTemplate x:DataType="vm:RequiredForGroupVm">
                           <StackPanel Spacing="2" Margin="0 0 0 10">
                             <TextBlock Text="{Binding CategoryName}"
-                                       FontSize="10" FontWeight="SemiBold"
+                                       FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" Margin="4 0 0 2" />
                             <ItemsControl ItemsSource="{Binding Items}">
                               <ItemsControl.ItemTemplate>
@@ -461,7 +462,7 @@
                                           Padding="4 3" Cursor="Hand" HorizontalContentAlignment="Left"
                                           HorizontalAlignment="Stretch">
                                     <TextBlock Text="{Binding ItemName}"
-                                               FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
+                                               FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
                                   </Button>
                                 </DataTemplate>
                               </ItemsControl.ItemTemplate>
@@ -473,7 +474,7 @@
 
                     <TextBlock IsVisible="{Binding !HasRequiredForGroups}"
                                Text="{x:Static loc:AssetsText.NothingRequiresThisSkillNote}"
-                               FontSize="12" Foreground="{DynamicResource TextFaintBrush}" FontStyle="Italic" />
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" FontStyle="Italic" />
                   </StackPanel>
                 </ScrollViewer>
               </Grid>
@@ -500,7 +501,7 @@
                         <Style Selector="ListBoxItem">
                           <Setter Property="Padding"         Value="14 8" />
                           <Setter Property="Foreground"      Value="{DynamicResource TextFaintBrush}" />
-                          <Setter Property="FontSize"        Value="12" />
+                          <Setter Property="FontSize"        Value="{x:Static themes:FontSizes.Body}" />
                           <Setter Property="Background"      Value="Transparent" />
                           <Setter Property="BorderThickness" Value="0 0 0 2" />
                           <Setter Property="BorderBrush"     Value="Transparent" />
@@ -537,7 +538,7 @@
                     <StackPanel
                                 IsVisible="{Binding SelectedBpActivity.HasProducts}"
                                 Spacing="6" Margin="0 0 0 20">
-                      <TextBlock Text="{x:Static loc:AssetsText.OutcomeLabel}" FontSize="10" FontWeight="SemiBold"
+                      <TextBlock Text="{x:Static loc:AssetsText.OutcomeLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" Margin="0 0 0 2" />
                       <ItemsControl ItemsSource="{Binding SelectedBpActivity.Products}">
                         <ItemsControl.ItemTemplate>
@@ -550,17 +551,17 @@
                                       Padding="0" Cursor="Hand"
                                       HorizontalAlignment="Left" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding ProductName}"
-                                           FontSize="12" Foreground="{DynamicResource AccentBrush}"
+                                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                                            TextDecorations="Underline" />
                               </Button>
                               <TextBlock Grid.Column="1"
                                          Text="{Binding QuantityText, StringFormat=×{0}}"
-                                         FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                         FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}"
                                          VerticalAlignment="Center" Margin="10 0 0 0" />
                               <TextBlock Grid.Column="2"
                                          IsVisible="{Binding HasProbability}"
                                          Text="{Binding ProbabilityText}"
-                                         FontSize="11" Foreground="{DynamicResource WarnBrush}"
+                                         FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource WarnBrush}"
                                          VerticalAlignment="Center" Margin="8 0 0 0" />
                             </Grid>
                           </DataTemplate>
@@ -572,7 +573,7 @@
                     <StackPanel
                                 IsVisible="{Binding SelectedBpActivity.HasSkills}"
                                 Spacing="6" Margin="0 0 0 20">
-                      <TextBlock Text="{x:Static loc:AssetsText.RequiredSkillsLabel}" FontSize="10" FontWeight="SemiBold"
+                      <TextBlock Text="{x:Static loc:AssetsText.RequiredSkillsLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" Margin="0 0 0 2" />
                       <ItemsControl ItemsSource="{Binding SelectedBpActivity.Skills}">
                         <ItemsControl.ItemTemplate>
@@ -584,10 +585,10 @@
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
                                 <TextBlock Text="{Binding SkillName}"
-                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
+                                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
                               </Button>
                               <TextBlock Grid.Column="1" Text="{Binding LevelRoman}"
-                                         FontSize="12" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"
+                                         FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"
                                          HorizontalAlignment="Right" MinWidth="20" TextAlignment="Right" />
                             </Grid>
                           </DataTemplate>
@@ -599,7 +600,7 @@
                     <StackPanel
                                 IsVisible="{Binding SelectedBpActivity.HasMaterials}"
                                 Spacing="6">
-                      <TextBlock Text="{x:Static loc:AssetsText.InputMaterialsLabel}" FontSize="10" FontWeight="SemiBold"
+                      <TextBlock Text="{x:Static loc:AssetsText.InputMaterialsLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" Margin="0 0 0 2" />
                       <ItemsControl ItemsSource="{Binding SelectedBpActivity.Materials}">
                         <ItemsControl.ItemTemplate>
@@ -611,10 +612,10 @@
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
                                 <TextBlock Text="{Binding MaterialName}"
-                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
+                                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
                               </Button>
                               <TextBlock Grid.Column="1" Text="{Binding Quantity, StringFormat=×{0:N0}}"
-                                         FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                         FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
                             </Grid>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -628,12 +629,12 @@
 
                     <TextBlock IsVisible="{Binding !SelectedItem.HasIndustry}"
                                Text="{x:Static loc:AssetsText.NoBlueprintDataAvailableNote}"
-                               FontSize="12" Foreground="{DynamicResource TextFaintBrush}"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                                Margin="4 8" />
 
                     <!-- Produced By -->
                     <StackPanel IsVisible="{Binding SelectedItem.HasProducedBy}" Spacing="8">
-                      <TextBlock Text="{x:Static loc:AssetsText.ProducedByLabel}" FontSize="10" FontWeight="SemiBold"
+                      <TextBlock Text="{x:Static loc:AssetsText.ProducedByLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextDimBrush}" LetterSpacing="1" />
                       <ItemsControl ItemsSource="{Binding SelectedItem.ProducedBy}">
                         <ItemsControl.ItemTemplate>
@@ -647,10 +648,10 @@
                                         Background="Transparent" BorderThickness="0"
                                         Padding="0" Cursor="Hand" HorizontalAlignment="Left">
                                   <TextBlock Text="{Binding BlueprintName}"
-                                             FontSize="13" FontWeight="SemiBold"
+                                             FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                                              Foreground="{DynamicResource AccentBrush}" TextDecorations="Underline" />
                                 </Button>
-                                <TextBlock Text="{x:Static loc:AssetsText.RequiredMaterialsLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
+                                <TextBlock Text="{x:Static loc:AssetsText.RequiredMaterialsLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" />
                                 <ItemsControl ItemsSource="{Binding Materials}">
                                   <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:BlueprintMatVm">
@@ -661,10 +662,10 @@
                                                 Background="Transparent" BorderThickness="0"
                                                 Padding="0" Cursor="Hand" HorizontalAlignment="Left">
                                           <TextBlock Text="{Binding MaterialName}"
-                                                     FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
+                                                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" TextDecorations="Underline" />
                                         </Button>
                                         <TextBlock Grid.Column="1" Text="{Binding Quantity, StringFormat=×{0:N0}}"
-                                                   FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
                                       </Grid>
                                     </DataTemplate>
                                   </ItemsControl.ItemTemplate>
@@ -679,21 +680,21 @@
                     <!-- Produced by reprocessing. For a great many items this is the ONLY way they
                          are made: nothing on Helium Isotopes said they come out of Clear Icicle. -->
                     <StackPanel IsVisible="{Binding SelectedItem.HasReprocessedFrom}" Spacing="8">
-                      <TextBlock Text="{x:Static loc:AssetsText.ProducedByReprocessingLabel}" FontSize="10" FontWeight="SemiBold"
+                      <TextBlock Text="{x:Static loc:AssetsText.ProducedByReprocessingLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextDimBrush}" LetterSpacing="1" />
-                      <TextBlock FontSize="11" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                      <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                                  Text="{Binding SelectedItem.ReprocessedFromNote}" />
                       <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{x:Static loc:AssetsText.ShowLabel}" FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+                        <TextBlock Text="{x:Static loc:AssetsText.ShowLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                                    VerticalAlignment="Center"/>
                         <ComboBox ItemsSource="{Binding ReprocessSourceFilters}"
                                   SelectedItem="{Binding SelectedReprocessSourceFilter}"
-                                  MinWidth="110" FontSize="11"
+                                  MinWidth="110" FontSize="{x:Static themes:FontSizes.Body}"
                                   ToolTip.Tip="{x:Static loc:AssetsText.TipOreIncludesIceAnd}"/>
                       </StackPanel>
                       <TextBlock IsVisible="{Binding ReprocessedFromFilteredEmpty}"
                                  Text="{x:Static loc:AssetsText.NoneOfThatKindNote}"
-                                 FontSize="11" FontStyle="Italic" Foreground="{DynamicResource TextFaintBrush}"/>
+                                 FontSize="{x:Static themes:FontSizes.Body}" FontStyle="Italic" Foreground="{DynamicResource TextFaintBrush}"/>
                       <ItemsControl ItemsSource="{Binding ReprocessedFromShown}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:ReprocessSourceVm">
@@ -704,17 +705,17 @@
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
                                 <TextBlock Text="{Binding SourceName}"
-                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextDecorations="Underline" />
                               </Button>
                               <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
                                           VerticalAlignment="Center">
-                                <TextBlock Text="{Binding BatchText}" FontSize="11"
+                                <TextBlock Text="{Binding BatchText}" FontSize="{x:Static themes:FontSizes.Body}"
                                            Foreground="{DynamicResource TextFaintBrush}" />
-                                <TextBlock Text="{Binding RateText}" FontSize="11" MinWidth="42"
+                                <TextBlock Text="{Binding RateText}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="42"
                                            TextAlignment="Right"
                                            Foreground="{DynamicResource TextFaintBrush}" />
-                                <TextBlock Text="{Binding YieldText}" FontSize="12" MinWidth="72"
+                                <TextBlock Text="{Binding YieldText}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="72"
                                            TextAlignment="Right"
                                            Foreground="{DynamicResource TextMutedBrush}" />
                               </StackPanel>
@@ -727,9 +728,9 @@
                     <!-- What this item yields when reprocessed. One rate for the section, because
                          it is one item going in; the caption names it. -->
                     <StackPanel IsVisible="{Binding SelectedItem.HasReprocessedTo}" Spacing="8">
-                      <TextBlock Text="{x:Static loc:AssetsText.ReprocessesToLabel}" FontSize="10" FontWeight="SemiBold"
+                      <TextBlock Text="{x:Static loc:AssetsText.ReprocessesToLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextDimBrush}" LetterSpacing="1" />
-                      <TextBlock FontSize="11" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                      <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                                  Text="{Binding SelectedItem.ReprocessedToNote}" />
                       <ItemsControl ItemsSource="{Binding SelectedItem.ReprocessedTo}">
                         <ItemsControl.ItemTemplate>
@@ -741,11 +742,11 @@
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
                                 <TextBlock Text="{Binding OutputName}"
-                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextDecorations="Underline" />
                               </Button>
                               <TextBlock Grid.Column="1" Text="{Binding YieldText}"
-                                         FontSize="12" MinWidth="72" TextAlignment="Right"
+                                         FontSize="{x:Static themes:FontSizes.Body}" MinWidth="72" TextAlignment="Right"
                                          Foreground="{DynamicResource TextMutedBrush}"
                                          VerticalAlignment="Center" />
                             </Grid>
@@ -756,7 +757,7 @@
 
                     <!-- Used In -->
                     <StackPanel IsVisible="{Binding SelectedItem.HasUsedIn}" Spacing="8">
-                      <TextBlock Text="{x:Static loc:AssetsText.UsedInManufacturingLabel}" FontSize="10" FontWeight="SemiBold"
+                      <TextBlock Text="{x:Static loc:AssetsText.UsedInManufacturingLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextDimBrush}" LetterSpacing="1" />
                       <ItemsControl ItemsSource="{Binding SelectedItem.UsedIn}">
                         <ItemsControl.ItemTemplate>
@@ -768,11 +769,11 @@
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
                                 <TextBlock Text="{Binding BlueprintName}"
-                                           FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextDecorations="Underline" />
                               </Button>
                               <TextBlock Grid.Column="1" Text="{Binding ProductName}"
-                                         FontSize="12" Foreground="{DynamicResource TextFaintBrush}"
+                                         FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                                          VerticalAlignment="Center" />
                             </Grid>
                           </DataTemplate>
@@ -792,23 +793,23 @@
               <Grid RowDefinitions="Auto,6,Auto,8,*" Margin="16 12">
 
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="{x:Static loc:AssetsText.GroupByLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                  <TextBlock Text="{x:Static loc:AssetsText.GroupByLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center"/>
                   <ComboBox ItemsSource="{Binding AssetGroupOptions}"
                             SelectedItem="{Binding SelectedAssetGroup}"
-                            MinWidth="110" FontSize="11"/>
-                  <TextBlock Text="{x:Static loc:AssetsText.ScopeLabel2}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                            MinWidth="110" FontSize="{x:Static themes:FontSizes.Body}"/>
+                  <TextBlock Text="{x:Static loc:AssetsText.ScopeLabel2}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center" Margin="10 0 0 0"/>
                   <ComboBox ItemsSource="{Binding AssetScopeOptions}"
                             SelectedItem="{Binding SelectedAssetScope}"
-                            MinWidth="220" FontSize="11"/>
+                            MinWidth="220" FontSize="{x:Static themes:FontSizes.Body}"/>
                 </StackPanel>
 
-                <TextBlock Grid.Row="2" Text="{Binding AssetsSummary}" FontSize="11"
+                <TextBlock Grid.Row="2" Text="{Binding AssetsSummary}" FontSize="{x:Static themes:FontSizes.Body}"
                            Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
 
                 <DataGrid Grid.Row="4" ItemsSource="{Binding AssetsView}" IsVisible="{Binding HasAssets}"
-                          IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                          IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                           CanUserSortColumns="True" CanUserResizeColumns="True"
                           Background="Transparent" GridLinesVisibility="None"
                           RowBackground="Transparent">
@@ -831,9 +832,9 @@
                               <ToggleButton Name="PART_ExpanderButton" Width="12" Height="12"
                                             Theme="{DynamicResource FluentDataGridRowGroupExpanderButtonTheme}"
                                             Background="Transparent" BorderThickness="0"/>
-                              <TextBlock Text="{Binding Key}" FontSize="12" FontWeight="SemiBold"
+                              <TextBlock Text="{Binding Key}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                                          Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                              <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
+                              <TextBlock FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
                                          Text="{Binding Items, Converter={x:Static conv:ItemAssetGroupConverter.Instance}}"/>
                             </StackPanel>
                           </Border>
@@ -848,10 +849,10 @@
                           <Panel Margin="6 0">
                             <Button Classes="link" Click="OnOpenAssetLocation" IsVisible="{Binding HasLocationLink}"
                                     ToolTip.Tip="{x:Static loc:AssetsText.TipOpenThisLocation}">
-                              <TextBlock Text="{Binding Location}" FontSize="11" TextTrimming="CharacterEllipsis"
+                              <TextBlock Text="{Binding Location}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis"
                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
                             </Button>
-                            <TextBlock Text="{Binding Location}" IsVisible="{Binding !HasLocationLink}" FontSize="11"
+                            <TextBlock Text="{Binding Location}" IsVisible="{Binding !HasLocationLink}" FontSize="{x:Static themes:FontSizes.Body}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                        Foreground="{DynamicResource TextPrimaryBrush}"/>
                           </Panel>
@@ -864,10 +865,10 @@
                           <Panel Margin="6 0">
                             <Button Classes="link" Click="OnOpenAssetOwner" IsVisible="{Binding HasOwnerLink}"
                                     ToolTip.Tip="{x:Static loc:AssetsText.TipOpenInTheEntityBrowser}">
-                              <TextBlock Text="{Binding Owner}" FontSize="11" TextTrimming="CharacterEllipsis"
+                              <TextBlock Text="{Binding Owner}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis"
                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
                             </Button>
-                            <TextBlock Text="{Binding Owner}" IsVisible="{Binding !HasOwnerLink}" FontSize="11"
+                            <TextBlock Text="{Binding Owner}" IsVisible="{Binding !HasOwnerLink}" FontSize="{x:Static themes:FontSizes.Body}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                        Foreground="{DynamicResource TextPrimaryBrush}"/>
                           </Panel>
@@ -877,7 +878,7 @@
                     <DataGridTemplateColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColQty}" Width="90" SortMemberPath="Quantity" ClipboardContentBinding="{Binding QuantityText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemAssetRowVm">
-                          <TextBlock Text="{Binding QuantityText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                          <TextBlock Text="{Binding QuantityText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                      TextAlignment="Right" Margin="0 0 8 0" VerticalAlignment="Center"/>
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
@@ -885,12 +886,12 @@
                     <!-- ⚠️ FontSize on each text column: a DataGridTextColumn does not take the
                          grid's FontSize, it has its own larger default — the templated columns
                          around these set 11 on their TextBlocks. -->
-                    <DataGridTextColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColContainer}" Binding="{Binding Container}" Width="1.5*" FontSize="11"/>
-                    <DataGridTextColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColFlag}"      Binding="{Binding Flag}"      Width="110"  FontSize="11"/>
+                    <DataGridTextColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColContainer}" Binding="{Binding Container}" Width="1.5*" FontSize="{x:Static themes:FontSizes.Body}"/>
+                    <DataGridTextColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColFlag}"      Binding="{Binding Flag}"      Width="110"  FontSize="{x:Static themes:FontSizes.Body}"/>
                     <DataGridTemplateColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColValue}" Width="90" SortMemberPath="Value" ClipboardContentBinding="{Binding ValueText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemAssetRowVm">
-                          <TextBlock Text="{Binding ValueText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                          <TextBlock Text="{Binding ValueText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                      TextAlignment="Right" Margin="0 0 8 0" VerticalAlignment="Center"/>
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
@@ -901,10 +902,10 @@
                           <Panel Margin="6 0">
                             <Button Classes="link" Click="OnOpenAssetSystem" IsVisible="{Binding HasSystemLink}"
                                     ToolTip.Tip="{x:Static loc:AssetsText.TipOpenThisSystem}">
-                              <TextBlock Text="{Binding SolarSystem}" FontSize="11" TextTrimming="CharacterEllipsis"
+                              <TextBlock Text="{Binding SolarSystem}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis"
                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
                             </Button>
-                            <TextBlock Text="{Binding SolarSystem}" IsVisible="{Binding !HasSystemLink}" FontSize="11"
+                            <TextBlock Text="{Binding SolarSystem}" IsVisible="{Binding !HasSystemLink}" FontSize="{x:Static themes:FontSizes.Body}"
                                        VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
                           </Panel>
                         </DataTemplate>
@@ -913,12 +914,12 @@
                     <DataGridTemplateColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColSec}" Width="60" MinWidth="60" SortMemberPath="Security" ClipboardContentBinding="{Binding SecurityText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemAssetRowVm">
-                          <TextBlock Text="{Binding SecurityText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                          <TextBlock Text="{Binding SecurityText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                                      TextAlignment="Right" Margin="0 0 8 0" VerticalAlignment="Center"/>
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColRegion}" Binding="{Binding Region}" Width="120" FontSize="11"/>
+                    <DataGridTextColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColRegion}" Binding="{Binding Region}" Width="120" FontSize="{x:Static themes:FontSizes.Body}"/>
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
@@ -928,11 +929,11 @@
             <TabItem Header="{x:Static loc:AssetsText.TabLpStore}" IsVisible="{Binding HasLpOffers}">
               <Grid RowDefinitions="Auto,8,*" Margin="16 12">
 
-                <TextBlock Grid.Row="0" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                <TextBlock Grid.Row="0" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                            Text="{x:Static loc:AssetsText.OfferedByTheLoyaltyNote}"/>
 
                 <DataGrid Grid.Row="2" ItemsSource="{Binding LpOffers}"
-                          IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                          IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                           Background="Transparent" GridLinesVisibility="None"
                           RowBackground="Transparent">
                   <DataGrid.Columns>
@@ -942,7 +943,7 @@
                           <Button Classes="link" Click="OnOpenLpCorp" Padding="0"
                                   HorizontalAlignment="Left" HorizontalContentAlignment="Left"
                                   ToolTip.Tip="{x:Static loc:AssetsText.TipOpenThisCorporationInNpc}">
-                            <TextBlock Text="{Binding CorporationName}" FontSize="11"
+                            <TextBlock Text="{Binding CorporationName}" FontSize="{x:Static themes:FontSizes.Body}"
                                        Foreground="{DynamicResource TextPrimaryBrush}"/>
                           </Button>
                         </DataTemplate>
@@ -951,7 +952,7 @@
                     <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColQty}" Width="60" SortMemberPath="Quantity" ClipboardContentBinding="{Binding QuantityText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
-                          <TextBlock Text="{Binding QuantityText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                          <TextBlock Text="{Binding QuantityText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                      TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"/>
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
@@ -959,7 +960,7 @@
                     <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColLpCost}" Width="110" SortMemberPath="LpCost" ClipboardContentBinding="{Binding LpText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
-                          <TextBlock Text="{Binding LpText}" FontSize="11" Foreground="{DynamicResource AccentBrush}"
+                          <TextBlock Text="{Binding LpText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                                      TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"/>
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
@@ -967,7 +968,7 @@
                     <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColIskCost}" Width="140" SortMemberPath="IskCost" ClipboardContentBinding="{Binding IskText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
-                          <TextBlock Text="{Binding IskText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                          <TextBlock Text="{Binding IskText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"
                                      TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"/>
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
@@ -975,7 +976,7 @@
                     <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColYourLp}" Width="110" SortMemberPath="LpHeld" ClipboardContentBinding="{Binding HeldText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
-                          <TextBlock Text="{Binding HeldText}" FontSize="11"
+                          <TextBlock Text="{Binding HeldText}" FontSize="{x:Static themes:FontSizes.Body}"
                                      Foreground="{Binding HeldColor}"
                                      TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"/>
                         </DataTemplate>
@@ -984,7 +985,7 @@
                     <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColLpEstValue}" Width="130" SortMemberPath="IskPerLp" ClipboardContentBinding="{Binding IskPerLpText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
-                          <TextBlock Text="{Binding IskPerLpText}" FontSize="11"
+                          <TextBlock Text="{Binding IskPerLpText}" FontSize="{x:Static themes:FontSizes.Body}"
                                      Foreground="{Binding IskPerLpColor}"
                                      TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"
                                      ToolTip.Tip="{x:Static loc:AssetsText.TipItemValueLessIsk}"/>
@@ -992,8 +993,8 @@
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     <!-- FontSize on each: text columns ignore the grid's (see the Assets grid). -->
-                    <DataGridTextColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColRequiredItems}" Binding="{Binding RequiredText}" Width="*"  FontSize="11"/>
-                    <DataGridTextColumn x:DataType="vm:LpOfferVm" Header="AK" Binding="{Binding AkText}" Width="80" FontSize="11"/>
+                    <DataGridTextColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColRequiredItems}" Binding="{Binding RequiredText}" Width="*"  FontSize="{x:Static themes:FontSizes.Body}"/>
+                    <DataGridTextColumn x:DataType="vm:LpOfferVm" Header="AK" Binding="{Binding AkText}" Width="80" FontSize="{x:Static themes:FontSizes.Body}"/>
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
@@ -1004,7 +1005,7 @@
               <Grid RowDefinitions="Auto,8,*,8,*" Margin="16 12">
 
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="{x:Static loc:AssetsText.SourceLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                  <TextBlock Text="{x:Static loc:AssetsText.SourceLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center" />
                   <ComboBox ItemsSource="{Binding MarketConfigs}"
                             SelectedItem="{Binding SelectedMarketConfig}"
@@ -1017,12 +1018,12 @@
                 <TextBlock Grid.Row="0" Grid.RowSpan="5"
                            IsVisible="{Binding !HasMarketConfigs}"
                            Text="{x:Static loc:AssetsText.NoEsiMarketSourcesNote}"
-                           FontSize="12" Foreground="{DynamicResource TextFaintBrush}"
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            TextWrapping="Wrap" TextAlignment="Center" Margin="32" />
 
                 <Grid Grid.Row="2" RowDefinitions="Auto,*" IsVisible="{Binding HasMarketConfigs}">
-                  <TextBlock Grid.Row="0" Text="{x:Static loc:AssetsText.SellOrdersLabel}" FontSize="11" FontWeight="SemiBold"
+                  <TextBlock Grid.Row="0" Text="{x:Static loc:AssetsText.SellOrdersLabel}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                              Foreground="{DynamicResource BadBrush}" LetterSpacing="1" Margin="0 0 0 4" />
                   <DataGrid Grid.Row="1"
                             ItemsSource="{Binding SellOrders}"
@@ -1032,9 +1033,6 @@
                             RowHeight="22"
                             AutoGenerateColumns="False">
                     <DataGrid.Styles>
-                      <Style Selector="DataGridCell TextBlock">
-                        <Setter Property="FontSize" Value="10" />
-                      </Style>
                       <Style Selector="DataGridCell">
                         <Setter Property="Padding" Value="4 0 4 0" />
                       </Style>
@@ -1083,7 +1081,7 @@
                 </Grid>
 
                 <Grid Grid.Row="4" RowDefinitions="Auto,*" IsVisible="{Binding HasMarketConfigs}">
-                  <TextBlock Grid.Row="0" Text="{x:Static loc:AssetsText.BuyOrdersLabel}" FontSize="11" FontWeight="SemiBold"
+                  <TextBlock Grid.Row="0" Text="{x:Static loc:AssetsText.BuyOrdersLabel}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                              Foreground="{DynamicResource GoodBrush}" LetterSpacing="1" Margin="0 0 0 4" />
                   <DataGrid Grid.Row="1"
                             ItemsSource="{Binding BuyOrders}"
@@ -1093,9 +1091,6 @@
                             RowHeight="22"
                             AutoGenerateColumns="False">
                     <DataGrid.Styles>
-                      <Style Selector="DataGridCell TextBlock">
-                        <Setter Property="FontSize" Value="10" />
-                      </Style>
                       <Style Selector="DataGridCell">
                         <Setter Property="Padding" Value="4 0 4 0" />
                       </Style>
@@ -1161,19 +1156,19 @@
                 <Grid Grid.Row="0" ColumnDefinitions="Auto,6,Auto,Auto,10,*">
                   <ComboBox Grid.Column="0" ItemsSource="{Binding ContractStatusOptions}"
                             SelectedItem="{Binding SelectedContractStatus}"
-                            MinWidth="110" FontSize="11" VerticalAlignment="Center" />
+                            MinWidth="110" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
                   <ComboBox Grid.Column="2" ItemsSource="{Binding ContractOwnerOptions}"
                             SelectedItem="{Binding SelectedContractOwner}"
-                            MinWidth="170" FontSize="11" VerticalAlignment="Center" />
+                            MinWidth="170" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
                   <ProgressBar Grid.Column="3" IsIndeterminate="True" Width="60" Height="3" Margin="10 0 0 0"
                                VerticalAlignment="Center" IsVisible="{Binding IsLoadingContracts}" />
-                  <TextBlock Grid.Column="5" Text="{Binding ContractsCaption}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                  <TextBlock Grid.Column="5" Text="{Binding ContractsCaption}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center" TextWrapping="Wrap" />
                 </Grid>
 
                 <TextBlock Grid.Row="2" IsVisible="{Binding !HasContracts}"
                            Text="{x:Static loc:AssetsText.ContractsNone}"
-                           FontSize="12" Foreground="{DynamicResource TextFaintBrush}"
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            TextWrapping="Wrap" TextAlignment="Center" Margin="32" />
 
@@ -1182,9 +1177,6 @@
                           CanUserSortColumns="True" CanUserResizeColumns="True"
                           IsReadOnly="True" RowHeight="22" AutoGenerateColumns="False">
                   <DataGrid.Styles>
-                    <Style Selector="DataGridCell TextBlock">
-                      <Setter Property="FontSize" Value="10" />
-                    </Style>
                     <Style Selector="DataGridCell">
                       <Setter Property="Padding" Value="4 0 4 0" />
                     </Style>
@@ -1256,7 +1248,7 @@
 
                 <!-- Header row: region picker + period picker + loading indicator -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="{x:Static loc:AssetsText.RegionLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                  <TextBlock Text="{x:Static loc:AssetsText.RegionLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center" />
                   <ComboBox
                             ItemsSource="{Binding HistoryRegions}"
@@ -1268,7 +1260,7 @@
                       </DataTemplate>
                     </ComboBox.ItemTemplate>
                   </ComboBox>
-                  <TextBlock Text="{x:Static loc:AssetsText.PeriodLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                  <TextBlock Text="{x:Static loc:AssetsText.PeriodLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center" />
                   <ComboBox
                             ItemsSource="{Binding PeriodOptions}"
@@ -1289,7 +1281,7 @@
                 <TextBlock Grid.Row="2"
                            IsVisible="{Binding HistoryIsEmpty}"
                            Text="{x:Static loc:AssetsText.NoPriceHistoryAvailableNote}"
-                           FontSize="12" Foreground="{DynamicResource TextFaintBrush}"
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            TextWrapping="Wrap" TextAlignment="Center" Margin="32" />
 
@@ -1300,7 +1292,7 @@
                   <TabControl.Styles>
                     <!-- Colour only — Fluent's own pipe is the underline. -->
                     <Style Selector="TabItem">
-                      <Setter Property="FontSize" Value="12" />
+                      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
                       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
                       <Setter Property="Padding" Value="10 6" />
                       <Setter Property="Background" Value="Transparent" />
@@ -1349,7 +1341,7 @@
 
                 <!-- Header row: period picker + loading indicator -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10">
-                  <TextBlock Text="{x:Static loc:AssetsText.PeriodLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
+                  <TextBlock Text="{x:Static loc:AssetsText.PeriodLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center" />
                   <ComboBox
                             ItemsSource="{Binding PeriodOptions}"
@@ -1370,7 +1362,7 @@
                 <TextBlock Grid.Row="2"
                            IsVisible="{Binding DerivedIsEmpty}"
                            Text="{x:Static loc:AssetsText.NoDerivedPriceHistoryNote}"
-                           FontSize="12" Foreground="{DynamicResource TextFaintBrush}"
+                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
                            TextWrapping="Wrap" TextAlignment="Center" Margin="32" />
 

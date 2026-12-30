@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.AlarmBeacon"
              x:DataType="vm:MainWindowViewModel">
@@ -52,7 +53,7 @@
             BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
             MinWidth="12" Height="12" Padding="2 0">
       <TextBlock Text="{Binding ActiveAlarmCount}"
-                 FontSize="8" FontWeight="SemiBold"
+                 FontSize="{x:Static themes:FontSizes.Tiny}" FontWeight="SemiBold"
                  Foreground="{DynamicResource TextPrimaryBrush}"
                  HorizontalAlignment="Center" VerticalAlignment="Center" />
     </Border>

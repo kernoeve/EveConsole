@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:svc="using:EveConsole.Services"
@@ -10,12 +11,8 @@
   <UserControl.Styles>
     <!-- Cells and headers both, matching the Chat Log viewer. A DataGrid does not pass its
          FontSize down to either, so setting it on the grid alone left them at the default. -->
-    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="10" /></Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
   </UserControl.Styles>
@@ -34,13 +31,13 @@
                      MinimumPrefixLength="2"
                      MinimumPopulateDelay="0:0:0.35"
                      MaxDropDownHeight="320"
-                     FontSize="12"
+                     FontSize="{x:Static themes:FontSizes.Body}"
                      PlaceholderText="{x:Static loc:CorpText.HintTypeAtLeastTwo}">
       <AutoCompleteBox.ItemTemplate>
         <DataTemplate x:DataType="svc:EntityMatch">
           <Grid ColumnDefinitions="*,Auto" MinWidth="380">
-            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Grid.Column="1" Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
+            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Grid.Column="1" Text="{Binding Subtitle}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                        Margin="12 0 0 0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                        MaxWidth="320"/>
           </Grid>
@@ -48,13 +45,13 @@
       </AutoCompleteBox.ItemTemplate>
     </AutoCompleteBox>
 
-    <TextBlock Grid.Row="1" Text="{Binding SearchNote}" FontSize="10" Foreground="{DynamicResource WarnBrush}"
+    <TextBlock Grid.Row="1" Text="{Binding SearchNote}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource WarnBrush}"
                TextWrapping="Wrap" Margin="0 5 0 0"
                IsVisible="{Binding SearchNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
     <TextBlock Grid.Row="3" IsVisible="{Binding NoSelection}"
                Text="{x:Static loc:CorpText.SearchAboveAndPickNote}"
-               FontSize="12" Foreground="{DynamicResource TextFaintBrush}"
+               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
     <!-- ── General info: above the sub-tabs, so it stays visible on all of them ── -->
@@ -84,7 +81,7 @@
 
         <StackPanel Grid.Column="1" Spacing="3">
           <StackPanel Orientation="Horizontal" Spacing="4">
-            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
+            <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                        VerticalAlignment="Center">
               <TextBlock.ContextMenu>
                 <ContextMenu>
@@ -94,7 +91,7 @@
             </TextBlock>
             <views:CopyTextButton Text="{Binding Name}" />
           </StackPanel>
-          <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 4"/>
+          <TextBlock Text="{Binding Subtitle}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 4"/>
 
           <!-- Facts wrap into columns so a tall list does not push the sub-tabs off screen. -->
           <ItemsControl ItemsSource="{Binding Facts}">
@@ -106,9 +103,9 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="svc:EntityFact">
                 <StackPanel Orientation="Horizontal" Width="300" Margin="0 2 14 2">
-                  <TextBlock Text="{Binding Label}" FontSize="10" Foreground="{DynamicResource TextDimBrush}"
+                  <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                              Width="105" TextTrimming="CharacterEllipsis"/>
-                  <TextBlock Text="{Binding Value}" FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}"
+                  <TextBlock Text="{Binding Value}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextPrimaryBrush}"
                              IsVisible="{Binding IsPlain}"
                              TextTrimming="CharacterEllipsis" MaxWidth="190"/>
                   <Button Content="{Binding Value}"
@@ -116,7 +113,7 @@
                           Command="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).OpenFactCommand}"
                           CommandParameter="{Binding}"
                           Background="Transparent" BorderThickness="0" Padding="0"
-                          FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                          FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                           HorizontalContentAlignment="Left" MaxWidth="190"/>
                 </StackPanel>
               </DataTemplate>
@@ -131,7 +128,7 @@
                 Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
                 BorderThickness="1" CornerRadius="3">
           <StackPanel Spacing="6">
-            <TextBlock Text="{Binding ZkbStatsStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+            <TextBlock Text="{Binding ZkbStatsStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                        TextWrapping="Wrap"
                        IsVisible="{Binding ZkbStatsStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
@@ -139,17 +136,17 @@
               <StackPanel Spacing="7" DataContext="{Binding ZkbStats}" x:DataType="vm:ZkbStatsVm">
                 <StackPanel.Styles>
                   <Style Selector="TextBlock.head">
-                    <Setter Property="FontSize" Value="10" />
+                    <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
                     <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
                     <Setter Property="HorizontalAlignment" Value="Right" />
                   </Style>
                   <Style Selector="TextBlock.label">
-                    <Setter Property="FontSize" Value="10" />
+                    <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
                     <Setter Property="FontWeight" Value="SemiBold" />
                     <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
                   </Style>
                   <Style Selector="TextBlock.num">
-                    <Setter Property="FontSize" Value="10.5" />
+                    <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
                     <Setter Property="HorizontalAlignment" Value="Right" />
                     <Setter Property="Margin" Value="0 1" />
                   </Style>
@@ -158,7 +155,7 @@
                   <Style Selector="TextBlock.rank"><Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" /></Style>
                   <Style Selector="TextBlock.eff"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /></Style>
                   <Style Selector="RadioButton">
-                    <Setter Property="FontSize" Value="10" />
+                    <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
                     <Setter Property="MinHeight" Value="0" />
                   </Style>
                 </StackPanel.Styles>
@@ -170,8 +167,8 @@
                   <Button Grid.Column="0" Content="zKillboard" Command="{Binding OpenCommand}"
                           ToolTip.Tip="{Binding Url}"
                           Background="Transparent" BorderThickness="0" Padding="0"
-                          FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"/>
-                  <TextBlock Grid.Column="1" Text="{Binding RankText}" FontSize="10" Foreground="{DynamicResource TextDimBrush}"
+                          FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"/>
+                  <TextBlock Grid.Column="1" Text="{Binding RankText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"
                              Margin="8 0 0 0" VerticalAlignment="Center"/>
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
                     <RadioButton Content="{x:Static loc:CorpText.ZkbAllTime}" IsChecked="{Binding IsAllTime}"/>
@@ -181,7 +178,7 @@
                 </Grid>
 
                 <TextBlock Text="{Binding EmptyText}" IsVisible="{Binding !HasFigures}"
-                           FontSize="10" Foreground="{DynamicResource TextDimBrush}"/>
+                           FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"/>
 
                 <Grid IsVisible="{Binding HasFigures}" ColumnDefinitions="52,*,*,*,*,64" RowDefinitions="Auto,Auto,Auto,Auto">
                   <TextBlock Grid.Row="0" Grid.Column="1" Classes="head" Text="{x:Static loc:CorpText.ZkbDestroyed}"/>
@@ -214,25 +211,25 @@
 
                 <!-- For the period chosen above, by zKillboard's own formulas — see ZkbStatsVm. -->
                 <Grid ColumnDefinitions="92,*,80" IsVisible="{Binding HasDanger}">
-                  <TextBlock Grid.Column="0" Text="{Binding DangerText}" FontSize="10" Foreground="{DynamicResource BadBrush}"
+                  <TextBlock Grid.Column="0" Text="{Binding DangerText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource BadBrush}"
                              VerticalAlignment="Center"/>
                   <ProgressBar Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding DangerValue}"
                                Height="6" MinHeight="6" Margin="6 0" VerticalAlignment="Center"
                                Foreground="{DynamicResource BadBrush}" Background="{DynamicResource GoodSurfaceBrush}"/>
-                  <TextBlock Grid.Column="2" Text="{Binding SnugglyText}" FontSize="10" Foreground="{DynamicResource GoodBrush}"
+                  <TextBlock Grid.Column="2" Text="{Binding SnugglyText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource GoodBrush}"
                              HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
                 <Grid ColumnDefinitions="92,*,80" IsVisible="{Binding HasGang}">
-                  <TextBlock Grid.Column="0" Text="{Binding GangText}" FontSize="10" Foreground="{DynamicResource InfoBrush}"
+                  <TextBlock Grid.Column="0" Text="{Binding GangText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource InfoBrush}"
                              VerticalAlignment="Center"/>
                   <ProgressBar Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding GangValue}"
                                Height="6" MinHeight="6" Margin="6 0" VerticalAlignment="Center"
                                Foreground="{DynamicResource InfoBrush}" Background="{DynamicResource InfoSurfaceBrush}"/>
-                  <TextBlock Grid.Column="2" Text="{Binding SoloText}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}"
+                  <TextBlock Grid.Column="2" Text="{Binding SoloText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextSecondaryBrush}"
                              HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
                 <TextBlock Text="{Binding GangDetail}" IsVisible="{Binding HasFigures}"
-                           FontSize="10" Foreground="{DynamicResource TextDimBrush}"/>
+                           FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"/>
               </StackPanel>
             </StackPanel>
           </StackPanel>
@@ -247,7 +244,7 @@
       <!-- Multi-line, so it gets a tab of its own rather than crowding the header. -->
       <TabItem Header="{x:Static loc:CorpText.TabDescription}" IsVisible="{Binding HasDescription}">
         <ScrollViewer Padding="6 10">
-          <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+          <TextBlock Text="{Binding Description}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}"
                      TextWrapping="Wrap"/>
         </ScrollViewer>
       </TabItem>
@@ -257,7 +254,7 @@
       <TabItem Header="{x:Static loc:CorpText.TabKillsLosses}" IsVisible="{Binding HasKills}"
                IsSelected="{Binding KillsTabSelected, Mode=TwoWay}">
         <Grid RowDefinitions="Auto,*,Auto" Margin="0 6">
-          <TextBlock Grid.Row="0" Text="{Binding KillsStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+          <TextBlock Grid.Row="0" Text="{Binding KillsStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                      Margin="4 0 0 6" TextWrapping="Wrap"/>
           <!-- The Killmail Browser's own row, from the shared template — same layout,
                ship render, logos and security colouring. -->
@@ -279,16 +276,16 @@
           <Button Grid.Row="2" Content="{Binding LoadMoreKillsText}"
                   Command="{Binding LoadMoreKillsCommand}"
                   IsVisible="{Binding CanLoadMoreKills}"
-                  HorizontalAlignment="Center" Margin="0 8 0 0" Padding="12 5" FontSize="12" />
+                  HorizontalAlignment="Center" Margin="0 8 0 0" Padding="12 5" FontSize="{x:Static themes:FontSizes.Body}" />
         </Grid>
       </TabItem>
 
       <TabItem Header="{Binding MembersHeader}" IsVisible="{Binding HasMembers}">
         <Grid RowDefinitions="Auto,*" Margin="4 6">
-          <TextBlock Grid.Row="0" Text="{Binding MembersStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+          <TextBlock Grid.Row="0" Text="{Binding MembersStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                      TextWrapping="Wrap" Margin="0 0 0 6"/>
           <DataGrid Grid.Row="1" ItemsSource="{Binding Members}" x:Name="MembersGrid"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                     DoubleTapped="OnMemberDoubleTapped">
             <DataGrid.Columns>
@@ -299,16 +296,16 @@
                             Command="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).OpenMemberCommand}"
                             CommandParameter="{Binding}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColDetails}"  Binding="{Binding Subtitle}" FontSize="10" Width="*"
+              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColDetails}"  Binding="{Binding Subtitle}" FontSize="{x:Static themes:FontSizes.Small}" Width="*"
                                   IsVisible="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).ShowMemberSubtitle}"/>
-              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColLvl}"      Binding="{Binding Level}"    FontSize="10" Width="55"
+              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColLvl}"      Binding="{Binding Level}"    FontSize="{x:Static themes:FontSizes.Small}" Width="55"
                                   IsVisible="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).ShowAgentColumns}" CellStyleClasses="num"/>
-              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColDivision}" Binding="{Binding Division}" FontSize="10" Width="140"
+              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColDivision}" Binding="{Binding Division}" FontSize="{x:Static themes:FontSizes.Small}" Width="140"
                                   IsVisible="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).ShowAgentColumns}"/>
               <DataGridTemplateColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColStation}" Width="*" SortMemberPath="Station"
                                       IsVisible="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).ShowAgentStation}" ClipboardContentBinding="{Binding Station}">
@@ -318,13 +315,13 @@
                             Command="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).OpenStationCommand}"
                             CommandParameter="{Binding StationId}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"
                             ToolTip.Tip="{x:Static loc:CorpText.TipOpenInTheStationsTab}"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="ID"      Binding="{Binding Id}" FontSize="10"       Width="110" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="ID"      Binding="{Binding Id}" FontSize="{x:Static themes:FontSizes.Small}"       Width="110" CellStyleClasses="num"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -332,11 +329,11 @@
 
       <TabItem Header="{Binding HistoryHeader}" IsVisible="{Binding HasHistory}">
         <Grid RowDefinitions="Auto,*,Auto" Margin="4 6">
-          <TextBlock Grid.Row="0" Text="{Binding HistoryStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+          <TextBlock Grid.Row="0" Text="{Binding HistoryStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                      TextWrapping="Wrap" Margin="0 0 0 6"/>
           <DataGrid Grid.Row="1" ItemsSource="{Binding History}"
                     SelectedItem="{Binding SelectedHistory}"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                     DoubleTapped="OnHistoryDoubleTapped">
             <DataGrid.Columns>
@@ -349,14 +346,14 @@
                             CommandParameter="{Binding}"
                             IsEnabled="{Binding LinkId}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn x:DataType="svc:EntityHistoryRow" Header="{x:Static loc:CorpText.ColFrom}"     Binding="{Binding From}" FontSize="10"     Width="130"/>
-              <DataGridTextColumn x:DataType="svc:EntityHistoryRow" Header="{x:Static loc:CorpText.ColUntil}"    Binding="{Binding Until}" FontSize="10"    Width="130"/>
-              <DataGridTextColumn x:DataType="svc:EntityHistoryRow" Header="{x:Static loc:CorpText.ColDuration}" Binding="{Binding Duration}" FontSize="10" Width="130"/>
+              <DataGridTextColumn x:DataType="svc:EntityHistoryRow" Header="{x:Static loc:CorpText.ColFrom}"     Binding="{Binding From}" FontSize="{x:Static themes:FontSizes.Small}"     Width="130"/>
+              <DataGridTextColumn x:DataType="svc:EntityHistoryRow" Header="{x:Static loc:CorpText.ColUntil}"    Binding="{Binding Until}" FontSize="{x:Static themes:FontSizes.Small}"    Width="130"/>
+              <DataGridTextColumn x:DataType="svc:EntityHistoryRow" Header="{x:Static loc:CorpText.ColDuration}" Binding="{Binding Duration}" FontSize="{x:Static themes:FontSizes.Small}" Width="130"/>
             </DataGrid.Columns>
           </DataGrid>
 
@@ -365,25 +362,25 @@
                   Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
                   BorderThickness="1" CornerRadius="3">
             <StackPanel Spacing="6">
-              <TextBlock Text="{Binding StintStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+              <TextBlock Text="{Binding StintStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                          TextWrapping="Wrap" IsVisible="{Binding StintStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
               <StackPanel Spacing="6" IsVisible="{Binding Stint, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <TextBlock Text="{Binding Stint.Heading}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <TextBlock Text="{Binding Stint.Heading}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                 <Grid ColumnDefinitions="Auto,16,*,24,Auto,16,*" RowDefinitions="Auto,4,Auto,4,Auto">
-                  <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:CorpText.StintKills}"     FontSize="10" Foreground="{DynamicResource TextDimBrush}"/>
-                  <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Stint.KillsText}"              FontSize="11" Foreground="{DynamicResource GoodBrush}"/>
-                  <TextBlock Grid.Row="0" Grid.Column="4" Text="{x:Static loc:CorpText.StintLosses}"    FontSize="10" Foreground="{DynamicResource TextDimBrush}"/>
-                  <TextBlock Grid.Row="0" Grid.Column="6" Text="{Binding Stint.LossesText}"             FontSize="11" Foreground="{DynamicResource BadBrush}"/>
-                  <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:CorpText.EntityRattingTax}"  FontSize="10" Foreground="{DynamicResource TextDimBrush}"/>
-                  <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Stint.RattingText}"            FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                  <TextBlock Grid.Row="2" Grid.Column="4" Text="{x:Static loc:CorpText.EntityIndustryTax}" FontSize="10" Foreground="{DynamicResource TextDimBrush}"/>
-                  <TextBlock Grid.Row="2" Grid.Column="6" Text="{Binding Stint.IndustryText}"           FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                  <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:CorpText.StintContracts}" FontSize="10" Foreground="{DynamicResource TextDimBrush}"/>
-                  <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding Stint.ContractsText}"          FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                  <TextBlock Grid.Row="4" Grid.Column="4" Text="{x:Static loc:CorpText.StintTrades}"    FontSize="10" Foreground="{DynamicResource TextDimBrush}"/>
-                  <TextBlock Grid.Row="4" Grid.Column="6" Text="{Binding Stint.TradesText}"             FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                  <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:CorpText.StintKills}"     FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"/>
+                  <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding Stint.KillsText}"              FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource GoodBrush}"/>
+                  <TextBlock Grid.Row="0" Grid.Column="4" Text="{x:Static loc:CorpText.StintLosses}"    FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"/>
+                  <TextBlock Grid.Row="0" Grid.Column="6" Text="{Binding Stint.LossesText}"             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}"/>
+                  <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:CorpText.EntityRattingTax}"  FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"/>
+                  <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding Stint.RattingText}"            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                  <TextBlock Grid.Row="2" Grid.Column="4" Text="{x:Static loc:CorpText.EntityIndustryTax}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"/>
+                  <TextBlock Grid.Row="2" Grid.Column="6" Text="{Binding Stint.IndustryText}"           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                  <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:CorpText.StintContracts}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"/>
+                  <TextBlock Grid.Row="4" Grid.Column="2" Text="{Binding Stint.ContractsText}"          FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                  <TextBlock Grid.Row="4" Grid.Column="4" Text="{x:Static loc:CorpText.StintTrades}"    FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}"/>
+                  <TextBlock Grid.Row="4" Grid.Column="6" Text="{Binding Stint.TradesText}"             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}"/>
                 </Grid>
-                <TextBlock Text="{x:Static loc:CorpText.StintNote}" FontSize="9" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
+                <TextBlock Text="{x:Static loc:CorpText.StintNote}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
               </StackPanel>
             </StackPanel>
           </Border>
@@ -394,15 +391,15 @@
       <TabItem Header="{x:Static loc:CorpText.TabEntityContracts}" IsVisible="{Binding HasActivity}">
         <Grid RowDefinitions="Auto,Auto,*" Margin="4 6">
           <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0 0 0 6">
-            <TextBlock Text="{x:Static loc:CorpText.FromLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"/>
-            <CalendarDatePicker SelectedDate="{Binding ActivityFrom}" FontSize="11" Height="24" Width="130"/>
-            <TextBlock Text="{x:Static loc:CorpText.ThruLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 0 0"/>
-            <CalendarDatePicker SelectedDate="{Binding ActivityThru}" FontSize="11" Height="24" Width="130"/>
+            <TextBlock Text="{x:Static loc:CorpText.FromLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"/>
+            <CalendarDatePicker SelectedDate="{Binding ActivityFrom}" FontSize="{x:Static themes:FontSizes.Body}" Height="24" Width="130"/>
+            <TextBlock Text="{x:Static loc:CorpText.ThruLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 0 0"/>
+            <CalendarDatePicker SelectedDate="{Binding ActivityThru}" FontSize="{x:Static themes:FontSizes.Body}" Height="24" Width="130"/>
           </StackPanel>
-          <TextBlock Grid.Row="1" Text="{Binding ContractsStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+          <TextBlock Grid.Row="1" Text="{Binding ContractsStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                      TextWrapping="Wrap" Margin="0 0 0 6"/>
           <DataGrid Grid.Row="2" ItemsSource="{Binding EntityContracts}"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10" CanUserSortColumns="True" CanUserResizeColumns="True"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}" CanUserSortColumns="True" CanUserResizeColumns="True"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
               <DataGridTextColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:MarketText.ColIssued}" Binding="{Binding IssuedText}" SortMemberPath="Issued" Width="130"/>
@@ -414,7 +411,7 @@
                     <Button Command="{Binding OpenContract}" Background="Transparent" BorderThickness="0" Padding="0"
                             Cursor="Hand" HorizontalContentAlignment="Left" VerticalAlignment="Center"
                             ToolTip.Tip="{x:Static loc:SalesText.TipOpenContract}">
-                      <TextBlock Text="{Binding Contents}" FontSize="10" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding Contents}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis"/>
                     </Button>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
@@ -426,7 +423,7 @@
                   <DataTemplate x:DataType="vm:EntityContractRowVm">
                     <Button Content="{Binding OtherParty}" Command="{Binding OpenOtherParty}" IsEnabled="{Binding HasOtherParty}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
@@ -434,7 +431,7 @@
               <DataGridTemplateColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="110" SortMemberPath="StatusText" ClipboardContentBinding="{Binding StatusText}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityContractRowVm">
-                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontSize="10" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
@@ -443,7 +440,7 @@
                   <DataTemplate x:DataType="vm:EntityContractRowVm">
                     <Button Content="{Binding Location}" Command="{Binding OpenLocation}" IsEnabled="{Binding HasLocationLink}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
@@ -458,15 +455,15 @@
       <TabItem Header="{x:Static loc:CorpText.TabEntityMarket}" IsVisible="{Binding HasActivity}">
         <Grid RowDefinitions="Auto,Auto,*" Margin="4 6">
           <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0 0 0 6">
-            <TextBlock Text="{x:Static loc:CorpText.FromLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"/>
-            <CalendarDatePicker SelectedDate="{Binding ActivityFrom}" FontSize="11" Height="24" Width="130"/>
-            <TextBlock Text="{x:Static loc:CorpText.ThruLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 0 0"/>
-            <CalendarDatePicker SelectedDate="{Binding ActivityThru}" FontSize="11" Height="24" Width="130"/>
+            <TextBlock Text="{x:Static loc:CorpText.FromLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"/>
+            <CalendarDatePicker SelectedDate="{Binding ActivityFrom}" FontSize="{x:Static themes:FontSizes.Body}" Height="24" Width="130"/>
+            <TextBlock Text="{x:Static loc:CorpText.ThruLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="6 0 0 0"/>
+            <CalendarDatePicker SelectedDate="{Binding ActivityThru}" FontSize="{x:Static themes:FontSizes.Body}" Height="24" Width="130"/>
           </StackPanel>
-          <TextBlock Grid.Row="1" Text="{Binding TradesStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+          <TextBlock Grid.Row="1" Text="{Binding TradesStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                      TextWrapping="Wrap" Margin="0 0 0 6"/>
           <DataGrid Grid.Row="2" ItemsSource="{Binding Trades}"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10" CanUserSortColumns="True" CanUserResizeColumns="True"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}" CanUserSortColumns="True" CanUserResizeColumns="True"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
               <DataGridTextColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:CorpText.ColDate}" Binding="{Binding DateText}" SortMemberPath="Date" Width="130"/>
@@ -475,7 +472,7 @@
                   <DataTemplate x:DataType="vm:EntityTradeRowVm">
                     <Button Content="{Binding TypeName}" Command="{Binding OpenItem}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"
                             ToolTip.Tip="{x:Static loc:CorpText.TipOpenInItemBrowser}"/>
                   </DataTemplate>
@@ -484,7 +481,7 @@
               <DataGridTemplateColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:AssetsText.ColSide}" Width="70" SortMemberPath="TheyBought" ClipboardContentBinding="{Binding SideText}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityTradeRowVm">
-                    <TextBlock Text="{Binding SideText}" Foreground="{Binding SideColor}" FontSize="10" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding SideText}" Foreground="{Binding SideColor}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
@@ -496,7 +493,7 @@
                   <DataTemplate x:DataType="vm:EntityTradeRowVm">
                     <Button Content="{Binding OtherParty}" Command="{Binding OpenOtherParty}" IsEnabled="{Binding HasOtherParty}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
@@ -510,10 +507,10 @@
       <!-- Taxes the pilot or corporation paid into ours, as Corp Activity reports them -->
       <TabItem Header="{x:Static loc:CorpText.TabCorpTaxes}" IsVisible="{Binding HasTaxes}">
         <Grid RowDefinitions="Auto,*" Margin="4 6">
-          <TextBlock Grid.Row="0" Text="{Binding TaxesStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+          <TextBlock Grid.Row="0" Text="{Binding TaxesStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                      TextWrapping="Wrap" Margin="0 0 0 6"/>
           <DataGrid Grid.Row="1" ItemsSource="{Binding Taxes}"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10" CanUserSortColumns="True" CanUserResizeColumns="True"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}" CanUserSortColumns="True" CanUserResizeColumns="True"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
               <DataGridTextColumn x:DataType="vm:EntityTaxMonthRowVm" Header="{x:Static loc:CorpText.ColMonth}" Binding="{Binding MonthText}" SortMemberPath="SortKey" Width="90"/>
@@ -522,7 +519,7 @@
                   <DataTemplate x:DataType="vm:EntityTaxMonthRowVm">
                     <Button Content="{Binding Corporation}" Command="{Binding OpenCorporation}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
@@ -537,9 +534,9 @@
 
       <TabItem Header="{x:Static loc:CorpText.TabStations}" IsVisible="{Binding HasStations}">
         <Grid RowDefinitions="Auto,*" Margin="4 6">
-          <TextBlock Grid.Row="0" Text="{Binding StationsStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 0 6"/>
+          <TextBlock Grid.Row="0" Text="{Binding StationsStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 0 6"/>
           <DataGrid Grid.Row="1" ItemsSource="{Binding Stations}"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
               <DataGridTemplateColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColStation}" Width="*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
@@ -549,14 +546,14 @@
                             Command="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).OpenStationCommand}"
                             CommandParameter="{Binding StationId}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"
                             ToolTip.Tip="{x:Static loc:CorpText.TipOpenInTheStationsTab}"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColSystem}"   Binding="{Binding System}" FontSize="10"   Width="130"/>
-              <DataGridTextColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColRegion}"   Binding="{Binding Region}" FontSize="10"   Width="150"/>
+              <DataGridTextColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColSystem}"   Binding="{Binding System}" FontSize="{x:Static themes:FontSizes.Small}"   Width="130"/>
+              <DataGridTextColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColRegion}"   Binding="{Binding Region}" FontSize="{x:Static themes:FontSizes.Small}"   Width="150"/>
               <DataGridTemplateColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColSec}" Width="60" SortMemberPath="Security" CellStyleClasses="num" ClipboardContentBinding="{Binding SecurityText}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:EntityStationRow">
@@ -566,7 +563,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColAgents}"   Binding="{Binding Agents}" FontSize="10"   Width="70" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColAgents}"   Binding="{Binding Agents}" FontSize="{x:Static themes:FontSizes.Small}"   Width="70" CellStyleClasses="num"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -576,13 +573,13 @@
            take off me" — so they get a grid each rather than a side column to scan past. -->
       <TabItem Header="{x:Static loc:CorpText.TabOrders}" IsVisible="{Binding HasOrders}">
         <Grid RowDefinitions="Auto,*" Margin="4 6">
-          <TextBlock Grid.Row="0" Text="{Binding OrdersStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 0 6"/>
+          <TextBlock Grid.Row="0" Text="{Binding OrdersStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 0 6"/>
           <Grid Grid.Row="1" ColumnDefinitions="*,10,*">
             <Grid Grid.Column="0" RowDefinitions="Auto,*">
-              <TextBlock Grid.Row="0" Text="{x:Static loc:CorpText.Sells}" FontSize="11" FontWeight="SemiBold"
+              <TextBlock Grid.Row="0" Text="{x:Static loc:CorpText.Sells}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                          Foreground="{DynamicResource AccentBrush}" Margin="0 0 0 4"/>
               <DataGrid Grid.Row="1" ItemsSource="{Binding Sells}"
-                        IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                        IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
                 <DataGrid.Columns>
                   <DataGridTemplateColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColItem}" Width="*" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}">
@@ -592,23 +589,23 @@
                                 Command="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).OpenItemCommand}"
                                 CommandParameter="{Binding TypeId}"
                                 Background="Transparent" BorderThickness="0" Padding="0"
-                                FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                                FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                                 HorizontalContentAlignment="Left" VerticalAlignment="Center"
                                 ToolTip.Tip="{x:Static loc:CorpText.TipOpenInItemBrowser}"/>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColLowPrice}"  Binding="{Binding LowText}"  SortMemberPath="LowPrice"  FontSize="10" Width="110" CellStyleClasses="num"/>
-                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColHighPrice}" Binding="{Binding HighText}" SortMemberPath="HighPrice" FontSize="10" Width="110" CellStyleClasses="num"/>
+                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColLowPrice}"  Binding="{Binding LowText}"  SortMemberPath="LowPrice"  FontSize="{x:Static themes:FontSizes.Small}" Width="110" CellStyleClasses="num"/>
+                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColHighPrice}" Binding="{Binding HighText}" SortMemberPath="HighPrice" FontSize="{x:Static themes:FontSizes.Small}" Width="110" CellStyleClasses="num"/>
                 </DataGrid.Columns>
               </DataGrid>
             </Grid>
 
             <Grid Grid.Column="2" RowDefinitions="Auto,*">
-              <TextBlock Grid.Row="0" Text="{x:Static loc:CorpText.Buys}" FontSize="11" FontWeight="SemiBold"
+              <TextBlock Grid.Row="0" Text="{x:Static loc:CorpText.Buys}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                          Foreground="{DynamicResource GoodBrush}" Margin="0 0 0 4"/>
               <DataGrid Grid.Row="1" ItemsSource="{Binding Buys}"
-                        IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                        IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
                 <DataGrid.Columns>
                   <DataGridTemplateColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColItem}" Width="*" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}">
@@ -618,14 +615,14 @@
                                 Command="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).OpenItemCommand}"
                                 CommandParameter="{Binding TypeId}"
                                 Background="Transparent" BorderThickness="0" Padding="0"
-                                FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                                FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                                 HorizontalContentAlignment="Left" VerticalAlignment="Center"
                                 ToolTip.Tip="{x:Static loc:CorpText.TipOpenInItemBrowser}"/>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColLowPrice}"  Binding="{Binding LowText}"  SortMemberPath="LowPrice"  FontSize="10" Width="110" CellStyleClasses="num"/>
-                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColHighPrice}" Binding="{Binding HighText}" SortMemberPath="HighPrice" FontSize="10" Width="110" CellStyleClasses="num"/>
+                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColLowPrice}"  Binding="{Binding LowText}"  SortMemberPath="LowPrice"  FontSize="{x:Static themes:FontSizes.Small}" Width="110" CellStyleClasses="num"/>
+                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColHighPrice}" Binding="{Binding HighText}" SortMemberPath="HighPrice" FontSize="{x:Static themes:FontSizes.Small}" Width="110" CellStyleClasses="num"/>
                 </DataGrid.Columns>
               </DataGrid>
             </Grid>
@@ -635,9 +632,9 @@
 
       <TabItem Header="{x:Static loc:CorpText.TabLpOffers}" IsVisible="{Binding HasLpOffers}">
         <Grid RowDefinitions="Auto,*" Margin="4 6">
-          <TextBlock Grid.Row="0" Text="{Binding LpOffersStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 0 6"/>
+          <TextBlock Grid.Row="0" Text="{Binding LpOffersStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 0 6"/>
           <DataGrid Grid.Row="1" ItemsSource="{Binding LpOffers}"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
               <DataGridTemplateColumn x:DataType="svc:LpOfferRow" Header="{x:Static loc:CorpText.ColItem}" Width="*" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}">
@@ -647,16 +644,16 @@
                             Command="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).OpenItemCommand}"
                             CommandParameter="{Binding TypeId}"
                             Background="Transparent" BorderThickness="0" Padding="0"
-                            FontSize="10" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
+                            FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                             HorizontalContentAlignment="Left" VerticalAlignment="Center"
                             ToolTip.Tip="{x:Static loc:CorpText.TipOpenInItemBrowser}"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="{x:Static loc:CorpText.ColQty}"      Binding="{Binding Quantity}" FontSize="10" Width="80" CellStyleClasses="num"/>
-              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="LP"       Binding="{Binding LpText}" SortMemberPath="LpCost" FontSize="10"   Width="110" CellStyleClasses="num"/>
-              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="ISK"      Binding="{Binding IskText}" SortMemberPath="IskCost" FontSize="10"  Width="130" CellStyleClasses="num"/>
-              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="{x:Static loc:CorpText.ColRequires}" Binding="{Binding Required}" FontSize="10" Width="300"/>
+              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="{x:Static loc:CorpText.ColQty}"      Binding="{Binding Quantity}" FontSize="{x:Static themes:FontSizes.Small}" Width="80" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="LP"       Binding="{Binding LpText}" SortMemberPath="LpCost" FontSize="{x:Static themes:FontSizes.Small}"   Width="110" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="ISK"      Binding="{Binding IskText}" SortMemberPath="IskCost" FontSize="{x:Static themes:FontSizes.Small}"  Width="130" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="{x:Static loc:CorpText.ColRequires}" Binding="{Binding Required}" FontSize="{x:Static themes:FontSizes.Small}" Width="300"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -664,15 +661,15 @@
 
       <TabItem Header="{x:Static loc:CorpText.TabFactionWarfare}" IsVisible="{Binding HasWarfare}">
         <Grid RowDefinitions="Auto,*" Margin="4 6">
-          <TextBlock Grid.Row="0" Text="{Binding WarfareStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 0 6"/>
+          <TextBlock Grid.Row="0" Text="{Binding WarfareStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 0 6"/>
           <DataGrid Grid.Row="1" ItemsSource="{Binding Warfare}"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColSystem}"    Binding="{Binding System}" FontSize="10"    Width="140"/>
-              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColRegion}"    Binding="{Binding Region}" FontSize="10"    Width="150"/>
-              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColRole}"      Binding="{Binding Role}" FontSize="10"      Width="80"/>
-              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColOwner}"     Binding="{Binding Owner}" FontSize="10"     Width="150"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColSystem}"    Binding="{Binding System}" FontSize="{x:Static themes:FontSizes.Small}"    Width="140"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColRegion}"    Binding="{Binding Region}" FontSize="{x:Static themes:FontSizes.Small}"    Width="150"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColRole}"      Binding="{Binding Role}" FontSize="{x:Static themes:FontSizes.Small}"      Width="80"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColOwner}"     Binding="{Binding Owner}" FontSize="{x:Static themes:FontSizes.Small}"     Width="150"/>
               <!-- Red when it differs from the owner: the system has been taken and not reset. -->
               <DataGridTemplateColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColHeldBy}" SortMemberPath="Occupier" Width="150" ClipboardContentBinding="{Binding Occupier}">
                 <DataGridTemplateColumn.CellTemplate>
@@ -682,10 +679,10 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColContested}" Binding="{Binding Contested}" FontSize="10" Width="100"/>
-              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="%"         Binding="{Binding ContestedPercent}" SortMemberPath="ContestedFraction" FontSize="10" Width="70" CellStyleClasses="num"/>
-              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColPoints}"    Binding="{Binding PointsText}"    SortMemberPath="Points"    FontSize="10" Width="90" CellStyleClasses="num"/>
-              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColThreshold}" Binding="{Binding ThresholdText}" SortMemberPath="Threshold" FontSize="10" Width="*" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColContested}" Binding="{Binding Contested}" FontSize="{x:Static themes:FontSizes.Small}" Width="100"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="%"         Binding="{Binding ContestedPercent}" SortMemberPath="ContestedFraction" FontSize="{x:Static themes:FontSizes.Small}" Width="70" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColPoints}"    Binding="{Binding PointsText}"    SortMemberPath="Points"    FontSize="{x:Static themes:FontSizes.Small}" Width="90" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColThreshold}" Binding="{Binding ThresholdText}" SortMemberPath="Threshold" FontSize="{x:Static themes:FontSizes.Small}" Width="*" CellStyleClasses="num"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -698,20 +695,20 @@
             <Button Classes="link" IsVisible="{Binding HasLastSeen}" Command="{Binding OpenLastSeenSystem}"
                     ToolTip.Tip="{x:Static loc:IntelText.TipOpenSystem}" Background="Transparent" BorderThickness="0"
                     Padding="0" MinHeight="0" Cursor="Hand" HorizontalAlignment="Left">
-              <TextBlock Text="{Binding LastSeenText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+              <TextBlock Text="{Binding LastSeenText}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
                          TextWrapping="Wrap"/>
             </Button>
-            <TextBlock Text="{Binding IntelStatus}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding IntelStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"/>
           </StackPanel>
           <DataGrid Grid.Row="1" ItemsSource="{Binding Intel}"
-                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
+                    IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColWhen}"     Binding="{Binding When}" FontSize="10"     Width="130"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColSystem}"   Binding="{Binding System}" FontSize="10"   Width="130"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColShip}"     Binding="{Binding Ship}" FontSize="10"     Width="160"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColChannel}"  Binding="{Binding Channel}" FontSize="10"  Width="140"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColReporter}" Binding="{Binding Reporter}" FontSize="10" Width="*"/>
+              <DataGridTextColumn Header="{x:Static loc:CorpText.ColWhen}"     Binding="{Binding When}" FontSize="{x:Static themes:FontSizes.Small}"     Width="130"/>
+              <DataGridTextColumn Header="{x:Static loc:CorpText.ColSystem}"   Binding="{Binding System}" FontSize="{x:Static themes:FontSizes.Small}"   Width="130"/>
+              <DataGridTextColumn Header="{x:Static loc:CorpText.ColShip}"     Binding="{Binding Ship}" FontSize="{x:Static themes:FontSizes.Small}"     Width="160"/>
+              <DataGridTextColumn Header="{x:Static loc:CorpText.ColChannel}"  Binding="{Binding Channel}" FontSize="{x:Static themes:FontSizes.Small}"  Width="140"/>
+              <DataGridTextColumn Header="{x:Static loc:CorpText.ColReporter}" Binding="{Binding Reporter}" FontSize="{x:Static themes:FontSizes.Small}" Width="*"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using EveConsole.Localization;
+using EveConsole.Themes;
 using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
@@ -118,7 +119,7 @@ public partial class FormatBar : UserControl
         var address = new TextBox { Text = url, Width = 280, PlaceholderText = "https://" };
         var save    = new Button { Content = EveChatText.LinkSave, IsDefault = true };
         var buttons = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
-        var content = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = EveChatText.LinkWords, FontSize = 11 }, words, new TextBlock { Text = EveChatText.LinkAddress, FontSize = 11, Margin = new Thickness(0, 4, 0, 0) }, address, buttons } };
+        var content = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = EveChatText.LinkWords, FontSize = FontSizes.Body }, words, new TextBlock { Text = EveChatText.LinkAddress, FontSize = FontSizes.Body, Margin = new Thickness(0, 4, 0, 0) }, address, buttons } };
         var asking  = _open = new Flyout { Content = content, Placement = Placed };
         if (url.Length > 0)
         {

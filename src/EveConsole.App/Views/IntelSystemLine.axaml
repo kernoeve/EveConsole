@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.IntelSystemLine"
@@ -27,7 +28,7 @@
             <Image Source="{Binding Badge.Picture}" Width="10" Height="10" />
           </Border>
         </Panel>
-        <TextBlock Text="{Binding CountText}" IsVisible="{Binding HasCount}" FontSize="10" FontWeight="SemiBold"
+        <TextBlock Text="{Binding CountText}" IsVisible="{Binding HasCount}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                    VerticalAlignment="Bottom" Margin="0 0 0 1" Foreground="{DynamicResource TextPrimaryBrush}" />
       </StackPanel>
     </DataTemplate>
@@ -47,7 +48,7 @@
     </Style>
     <Style Selector="Border.badge > TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
@@ -63,7 +64,7 @@
     </Style>
 
     <Style Selector="TextBlock.count">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="Foreground" Value="{DynamicResource BadBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
@@ -102,10 +103,10 @@
     <views:IntelFitPanel Grid.Column="1" Margin="6 0 6 0">
       <!-- Where: the system, its region small under it (in the tooltip on the single line). -->
       <StackPanel VerticalAlignment="Center" Margin="0 0 8 0" ToolTip.Tip="{Binding SystemTip}">
-        <TextBlock Text="{Binding SystemName}" FontSize="11" FontWeight="{Binding NameWeight}" MaxWidth="96"
+        <TextBlock Text="{Binding SystemName}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="{Binding NameWeight}" MaxWidth="96"
                    TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrightBrush}" />
         <Panel Classes="region">
-          <TextBlock Text="{Binding RegionText}" IsVisible="{Binding HasRegion}" FontSize="8.5" MaxWidth="96" Margin="0 -1 0 0"
+          <TextBlock Text="{Binding RegionText}" IsVisible="{Binding HasRegion}" FontSize="{x:Static themes:FontSizes.Tiny}" MaxWidth="96" Margin="0 -1 0 0"
                      TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
         </Panel>
       </StackPanel>
@@ -113,7 +114,7 @@
       <!-- How many. -->
       <TextBlock Classes="count" Classes.novisual="{Binding IsNoVisual}" Text="{Binding CountText}" IsVisible="{Binding HasCount}"
                  ToolTip.Tip="{Binding CountTip}" Margin="0 0 8 0" />
-      <TextBlock views:IntelFitPanel.Drop="7" Text="{Binding GateText}" IsVisible="{Binding HasGate}" FontSize="10" VerticalAlignment="Center"
+      <TextBlock views:IntelFitPanel.Drop="7" Text="{Binding GateText}" IsVisible="{Binding HasGate}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"
                  Margin="0 0 8 0" MaxWidth="90" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource WarnBrush}" />
 
       <!-- What they fly: the most flown hull by icon and name, ×n; the next ones by icon. -->
@@ -121,10 +122,10 @@
               Background="{DynamicResource SurfacePanelAltBrush}" ToolTip.Tip="{Binding PrimaryHull.Text}">
         <Image Source="{Binding PrimaryHull.Picture}" Width="20" Height="20" />
       </Border>
-      <TextBlock views:IntelFitPanel.Drop="3" Text="{Binding PrimaryHullName}" IsVisible="{Binding HasPrimaryHull}" FontSize="11"
+      <TextBlock views:IntelFitPanel.Drop="3" Text="{Binding PrimaryHullName}" IsVisible="{Binding HasPrimaryHull}" FontSize="{x:Static themes:FontSizes.Body}"
                  VerticalAlignment="Center" Margin="4 0 0 0" MaxWidth="84" TextTrimming="CharacterEllipsis"
                  Foreground="{DynamicResource TextPrimaryBrush}" />
-      <TextBlock views:IntelFitPanel.Drop="6" Text="{Binding PrimaryHullCount}" IsVisible="{Binding HasPrimaryHullCount}" FontSize="10" FontWeight="SemiBold"
+      <TextBlock views:IntelFitPanel.Drop="6" Text="{Binding PrimaryHullCount}" IsVisible="{Binding HasPrimaryHullCount}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                  VerticalAlignment="Center" Margin="2 0 0 0" Foreground="{DynamicResource TextSecondaryBrush}" />
       <ItemsControl views:IntelFitPanel.Drop="5" ItemsSource="{Binding OtherHulls}" IsVisible="{Binding HasOtherHulls}"
                     VerticalAlignment="Center" Margin="5 0 0 0">
@@ -140,21 +141,21 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock views:IntelFitPanel.Drop="5" Text="{Binding HullsMore}" IsVisible="{Binding HasHullsMore}" FontSize="10"
+      <TextBlock views:IntelFitPanel.Drop="5" Text="{Binding HullsMore}" IsVisible="{Binding HasHullsMore}" FontSize="{x:Static themes:FontSizes.Small}"
                  VerticalAlignment="Center" Margin="3 0 0 0" ToolTip.Tip="{Binding HullsMoreTip}" Foreground="{DynamicResource TextMutedBrush}" />
 
       <!-- Who: one pilot by portrait (and alliance), a group by its logos with counts, largest first, then "+N". -->
       <ContentControl Content="{Binding Who.First}" ContentTemplate="{StaticResource WhoPicture}" IsVisible="{Binding Who.HasTokens}"
                       VerticalAlignment="Center" Margin="10 0 0 0" />
-      <TextBlock views:IntelFitPanel.Drop="2" Text="{Binding Who.First.Name}" IsVisible="{Binding Who.HasTokens}" FontSize="11"
+      <TextBlock views:IntelFitPanel.Drop="2" Text="{Binding Who.First.Name}" IsVisible="{Binding Who.HasTokens}" FontSize="{x:Static themes:FontSizes.Body}"
                  VerticalAlignment="Center" Margin="4 0 0 0" MaxWidth="110" TextTrimming="CharacterEllipsis"
                  Foreground="{DynamicResource TextPrimaryBrush}" ToolTip.Tip="{Binding Who.Tip}" />
       <ContentControl views:IntelFitPanel.Drop="4" Content="{Binding Who.Second}" ContentTemplate="{StaticResource WhoPicture}"
                       IsVisible="{Binding Who.HasSecond}" VerticalAlignment="Center" Margin="6 0 0 0" />
-      <TextBlock views:IntelFitPanel.Drop="1" Text="{Binding Who.Second.Name}" IsVisible="{Binding Who.HasSecond}" FontSize="11"
+      <TextBlock views:IntelFitPanel.Drop="1" Text="{Binding Who.Second.Name}" IsVisible="{Binding Who.HasSecond}" FontSize="{x:Static themes:FontSizes.Body}"
                  VerticalAlignment="Center" Margin="4 0 0 0" MaxWidth="100" TextTrimming="CharacterEllipsis"
                  Foreground="{DynamicResource TextSecondaryBrush}" />
-      <TextBlock views:IntelFitPanel.Drop="4" Text="{Binding Who.MoreText}" IsVisible="{Binding Who.HasMore}" FontSize="10"
+      <TextBlock views:IntelFitPanel.Drop="4" Text="{Binding Who.MoreText}" IsVisible="{Binding Who.HasMore}" FontSize="{x:Static themes:FontSizes.Small}"
                  VerticalAlignment="Center" Margin="4 0 0 0" ToolTip.Tip="{Binding Who.Tip}" Foreground="{DynamicResource TextMutedBrush}" />
     </views:IntelFitPanel>
 
@@ -175,7 +176,7 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
       <Border Classes="age" ToolTip.Tip="{Binding AgeTip}">
-        <TextBlock Text="{Binding AgeText}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+        <TextBlock Text="{Binding AgeText}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
       </Border>
     </StackPanel>
   </Grid>

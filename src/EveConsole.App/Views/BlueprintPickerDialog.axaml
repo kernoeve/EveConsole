@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:svc="using:EveConsole.Services"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.BlueprintPickerDialog"
@@ -14,7 +15,7 @@
     <!-- Blueprint search -->
     <StackPanel Grid.Row="0" Spacing="4" Margin="0 0 0 8">
       <TextBlock Text="{x:Static loc:CommonText.BlueprintSearchByProductName}"
-                 FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                 FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
       <TextBox x:Name="SearchBox"
                Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="6 4"
@@ -29,26 +30,26 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="svc:BlueprintSearchResult">
               <TextBlock Text="{Binding DisplayName}"
-                         FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" Padding="4 2" />
+                         FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" Padding="4 2" />
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
       </Border>
       <TextBlock x:Name="SelectedBlueprintText"
-                 FontSize="10" Foreground="{DynamicResource GoodBrush}"
+                 FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource GoodBrush}"
                  IsVisible="False" />
     </StackPanel>
 
     <!-- ME / Runs -->
     <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0 0 0 10">
       <StackPanel Grid.Column="0" Spacing="4" Margin="0 0 6 0">
-        <TextBlock Text="{x:Static loc:CommonText.MeLevelLabel}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+        <TextBlock Text="{x:Static loc:CommonText.MeLevelLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
         <NumericUpDown x:Name="MeBox"
                        Value="10" Minimum="0" Maximum="25" Increment="1"
                        Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Spacing="4" Margin="6 0 0 0">
-        <TextBlock Text="{x:Static loc:CommonText.RunsLabel}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+        <TextBlock Text="{x:Static loc:CommonText.RunsLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
         <NumericUpDown x:Name="RunsBox"
                        Value="1" Minimum="1" Maximum="999999" Increment="1"
                        Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
@@ -58,7 +59,7 @@
     <!-- Scope / Park -->
     <Grid Grid.Row="2" ColumnDefinitions="*,*" Margin="0 0 0 10">
       <StackPanel Grid.Column="0" Spacing="4" Margin="0 0 6 0">
-        <TextBlock Text="{x:Static loc:CommonText.MaterialsFromLabel}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+        <TextBlock Text="{x:Static loc:CommonText.MaterialsFromLabel}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
         <ComboBox x:Name="ScopeBox"
                   SelectedIndex="0"
                   Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
@@ -68,7 +69,7 @@
         </ComboBox>
       </StackPanel>
       <StackPanel Grid.Column="1" Spacing="4" Margin="6 0 0 0">
-        <TextBlock Text="{x:Static loc:CommonText.IndyParkWholeChain}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+        <TextBlock Text="{x:Static loc:CommonText.IndyParkWholeChain}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
         <ComboBox x:Name="ParkBox"
                   Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                   HorizontalAlignment="Stretch" />
@@ -77,7 +78,7 @@
 
     <!-- Error -->
     <TextBlock x:Name="ErrorText" Grid.Row="3"
-               FontSize="11" Foreground="{DynamicResource BadBrush}"
+               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}"
                IsVisible="False" Margin="0 0 0 6" />
 
     <!-- OK / Cancel -->
@@ -85,11 +86,11 @@
                 VerticalAlignment="Bottom" HorizontalAlignment="Right">
       <Button x:Name="OkButton" Content="{x:Static loc:CommonText.AddItems}"
               Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource SurfaceBaseBrush}"
-              FontWeight="SemiBold" FontSize="12"
+              FontWeight="SemiBold" FontSize="{x:Static themes:FontSizes.Body}"
               Padding="14 6" Click="OnOkClick" />
       <Button Content="{x:Static loc:CommonText.Cancel2}"
               Background="{DynamicResource SurfaceHoverBrush}" Foreground="{DynamicResource TextMutedBrush}"
-              FontSize="12" Padding="14 6"
+              FontSize="{x:Static themes:FontSizes.Body}" Padding="14 6"
               Click="OnCancelClick" />
     </StackPanel>
 

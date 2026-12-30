@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.EmoteButton"
@@ -39,7 +40,7 @@
               <Border Classes="suggest" Classes.current="{Binding IsCurrent}" PointerPressed="OnSuggestPressed">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <views:EmoteView Emote="{Binding Emote}" Box="22" />
-                  <TextBlock Text="{Binding Emote.Code}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding Emote.Code}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
                 </StackPanel>
               </Border>
             </DataTemplate>

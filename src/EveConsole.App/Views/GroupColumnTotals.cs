@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using EveConsole.Themes;
 
 namespace EveConsole.Views;
 
@@ -80,7 +81,7 @@ public sealed class GroupColumnTotals : Panel
             if (totals(column, rows) is not { } total || total.Text.Length == 0) continue;
             var text = new TextBlock
             {
-                Text = total.Text, Tag = column, FontSize = 10, FontWeight = FontWeight.SemiBold,
+                Text = total.Text, Tag = column, FontSize = FontSizes.Small, FontWeight = FontWeight.SemiBold,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
             };
             if (total.Foreground is { } brush) text.Foreground = brush;

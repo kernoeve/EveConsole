@@ -13,7 +13,7 @@ public class StructureTests
 {
     private const string KnownFile = "tests/EveConsole.Tests/Structure/known.txt";
 
-    private static readonly string Root = FindRoot();
+    internal static readonly string Root = FindRoot();
 
     private static readonly Dictionary<(string Rule, string Path), IReadOnlyList<int>> Found = Scan();
 

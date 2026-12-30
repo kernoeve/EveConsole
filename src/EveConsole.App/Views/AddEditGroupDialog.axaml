@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="using:EveConsole.ViewModels"
         xmlns:svc="using:EveConsole.Services"
@@ -15,82 +16,82 @@
     <StackPanel Grid.Row="0" Spacing="16">
 
       <StackPanel Spacing="5">
-        <TextBlock Text="{x:Static loc:MarketText.GroupNameLabel}" FontSize="10" FontWeight="SemiBold"
+        <TextBlock Text="{x:Static loc:MarketText.GroupNameLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
         <TextBox x:Name="NameBox"
                  Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                  CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                 FontSize="13" Padding="8 5" />
+                 FontSize="{x:Static themes:FontSizes.Lead}" Padding="8 5" />
       </StackPanel>
 
       <StackPanel Spacing="5">
-        <TextBlock Text="{x:Static loc:MarketText.CollectionLabel}" FontSize="10" FontWeight="SemiBold"
+        <TextBlock Text="{x:Static loc:MarketText.CollectionLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
         <ComboBox x:Name="CollectionBox"
                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                  FontSize="12" HorizontalAlignment="Stretch" />
+                  FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Stretch" />
       </StackPanel>
 
       <StackPanel Spacing="5">
-        <TextBlock Text="{x:Static loc:MarketText.StationLabel}" FontSize="10" FontWeight="SemiBold"
+        <TextBlock Text="{x:Static loc:MarketText.StationLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
         <ComboBox x:Name="StationBox"
                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                  FontSize="12" HorizontalAlignment="Stretch">
+                  FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Stretch">
           <!-- Each station named as the screen names it; the station itself, with its English
                name, is what the group saves. -->
           <ComboBox.ItemTemplate>
             <DataTemplate x:DataType="svc:MarketLevelStation">
               <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="{Binding DisplayName}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Kind}" FontSize="10" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Kind}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
               </StackPanel>
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
         <TextBlock Text="{x:Static loc:MarketText.OnlyStationsWithCachedNote}"
-                   FontSize="10" Foreground="{DynamicResource TextFaintBrush}" />
+                   FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
       </StackPanel>
 
       <StackPanel Spacing="5">
-        <TextBlock Text="{x:Static loc:MarketText.MarketPriceSourceLabel}" FontSize="10" FontWeight="SemiBold"
+        <TextBlock Text="{x:Static loc:MarketText.MarketPriceSourceLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
         <ComboBox x:Name="SourceBox"
                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
-                  FontSize="12" HorizontalAlignment="Stretch">
+                  FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Stretch">
           <ComboBox.ItemTemplate>
             <DataTemplate x:DataType="vm:MarketSourceOptionVm">
-              <TextBlock Text="{Binding Label}" FontSize="12" />
+              <TextBlock Text="{Binding Label}" FontSize="{x:Static themes:FontSizes.Body}" />
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
       </StackPanel>
 
       <StackPanel Spacing="5">
-        <TextBlock Text="{x:Static loc:MarketText.MaxPriceOverSourceLabel}" FontSize="10" FontWeight="SemiBold"
+        <TextBlock Text="{x:Static loc:MarketText.MaxPriceOverSourceLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBox x:Name="MaxPctBox"
                    PlaceholderText="{x:Static loc:MarketText.HintEG100Leave}"
                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                    CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
-                   FontSize="12" Padding="8 5" Width="200" />
-          <TextBlock Text="%" FontSize="12" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
+                   FontSize="{x:Static themes:FontSizes.Body}" Padding="8 5" Width="200" />
+          <TextBlock Text="%" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
         </StackPanel>
       </StackPanel>
 
       <StackPanel Spacing="5">
-        <TextBlock Text="{x:Static loc:MarketText.MultiplierLabel}" FontSize="10" FontWeight="SemiBold"
+        <TextBlock Text="{x:Static loc:MarketText.MultiplierLabel}" FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <NumericUpDown x:Name="MultiplierBox"
                          Value="1" Minimum="1" Maximum="9999"
                          Increment="1" ShowButtonSpinner="True"
-                         Width="120" FontSize="12"
+                         Width="120" FontSize="{x:Static themes:FontSizes.Body}"
                          Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                          Foreground="{DynamicResource TextPrimaryBrush}" />
           <TextBlock Text="{x:Static loc:MarketText.TargetQuantitiesForAllNote}"
-                     FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
         </StackPanel>
       </StackPanel>
 
@@ -98,7 +99,7 @@
 
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0 16 0 0">
       <TextBlock Grid.Column="0" x:Name="ErrorText"
-                 Foreground="{DynamicResource BadBrush}" FontSize="11"
+                 Foreground="{DynamicResource BadBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                  VerticalAlignment="Center" />
       <Button Grid.Column="1" Content="{x:Static loc:MarketText.Cancel}"
               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"

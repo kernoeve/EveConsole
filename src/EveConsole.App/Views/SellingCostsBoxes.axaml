@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.SellingCostsBoxes"
@@ -8,16 +9,16 @@
     <StackPanel.Styles>
       <Style Selector="TextBox">
         <Setter Property="Width"       Value="64" />
-        <Setter Property="FontSize"    Value="12" />
+        <Setter Property="FontSize"    Value="{x:Static themes:FontSizes.Body}" />
         <Setter Property="Background"  Value="{DynamicResource SurfacePanelAltBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" />
         <Setter Property="Foreground"  Value="{DynamicResource TextPrimaryBrush}" />
       </Style>
     </StackPanel.Styles>
-    <TextBlock Text="{x:Static loc:CommonText.SalesTaxPct}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+    <TextBlock Text="{x:Static loc:CommonText.SalesTaxPct}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:CommonText.TipSalesTaxPct}" />
     <TextBox x:Name="TaxBox" Text="{Binding TaxPct}" PlaceholderText="{Binding TaxHint}" ToolTip.Tip="{x:Static loc:CommonText.TipSalesTaxPct}" />
-    <TextBlock Text="{x:Static loc:CommonText.BrokerFeePct}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+    <TextBlock Text="{x:Static loc:CommonText.BrokerFeePct}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:CommonText.TipBrokerFeePct}" />
     <TextBox x:Name="FeeBox" Text="{Binding FeePct}" PlaceholderText="{Binding FeeHint}" ToolTip.Tip="{x:Static loc:CommonText.TipBrokerFeePct}" />
   </StackPanel>

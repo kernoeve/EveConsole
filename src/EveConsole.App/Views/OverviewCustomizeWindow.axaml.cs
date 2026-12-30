@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System;
 using Avalonia;
 using Avalonia.Controls;
@@ -109,7 +110,7 @@ public partial class OverviewCustomizeWindow : Window
             {
                 Text                = sec.Title,
                 Foreground          = BoxText,
-                FontSize            = 12,
+                FontSize            = FontSizes.Body,
                 TextWrapping        = TextWrapping.Wrap,
                 TextAlignment       = TextAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -119,7 +120,7 @@ public partial class OverviewCustomizeWindow : Window
             var remove = new Button
             {
                 Content             = "✕",
-                FontSize            = 11,
+                FontSize            = FontSizes.Body,
                 Padding             = new Thickness(5, 1),
                 Background          = Brushes.Transparent,
                 BorderThickness     = new Thickness(0),

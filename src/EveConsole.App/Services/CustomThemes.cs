@@ -202,10 +202,10 @@ public static class CustomThemes
             ["BorderDefault"]   = light ? Down(0.17) : Down(0.18),
             ["BorderStrong"]    = light ? Down(0.36) : Down(0.26),
 
-            ["TextFaint"]       = Down(light ? 0.53 : 0.46),
-            ["TextDim"]         = Down(light ? 0.62 : 0.55),
-            ["TextMuted"]       = Down(light ? 0.68 : 0.70),
-            ["TextSecondary"]   = Down(0.85),
+            ["TextFaint"]       = Down(light ? 0.72 : 0.63),
+            ["TextDim"]         = Down(light ? 0.77 : 0.70),
+            ["TextMuted"]       = Down(light ? 0.82 : 0.79),
+            ["TextSecondary"]   = Down(light ? 0.90 : 0.88),
             ["TextPrimary"]     = text,
             ["TextBright"]      = Colours.Mix(text, light ? black : white, 0.5),
 

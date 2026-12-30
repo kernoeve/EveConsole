@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="using:EveConsole.ViewModels"
         x:Class="EveConsole.Views.PostingPlacesDialog"
@@ -14,22 +15,22 @@
        lists whatever those places hold whenever it is rendered. -->
   <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,Auto,*" Margin="16">
 
-    <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Text="{x:Static loc:SalesText.PlacesNote}" FontSize="11" TextWrapping="Wrap"
+    <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Text="{x:Static loc:SalesText.PlacesNote}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap"
                Foreground="{DynamicResource TextDimBrush}" Margin="0 0 0 10" />
 
     <Border Grid.Row="1" Grid.Column="0" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3">
       <Grid RowDefinitions="Auto,*,Auto">
-        <TextBox Text="{Binding Filter}" PlaceholderText="{x:Static loc:SalesText.PlacesFilterWatermark}" FontSize="11" Margin="6"
+        <TextBox Text="{Binding Filter}" PlaceholderText="{x:Static loc:SalesText.PlacesFilterWatermark}" FontSize="{x:Static themes:FontSizes.Body}" Margin="6"
                  Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
         <TreeView Grid.Row="1" ItemsSource="{Binding Nodes}" SelectedItem="{Binding Selected}" DoubleTapped="OnTreeDoubleTapped"
-                  Background="{DynamicResource SurfacePanelBrush}" FontSize="11">
+                  Background="{DynamicResource SurfacePanelBrush}" FontSize="{x:Static themes:FontSizes.Body}">
           <TreeView.ItemTemplate>
             <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:PlaceNodeVm">
               <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextPrimaryBrush}" />
             </TreeDataTemplate>
           </TreeView.ItemTemplate>
         </TreeView>
-        <TextBlock Grid.Row="2" Text="{Binding Status}" FontSize="11" Margin="8 6"
+        <TextBlock Grid.Row="2" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Margin="8 6"
                    Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
                    IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </Grid>
@@ -38,28 +39,28 @@
     <Button Grid.Row="1" Grid.Column="1" Command="{Binding AddCommand}" Content="{x:Static loc:SalesText.PlacesAdd}"
             VerticalAlignment="Center" Margin="10 0"
             Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource GoodBrush}"
-            BorderBrush="{DynamicResource GoodSurfaceBrush}" BorderThickness="1" Padding="12 4" FontSize="11" />
+            BorderBrush="{DynamicResource GoodSurfaceBrush}" BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
 
     <Border Grid.Row="1" Grid.Column="2" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3">
       <Grid RowDefinitions="Auto,*">
-        <TextBlock Text="{x:Static loc:SalesText.PlacesChosen}" FontSize="11" FontWeight="SemiBold" Margin="8 6"
+        <TextBlock Text="{x:Static loc:SalesText.PlacesChosen}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" Margin="8 6"
                    Foreground="{DynamicResource AccentBrush}" />
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
           <ItemsControl ItemsSource="{Binding Chosen}" Margin="6 0 6 6">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:PlaceChoiceVm">
                 <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0 2">
-                  <TextBlock Text="{Binding Path}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center"
+                  <TextBlock Text="{Binding Path}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" VerticalAlignment="Center"
                              Foreground="{DynamicResource TextPrimaryBrush}" />
                   <Button Grid.Column="1" Click="OnUp" Content="▲" ToolTip.Tip="{x:Static loc:SalesText.MoveUp}" Margin="6 0 0 0"
                           Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextMutedBrush}"
-                          BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Padding="6 1" FontSize="10" />
+                          BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Padding="6 1" FontSize="{x:Static themes:FontSizes.Small}" />
                   <Button Grid.Column="2" Click="OnDown" Content="▼" ToolTip.Tip="{x:Static loc:SalesText.MoveDown}" Margin="4 0 0 0"
                           Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextMutedBrush}"
-                          BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Padding="6 1" FontSize="10" />
+                          BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Padding="6 1" FontSize="{x:Static themes:FontSizes.Small}" />
                   <Button Grid.Column="3" Click="OnRemove" Content="{x:Static loc:SalesText.Remove}" Margin="4 0 0 0"
                           Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
-                          BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1" Padding="6 1" FontSize="10" />
+                          BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1" Padding="6 1" FontSize="{x:Static themes:FontSizes.Small}" />
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -71,10 +72,10 @@
     <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0 12 0 0">
       <Button Click="OnCancel" Content="{x:Static loc:CommonText.Cancel}"
               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
-              BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Padding="14 4" FontSize="11" />
+              BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Padding="14 4" FontSize="{x:Static themes:FontSizes.Body}" />
       <Button Click="OnSave" Content="{x:Static loc:SalesText.PlacesSave}"
               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}"
-              BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1" Padding="14 4" FontSize="11" />
+              BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1" Padding="14 4" FontSize="{x:Static themes:FontSizes.Body}" />
     </StackPanel>
   </Grid>
 </Window>

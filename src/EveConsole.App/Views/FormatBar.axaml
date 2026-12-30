@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.FormatBar">
@@ -8,7 +9,7 @@
     <Style Selector="views|FormatBar:not(.full) Button.full"><Setter Property="IsVisible" Value="False" /></Style>
   </UserControl.Styles>
   <WrapPanel>
-    <ComboBox x:Name="Sizes" MinWidth="120" MinHeight="0" Padding="8 3" Margin="0 0 6 0" FontSize="12" VerticalAlignment="Center" SelectionChanged="OnSize"
+    <ComboBox x:Name="Sizes" MinWidth="120" MinHeight="0" Padding="8 3" Margin="0 0 6 0" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" SelectionChanged="OnSize"
               ToolTip.Tip="{x:Static loc:EveChatText.FormatSize}" AutomationProperties.Name="{x:Static loc:EveChatText.FormatSize}" />
     <Button x:Name="BoldButton" Classes="icon" Click="OnBold" ToolTip.Tip="{x:Static loc:EveChatText.FormatBold}"><TextBlock Text="B" FontWeight="Bold" Width="15" TextAlignment="Center" /></Button>
     <Button x:Name="ItalicButton" Classes="icon" Click="OnItalic" ToolTip.Tip="{x:Static loc:EveChatText.FormatItalic}"><TextBlock Text="I" FontStyle="Italic" FontWeight="SemiBold" Width="15" TextAlignment="Center" /></Button>

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -45,12 +46,12 @@
                   <Panel>
                     <Image Source="{Binding Picture}" IsVisible="{Binding HasPicture}" MaxWidth="130" Height="64" Stretch="Uniform" />
                     <StackPanel IsVisible="{Binding !HasPicture}" Margin="8 5" MaxWidth="170">
-                      <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
-                      <TextBlock Text="{Binding SizeText}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" />
+                      <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{Binding SizeText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" />
                     </StackPanel>
                   </Panel>
                 </Border>
-                <Button Classes="remove" Click="OnRemoveFile" HorizontalAlignment="Right" VerticalAlignment="Top" Width="16" Height="16" MinHeight="0" Padding="0" CornerRadius="8" FontSize="11" Content="×"
+                <Button Classes="remove" Click="OnRemoveFile" HorizontalAlignment="Right" VerticalAlignment="Top" Width="16" Height="16" MinHeight="0" Padding="0" CornerRadius="8" FontSize="{x:Static themes:FontSizes.Body}" Content="×"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="{x:Static loc:EveChatText.RemoveFile}" />
               </Panel>
             </DataTemplate>
@@ -61,7 +62,7 @@
         <views:ChatBox x:Name="Writing" />
       </DockPanel>
     </Border>
-    <TextBlock x:Name="Problem" IsVisible="False" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource BadBrush}" />
+    <TextBlock x:Name="Problem" IsVisible="False" TextWrapping="Wrap" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource BadBrush}" />
     <views:NameList x:Name="Suggestions" />
   </StackPanel>
 </UserControl>

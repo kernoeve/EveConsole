@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -81,7 +82,7 @@ public partial class EsiExplorerView : ReactiveUserControl<EsiExplorerViewModel>
                         Text              = row?[captured] ?? "",
                         Padding           = new Thickness(6, 0),
                         VerticalAlignment = VerticalAlignment.Center,
-                        FontSize          = 11,
+                        FontSize          = FontSizes.Body,
                     }),
             });
         }
@@ -131,7 +132,7 @@ public partial class EsiExplorerView : ReactiveUserControl<EsiExplorerViewModel>
         var colPicker = new ComboBox
         {
             Width            = 155,
-            FontSize         = 11,
+            FontSize         = FontSizes.Body,
             ItemsSource      = ViewModel?.Columns,
             PlaceholderText  = DataText.HintColumn,
             MaxDropDownHeight = 300,
@@ -140,7 +141,7 @@ public partial class EsiExplorerView : ReactiveUserControl<EsiExplorerViewModel>
         var opPicker = new ComboBox
         {
             Width            = 155,
-            FontSize         = 11,
+            FontSize         = FontSizes.Body,
             ItemsSource      = EsiExplorerViewModel.Operators,
             SelectedIndex    = 0,
             MaxDropDownHeight = 300,
@@ -150,7 +151,7 @@ public partial class EsiExplorerView : ReactiveUserControl<EsiExplorerViewModel>
         {
             PlaceholderText = DataText.HintValue,
             Width           = 200,
-            FontSize        = 11,
+            FontSize        = FontSizes.Body,
         };
         valBox.KeyDown += OnFilterKeyDown;
 
@@ -166,7 +167,7 @@ public partial class EsiExplorerView : ReactiveUserControl<EsiExplorerViewModel>
             var removeBtn = new Button
             {
                 Content          = "×",
-                FontSize         = 13,
+                FontSize         = FontSizes.Lead,
                 Padding          = new Thickness(8, 2),
                 VerticalAlignment = VerticalAlignment.Center,
             };

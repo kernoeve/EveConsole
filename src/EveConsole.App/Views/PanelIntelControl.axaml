@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:views="using:EveConsole.Views"
@@ -39,7 +40,7 @@
     <Style Selector="Border.line.fresh"><Setter Property="Background" Value="{DynamicResource WarnSurfaceBrush}" /></Style>
     <Style Selector="Border.stripe.clear"><Setter Property="Background" Value="{DynamicResource GoodBrush}" /></Style>
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
       <Setter Property="Margin" Value="0 4 0 2" />
@@ -52,13 +53,13 @@
        nothing here types, and nothing reaches the game. -->
   <Grid RowDefinitions="Auto,Auto,*,Auto">
     <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6" Margin="8 5 8 5">
-      <ComboBox HorizontalAlignment="Left" FontSize="11" MinHeight="0" Padding="6 2" MaxWidth="170"
+      <ComboBox HorizontalAlignment="Left" FontSize="{x:Static themes:FontSizes.Body}" MinHeight="0" Padding="6 2" MaxWidth="170"
                 ItemsSource="{Binding Names}" SelectedItem="{Binding SelectedName}" />
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" ClipToBounds="True">
-        <TextBlock Text="{Binding WhereText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
-        <TextBlock Text="{Binding CountText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding WhereText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding CountText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
       </StackPanel>
-      <TextBlock Grid.Column="2" Text="{Binding RangeText}" FontSize="11" VerticalAlignment="Center"
+      <TextBlock Grid.Column="2" Text="{Binding RangeText}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                  Foreground="{DynamicResource TextMutedBrush}" ToolTip.Tip="{x:Static loc:IntelText.TipRange}" />
       <!-- Paste Local or d-scan: the Intel tool's Paste tab, with this character and system chosen. -->
       <Button Grid.Column="3" Classes="icon" Command="{Binding PasteCommand}" IsVisible="{Binding CanPaste}"
@@ -73,9 +74,9 @@
     </Grid>
 
     <StackPanel Grid.Row="1" Margin="10 6" Spacing="4" IsVisible="{Binding HasNote}">
-      <TextBlock Text="{Binding Note}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+      <TextBlock Text="{Binding Note}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
       <Button Classes="link" Command="{Binding OpenChatLogSettingsCommand}" IsVisible="{Binding NoteOpensChatLogs}">
-        <TextBlock Text="{x:Static loc:IntelText.PanelOpenChatLogs}" FontSize="11" TextDecorations="Underline"
+        <TextBlock Text="{x:Static loc:IntelText.PanelOpenChatLogs}" FontSize="{x:Static themes:FontSizes.Body}" TextDecorations="Underline"
                    Foreground="{DynamicResource InfoBrush}" />
       </Button>
     </StackPanel>
@@ -121,7 +122,7 @@
       </ItemsControl>
     </ScrollViewer>
 
-    <TextBlock Grid.Row="3" Text="{Binding Footer}" FontSize="10" TextWrapping="Wrap" Margin="10 5"
+    <TextBlock Grid.Row="3" Text="{Binding Footer}" FontSize="{x:Static themes:FontSizes.Small}" TextWrapping="Wrap" Margin="10 5"
                Foreground="{DynamicResource TextFaintBrush}" />
   </Grid>
 </UserControl>

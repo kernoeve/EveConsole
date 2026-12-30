@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
@@ -11,7 +12,7 @@
        and clicks. Only the one chosen shows. The gear drops the main screen's vertical padding so
        it fits a 25 px bar. -->
   <Panel>
-    <Button x:Name="SettingsItem" IsVisible="False" Content="⚙" FontSize="18"
+    <Button x:Name="SettingsItem" IsVisible="False" Content="⚙" FontSize="{x:Static themes:FontSizes.PageTitle}"
             Background="Transparent" BorderThickness="0" MinHeight="0" Padding="8 0"
             Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
             ToolTip.Tip="{x:Static loc:ShellText.TipSettings}"
@@ -20,17 +21,17 @@
     <StackPanel x:Name="EveTimeItem" IsVisible="False" Orientation="Horizontal" Spacing="4"
                 Background="Transparent" Cursor="Hand" VerticalAlignment="Center"
                 ToolTip.Tip="{Binding EveTimeLinkTip}" PointerPressed="OnEveTimeClick">
-      <TextBlock Text="EVE" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-      <TextBlock Text="{Binding EveTimeText}" FontSize="14" FontWeight="SemiBold"
+      <TextBlock Text="EVE" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding EveTimeText}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold"
                  FontFamily="Consolas, Courier New, DejaVu Sans Mono, Liberation Mono, monospace"
                  Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
     </StackPanel>
 
     <StackPanel x:Name="LocalTimeItem" IsVisible="False" Orientation="Horizontal" Spacing="4"
                 Background="Transparent" VerticalAlignment="Center">
-      <TextBlock Text="{x:Static loc:ClientLayoutsText.ItemLocalTimeShort}" FontSize="10"
+      <TextBlock Text="{x:Static loc:ClientLayoutsText.ItemLocalTimeShort}" FontSize="{x:Static themes:FontSizes.Small}"
                  Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-      <TextBlock Text="{Binding LocalTimeText}" FontSize="14" FontWeight="SemiBold"
+      <TextBlock Text="{Binding LocalTimeText}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold"
                  FontFamily="Consolas, Courier New, DejaVu Sans Mono, Liberation Mono, monospace"
                  Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
     </StackPanel>
@@ -39,9 +40,9 @@
                 Background="Transparent" Cursor="Hand" VerticalAlignment="Center"
                 ToolTip.Tip="{Binding ServerStatusTip}" PointerPressed="OnServerStatusClick">
       <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{Binding ServerStatusColor}" />
-      <TextBlock Text="{Binding ServerStatusText}" FontSize="10" VerticalAlignment="Center"
+      <TextBlock Text="{Binding ServerStatusText}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"
                  Foreground="{Binding ServerStatusColor}" />
-      <TextBlock Text="{Binding ServerPlayersText}" FontSize="10" VerticalAlignment="Center"
+      <TextBlock Text="{Binding ServerPlayersText}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center"
                  Foreground="{DynamicResource TextFaintBrush}" />
     </StackPanel>
 
@@ -61,7 +62,7 @@
         <!-- An explicit ToolTip, for its MaxWidth: the theme's 320px cap clips the ship column. -->
         <ToolTip MaxWidth="1400">
           <StackPanel Spacing="2" Margin="2">
-            <TextBlock Text="{x:Static loc:ShellText.NoneOfYourCharactersAre}" FontSize="11"
+            <TextBlock Text="{x:Static loc:ShellText.NoneOfYourCharactersAre}" FontSize="{x:Static themes:FontSizes.Body}"
                        Foreground="{DynamicResource TextMutedBrush}"
                        IsVisible="{Binding !HasOnlineCharacters}" />
             <ItemsControl ItemsSource="{Binding OnlineCharacters}" Grid.IsSharedSizeScope="True"
@@ -80,13 +81,13 @@
                     </Grid.ColumnDefinitions>
                     <Image Grid.Column="0" Source="{Binding Portrait}" Width="18" Height="18"
                            HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold" VerticalAlignment="Center"
                                Classes.docked="{Binding IsDocked}" Classes.space="{Binding !IsDocked}" />
-                    <TextBlock Grid.Column="3" Text="{Binding Location}" FontSize="11" VerticalAlignment="Center"
+                    <TextBlock Grid.Column="3" Text="{Binding Location}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                Classes.docked="{Binding IsDocked}" Classes.space="{Binding !IsDocked}" />
                     <Image Grid.Column="5" Source="{Binding ShipIcon}" Width="18" Height="18"
                            HorizontalAlignment="Left" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="6" Text="{Binding Ship}" FontSize="11" VerticalAlignment="Center"
+                    <TextBlock Grid.Column="6" Text="{Binding Ship}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                Classes.docked="{Binding IsDocked}" Classes.space="{Binding !IsDocked}" />
                   </Grid>
                 </DataTemplate>
@@ -96,31 +97,31 @@
         </ToolTip>
       </ToolTip.Tip>
       <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{Binding OnlineCharactersColor}" />
-      <TextBlock Text="{Binding OnlineCharactersText}" FontSize="10"
+      <TextBlock Text="{Binding OnlineCharactersText}" FontSize="{x:Static themes:FontSizes.Small}"
                  Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
     </StackPanel>
 
     <!-- Which build this is, and a link to the newer one's release page when there is one. -->
     <StackPanel x:Name="AppVersionItem" IsVisible="False" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-      <TextBlock Text="{Binding UpdateVm.CurrentVersionText}" FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+      <TextBlock Text="{Binding UpdateVm.CurrentVersionText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                  VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:ShellText.TipVersion}" />
       <Button IsVisible="{Binding UpdateVm.HasUpdateBadge}" Content="{Binding UpdateVm.UpdateBadgeText}"
-              Background="Transparent" BorderThickness="0" Padding="4 0" MinHeight="0" FontSize="11"
+              Background="Transparent" BorderThickness="0" Padding="4 0" MinHeight="0" FontSize="{x:Static themes:FontSizes.Body}"
               Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" Cursor="Hand"
               ToolTip.Tip="{x:Static loc:ShellText.TipReleasePage}" Click="OnReleaseLinkClick" />
     </StackPanel>
 
     <!-- Which SDE is loaded; up to date only when that was checked, and a link to Settings when a newer one is out. -->
     <StackPanel x:Name="SdeVersionItem" IsVisible="False" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-      <TextBlock Text="{Binding SdeVm.SdeShortText}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
+      <TextBlock Text="{Binding SdeVm.SdeShortText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
                  ToolTip.Tip="{Binding SdeVm.LoadedBuild, StringFormat={x:Static loc:ShellText.FmtStaticDataExport}}" />
-      <TextBlock Text="{x:Static loc:ShellText.UpToDate}" IsVisible="{Binding SdeVm.SdeUpToDate}" FontSize="11"
+      <TextBlock Text="{x:Static loc:ShellText.UpToDate}" IsVisible="{Binding SdeVm.SdeUpToDate}" FontSize="{x:Static themes:FontSizes.Body}"
                  Foreground="{DynamicResource GoodBrush}" VerticalAlignment="Center"
                  ToolTip.Tip="{Binding SdeVm.LatestBuild, StringFormat={x:Static loc:ShellText.FmtNewestFromCcpIs}}" />
-      <TextBlock Text="{x:Static loc:ShellText.SdeUpdating}" IsVisible="{Binding SdeVm.IsUpdating}" FontSize="11"
+      <TextBlock Text="{x:Static loc:ShellText.SdeUpdating}" IsVisible="{Binding SdeVm.IsUpdating}" FontSize="{x:Static themes:FontSizes.Body}"
                  Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" ToolTip.Tip="{Binding SdeVm.UpdatingText}" />
       <Button IsVisible="{Binding SdeVm.UpdateAvailable}" Content="{x:Static loc:ShellText.UpdateAvailable}"
-              Background="Transparent" BorderThickness="0" Padding="0" MinHeight="0" FontSize="11"
+              Background="Transparent" BorderThickness="0" Padding="0" MinHeight="0" FontSize="{x:Static themes:FontSizes.Body}"
               Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" Cursor="Hand"
               ToolTip.Tip="{Binding SdeVm.LatestBuild, StringFormat={x:Static loc:ShellText.FmtNewestIsOpenTheSde}}"
               Click="OnSdeUpdateLinkClick" />
@@ -131,8 +132,8 @@
     <!-- Which copy of the app is doing the background work. -->
     <StackPanel x:Name="BackgroundOwnerItem" IsVisible="False" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
                 Background="Transparent" ToolTip.Tip="{Binding WorkerTip}">
-      <TextBlock Text="{x:Static loc:ShellText.BackgroundLabel}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
-      <TextBlock Text="{Binding WorkerOwner}" FontSize="11" VerticalAlignment="Center"
+      <TextBlock Text="{x:Static loc:ShellText.BackgroundLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding WorkerOwner}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                  Foreground="{Binding WorkerState, Converter={x:Static views:WorkerStateBrushConverter.Instance}}" />
     </StackPanel>
 
@@ -145,7 +146,7 @@
           <Setter Property="BorderThickness" Value="0" />
           <Setter Property="Padding" Value="6 0" />
           <Setter Property="MinHeight" Value="0" />
-          <Setter Property="FontSize" Value="11" />
+          <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
           <Setter Property="Cursor" Value="Hand" />
           <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
         </Style>
@@ -178,8 +179,8 @@
     <Button x:Name="ThemeItem" IsVisible="False" Background="Transparent" BorderThickness="0" Padding="6 0" MinHeight="0"
             VerticalAlignment="Center" Cursor="Hand" ToolTip.Tip="{Binding ThemeTip}" Click="OnThemeClick">
       <StackPanel Orientation="Horizontal" Spacing="4">
-        <TextBlock Text="{Binding ThemeName}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-        <TextBlock Text="▼" FontSize="7" VerticalAlignment="Center" Margin="0 1 0 0" Foreground="{DynamicResource TextFaintBrush}" />
+        <TextBlock Text="{Binding ThemeName}" FontSize="{x:Static themes:FontSizes.Small}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+        <TextBlock Text="▼" FontSize="{x:Static themes:FontSizes.Arrow}" VerticalAlignment="Center" Margin="0 1 0 0" Foreground="{DynamicResource TextFaintBrush}" />
       </StackPanel>
     </Button>
 
@@ -187,8 +188,8 @@
     <Button x:Name="UiScaleItem" IsVisible="False" Background="Transparent" BorderThickness="0" Padding="6 0" MinHeight="0"
             VerticalAlignment="Center" Cursor="Hand" ToolTip.Tip="{Binding UiScaleTip}" Click="OnUiScaleClick">
       <StackPanel Orientation="Horizontal" Spacing="4">
-        <TextBlock Text="{Binding UiScaleName}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-        <TextBlock Text="▼" FontSize="7" VerticalAlignment="Center" Margin="0 1 0 0" Foreground="{DynamicResource TextFaintBrush}" />
+        <TextBlock Text="{Binding UiScaleName}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+        <TextBlock Text="▼" FontSize="{x:Static themes:FontSizes.Arrow}" VerticalAlignment="Center" Margin="0 1 0 0" Foreground="{DynamicResource TextFaintBrush}" />
       </StackPanel>
     </Button>
 

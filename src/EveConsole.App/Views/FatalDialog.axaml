@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.FatalDialog"
         Title="EVE Console"
@@ -20,7 +21,7 @@
                x:Name="TitleText"
                TextWrapping="Wrap"
                Foreground="{DynamicResource BadBrush}"
-               FontSize="14"
+               FontSize="{x:Static themes:FontSizes.Heading}"
                FontWeight="SemiBold"
                Margin="20 20 20 8" />
 
@@ -28,7 +29,7 @@
                x:Name="MessageText"
                TextWrapping="Wrap"
                Foreground="{DynamicResource TextPrimaryBrush}"
-               FontSize="13"
+               FontSize="{x:Static themes:FontSizes.Lead}"
                Margin="20 0 20 16" />
 
     <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" Padding="16 12">

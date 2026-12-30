@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.AgentDocumentView"
@@ -8,7 +9,7 @@
 
   <UserControl.Styles>
     <Style Selector="Button.bar">
-      <Setter Property="FontSize"        Value="10" />
+      <Setter Property="FontSize"        Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="Padding"         Value="10 3" />
       <Setter Property="Background"      Value="{DynamicResource SurfaceRaisedBrush}" />
       <Setter Property="Foreground"      Value="{DynamicResource TextMutedBrush}" />
@@ -26,11 +27,11 @@
             BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+          <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                      Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
           <TextBlock Text="{Binding SubtitleText}" IsVisible="{Binding HasSubtitle}"
-                     FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-          <TextBlock Text="{Binding StatusText}" FontSize="11"
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}"
                      Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
                      IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>

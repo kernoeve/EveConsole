@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="using:EveConsole.ViewModels"
         x:Class="EveConsole.Views.FolderDialog"
@@ -12,7 +13,7 @@
 
   <Window.Styles>
     <Style Selector="TextBlock.label">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Margin" Value="0 6 0 0" />
       <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     </Style>
@@ -20,23 +21,23 @@
 
   <StackPanel Margin="20" Spacing="6">
     <TextBlock Classes="label" Text="{x:Static loc:CommunityText.FolderName}" Margin="0" />
-    <TextBox x:Name="NameBox" Text="{Binding Name}" MaxLength="80" FontSize="13" />
+    <TextBox x:Name="NameBox" Text="{Binding Name}" MaxLength="80" FontSize="{x:Static themes:FontSizes.Lead}" />
     <TextBlock Classes="label" Text="{x:Static loc:CommunityText.FolderInside}" />
-    <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" HorizontalAlignment="Stretch" FontSize="12" />
+    <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
     <TextBlock Classes="label" Text="{x:Static loc:CommunityText.WhoMayAdd}" />
-    <ComboBox x:Name="AddBox" ItemsSource="{Binding Adds}" SelectedItem="{Binding Add}" HorizontalAlignment="Stretch" FontSize="12" />
+    <ComboBox x:Name="AddBox" ItemsSource="{Binding Adds}" SelectedItem="{Binding Add}" HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
     <ScrollViewer MaxHeight="160" IsVisible="{Binding IsByGroup}" Margin="12 0 0 0">
       <ItemsControl ItemsSource="{Binding Groups}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:FolderGroupVm">
-            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChosen}" FontSize="12" />
+            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChosen}" FontSize="{x:Static themes:FontSizes.Body}" />
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
     <TextBlock Classes="label" Text="{x:Static loc:CommunityText.WhoMayEdit}" />
-    <ComboBox ItemsSource="{Binding SharedEdits}" SelectedItem="{Binding SharedEdit}" HorizontalAlignment="Stretch" FontSize="12" />
-    <TextBlock Text="{x:Static loc:CommunityText.FolderReadNote}" FontSize="11" TextWrapping="Wrap" Margin="0 6 0 0" Foreground="{DynamicResource TextFaintBrush}" />
+    <ComboBox ItemsSource="{Binding SharedEdits}" SelectedItem="{Binding SharedEdit}" HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" />
+    <TextBlock Text="{x:Static loc:CommunityText.FolderReadNote}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Margin="0 6 0 0" Foreground="{DynamicResource TextFaintBrush}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0 8 0 0">
       <Button Content="{x:Static loc:CommonText.Cancel}" Click="OnCancel" Padding="20 5" IsCancel="True" />
       <Button x:Name="SaveButton" Content="{x:Static loc:CommunityText.SaveFolder}" Click="OnSave" Padding="20 5" IsDefault="True" IsEnabled="{Binding CanSave}" />

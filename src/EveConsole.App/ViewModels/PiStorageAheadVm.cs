@@ -1,6 +1,7 @@
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Pi;
+using EveConsole.Themes;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
@@ -74,14 +75,14 @@ public sealed class PiStorageAheadVm
             new DateTimeAxis(PiEngine.SampleEvery, d => d.ToString(step >= TimeSpan.FromDays(1) ? CommonText.DateMonthDay : CommonText.DateMonthDayTime,
                                                                    System.Globalization.CultureInfo.CurrentCulture))
             {
-                LabelsPaint = ChartPaint.Labels, SeparatorsPaint = ChartPaint.Separators, TextSize = 11, MinStep = step.Ticks,
+                LabelsPaint = ChartPaint.Labels, SeparatorsPaint = ChartPaint.Separators, TextSize = FontSizes.Small, MinStep = step.Ticks,
             },
         ];
         YAxes =
         [
             new Axis
             {
-                LabelsPaint = ChartPaint.Labels, SeparatorsPaint = ChartPaint.Separators, TextSize = 11,
+                LabelsPaint = ChartPaint.Labels, SeparatorsPaint = ChartPaint.Separators, TextSize = FontSizes.Small,
                 Labeler = v => string.Format(PiText.Percent, v.ToString("0")), MinLimit = 0, MaxLimit = 110, MinStep = 25,
             },
         ];

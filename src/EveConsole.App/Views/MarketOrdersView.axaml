@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.MarketOrdersView"
@@ -7,18 +8,12 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
-    <Style Selector="DataGridCell TextBlock">
-      <Setter Property="FontSize" Value="11" />
-    </Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
-      <Setter Property="FontSize"   Value="10" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding"    Value="6 5 2 5" />
     </Style>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize"   Value="11" />
+      <Setter Property="FontSize"   Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -55,31 +50,31 @@
         <!-- What needs doing, and what is tied up. -->
         <Grid ColumnDefinitions="*,Auto">
           <WrapPanel>
-            <TextBlock Text="{Binding Attention}" FontSize="13" FontWeight="SemiBold" Margin="0 0 20 0"
+            <TextBlock Text="{Binding Attention}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold" Margin="0 0 20 0"
                        Classes.warn="{Binding NeedsAttention}" Classes="attention" />
-            <TextBlock Text="{Binding Selling}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 0 20 0" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Escrow}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 0 20 0" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Selling}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 0 20 0" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Escrow}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 0 20 0" VerticalAlignment="Center" />
           </WrapPanel>
           <TextBlock Grid.Column="1" Text="{Binding DataAge}" Classes="flabel" ToolTip.Tip="{x:Static loc:MarketText.TipOrdersDataAge}" />
         </Grid>
-        <TextBlock Text="{x:Static loc:MarketText.MarketOrdersNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Static loc:MarketText.MarketOrdersNote}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
         <WrapPanel>
-          <ComboBox ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" MinWidth="120" FontSize="11" VerticalAlignment="Center" Margin="0 0 8 4" />
-          <ComboBox ItemsSource="{Binding States}" SelectedItem="{Binding State}" MinWidth="150" FontSize="11" VerticalAlignment="Center" Margin="0 0 8 4" IsVisible="{Binding !IsPast}" />
-          <ComboBox ItemsSource="{Binding Results}" SelectedItem="{Binding Result}" MinWidth="150" FontSize="11" VerticalAlignment="Center" Margin="0 0 8 4" IsVisible="{Binding IsPast}" />
-          <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" MinWidth="130" FontSize="11" VerticalAlignment="Center" Margin="0 0 8 4" IsVisible="{Binding IsPast}" />
-          <ComboBox ItemsSource="{Binding Owners}" SelectedItem="{Binding Owner}" MinWidth="220" FontSize="11" VerticalAlignment="Center" Margin="0 0 8 4" />
-          <ComboBox ItemsSource="{Binding Stations}" SelectedItem="{Binding Station}" MinWidth="220" FontSize="11" VerticalAlignment="Center" Margin="0 0 8 4" />
-          <TextBox Text="{Binding ItemName}" Width="200" FontSize="11" VerticalAlignment="Center" Margin="0 0 8 4"
+          <ComboBox ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" MinWidth="120" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
+          <ComboBox ItemsSource="{Binding States}" SelectedItem="{Binding State}" MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" IsVisible="{Binding !IsPast}" />
+          <ComboBox ItemsSource="{Binding Results}" SelectedItem="{Binding Result}" MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" IsVisible="{Binding IsPast}" />
+          <ComboBox ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" MinWidth="130" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" IsVisible="{Binding IsPast}" />
+          <ComboBox ItemsSource="{Binding Owners}" SelectedItem="{Binding Owner}" MinWidth="220" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
+          <ComboBox ItemsSource="{Binding Stations}" SelectedItem="{Binding Station}" MinWidth="220" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
+          <TextBox Text="{Binding ItemName}" Width="200" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4"
                    PlaceholderText="{x:Static loc:CommonText.ItemNameFilterHint}" />
-          <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:MarketText.Refresh}" FontSize="11" VerticalAlignment="Center" Margin="0 0 8 4" />
+          <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:MarketText.Refresh}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
           <TextBlock Text="{Binding StatusText}" Classes="flabel" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 4" />
         </WrapPanel>
       </StackPanel>
     </Border>
 
     <TabControl Grid.Row="1" Padding="0" Background="Transparent" SelectedIndex="{Binding TabIndex}">
-    <TabItem Header="{x:Static loc:MarketText.TabOpenOrders}" FontSize="12">
+    <TabItem Header="{x:Static loc:MarketText.TabOpenOrders}" FontSize="{x:Static themes:FontSizes.Body}">
       <DataGrid ItemsSource="{Binding OpenView}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
                 CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
                 Background="{DynamicResource SurfaceBaseBrush}">
@@ -132,7 +127,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColPrice}" Width="110" SortMemberPath="Price" ClipboardContentBinding="{Binding PriceText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColPrice}" Width="118" SortMemberPath="Price" ClipboardContentBinding="{Binding PriceText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
               <TextBlock Text="{Binding PriceText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
@@ -183,7 +178,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColExpires}" Width="140" SortMemberPath="ExpiresAt" ClipboardContentBinding="{Binding ExpiresText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColExpires}" Width="150" SortMemberPath="ExpiresAt" ClipboardContentBinding="{Binding ExpiresText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
               <TextBlock Text="{Binding ExpiresText}" Foreground="{Binding ExpiresColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -193,7 +188,7 @@
       </DataGrid.Columns>
       </DataGrid>
     </TabItem>
-    <TabItem Header="{x:Static loc:MarketText.TabPastOrders}" FontSize="12">
+    <TabItem Header="{x:Static loc:MarketText.TabPastOrders}" FontSize="{x:Static themes:FontSizes.Body}">
       <DataGrid ItemsSource="{Binding PastView}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
                 CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
                 Background="{DynamicResource SurfaceBaseBrush}">
@@ -246,7 +241,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColPrice}" Width="110" SortMemberPath="Price" ClipboardContentBinding="{Binding PriceText}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColPrice}" Width="118" SortMemberPath="Price" ClipboardContentBinding="{Binding PriceText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
               <TextBlock Text="{Binding PriceText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
@@ -274,14 +269,14 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColOrderPlaced}" Width="120" SortMemberPath="Placed" ClipboardContentBinding="{Binding PlacedText}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColOrderPlaced}" Width="126" SortMemberPath="Placed" ClipboardContentBinding="{Binding PlacedText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
               <TextBlock Text="{Binding PlacedText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{x:Static loc:MarketText.TipOrderPlaced}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColOrderEnded}" Width="120" SortMemberPath="Ended" ClipboardContentBinding="{Binding EndedText}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColOrderEnded}" Width="126" SortMemberPath="Ended" ClipboardContentBinding="{Binding EndedText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
               <TextBlock Text="{Binding EndedText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{x:Static loc:MarketText.TipOrderEnded}" />

@@ -1,3 +1,4 @@
+using EveConsole.Themes;
 using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media;
@@ -1154,7 +1155,7 @@ public sealed class PiExtractorVm
             {
                 LabelsPaint     = ChartPaint.Labels,
                 SeparatorsPaint = ChartPaint.Separators,
-                TextSize        = 11,
+                TextSize        = FontSizes.Small,
                 MinStep         = step.Ticks,
                 MinLimit        = begin.Ticks,
                 MaxLimit        = (begin + span).Ticks,
@@ -1171,7 +1172,7 @@ public sealed class PiExtractorVm
                 NamePaint       = ChartPaint.Labels,
                 LabelsPaint     = ChartPaint.Labels,
                 SeparatorsPaint = ChartPaint.Separators,
-                TextSize        = 11,
+                TextSize        = FontSizes.Small,
                 Labeler         = v => v.ToString("N0"),
                 MinLimit        = 0,
                 MinStep         = NiceStep(top / 3.0),

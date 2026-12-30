@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="using:EveConsole.ViewModels"
         x:Class="EveConsole.Views.ExistingShipsWindow"
@@ -12,12 +13,6 @@
         Background="{DynamicResource SurfaceBaseBrush}">
 
   <Window.Styles>
-    <Style Selector="DataGridCell TextBlock">
-      <Setter Property="FontSize" Value="11" />
-    </Style>
-    <Style Selector="DataGridColumnHeader">
-      <Setter Property="FontSize" Value="11" />
-    </Style>
     <Style Selector="DataGridCell.num TextBlock">
       <Setter Property="TextAlignment" Value="Right" />
     </Style>
@@ -27,9 +22,9 @@
 
     <!-- Narrows the list as typed: ship, hull, system or owner. -->
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0 0 0 8">
-      <TextBox x:Name="Filter" Grid.Column="0" Text="{Binding FilterText}" FontSize="12"
+      <TextBox x:Name="Filter" Grid.Column="0" Text="{Binding FilterText}" FontSize="{x:Static themes:FontSizes.Body}"
                PlaceholderText="{x:Static loc:FittingText.ShipsFilterWatermark}" />
-      <TextBlock Grid.Column="1" Text="{Binding CountText}" FontSize="11" Margin="12 0 0 0"
+      <TextBlock Grid.Column="1" Text="{Binding CountText}" FontSize="{x:Static themes:FontSizes.Body}" Margin="12 0 0 0"
                  Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
     </Grid>
 
@@ -52,12 +47,12 @@
           </DataGrid.Columns>
         </DataGrid>
         <TextBlock Text="{x:Static loc:FittingText.ShipsLoading}" IsVisible="{Binding IsLoading}"
-                   HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="{x:Static themes:FontSizes.Body}"
                    Foreground="{DynamicResource TextMutedBrush}" />
       </Panel>
     </Border>
 
-    <TextBlock Grid.Row="2" Text="{Binding Status}" FontSize="11" TextWrapping="Wrap" Margin="0 8 0 0"
+    <TextBlock Grid.Row="2" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Margin="0 8 0 0"
                Foreground="{DynamicResource TextFaintBrush}" />
 
     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0 10 0 0">

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:EveConsole.Themes"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.SplashWindow"
         Width="900" Height="360"
@@ -37,12 +38,12 @@
           <TextBlock x:Name="StatusText"
                      Grid.Column="0"
                      Text="{x:Static loc:ShellText.Initializing}"
-                     FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                      VerticalAlignment="Center" />
           <TextBlock x:Name="VersionText"
                      Grid.Column="1"
                      Text=""
-                     FontSize="11" Foreground="{DynamicResource BorderStrongBrush}"
+                     FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                      VerticalAlignment="Center" />
         </Grid>
         <!-- Progress track -->
@@ -74,7 +75,7 @@
         </StackPanel>
         <TextBlock x:Name="SubVersionText"
                    Text=""
-                   FontSize="11" Foreground="{DynamicResource TextFaintBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
                    HorizontalAlignment="Left" />
       </StackPanel>
 

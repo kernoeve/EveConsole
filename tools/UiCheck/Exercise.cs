@@ -127,6 +127,7 @@ static class Exercise
                     await Ui.Settle(150);
                     if (tabs.SelectedIndex != i) continue;
                     Done.Tabs++;
+                    CutText.Note(TopLevel.GetTopLevel(tabs), $"{root.GetType().Name} tab {i + 1}");
                     await RunAsync(tabs, depth + 1);
                 }
                 if (was >= 0 && tabs.SelectedIndex != was) { tabs.SelectedIndex = was; await Ui.Settle(80); }

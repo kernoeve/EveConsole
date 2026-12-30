@@ -415,6 +415,7 @@ static class Ui
             frame?.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
         catch (Exception ex) { Check.Fail($"picture '{name}' could not be saved: {ex}"); }
+        CutText.Note(window, name);
         return path;
     }
 }

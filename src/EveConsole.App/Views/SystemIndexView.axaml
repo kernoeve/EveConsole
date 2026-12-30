@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
@@ -9,7 +10,7 @@
 
   <UserControl.Styles>
     <Style Selector="TextBlock.flabel">
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
@@ -19,16 +20,16 @@
       <Setter Property="BorderBrush" Value="{DynamicResource SurfaceHeaderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="7 1" />
-      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
     </Style>
     <Style Selector="TextBlock.num">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
     </Style>
     <Style Selector="TextBlock.head">
-      <Setter Property="FontSize" Value="10.5" />
+      <Setter Property="FontSize" Value="{x:Static themes:FontSizes.Small}" />
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
     </Style>
@@ -40,12 +41,12 @@
     <WrapPanel Grid.Row="0" Orientation="Horizontal" ItemSpacing="12" LineSpacing="6">
       <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBlock Classes="flabel" Text="{x:Static loc:IndustryText.IndexAddSystem}" />
-        <TextBox Text="{Binding SearchText}" Width="240" FontSize="12"
+        <TextBox Text="{Binding SearchText}" Width="240" FontSize="{x:Static themes:FontSizes.Body}"
                  PlaceholderText="{x:Static loc:IndustryText.IndexSearchHint}" />
       </StackPanel>
       <Button Content="{x:Static loc:IndustryText.IndexRefresh}" Command="{Binding RefreshCommand}"
-              Padding="12 4" FontSize="12" />
-      <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+              Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
+      <TextBlock Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
     </WrapPanel>
 
     <!-- Search results: picking one adds it -->
@@ -53,7 +54,7 @@
             Margin="0 4 0 0"
             Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
             BorderThickness="1" CornerRadius="3">
-      <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding PickedResult}" Background="Transparent" FontSize="12">
+      <ListBox ItemsSource="{Binding SearchResults}" SelectedItem="{Binding PickedResult}" Background="Transparent" FontSize="{x:Static themes:FontSizes.Body}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:SystemSearchResult">
             <TextBlock Text="{Binding Label}" />
@@ -81,10 +82,10 @@
               <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7">
                 <!-- Its colour in all six charts: the charts' one legend. -->
                 <Ellipse Width="9" Height="9" Fill="{Binding Swatch}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center"
+                <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
               </StackPanel>
-              <TextBlock Grid.Column="1" Text="{Binding Region}" FontSize="12" VerticalAlignment="Center"
+              <TextBlock Grid.Column="1" Text="{Binding Region}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                          Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
               <TextBlock Grid.Column="2" Classes="num" Text="{Binding Manufacturing}" />
               <TextBlock Grid.Column="3" Classes="num" Text="{Binding Reaction}" />
@@ -100,7 +101,7 @@
       </ItemsControl>
     </ScrollViewer>
 
-    <TextBlock Grid.Row="4" Text="{Binding ChartNote}" FontSize="10.5" Foreground="{DynamicResource TextFaintBrush}"
+    <TextBlock Grid.Row="4" Text="{Binding ChartNote}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                TextWrapping="Wrap" Margin="0 8 0 4" />
 
     <!-- Six charts, three rows of two: every activity at once. -->
@@ -115,7 +116,7 @@
           <Border Margin="0 0 8 8" Padding="8 6" CornerRadius="3"
                   Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
             <Grid RowDefinitions="Auto,*">
-              <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+              <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                          Foreground="{DynamicResource TextMutedBrush}" />
               <lvc:CartesianChart Grid.Row="1" Series="{Binding Series}" Opacity="{Binding ChartOpacity}"
                                   XAxes="{Binding XAxes}" YAxes="{Binding YAxes}"

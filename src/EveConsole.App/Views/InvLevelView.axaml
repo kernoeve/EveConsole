@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:conv="using:EveConsole.Views"
@@ -45,20 +46,20 @@
                 Content="{x:Static loc:AssetsText.AddGroup}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}"
                 BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1"
-                Padding="12 4" FontSize="11" />
+                Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
 
         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8 0 0 0">
           <Button Command="{Binding AddCollectionCommand}"
                   Content="{x:Static loc:AssetsText.Collection}"
                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
                   BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1"
-                  Padding="12 4" FontSize="11" />
+                  Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
           <Button Command="{Binding ImportCollectionCommand}"
                   Content="{x:Static loc:AssetsText.ImportCollection}"
                   ToolTip.Tip="{x:Static loc:AssetsText.TipReadACollectionFrom}"
                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
                   BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1"
-                  Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+                  Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="8 0 0 0" />
         </StackPanel>
 
         <Button Grid.Column="2"
@@ -66,11 +67,11 @@
                 Content="{x:Static loc:AssetsText.Refresh}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
                 BorderBrush="{DynamicResource InfoSurfaceBrush}" BorderThickness="1"
-                Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+                Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="8 0 0 0" />
 
         <TextBlock Grid.Column="3"
                    Text="{Binding StatusText}"
-                   FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                    VerticalAlignment="Center" Margin="16 0 0 0" />
       </Grid>
     </Border>
@@ -96,7 +97,7 @@
               GridLinesVisibility="Horizontal"
               HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}"
               HeadersVisibility="Column"
-              FontSize="11"
+              FontSize="{x:Static themes:FontSizes.Body}"
               RowHeight="25"
               BorderThickness="0"
               KeyDown="OnGridKeyDown"
@@ -135,9 +136,6 @@
       <DataGrid.Styles>
         <Style Selector="DataGridColumnHeader">
           <Setter Property="Background"                Value="{DynamicResource SurfacePanelBrush}" />
-          <Setter Property="Foreground"                Value="{DynamicResource TextFaintBrush}" />
-          <Setter Property="FontSize"                  Value="10" />
-          <Setter Property="FontWeight"                Value="SemiBold" />
           <Setter Property="Padding"                   Value="6 6 2 6" />
           <Setter Property="HorizontalContentAlignment" Value="Left" />
           <Setter Property="BorderBrush"               Value="{DynamicResource BorderSubtleBrush}" />
@@ -147,7 +145,6 @@
           <Setter Property="Padding"         Value="0" />
           <Setter Property="BorderThickness" Value="0" />
           <Setter Property="ClipToBounds"    Value="False" />
-          <Setter Property="FontSize"        Value="11" />
           <Setter Property="MinHeight"       Value="0" />
         </Style>
         <Style Selector="DataGridRow">
@@ -167,7 +164,7 @@
           <Setter Property="Padding"         Value="6 -2 6 1" />
           <Setter Property="MinHeight"       Value="0" />
           <Setter Property="Height"          Value="18" />
-          <Setter Property="FontSize"        Value="13" />
+          <Setter Property="FontSize"        Value="{x:Static themes:FontSizes.Lead}" />
           <Setter Property="FontWeight"      Value="Bold" />
           <Setter Property="Foreground"      Value="{DynamicResource TextSecondaryBrush}" />
           <Setter Property="Cursor"          Value="Hand" />
@@ -201,7 +198,7 @@
       <DataGrid.Columns>
 
         <!-- GROUP / ITEM / COLLECTION -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColGroupItem}" Width="*" MinWidth="560" Tag="TypeName"
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColGroupItem}" Width="*" MinWidth="630" Tag="TypeName"
                                 IsReadOnly="True" ClipboardContentBinding="{Binding CollectionName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
@@ -215,10 +212,10 @@
                   <Button Command="{Binding ToggleCommand}"
                           Content="{Binding ExpanderIcon}"
                           Background="Transparent" BorderThickness="0"
-                          Foreground="{DynamicResource InfoBrush}" Padding="2 0" FontSize="11"
+                          Foreground="{DynamicResource InfoBrush}" Padding="2 0" FontSize="{x:Static themes:FontSizes.Body}"
                           VerticalAlignment="Center" Cursor="Hand" />
                   <TextBlock Text="{Binding CollectionName}"
-                             FontSize="12" FontWeight="SemiBold"
+                             FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                              Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
                   <!-- One ⋯ for the actions, shown on mouse-over: a row of buttons ran past the column
                        and over the totals. -->
@@ -243,7 +240,7 @@
                   </StackPanel>
                   <!-- What every group in the collection is short of, merged, for the game's multibuy. -->
                   <Button Content="{x:Static loc:IndustryText.ShoppingList}" Click="OnCopyShoppingList"
-                          FontSize="10" Padding="6 1" MinHeight="0" Margin="8 0 0 0"
+                          FontSize="{x:Static themes:FontSizes.Small}" Padding="6 1" MinHeight="0" Margin="8 0 0 0"
                           VerticalAlignment="Center" Background="Transparent"
                           BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"
                           ToolTip.Tip="{x:Static loc:AssetsText.TipInvCollectionShoppingList}" />
@@ -257,10 +254,10 @@
                   <Button Command="{Binding ToggleCommand}"
                           Content="{Binding ExpanderIcon}"
                           Background="Transparent" BorderThickness="0"
-                          Foreground="{DynamicResource TextMutedBrush}" Padding="2 0" FontSize="11"
+                          Foreground="{DynamicResource TextMutedBrush}" Padding="2 0" FontSize="{x:Static themes:FontSizes.Body}"
                           VerticalAlignment="Center" Cursor="Hand" />
                   <TextBlock Text="{Binding GroupName}"
-                             FontSize="12" FontWeight="SemiBold"
+                             FontSize="{x:Static themes:FontSizes.Body}" FontWeight="SemiBold"
                              Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                   <StackPanel VerticalAlignment="Center">
                     <Button Classes="rowmenu" ToolTip.Tip="{x:Static loc:AssetsText.InvTipActions}">
@@ -278,13 +275,13 @@
                       </Button.Flyout>
                     </Button>
                   </StackPanel>
-                  <TextBlock Text="×" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+                  <TextBlock Text="×" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                              VerticalAlignment="Center" Margin="6 0 0 0" />
                   <NumericUpDown
                                  Value="{Binding Multiplier, Converter={StaticResource IntConv}}"
                                  Minimum="1" Maximum="9999"
                                  ShowButtonSpinner="False"
-                                 Width="52" Height="20" MinHeight="0" FontSize="11"
+                                 Width="52" Height="20" MinHeight="0" FontSize="{x:Static themes:FontSizes.Body}"
                                  Background="Transparent"
                                  BorderThickness="0"
                                  VerticalAlignment="Center"
@@ -298,19 +295,19 @@
                             IsVisible="{Binding HasLocationLink}"
                             ToolTip.Tip="{Binding LocationLinkTip}">
                       <TextBlock Text="{Binding LocationDisplay}" Classes="linktext"
-                                 FontSize="10" Foreground="{DynamicResource InfoBrush}" />
+                                 FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource InfoBrush}" />
                     </Button>
                     <TextBlock Text="{Binding ScopeDisplay}" IsVisible="{Binding !HasLocationLink}"
-                               FontSize="10" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding ScopeSuffix}" IsVisible="{Binding HasLocationLink}"
-                               FontSize="10" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                               FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
                   </StackPanel>
                   <TextBlock Text="{Binding IncludeSummary}"
-                             FontSize="10" Foreground="{DynamicResource InfoBrush}"
+                             FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource InfoBrush}"
                              VerticalAlignment="Center" Margin="4 0 0 0" />
                   <!-- What the group is short of, for the game's multibuy. -->
                   <Button Content="{x:Static loc:IndustryText.ShoppingList}" Click="OnCopyShoppingList"
-                          FontSize="10" Padding="6 1" MinHeight="0" Margin="8 0 0 0"
+                          FontSize="{x:Static themes:FontSizes.Small}" Padding="6 1" MinHeight="0" Margin="8 0 0 0"
                           VerticalAlignment="Center" Background="Transparent"
                           BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"
                           ToolTip.Tip="{x:Static loc:AssetsText.TipInvShoppingList}" />
@@ -330,7 +327,7 @@
                     <Image Source="{Binding Icon}" Width="18" Height="18"
                            VerticalAlignment="Center" />
                     <TextBlock Text="{Binding DisplayName}" Classes="linktext"
-                               FontSize="11" VerticalAlignment="Center"
+                               FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
                                Foreground="{DynamicResource TextPrimaryBrush}" />
                   </StackPanel>
                 </Button>
@@ -348,7 +345,7 @@
                              Value="{Binding TargetQty, Converter={StaticResource IntConv}}"
                              Minimum="1" Maximum="999999999"
                              ShowButtonSpinner="False"
-                             FontSize="11"
+                             FontSize="{x:Static themes:FontSizes.Body}"
                              Background="Transparent" BorderThickness="0"
                              Foreground="{DynamicResource TextPrimaryBrush}"
                              HorizontalAlignment="Stretch"
@@ -434,11 +431,11 @@
                            columns; the rows below share the column widths. -->
                       <Grid ColumnDefinitions="20,*,64,64,100" Margin="0 0 0 2">
                         <TextBlock Grid.ColumnSpan="2" Text="{Binding ShortText}" Foreground="{Binding ShortBrush}"
-                                   FontWeight="SemiBold" FontSize="11" VerticalAlignment="Bottom" />
-                        <TextBlock Grid.Column="2" Text="{x:Static loc:AssetsText.ColTgtTotal}" FontSize="9"
+                                   FontWeight="SemiBold" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Bottom" />
+                        <TextBlock Grid.Column="2" Text="{x:Static loc:AssetsText.ColTgtTotal}" FontSize="{x:Static themes:FontSizes.Small}"
                                    Foreground="{DynamicResource TextMutedBrush}"
                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="0 0 6 0" />
-                        <TextBlock Grid.Column="3" Text="{x:Static loc:AssetsText.ColAvail}" FontSize="9"
+                        <TextBlock Grid.Column="3" Text="{x:Static loc:AssetsText.ColAvail}" FontSize="{x:Static themes:FontSizes.Small}"
                                    Foreground="{DynamicResource TextMutedBrush}"
                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="0 0 6 0" />
                       </Grid>
@@ -447,13 +444,13 @@
                           <DataTemplate>
                             <Grid ColumnDefinitions="20,*,64,64,100" Height="20">
                               <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
-                              <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="11"
+                              <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="{x:Static themes:FontSizes.Body}"
                                          Margin="4 0 12 0" VerticalAlignment="Center"
                                          TextTrimming="CharacterEllipsis" />
-                              <TextBlock Grid.Column="2" Text="{Binding TargetTotalText}" FontSize="11"
+                              <TextBlock Grid.Column="2" Text="{Binding TargetTotalText}" FontSize="{x:Static themes:FontSizes.Body}"
                                          Foreground="{DynamicResource TextMutedBrush}"
                                          HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0 0 6 0" />
-                              <TextBlock Grid.Column="3" Text="{Binding AvailableText}" FontSize="11"
+                              <TextBlock Grid.Column="3" Text="{Binding AvailableText}" FontSize="{x:Static themes:FontSizes.Body}"
                                          Foreground="{DynamicResource TextPrimaryBrush}"
                                          HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0 0 6 0" />
                               <Grid Grid.Column="4">
@@ -462,7 +459,7 @@
                                              BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                                              VerticalAlignment="Center"
                                              Value="{Binding CoverPct}" Foreground="{Binding CoverBrush}" />
-                                <TextBlock Text="{Binding DiffPctText}" Foreground="{Binding DiffColor}" FontSize="10"
+                                <TextBlock Text="{Binding DiffPctText}" Foreground="{Binding DiffColor}" FontSize="{x:Static themes:FontSizes.Small}"
                                            HorizontalAlignment="Right" VerticalAlignment="Center" Padding="5 0" />
                               </Grid>
                             </Grid>
@@ -470,7 +467,7 @@
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
                       <TextBlock Text="{Binding ShortMoreText}" IsVisible="{Binding HasShortMore}"
-                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0 4 0 0" />
+                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Body}" Margin="0 4 0 0" />
                     </StackPanel>
                     </ToolTip>
                   </ToolTip.Tip>

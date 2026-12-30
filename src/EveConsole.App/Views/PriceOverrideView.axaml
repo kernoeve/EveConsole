@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              x:Class="EveConsole.Views.PriceOverrideView"
@@ -40,14 +41,14 @@
                 Content="{x:Static loc:IndustryText.AddType}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}"
                 BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1"
-                Padding="12 4" FontSize="11" />
+                Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
 
         <Button Grid.Column="1"
                 Command="{Binding DeleteSelectedCommand}"
                 Content="{x:Static loc:IndustryText.Remove}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource BadBrush}"
                 BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1"
-                Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+                Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="8 0 0 0" />
 
         <Button Grid.Column="2"
                 Command="{Binding SaveCommand}"
@@ -55,11 +56,11 @@
                 Content="{x:Static loc:IndustryText.SaveRecalculate}"
                 Background="{DynamicResource SurfaceHeaderBrush}" Foreground="{DynamicResource GoodBrush}"
                 BorderBrush="{DynamicResource GoodSurfaceBrush}" BorderThickness="1"
-                Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+                Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="8 0 0 0" />
 
         <TextBlock Grid.Column="3"
                    Text="{Binding Status}"
-                   FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                    VerticalAlignment="Center" Margin="16 0 0 0"
                    TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
       </Grid>
@@ -70,7 +71,7 @@
     <!-- ── Help banner ──────────────────────────────────────────────── -->
     <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" Padding="12 6"
             BorderThickness="0 0 0 1" BorderBrush="{DynamicResource SurfaceHoverBrush}">
-      <TextBlock FontSize="10.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+      <TextBlock FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                  Text="{x:Static loc:IndustryText.LeaveACellBlankNote}" />
     </Border>
 
@@ -89,7 +90,7 @@
               GridLinesVisibility="Horizontal"
               HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}"
               HeadersVisibility="Column"
-              FontSize="11"
+              FontSize="{x:Static themes:FontSizes.Body}"
               RowHeight="25"
               BorderThickness="0"
               KeyDown="OnGridKeyDown">
@@ -97,9 +98,6 @@
       <DataGrid.Styles>
         <Style Selector="DataGridColumnHeader">
           <Setter Property="Background"                Value="{DynamicResource SurfacePanelBrush}" />
-          <Setter Property="Foreground"                Value="{DynamicResource TextFaintBrush}" />
-          <Setter Property="FontSize"                  Value="10" />
-          <Setter Property="FontWeight"                Value="SemiBold" />
           <Setter Property="Padding"                   Value="6 6 2 6" />
           <Setter Property="HorizontalContentAlignment" Value="Left" />
           <Setter Property="BorderBrush"               Value="{DynamicResource BorderSubtleBrush}" />
@@ -108,7 +106,6 @@
         <Style Selector="DataGridCell">
           <Setter Property="Padding"         Value="6 0" />
           <Setter Property="BorderThickness" Value="0" />
-          <Setter Property="FontSize"        Value="11" />
           <Setter Property="MinHeight"       Value="0" />
         </Style>
         <Style Selector="DataGridRow">
