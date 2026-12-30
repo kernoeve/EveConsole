@@ -1600,6 +1600,9 @@ Modifier la liste la fait réapparaître.</value>
   <data name="GroupDeliveries" xml:space="preserve">
     <value>Livraisons</value>
   </data>
+  <data name="GroupIndustryJobs" xml:space="preserve">
+    <value>Travaux d'industrie</value>
+  </data>
   <data name="GroupPlaceWithId" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>

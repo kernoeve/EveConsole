@@ -1601,6 +1601,9 @@ holt sie zurück.</value>
   <data name="GroupDeliveries" xml:space="preserve">
     <value>Lieferungen</value>
   </data>
+  <data name="GroupIndustryJobs" xml:space="preserve">
+    <value>Industrieaufträge</value>
+  </data>
   <data name="GroupPlaceWithId" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>

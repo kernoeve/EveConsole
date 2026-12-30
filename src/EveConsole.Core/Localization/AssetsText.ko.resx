@@ -1531,6 +1531,9 @@
   <data name="GroupDeliveries" xml:space="preserve">
     <value>배송</value>
   </data>
+  <data name="GroupIndustryJobs" xml:space="preserve">
+    <value>산업 작업</value>
+  </data>
   <data name="GroupPlaceWithId" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>

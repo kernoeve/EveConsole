@@ -105,6 +105,9 @@ internal static partial class AssetGroups
     /// <summary>The Office type: a corporation's office in a station or structure.</summary>
     internal const int OfficeTypeId = 27;
 
+    /// <summary>Where an office itself sits, in the station or structure.</summary>
+    internal const string OfficeFlag = "OfficeFolder";
+
     /// <summary>
     /// The groups, from each row's path. Groups are ordered by name; rows keep the order they came
     /// in, which is the grid's sort.
