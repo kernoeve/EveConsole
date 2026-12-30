@@ -1081,14 +1081,11 @@
   <data name="TabPastOrders" xml:space="preserve">
     <value>Vergangene</value>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>Handlungsbedarf: {0:N0} von {1:N0}</value>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>In Verkaufsaufträgen: {0}</value>
+    <value>In Verkaufsaufträgen</value>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>Hinterlegt: {0}</value>
+    <value>Hinterlegt</value>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>Aufträge von {0:HH:mm}, Markt von {1:HH:mm}</value>
@@ -1431,5 +1428,35 @@
   </data>
   <data name="HeadMarkedOther" xml:space="preserve">
     <value>{0} markiert</value>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>Verkauft</value>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>Gekauft</value>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>Anzunehmen</value>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>Offene Verträge von anderen an den unter „Umfang“ Gewählten.</value>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>Noch nicht angenommen</value>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>Offene Verträge, die der unter „Umfang“ Gewählte erstellt hat.</value>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>Geforderter Preis</value>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>Was die noch nicht angenommenen Verträge einbringen, sobald sie jemand annimmt.</value>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>Laufen binnen eines Tages ab</value>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>Noch nicht angenommene Verträge, die in den nächsten 24 Stunden enden.</value>
   </data>
 </root>

@@ -1075,14 +1075,11 @@
   <data name="TabPastOrders" xml:space="preserve">
     <value>過去</value>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>要対応: {1:N0}件中{0:N0}件</value>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>売り注文: {0}</value>
+    <value>売り注文</value>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>エスクロー: {0}</value>
+    <value>エスクロー</value>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>注文: {0:HH:mm}時点、マーケット: {1:HH:mm}時点</value>
@@ -1413,5 +1410,35 @@
   </data>
   <data name="HeadMarkedOther" xml:space="preserve">
     <value>{0}件に印</value>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>売却</value>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>購入</value>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>受諾待ち</value>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>「対象範囲」で選んだ相手に、他の人から出されている未受諾の契約。</value>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>まだ受諾されていない</value>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>「対象範囲」で選んだ相手が出している未受諾の契約。</value>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>希望価格</value>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>まだ受諾されていない契約が受諾されたときに入る金額。</value>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>1日以内に期限切れ</value>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>まだ受諾されておらず、24時間以内に終了する契約。</value>
   </data>
 </root>

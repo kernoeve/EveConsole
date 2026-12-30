@@ -1817,4 +1817,19 @@ Warrior II 5
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>В этом файле нет групп.</value>
   </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>Ниже цели</value>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>Купить недостающее</value>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>Построить недостающее</value>
+  </data>
+  <data name="InvHeadHaul" xml:space="preserve">
+    <value>Перевезти</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>Недостающие предметы без цены, не учтены: {0:N0}</value>
+  </data>
 </root>

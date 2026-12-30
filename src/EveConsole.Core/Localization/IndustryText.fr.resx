@@ -1960,4 +1960,25 @@
   <data name="TipOwnedIncludeInvented" xml:space="preserve">
     <value>Avec « Seulement mes plans » : un plan que vous détenez, original ou copie, fait aussi apparaître les objets inventés à partir de lui ; un BPO ou BPC T1 amène donc ses objets T2. Leurs chiffres incluent le coût d'invention. S'applique au prochain Calcul.</value>
   </data>
+  <data name="OppsHeadWorth" xml:space="preserve">
+    <value>À construire</value>
+  </data>
+  <data name="OppsHeadMargin" xml:space="preserve">
+    <value>Marge typique</value>
+  </data>
+  <data name="TipOppsHeadMargin" xml:space="preserve">
+    <value>La moitié des objets listés ont une marge plus élevée, l’autre moitié une marge plus basse.</value>
+  </data>
+  <data name="OppsHeadSlotDay" xml:space="preserve">
+    <value>Meilleur par jour-créneau</value>
+  </data>
+  <data name="TipOppsHeadSlotDay" xml:space="preserve">
+    <value>Rapporte le plus pour chaque jour où un créneau est occupé.</value>
+  </data>
+  <data name="OppsHeadMonth" xml:space="preserve">
+    <value>Plus gros bénéfice sur 30 jours</value>
+  </data>
+  <data name="TipOppsHeadMonth" xml:space="preserve">
+    <value>Aurait rapporté le plus si vous aviez construit chaque unité achetée dans la région ces 30 derniers jours.</value>
+  </data>
 </root>

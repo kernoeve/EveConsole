@@ -2014,4 +2014,25 @@
   <data name="TipOwnedIncludeInvented" xml:space="preserve">
     <value>Вместе с «Только мои чертежи»: чертёж, который у вас есть, оригинал или копия, показывает и предметы, изобретаемые из него, — оригинал или копия T1 приносит свои предметы T2. В их цифры входит стоимость изобретения. Действует со следующего расчёта.</value>
   </data>
+  <data name="OppsHeadWorth" xml:space="preserve">
+    <value>Стоит строить</value>
+  </data>
+  <data name="OppsHeadMargin" xml:space="preserve">
+    <value>Типичная маржа</value>
+  </data>
+  <data name="TipOppsHeadMargin" xml:space="preserve">
+    <value>У половины предметов в списке маржа выше, у половины ниже.</value>
+  </data>
+  <data name="OppsHeadSlotDay" xml:space="preserve">
+    <value>Лучший за слото-день</value>
+  </data>
+  <data name="TipOppsHeadSlotDay" xml:space="preserve">
+    <value>Приносит больше всего за каждый день занятого слота.</value>
+  </data>
+  <data name="OppsHeadMonth" xml:space="preserve">
+    <value>Больше всего прибыли за 30 дней</value>
+  </data>
+  <data name="TipOppsHeadMonth" xml:space="preserve">
+    <value>Принёс бы больше всего, если бы вы построили все единицы, купленные в регионе за последние 30 дней.</value>
+  </data>
 </root>

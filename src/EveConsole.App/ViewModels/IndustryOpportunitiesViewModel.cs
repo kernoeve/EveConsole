@@ -327,6 +327,32 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
     private bool _isCalculating;
     public bool IsCalculating { get => _isCalculating; private set => this.RaiseAndSetIfChanged(ref _isCalculating, value); }
 
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the Detail tab's list comes to, above it; empty while there is none.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(List<IndustryRow> rows)
+    {
+        if (rows.Count == 0) return [];
+        List<HeadlineFigure> figures =
+        [
+            new(IndustryText.OppsHeadWorth, $"{rows.Count:N0}"),
+            new(IndustryText.OppsHeadMargin, $"{rows.Select(r => r.Margin).Order().ElementAt(rows.Count / 2):P1}") { Tip = IndustryText.TipOppsHeadMargin },
+        ];
+        if (rows.MaxBy(r => r.ProfitPerSlotDay) is { ProfitPerSlotDay: > 0 } fast)
+            figures.Add(new(IndustryText.OppsHeadSlotDay, fast.TypeName) { TypeId = fast.TypeId, Gain = IskText.Short(fast.ProfitPerSlotDay), Tip = IndustryText.TipOppsHeadSlotDay });
+        if (rows.MaxBy(r => r.Profit30d) is { Profit30d: > 0 } month)
+            figures.Add(new(IndustryText.OppsHeadMonth, month.TypeName) { TypeId = month.TypeId, Gain = IskText.Short(month.Profit30d), Tip = IndustryText.TipOppsHeadMonth });
+        if (rows.Count(r => r.HasDoubts) is > 0 and var marked)
+            figures.Add(HeadlineFigure.Marked(marked));
+        return figures;
+    }
+
     // ── Summary: the best of each kind of item ───────────────────────────────
 
     /// <summary>The Summary tab's lists, in the order shown, two to a row.</summary>
@@ -370,6 +396,7 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         // ResultsView sorts them — by the sort the user left, Profit 30d if none. They come in
         // that default order anyway, so the list reads the same with the sort cleared.
         foreach (var r in rows) Results.Add(r);
+        Headline = HeadlineOf(rows);
 
         int noSell = rows.Count(r => !r.HasSellOrders);
         var note   = noSell > 0 ? "  ·  " + string.Format(IndustryText.OppsNoteHistoryPriced, noSell) : "";
@@ -526,6 +553,7 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         UiState.Set(UiState.IndustryOppsMinMargin30d, (MinMargin30d ?? "").Trim());
 
         Results.Clear();
+        Headline = [];
         SummarySections.Clear();
         StatusText = IndustryText.OppsStatusCalculating;
         IsCalculating = true;

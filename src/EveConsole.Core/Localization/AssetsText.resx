@@ -2213,4 +2213,24 @@ away: Edit list brings it back.</value>
     <value>That file contains no groups.</value>
     <comment>Importing a collection of inventory levels from a file.</comment>
   </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>Below target</value>
+    <comment>Above the inventory levels: caption over how many items there is too little of, with "of {n}" beside it.</comment>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>To buy what is missing</value>
+    <comment>Above the inventory levels: caption over what it costs, in ISK, to buy everything missing at market price.</comment>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>To build it</value>
+    <comment>Above the inventory levels: caption over what it costs, in ISK, to build what is missing instead.</comment>
+  </data>
+  <data name="InvHeadHaul" xml:space="preserve">
+    <value>To haul</value>
+    <comment>Above the inventory levels: caption over the volume of what is missing, in m³.</comment>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>Missing items without a price, not counted: {0:N0}</value>
+    <comment>Tooltip on InvHeadBuy and InvHeadBuild. {0} is a number of items.</comment>
+  </data>
 </root>

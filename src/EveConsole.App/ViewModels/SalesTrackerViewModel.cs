@@ -699,6 +699,39 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         this.RaisePropertyChanged(nameof(HasItemPie));
 
         BuildCharts(list);
+        Headline = HeadlineOf(list);
+    }
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the sales the filters leave come to, above the Summary and Detail tabs.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    /// <summary>Profit and margin are of the sales whose cost is known, as the charts are.</summary>
+    private List<HeadlineFigure> HeadlineOf(List<SaleRowVm> rows)
+    {
+        if (rows.Count == 0) return [];
+        List<HeadlineFigure> figures =
+        [
+            new(SalesText.ColSales, IskText.Short(rows.Sum(r => r.TotalRaw))),
+            new(SalesText.ColFees, IskText.Short(rows.Sum(r => r.FeesRaw))),
+        ];
+        var costed = rows.Where(r => r.CostRaw is not null).ToList();
+        if (costed.Count == 0) return figures;
+
+        var sales  = costed.Sum(r => r.TotalRaw);
+        var profit = costed.Sum(r => r.TotalRaw - r.CostRaw!.Value - r.FeesRaw);
+        var tone   = profit < 0 ? FigureTone.Bad : FigureTone.Good;
+        var tip    = Uncosted > 0 ? UncostedNote : null;
+        figures.Insert(1, new(SalesText.SeriesNetProfit, IskText.Short(profit), tone) { Tip = tip });
+        if (sales > 0) figures.Insert(2, new(SalesText.Margin, $"{profit / sales:P1}", tone) { Tip = tip });
+        if (TopItems.FirstOrDefault() is { ProfitRaw: > 0 } best && costed.FirstOrDefault(r => r.Items == best.Name) is { TypeId: > 0 } sold)
+            figures.Add(new(MarketText.HeadBestItem, best.Name) { TypeId = sold.TypeId, Gain = IskText.Short(best.ProfitRaw) });
+        return figures;
     }
 
     // — Summary charts ————————————————————————————————

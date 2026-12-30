@@ -250,6 +250,14 @@ static partial class Use
             await Ui.Expect(() => row?.AssetsQty == Owned(type), $"type {type}: on hand in assets {row?.AssetsQty}, not {Owned(type)}", 15);
         }
 
+        // The figures above it: what is short over every group.
+        await Ui.Expect(() =>
+        {
+            var items = vm.GridRows.OfType<InvGroupRow>().SelectMany(g => g.AllItems).ToList();
+            return vm.HasHeadline && vm.Headline[0].Figure == $"{items.Count(i => i.Diff < 0):N0}" && vm.Headline[0].Detail!.Contains($"{items.Count:N0}")
+                && vm.Headline[0].IsGood == items.All(i => i.Diff >= 0);
+        }, $"the figures above the levels: {string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}"))}", 15);
+
         await InvMissingAsync(vm, group, Collection()!);
 
         // Exported, as Export does once the view has a file.
@@ -794,6 +802,12 @@ static partial class Use
             await Ui.Settle(100);
             Check.That(vm.Rows.Count > 0 && vm.Rows.Count < served.Count && vm.Rows.All(alpha!.Covers),
                 $"Pilot Alpha's scope shows {vm.Rows.Count} row(s), not only Alpha's");
+            // The figures above it: Alpha's, the ended ones the list shows as well left out.
+            var open  = vm.Rows.Where(r => r.IsActive && r.Record.Status == "outstanding").ToList();
+            var made  = open.Where(r => EveConsole.Services.ContractWords.From(r.Record) == FakeWorld.AlphaId).ToList();
+            var given = open.Except(made).Count(r => r.AssigneeId == FakeWorld.AlphaId);
+            Check.That(vm.HasHeadline && vm.Headline[0].Figure == $"{given:N0}" && vm.Headline[0].IsWarn == given > 0 && vm.Headline[1].Figure == $"{made.Count:N0}",
+                $"with {given} to accept and {made.Count} not taken, the figures above the contracts: {string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}"))}");
             vm.SelectedScope = vm.Scopes[0];
         }
 
@@ -806,6 +820,7 @@ static partial class Use
         await Ui.Expect(() => vm.Detail?.Items.Count == W.Alpha.ContractItems[first.ContractId].Count,
             $"the contract shows {vm.Detail?.Items.Count} item(s), not {W.Alpha.ContractItems[first.ContractId].Count}", 15);
         await ContractsPolledAsync(vm, first.ContractId);
+        Check.That(vm.Rows.First(r => r.ContractId == first.ContractId).PictureTypeId > 0, "a contract with a title has no picture of what is in it");
         ((ContractsViewModel)t.Vm).TabIndex = 1;
         await Ui.Settle(300);
         ((ContractsViewModel)t.Vm).TabIndex = 0;

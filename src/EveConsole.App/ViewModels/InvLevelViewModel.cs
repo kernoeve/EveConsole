@@ -1083,11 +1083,17 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
     {
         StatusText = AssetsText.StatusLoadingAvailability;
         int updated = 0;
-        foreach (var groupRow in _allGroups)
+        _counting = true;
+        try
         {
-            await RefreshGroupAsync(groupRow);
-            updated += groupRow.AllItems.Count;
+            foreach (var groupRow in _allGroups)
+            {
+                await RefreshGroupAsync(groupRow);
+                updated += groupRow.AllItems.Count;
+            }
         }
+        finally { _counting = false; }
+        Headline = HeadlineOf([.. _allGroups.SelectMany(g => g.AllItems)]);
         StatusText = Plurals.Format(AssetsText.ResourceManager, nameof(AssetsText.StatusItemsUpdatedOther), updated, AppClock.LocalDateTime);
     }
 
@@ -1593,6 +1599,43 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
             col.SetCover(ItemsOf(col.CollectionId));
 
         _defaultCollRow?.SetCover(ItemsOf(null));
+
+        if (!_counting) Headline = HeadlineOf([.. _allGroups.SelectMany(g => g.AllItems)]);
+    }
+
+    /// <summary>What is on hand is not all read yet, and until it is everything looks short.</summary>
+    private bool _counting = true;
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What is missing over every group, and what it takes to fill it.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(List<InvItemRow> items)
+    {
+        if (items.Count == 0) return [];
+        var missing = items.Where(i => i.Diff < 0).ToList();
+        List<HeadlineFigure> figures =
+        [
+            new(AssetsText.InvHeadShort, $"{missing.Count:N0}", missing.Count == 0 ? FigureTone.Good : missing.Any(i => i.Severity >= 2) ? FigureTone.Bad : FigureTone.Warn)
+                { Detail = string.Format(MarketText.HeadOfLimit, $"{items.Count:N0}") },
+        ];
+        void Cost(string caption, Func<InvItemRow, double?> diff)
+        {
+            var priced = missing.Select(diff).OfType<double>().ToList();
+            if (priced.Count == 0) return;
+            figures.Add(new(caption, IskText.Short(-priced.Sum()))
+                { Tip = priced.Count < missing.Count ? string.Format(AssetsText.TipInvHeadNoPrice, missing.Count - priced.Count) : null });
+        }
+        Cost(AssetsText.InvHeadBuy,   i => i.MarketDiff);
+        Cost(AssetsText.InvHeadBuild, i => i.BuildDiff);
+        if (-missing.Sum(i => i.VolumeDiff) is > 0 and var volume)
+            figures.Add(new(AssetsText.InvHeadHaul, $"{InvItemRow.FormatVolume(volume)} m³"));
+        return figures;
     }
 
     private void RebuildGridRows()

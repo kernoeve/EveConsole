@@ -1933,4 +1933,25 @@
   <data name="TipOwnedIncludeInvented" xml:space="preserve">
     <value>配合“仅限我拥有的蓝图”：你持有的蓝图（原图或拷贝）也会列出由它发明的物品，即 T1 原图或拷贝会带出其 T2 物品。其数值包含发明成本。从下次计算起生效。</value>
   </data>
+  <data name="OppsHeadWorth" xml:space="preserve">
+    <value>值得制造</value>
+  </data>
+  <data name="OppsHeadMargin" xml:space="preserve">
+    <value>典型利润率</value>
+  </data>
+  <data name="TipOppsHeadMargin" xml:space="preserve">
+    <value>列表中一半物品的利润率更高，一半更低。</value>
+  </data>
+  <data name="OppsHeadSlotDay" xml:space="preserve">
+    <value>每栏位天最佳</value>
+  </data>
+  <data name="TipOppsHeadSlotDay" xml:space="preserve">
+    <value>占用工业栏位每一天所得利润最高的物品。</value>
+  </data>
+  <data name="OppsHeadMonth" xml:space="preserve">
+    <value>30 天利润最高</value>
+  </data>
+  <data name="TipOppsHeadMonth" xml:space="preserve">
+    <value>若该星域过去 30 天买入的每一件都由你制造，利润最高的物品。</value>
+  </data>
 </root>

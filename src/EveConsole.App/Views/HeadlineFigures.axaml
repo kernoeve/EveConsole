@@ -35,7 +35,7 @@
     </ItemsControl.ItemsPanel>
     <ItemsControl.ItemTemplate>
       <DataTemplate x:DataType="vm:HeadlineFigure">
-        <StackPanel Spacing="1">
+        <StackPanel Spacing="1" Background="Transparent" ToolTip.Tip="{Binding Tip}">
           <TextBlock Classes="small" Text="{Binding Caption}" />
           <StackPanel Orientation="Horizontal" Spacing="8" Height="27">
             <views:TypeIcon TypeId="{Binding TypeId}" IconSize="64" Width="26" Height="26" IsVisible="{Binding IsItem}" />

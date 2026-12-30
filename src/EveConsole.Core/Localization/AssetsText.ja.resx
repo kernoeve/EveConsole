@@ -1600,4 +1600,19 @@ Warrior II 5
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>そのファイルにはグループがありません。</value>
   </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>目標未満</value>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>不足分の購入費</value>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>不足分の製造費</value>
+  </data>
+  <data name="InvHeadHaul" xml:space="preserve">
+    <value>運搬量</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>価格がなく計算に入っていない不足アイテム: {0:N0}</value>
+  </data>
 </root>

@@ -248,7 +248,7 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
     public int TabIndex
     {
         get => _tabIndex;
-        set { this.RaiseAndSetIfChanged(ref _tabIndex, value); this.RaisePropertyChanged(nameof(IsPast)); Say(); }
+        set { this.RaiseAndSetIfChanged(ref _tabIndex, value); this.RaisePropertyChanged(nameof(IsPast)); Total(); Say(); }
     }
     public bool IsPast => _tabIndex == 1;
 
@@ -256,14 +256,12 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
     /// <summary>The open order highlighted; kept over a refresh.</summary>
     public OpenOrderRowVm? Selected { get => _selected; set => this.RaiseAndSetIfChanged(ref _selected, value); }
 
-    private string _attention = "";
-    public string Attention { get => _attention; private set => this.RaiseAndSetIfChanged(ref _attention, value); }
-    private bool _needsAttention;
-    public bool NeedsAttention { get => _needsAttention; private set => this.RaiseAndSetIfChanged(ref _needsAttention, value); }
-    private string _selling = "";
-    public string Selling { get => _selling; private set => this.RaiseAndSetIfChanged(ref _selling, value); }
-    private string _escrow = "";
-    public string Escrow { get => _escrow; private set => this.RaiseAndSetIfChanged(ref _escrow, value); }
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What needs doing and what is tied up; on the past orders, what they brought and took.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline { get => _headline; private set => this.RaiseAndSetIfChanged(ref _headline, value); }
+    private string _nothing = "";
+    /// <summary>In place of the figures, where there is no order to count.</summary>
+    public string Nothing { get => _nothing; private set => this.RaiseAndSetIfChanged(ref _nothing, value); }
     private string _dataAge = "";
     /// <summary>When the orders and the market were read, which is never the same moment.</summary>
     public string DataAge { get => _dataAge; private set => this.RaiseAndSetIfChanged(ref _dataAge, value); }
@@ -334,16 +332,43 @@ public sealed class MarketOrdersViewModel : ReactiveObject, IDisposable
         Say();
     }
 
-    /// <summary>What needs doing and what is tied up, for whoever is chosen, whatever else is filtered out.</summary>
+    /// <summary>For whoever is chosen, whatever else is filtered out.</summary>
     private void Total()
     {
-        var orders = _open.Where(IsOwners).Select(r => r.Order).ToList();
-        var need   = orders.Count(o => o.NeedsAttention);
-        NeedsAttention = need > 0;
-        Attention = orders.Count == 0 ? MarketText.OrdersNone : string.Format(MarketText.OrdersNeedAttention, need, orders.Count);
-        Selling   = string.Format(MarketText.OrdersIskSelling, IskText.Short(orders.Where(o => !o.IsBuy).Sum(o => o.IskLeft)));
-        Escrow    = string.Format(MarketText.OrdersIskEscrow, IskText.Short(orders.Where(o => o.IsBuy).Sum(o => o.Escrow)));
+        Headline = IsPast ? PastFigures([.. _past.Where(IsOwners).Select(r => r.Order)]) : OpenFigures([.. _open.Where(IsOwners).Select(r => r.Order)]);
+        Nothing  = Headline.Count > 0 ? "" : IsPast ? MarketText.NoOrdersForSelection : MarketText.OrdersNone;
     }
+
+    private static List<HeadlineFigure> OpenFigures(List<OpenOrder> orders)
+    {
+        if (orders.Count == 0) return [];
+        var need = orders.Count(o => o.NeedsAttention);
+        List<HeadlineFigure> figures =
+        [
+            new(MarketText.OrdersFilterNeedAttention, $"{need:N0}", need > 0 ? FigureTone.Warn : FigureTone.Good)
+                { Detail = string.Format(MarketText.HeadOfLimit, $"{orders.Count:N0}") },
+        ];
+        // What the ones needing attention need, each counted once.
+        foreach (var (state, name) in new[]
+                 {
+                     // One word for both in some languages.
+                     (OrderState.Beaten, string.Join(" / ", new[] { MarketText.OrderStateUndercut, MarketText.OrderStateOutbid }.Distinct())),
+                     (OrderState.Expiring, MarketText.OrderStateExpiring), (OrderState.Low, MarketText.OrderStateLow),
+                 })
+            if (orders.Count(o => o.State == state) is > 0 and var n)
+                figures.Add(new(name, $"{n:N0}"));
+        figures.Add(new(MarketText.OrdersIskSelling, IskText.Short(orders.Where(o => !o.IsBuy).Sum(o => o.IskLeft))));
+        figures.Add(new(MarketText.OrdersIskEscrow, IskText.Short(orders.Where(o => o.IsBuy).Sum(o => o.Escrow))));
+        return figures;
+    }
+
+    private static List<HeadlineFigure> PastFigures(List<PastOrder> orders) => orders.Count == 0 ? [] :
+    [
+        new(MarketText.HeadSold, IskText.Short(orders.Where(o => !o.IsBuy).Sum(o => o.Isk)), FigureTone.Good),
+        new(MarketText.HeadBought, IskText.Short(orders.Where(o => o.IsBuy).Sum(o => o.Isk))),
+        new(MarketText.OrderResultFilled, $"{orders.Count(o => o.Outcome == OrderOutcome.Filled):N0}")
+            { Detail = string.Format(MarketText.HeadOfLimit, $"{orders.Count:N0}") },
+    ];
 
     private void Say() => StatusText = IsPast
         ? string.Format(MarketText.OrdersShown, PastView.Count, _past.Count)

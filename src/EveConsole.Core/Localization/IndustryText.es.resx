@@ -1960,4 +1960,25 @@
   <data name="TipOwnedIncludeInvented" xml:space="preserve">
     <value>Con «Solo planos que poseo»: un plano que tienes, original o copia, también muestra los objetos que se inventan a partir de él, así que un BPO o BPC de T1 trae sus objetos T2. Sus cifras incluyen el coste de invención. Se aplica en el próximo Calcular.</value>
   </data>
+  <data name="OppsHeadWorth" xml:space="preserve">
+    <value>Vale la pena fabricar</value>
+  </data>
+  <data name="OppsHeadMargin" xml:space="preserve">
+    <value>Margen típico</value>
+  </data>
+  <data name="TipOppsHeadMargin" xml:space="preserve">
+    <value>La mitad de los objetos de la lista tiene un margen mayor y la otra mitad, menor.</value>
+  </data>
+  <data name="OppsHeadSlotDay" xml:space="preserve">
+    <value>Mejor por día-ranura</value>
+  </data>
+  <data name="TipOppsHeadSlotDay" xml:space="preserve">
+    <value>El que más gana por cada día que ocupa una ranura de trabajo.</value>
+  </data>
+  <data name="OppsHeadMonth" xml:space="preserve">
+    <value>Mayor beneficio en 30 días</value>
+  </data>
+  <data name="TipOppsHeadMonth" xml:space="preserve">
+    <value>Habría dado más si hubieras fabricado cada unidad que compró la región en los últimos 30 días.</value>
+  </data>
 </root>

@@ -1075,14 +1075,11 @@
   <data name="TabPastOrders" xml:space="preserve">
     <value>历史</value>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>需要处理：{0:N0} / {1:N0}</value>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>卖单中：{0}</value>
+    <value>卖单中</value>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>契约金：{0}</value>
+    <value>契约金</value>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>订单截至 {0:HH:mm}，市场截至 {1:HH:mm}</value>
@@ -1413,5 +1410,35 @@
   </data>
   <data name="HeadMarkedOther" xml:space="preserve">
     <value>{0} 个已标记</value>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>已卖出</value>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>已买入</value>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>待接受</value>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>由他人提供给所选范围内对象的未接受合同。</value>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>尚未被接受</value>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>所选范围内对象创建的未接受合同。</value>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>要价</value>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>尚未被接受的合同被接受后可获得的金额。</value>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>一天内到期</value>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>尚未被接受且将在 24 小时内结束的合同。</value>
   </data>
 </root>

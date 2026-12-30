@@ -1440,17 +1440,13 @@
     <value>Past</value>
     <comment>Tab of the Market Orders tool: orders that have ended.</comment>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>Need attention: {0:N0} of {1:N0}</value>
-    <comment>Top of Market Orders. {0} is how many need attention, {1} how many there are.</comment>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>In sell orders: {0}</value>
-    <comment>Top of Market Orders. {0} is an ISK amount: price times what is left, over the sell orders.</comment>
+    <value>In sell orders</value>
+    <comment>Caption over the ISK value of all open sell orders.</comment>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>In escrow: {0}</value>
-    <comment>Top of Market Orders. {0} is the ISK the game holds for the buy orders.</comment>
+    <value>In escrow</value>
+    <comment>Caption over the ISK held in escrow for all open buy orders.</comment>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>Orders from {0:HH:mm}, market from {1:HH:mm}</value>
@@ -1907,5 +1903,45 @@
   <data name="HeadMarkedOther" xml:space="preserve">
     <value>{0} marked</value>
     <comment>Above the results: how many rows carry a warning mark.</comment>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>Sold</value>
+    <comment>Market Orders, past orders: caption over the ISK the sell orders brought in.</comment>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>Bought</value>
+    <comment>Market Orders, past orders: caption over the ISK the buy orders paid.</comment>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>To accept</value>
+    <comment>Above the contracts, for whoever Scope says: caption over how many open contracts are offered to them.</comment>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>Open contracts offered to whoever Scope says, by somebody else.</value>
+    <comment>Tooltip on HeadContractsToAccept.</comment>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>Not taken yet</value>
+    <comment>Above the contracts, for whoever Scope says: caption over how many of their own contracts are still open.</comment>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>Open contracts made by whoever Scope says.</value>
+    <comment>Tooltip on HeadContractsNotTaken.</comment>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>Asking price</value>
+    <comment>Above the contracts, for whoever Scope says: caption over the ISK their open contracts ask for.</comment>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>What the contracts not taken yet bring in once somebody accepts them.</value>
+    <comment>Tooltip on HeadContractsAsked.</comment>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>Expire within a day</value>
+    <comment>Above the contracts, for whoever Scope says: caption over how many of their own open contracts end in the next 24 hours.</comment>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>Contracts not taken yet that end in the next 24 hours.</value>
+    <comment>Tooltip on HeadContractsExpire.</comment>
   </data>
 </root>

@@ -1081,14 +1081,11 @@
   <data name="TabPastOrders" xml:space="preserve">
     <value>Passés</value>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>À vérifier : {0:N0} sur {1:N0}</value>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>En ordres de vente : {0}</value>
+    <value>En ordres de vente</value>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>En dépôt fiduciaire : {0}</value>
+    <value>En dépôt fiduciaire</value>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>Ordres de {0:HH:mm}, marché de {1:HH:mm}</value>
@@ -1431,5 +1428,35 @@
   </data>
   <data name="HeadMarkedOther" xml:space="preserve">
     <value>{0} marquées</value>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>Vendu</value>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>Acheté</value>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>À accepter</value>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>Contrats ouverts proposés par d’autres à la personne choisie dans Périmètre.</value>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>Pas encore acceptés</value>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>Contrats ouverts créés par la personne choisie dans Périmètre.</value>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>Prix demandé</value>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>Ce que rapporteront les contrats pas encore acceptés une fois acceptés.</value>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>Expirent sous un jour</value>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>Contrats pas encore acceptés qui se terminent dans les prochaines 24 heures.</value>
   </data>
 </root>

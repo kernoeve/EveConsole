@@ -1673,4 +1673,19 @@ holt sie zurück.</value>
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>Diese Datei enthält keine Gruppen.</value>
   </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>Unter Soll</value>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>Fehlendes kaufen</value>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>Fehlendes bauen</value>
+  </data>
+  <data name="InvHeadHaul" xml:space="preserve">
+    <value>Zu transportieren</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>Fehlende Gegenstände ohne Preis, nicht mitgezählt: {0:N0}</value>
+  </data>
 </root>

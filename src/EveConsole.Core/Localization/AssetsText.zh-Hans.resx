@@ -1600,4 +1600,19 @@ Warrior II 5
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>该文件不包含任何分组。</value>
   </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>低于目标</value>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>购买缺少部分</value>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>制造缺少部分</value>
+  </data>
+  <data name="InvHeadHaul" xml:space="preserve">
+    <value>待运输</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>缺少但没有价格、未计入的物品：{0:N0}</value>
+  </data>
 </root>

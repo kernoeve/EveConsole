@@ -2612,4 +2612,32 @@
     <value>With 'Only blueprints I own': a blueprint you hold, original or copy, also lists the items invented from it, so a T1 BPO or BPC brings in its T2 items. Their figures include the invention cost. Applies at the next Calculate.</value>
     <comment>Tooltip on 'Include what I can invent' in Industry Opportunities.</comment>
   </data>
+  <data name="OppsHeadWorth" xml:space="preserve">
+    <value>Worth building</value>
+    <comment>Above the results: caption over how many items make a profit when built.</comment>
+  </data>
+  <data name="OppsHeadMargin" xml:space="preserve">
+    <value>Typical margin</value>
+    <comment>Above the results: caption over the middle one of the margins listed.</comment>
+  </data>
+  <data name="TipOppsHeadMargin" xml:space="preserve">
+    <value>Half of the items listed have a higher margin, half a lower one.</value>
+    <comment>Tooltip on OppsHeadMargin.</comment>
+  </data>
+  <data name="OppsHeadSlotDay" xml:space="preserve">
+    <value>Best per slot-day</value>
+    <comment>Above the results: caption over the item with the most profit for each day a job slot is busy. As ColProfitSlotDay.</comment>
+  </data>
+  <data name="TipOppsHeadSlotDay" xml:space="preserve">
+    <value>Makes the most for each day it keeps a job slot busy.</value>
+    <comment>Tooltip on OppsHeadSlotDay.</comment>
+  </data>
+  <data name="OppsHeadMonth" xml:space="preserve">
+    <value>Most profit in 30 days</value>
+    <comment>Above the results: caption over the item with the highest Profit 30d.</comment>
+  </data>
+  <data name="TipOppsHeadMonth" xml:space="preserve">
+    <value>Would have made the most if you had built every unit the region bought in the last 30 days.</value>
+    <comment>Tooltip on OppsHeadMonth.</comment>
+  </data>
 </root>

@@ -1093,14 +1093,11 @@
   <data name="TabPastOrders" xml:space="preserve">
     <value>Прошлые</value>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>Требуют внимания: {0:N0} из {1:N0}</value>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>В ордерах на продажу: {0}</value>
+    <value>В ордерах на продажу</value>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>В депозите: {0}</value>
+    <value>В депозите</value>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>Ордера на {0:HH:mm}, рынок на {1:HH:mm}</value>
@@ -1467,5 +1464,35 @@
   </data>
   <data name="HeadMarkedOther" xml:space="preserve">
     <value>{0} отмечены</value>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>Продано</value>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>Куплено</value>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>Ждут принятия</value>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>Открытые контракты, предложенные другими тому, кто выбран в поле «Охват».</value>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>Ещё не приняты</value>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>Открытые контракты, созданные тем, кто выбран в поле «Охват».</value>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>Запрошенная цена</value>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>Сколько принесут ещё не принятые контракты, когда их примут.</value>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>Истекут за сутки</value>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>Ещё не принятые контракты, которые закончатся в ближайшие 24 часа.</value>
   </data>
 </root>

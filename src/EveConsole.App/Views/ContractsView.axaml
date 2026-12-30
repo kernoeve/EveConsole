@@ -45,7 +45,7 @@
     <!-- ══ Tab 1: Corporation & Personal ═══════════════════════════════════════ -->
     <TabItem Header="{x:Static loc:MarketText.TabCorporationPersonal}">
       <Grid DataContext="{Binding Owned}" x:DataType="vm:OwnedContractsViewModel"
-            RowDefinitions="Auto,Auto,*">
+            RowDefinitions="Auto,Auto,Auto,*">
 
         <views:AlertFilterBar Grid.Row="0" DataContext="{Binding AlertFilter}" />
 
@@ -75,8 +75,15 @@
           </StackPanel>
         </Border>
 
+        <!-- What wants doing, whatever the list is narrowed to -->
+        <Border Grid.Row="2" IsVisible="{Binding HasHeadline}"
+                Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+                BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+          <views:HeadlineFigures Items="{Binding Headline}" />
+        </Border>
+
         <!-- Grid + detail -->
-        <Grid Grid.Row="2" ColumnDefinitions="*,4,600">
+        <Grid Grid.Row="3" ColumnDefinitions="*,4,600">
           <DataGrid Grid.Column="0" x:Name="OwnedGrid"
                     ItemsSource="{Binding Rows}"
                     SelectedItem="{Binding SelectedRow}"
@@ -84,28 +91,31 @@
                     CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
                     Background="{DynamicResource SurfaceBaseBrush}">
             <DataGrid.Columns>
-              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="#"        Binding="{Binding ContractId}" Width="92" MinWidth="80" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="#"        Binding="{Binding ContractId}" Width="96" MinWidth="96" />
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColType}"     Binding="{Binding TypeLabel}"  Width="110" MinWidth="110" />
               <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="104" MinWidth="100" SortMemberPath="Status" ClipboardContentBinding="{Binding Status}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
                     <TextBlock Text="{Binding Status}" Foreground="{Binding StatusColor}"
-                               FontSize="{x:Static themes:FontSizes.Body}" Margin="6 0" VerticalAlignment="Center" />
+                               FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColContents}" Width="*" MinWidth="150" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColContents}" Width="*" MinWidth="220" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
-                    <Panel>
-                      <Button Classes="link" Click="OnOpenContents" IsVisible="{Binding HasContentsLink}"
-                              ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
-                        <TextBlock Text="{Binding Contents}" Classes="linktext"
-                                   TextTrimming="CharacterEllipsis" />
-                      </Button>
-                      <TextBlock Text="{Binding Contents}" IsVisible="{Binding !HasContentsLink}"
-                                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    </Panel>
+                    <Grid ColumnDefinitions="24,*">
+                      <views:TypeIcon Classes="row" TypeId="{Binding PictureTypeId}" />
+                      <Panel Grid.Column="1">
+                        <Button Classes="link" Click="OnOpenContents" IsVisible="{Binding HasContentsLink}"
+                                ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
+                          <TextBlock Text="{Binding Contents}" Classes="linktext"
+                                     TextTrimming="CharacterEllipsis" />
+                        </Button>
+                        <TextBlock Text="{Binding Contents}" IsVisible="{Binding !HasContentsLink}"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </Panel>
+                    </Grid>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
@@ -221,28 +231,31 @@
                     CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="False"
                     Background="{DynamicResource SurfaceBaseBrush}">
             <DataGrid.Columns>
-              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="#"        Binding="{Binding ContractId}" Width="92" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="#"        Binding="{Binding ContractId}" Width="96" MinWidth="96" />
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColType}"     Binding="{Binding TypeLabel}"  Width="110" MinWidth="92" />
               <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="104" ClipboardContentBinding="{Binding Status}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
                     <TextBlock Text="{Binding Status}" Foreground="{Binding StatusColor}"
-                               FontSize="{x:Static themes:FontSizes.Body}" Margin="6 0" VerticalAlignment="Center" />
+                               FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColContents}" Width="*" MinWidth="180" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColContents}" Width="*" MinWidth="220" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
-                    <Panel>
-                      <Button Classes="link" Click="OnOpenContents" IsVisible="{Binding HasContentsLink}"
-                              ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
-                        <TextBlock Text="{Binding Contents}" Classes="linktext"
-                                   TextTrimming="CharacterEllipsis" />
-                      </Button>
-                      <TextBlock Text="{Binding Contents}" IsVisible="{Binding !HasContentsLink}"
-                                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    </Panel>
+                    <Grid ColumnDefinitions="24,*">
+                      <views:TypeIcon Classes="row" TypeId="{Binding PictureTypeId}" />
+                      <Panel Grid.Column="1">
+                        <Button Classes="link" Click="OnOpenContents" IsVisible="{Binding HasContentsLink}"
+                                ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
+                          <TextBlock Text="{Binding Contents}" Classes="linktext"
+                                     TextTrimming="CharacterEllipsis" />
+                        </Button>
+                        <TextBlock Text="{Binding Contents}" IsVisible="{Binding !HasContentsLink}"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </Panel>
+                    </Grid>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>

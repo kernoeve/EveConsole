@@ -1960,4 +1960,25 @@
   <data name="TipOwnedIncludeInvented" xml:space="preserve">
     <value>Mit „Nur Blaupausen in meinem Besitz“: Eine Blaupause in deinem Besitz, Original oder Kopie, listet auch die daraus erfundenen Gegenstände, ein T1-Original oder eine T1-Kopie also ihre T2-Gegenstände. Deren Zahlen enthalten die Erfindungskosten. Gilt ab dem nächsten Berechnen.</value>
   </data>
+  <data name="OppsHeadWorth" xml:space="preserve">
+    <value>Lohnt den Bau</value>
+  </data>
+  <data name="OppsHeadMargin" xml:space="preserve">
+    <value>Typische Marge</value>
+  </data>
+  <data name="TipOppsHeadMargin" xml:space="preserve">
+    <value>Die Hälfte der aufgeführten Gegenstände hat eine höhere Marge, die andere eine niedrigere.</value>
+  </data>
+  <data name="OppsHeadSlotDay" xml:space="preserve">
+    <value>Bester je Slot-Tag</value>
+  </data>
+  <data name="TipOppsHeadSlotDay" xml:space="preserve">
+    <value>Bringt am meisten für jeden Tag, an dem ein Auftragsslot belegt ist.</value>
+  </data>
+  <data name="OppsHeadMonth" xml:space="preserve">
+    <value>Meister Gewinn in 30 Tagen</value>
+  </data>
+  <data name="TipOppsHeadMonth" xml:space="preserve">
+    <value>Hätte am meisten eingebracht, wenn du jede in den letzten 30 Tagen in der Region gekaufte Einheit gebaut hättest.</value>
+  </data>
 </root>

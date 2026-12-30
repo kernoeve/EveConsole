@@ -106,8 +106,14 @@ static partial class Scenarios
         var row = vm.Rows.FirstOrDefault(r => r.SaleId == sale);
         Check.Equal("637.5K", (row?.FeesRaw / 1000)?.ToString("0.0") + "K", "the sale's fees: its tax, and 3 % where no order says");
         Check.Equal(3_362_500, row?.ProfitRaw, "its profit on build cost");
+        double Profit() => vm.Rows.Where(r => r.CostRaw is not null).Sum(r => r.ProfitRaw);
+        string Above() => string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}"));
+        Check.That(vm.Headline.Count >= 4 && vm.Headline[0].Figure == IskText.Short(vm.Rows.Sum(r => r.TotalRaw)) && vm.Headline[1].Figure == IskText.Short(Profit())
+                   && vm.Headline[1].IsGood == Profit() >= 0, $"with a profit of {Profit()}, the figures above the sales: {Above()}");
+        Check.That(Ui.All<HeadlineFigures>(view).Any(f => f.IsEffectivelyVisible && f.Bounds.Height > 20), "the figures above the sales are not drawn");
         await Ui.Select(Ui.All<ComboBox>(view).First(c => c.SelectedItem as string == SalesText.BasisBuild), SalesText.BasisAcquisition);
         await Ui.Expect(() => row?.ProfitRaw is 362_500, $"profit on acquisition cost is {row?.ProfitRaw}, with market value standing in");
+        Check.Equal(IskText.Short(Profit()), vm.Headline[1].Figure, "the profit above the sales, on the other basis");
         Check.That(vm.StatusText.Contains(string.Format(SalesText.CostFromMarketCount, 1)) || row!.CostIsMarket, "market value standing in is not said");
         Ui.Shot(window, "scenario-fees-sales");
         await Ui.SelectTab(view, SalesText.TabPeriods);
@@ -122,6 +128,8 @@ static partial class Scenarios
         await Ui.Type(Ui.Named<TextBox>(opsView, "TaxBox")!, "4.5");
         industry.RefreshCommand.Execute().Subscribe();
         await Ui.UntilNotBusy(industry);
+        Check.That(industry.HasHeadline == industry.Results.Count > 0 && (industry.Results.Count == 0 || industry.Headline[0].Figure == $"{industry.Results.Count:N0}"),
+            $"with {industry.Results.Count} item(s) listed, the first figure is {industry.Headline.FirstOrDefault()?.Figure}");
         Ui.Shot(opsWindow, "scenario-fees-industry");
         await Ui.Expect(() => Ui.Services.GetRequiredService<AppPreferencesService>().Get("selling.sales_tax_pct") == "4.5", "the tax typed was not kept");
         var (tradeWindow, _, trade) = await Ui.OpenTool("trade");

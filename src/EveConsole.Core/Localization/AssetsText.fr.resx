@@ -1672,4 +1672,19 @@ Modifier la liste la fait réapparaître.</value>
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>Ce fichier ne contient aucun groupe.</value>
   </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>Sous la cible</value>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>Acheter ce qui manque</value>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>Le construire</value>
+  </data>
+  <data name="InvHeadHaul" xml:space="preserve">
+    <value>À transporter</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>Objets manquants sans prix, non comptés : {0:N0}</value>
+  </data>
 </root>

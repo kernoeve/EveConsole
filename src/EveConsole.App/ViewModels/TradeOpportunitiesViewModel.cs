@@ -280,7 +280,7 @@ public class TradeOpportunitiesViewModel : ReactiveObject
             new(MarketText.HeadBestItem, best.TypeName) { TypeId = best.TypeId, Gain = IskText.Short(best.TotalProfit) },
         ];
         if (marked > 0)
-            figures.Add(new(MarketText.HeadCheckFirst, "⚠ " + Plurals.Format(MarketText.ResourceManager, nameof(MarketText.HeadMarkedOther), marked), FigureTone.Warn));
+            figures.Add(HeadlineFigure.Marked(marked));
         return figures;
     }
 

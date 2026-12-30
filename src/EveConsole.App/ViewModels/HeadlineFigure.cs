@@ -1,3 +1,5 @@
+using EveConsole.Localization;
+
 namespace EveConsole.ViewModels;
 
 public enum FigureTone { Plain, Good, Warn, Bad }
@@ -22,6 +24,9 @@ public sealed record HeadlineFigure(string Caption, string Figure, FigureTone To
     /// <summary>What that item brings, after its name.</summary>
     public string Gain { get; init; } = "";
 
+    /// <summary>Shown while the mouse is over it, where the caption alone could be read two ways.</summary>
+    public string? Tip { get; init; }
+
     public bool   IsGood     => Tone == FigureTone.Good;
     public bool   IsWarn     => Tone == FigureTone.Warn;
     public bool   IsBad      => Tone == FigureTone.Bad;
@@ -30,4 +35,8 @@ public sealed record HeadlineFigure(string Caption, string Figure, FigureTone To
     public bool   HasDetail  => Detail.Length > 0;
     public bool   HasBar     => Filled is not null;
     public double BarPercent => Math.Clamp(Filled ?? 0, 0, 1) * 100;
+
+    /// <summary>How many rows carry the ⚠ that says to look before relying on them.</summary>
+    public static HeadlineFigure Marked(int rows) =>
+        new(MarketText.HeadCheckFirst, "⚠ " + Plurals.Format(MarketText.ResourceManager, nameof(MarketText.HeadMarkedOther), rows), FigureTone.Warn);
 }

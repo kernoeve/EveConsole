@@ -3,6 +3,7 @@
              xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
              xmlns:controls="using:EveConsole.Controls"
              x:Class="EveConsole.Views.SalesTrackerView"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Avalonia;assembly=LiveChartsCore.SkiaSharpView.Avalonia"
@@ -150,6 +151,12 @@
     <TabControl Grid.Row="1" Padding="0" Background="Transparent">
 
     <TabItem Header="{x:Static loc:SalesText.TabSummary}" FontSize="{x:Static themes:FontSizes.Body}">
+      <DockPanel>
+      <Border DockPanel.Dock="Top" IsVisible="{Binding HasHeadline}"
+              Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+              BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+        <views:HeadlineFigures Items="{Binding Headline}" />
+      </Border>
       <Grid RowDefinitions="190,Auto,Auto,*">
 
     <!-- Rollups: profit by buyer / by market group / by item, grouped over the filtered sales
@@ -322,6 +329,7 @@
           </Border>
         </Grid>
       </Grid>
+      </DockPanel>
     </TabItem>
 
     <!-- By period: totals per period, split one way, with for profit and not for profit side by
@@ -432,6 +440,12 @@
     </TabItem>
 
     <TabItem Header="{x:Static loc:SalesText.TabDetail}" FontSize="{x:Static themes:FontSizes.Body}">
+    <DockPanel>
+    <Border DockPanel.Dock="Top" IsVisible="{Binding HasHeadline}"
+            Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <views:HeadlineFigures Items="{Binding Headline}" />
+    </Border>
     <DataGrid x:Name="SalesGrid" ItemsSource="{Binding Rows}"
               AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
               SelectionMode="Extended"
@@ -529,19 +543,17 @@
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColBuildPrice}"  Binding="{Binding Build}"    SortMemberPath="BuildRaw"     Width="110" CellStyleClasses="num" />
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColMarketPrice}" Binding="{Binding Market}"   SortMemberPath="MarketRaw"    Width="110" CellStyleClasses="num" />
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColAcquired}"    Binding="{Binding Acquired}" SortMemberPath="AcquiredRaw"  Width="110" CellStyleClasses="num" />
-        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit}" SortMemberPath="ProfitRaw" Width="110" ClipboardContentBinding="{Binding Profit}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit}" SortMemberPath="ProfitRaw" CellStyleClasses="num" Width="110" ClipboardContentBinding="{Binding Profit}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
-              <TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{Binding ProfitTip}"
-                         HorizontalAlignment="Right" Margin="0 0 8 0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{Binding ProfitTip}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit2}" SortMemberPath="ProfitPctRaw" Width="96" ClipboardContentBinding="{Binding ProfitPct}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit2}" SortMemberPath="ProfitPctRaw" CellStyleClasses="num" Width="96" ClipboardContentBinding="{Binding ProfitPct}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
-              <TextBlock Text="{Binding ProfitPct}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{Binding ProfitTip}"
-                         HorizontalAlignment="Right" Margin="0 0 8 0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ProfitPct}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{Binding ProfitTip}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
@@ -588,6 +600,7 @@
         </DataGridTemplateColumn>
       </DataGrid.Columns>
     </DataGrid>
+    </DockPanel>
     </TabItem>
 
     </TabControl>
