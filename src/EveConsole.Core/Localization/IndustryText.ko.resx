@@ -1945,6 +1945,21 @@
   <data name="OppsHeadSlotDay" xml:space="preserve">
     <value>슬롯 일당 최고</value>
   </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>1개 제조</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>그중 재료비</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>그중 작업 비용</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>그 가격의 마진</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>전량 판매 이익</value>
+  </data>
   <data name="TipOppsHeadSlotDay" xml:space="preserve">
     <value>작업 슬롯을 하루 사용할 때마다 이익이 가장 큰 아이템입니다.</value>
   </data>

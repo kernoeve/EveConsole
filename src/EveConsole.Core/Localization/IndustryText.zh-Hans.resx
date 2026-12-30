@@ -1945,6 +1945,21 @@
   <data name="OppsHeadSlotDay" xml:space="preserve">
     <value>每栏位天最佳</value>
   </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>制造一件</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>其中材料</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>其中任务费用</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>按该价格的利润率</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>全部售出的利润</value>
+  </data>
   <data name="TipOppsHeadSlotDay" xml:space="preserve">
     <value>占用工业栏位每一天所得利润最高的物品。</value>
   </data>

@@ -1268,6 +1268,21 @@
   <data name="ColAcquired" xml:space="preserve">
     <value>取得</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>この販売</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>単価</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>販売した物</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>この一覧にあるこの品の全販売</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>それに対するこの販売</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>売値 {0} から、手数料 {1} とコスト {2} を差し引いた額。</value>
   </data>

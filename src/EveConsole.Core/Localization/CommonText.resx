@@ -813,4 +813,7 @@
     <value>Reset columns</value>
     <comment>Menu entry: puts a table's columns back as they were at first, order, widths and all shown.</comment>
   </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>Picture</value>
+  </data>
 </root>

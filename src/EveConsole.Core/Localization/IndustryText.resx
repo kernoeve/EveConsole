@@ -2628,6 +2628,21 @@
     <value>Best per slot-day</value>
     <comment>Above the results: caption over the item with the most profit for each day a job slot is busy. As ColProfitSlotDay.</comment>
   </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>Building one</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>of which materials</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>of which job fees</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>Margin at that price</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>Profit on all of them</value>
+  </data>
   <data name="TipOppsHeadSlotDay" xml:space="preserve">
     <value>Makes the most for each day it keeps a job slot busy.</value>
     <comment>Tooltip on OppsHeadSlotDay.</comment>

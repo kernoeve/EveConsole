@@ -1945,6 +1945,21 @@
   <data name="OppsHeadSlotDay" xml:space="preserve">
     <value>スロット日あたり最良</value>
   </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>1個の製造</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>うち材料費</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>うちジョブ費用</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>その価格での利益率</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>全数での利益</value>
+  </data>
   <data name="TipOppsHeadSlotDay" xml:space="preserve">
     <value>ジョブスロットを1日使うごとの利益が最も大きいアイテム。</value>
   </data>

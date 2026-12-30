@@ -2026,6 +2026,21 @@
   <data name="OppsHeadSlotDay" xml:space="preserve">
     <value>Лучший за слото-день</value>
   </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>Постройка одной штуки</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>из них материалы</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>из них стоимость работ</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>Маржа при этой цене</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>Прибыль со всех</value>
+  </data>
   <data name="TipOppsHeadSlotDay" xml:space="preserve">
     <value>Приносит больше всего за каждый день занятого слота.</value>
   </data>

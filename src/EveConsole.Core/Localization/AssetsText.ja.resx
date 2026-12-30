@@ -1609,6 +1609,33 @@ Warrior II 5
   <data name="InvHeadBuild" xml:space="preserve">
     <value>不足分の製造費</value>
   </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>水準</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>目標</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>在庫と入荷予定</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>不足</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>余剰</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>数えているもの</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>資産の場所</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>不足を埋めるには</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>場所 {0}</value>
+  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>価格がなく計算に入っていない不足アイテム: {0:N0}</value>
   </data>

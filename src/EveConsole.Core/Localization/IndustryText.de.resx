@@ -1972,6 +1972,21 @@
   <data name="OppsHeadSlotDay" xml:space="preserve">
     <value>Bester je Slot-Tag</value>
   </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>Ein Stück bauen</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>davon Material</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>davon Auftragskosten</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>Marge zu diesem Preis</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>Gewinn auf alle</value>
+  </data>
   <data name="TipOppsHeadSlotDay" xml:space="preserve">
     <value>Bringt am meisten für jeden Tag, an dem ein Auftragsslot belegt ist.</value>
   </data>

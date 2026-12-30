@@ -1486,6 +1486,9 @@
   <data name="DetailAboveBuild" xml:space="preserve">
     <value>제작 비용 대비</value>
   </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>판매 수수료</value>
+  </data>
   <data name="DetailBestSells" xml:space="preserve">
     <value>이곳의 최저가 판매 주문</value>
   </data>

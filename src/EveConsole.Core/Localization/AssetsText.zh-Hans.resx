@@ -1609,6 +1609,33 @@ Warrior II 5
   <data name="InvHeadBuild" xml:space="preserve">
     <value>制造缺少部分</value>
   </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>库存水平</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>现有或在途</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>缺少</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>富余</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>计入的来源</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>资产所在地</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>补足缺口所需</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>地点 {0}</value>
+  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>缺少但没有价格、未计入的物品：{0:N0}</value>
   </data>

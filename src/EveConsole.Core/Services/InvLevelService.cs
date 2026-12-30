@@ -423,6 +423,31 @@ public class InvLevelService(IDbContextFactory<AppDbContext> dbFactory)
     /// <para>Same rule the Order Tracker's fulfilment matching and the Worklist's industry
     /// assignment already use, so the tools agree about what "we have" means.</para>
     /// </summary>
+    /// <summary>
+    /// Where the units of an item that a group counts as assets are, the most first. What is in a courier is at no place, and
+    /// is left out; so are blueprints, whose level counts runs.
+    /// </summary>
+    public async Task<List<(string Place, long Units)>> PlacesOfAsync(string scope, long? locationId, bool packagedOnly, int typeId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        if ((await BlueprintTypeIdsAsync(db, [typeId], ct).ConfigureAwait(false)).Count > 0) return [];
+        var owned  = await OwnedIdsAsync(db, ct).ConfigureAwait(false);
+        var within = await ResolveScopeFilterAsync(db, scope, locationId, ct).ConfigureAwait(false);
+        var found  = (await db.EsiAssets.AsNoTracking().Where(a => a.TypeId == typeId && owned.Contains(a.OwnerId))
+                .Select(a => new { a.RootLocationId, a.Quantity, a.IsSingleton }).ToListAsync(ct).ConfigureAwait(false))
+            .Where(a => (within is null || within.Contains(a.RootLocationId)) && !(packagedOnly && a.IsSingleton))
+            .GroupBy(a => a.RootLocationId).Select(g => (Id: g.Key, Units: g.Sum(a => (long)a.Quantity))).OrderByDescending(g => g.Units).ToList();
+
+        var ids     = found.Select(f => f.Id).ToList();
+        var names   = await db.PlaceNamesAsync(ids, ct).ConfigureAwait(false);
+        // In space, an asset is at the solar system itself.
+        var systems = await db.SystemsAsync(ids.Where(id => id is > 0 and <= int.MaxValue && !names.ContainsKey(id)).Select(id => (int)id), ct).ConfigureAwait(false);
+        return [.. found.Select(f => (
+            names.TryGetValue(f.Id, out var name) ? SdeNames.Location(f.Id, name)
+            : f.Id is > 0 and <= int.MaxValue && systems.TryGetValue((int)f.Id, out var system) ? SdeNames.SolarSystem(f.Id, system.Name)
+            : string.Format(AssetsText.InvDetailPlaceUnknown, f.Id), f.Units))];
+    }
+
     private static Task<HashSet<long>> OwnedIdsAsync(AppDbContext db, CancellationToken ct)
         => Worklist.BuildCache.GetOrAddAsync("InvLevel.OwnedIds", () => OwnedIdsUncachedAsync(db, ct));
 

@@ -1507,6 +1507,9 @@
   <data name="DetailAboveBuild" xml:space="preserve">
     <value>Sobre el coste de fabricación</value>
   </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>Gastos de venta</value>
+  </data>
   <data name="DetailBestSells" xml:space="preserve">
     <value>Órdenes de venta más baratas aquí</value>
   </data>

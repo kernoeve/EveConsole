@@ -336,6 +336,10 @@ public class ContractRowVm
     public string DateExpires   { get; }
     /// <summary>Sorts a contract with no expiry last, after every one that has one.</summary>
     public DateTimeOffset DateExpiresRaw { get; }
+    /// <summary>How much of its time is left, 0 to 100; null once nobody can take it any more.</summary>
+    public double? TimeLeft     { get; }
+    /// <summary>It ends within a day, as the figure above the list counts.</summary>
+    public bool   EndsSoon      { get; }
     public string Price         { get; }
     public decimal PriceRaw     { get; }
     public string Reward        { get; }
@@ -426,6 +430,12 @@ public class ContractRowVm
         DateIssued    = c.DateIssued.ToLocalTime().ToString(CommonText.DateMonthDayTime);
         DateExpiresRaw = c.DateExpired ?? DateTimeOffset.MaxValue;
         DateExpires    = c.DateExpired is { } exp ? exp.ToLocalTime().ToString(CommonText.DateMonthDayTime) : "—";
+        if (IsActive && c.Status == "outstanding" && c.DateExpired is { } end)
+        {
+            var now  = AppClock.UtcNow;
+            TimeLeft = end > c.DateIssued ? Math.Clamp((end - now) / (end - c.DateIssued) * 100, 0, 100) : 0;
+            EndsSoon = end < now.AddDays(1);
+        }
         PriceRaw      = c.Price;
         Price         = c.Price  > 0 ? IskText.Short(c.Price)  : "—";
         RewardRaw     = c.Reward;
@@ -652,6 +662,11 @@ public class OwnedContractsViewModel : ReactiveObject
         set { this.RaiseAndSetIfChanged(ref _selectedAcceptor, value); ApplyFilter(); }
     }
 
+    /// <summary>How many of the filters behind "More filters" change what is listed.</summary>
+    public int MoreInUse => new[] { SelectedAssignee?.Id is not null, SelectedAcceptor?.Id is not null }.Count(set => set);
+    /// <summary>What it counts: several places set these, and each says so by its name.</summary>
+    private static bool IsBehind(string? name) => name is nameof(SelectedAssignee) or nameof(SelectedAcceptor);
+
     private ContractRowVm? _selectedRow;
     public ContractRowVm? SelectedRow
     {
@@ -716,6 +731,7 @@ public class OwnedContractsViewModel : ReactiveObject
         ContractsStore store, GameData game, OwnerDirectory owners, CourierCargoStore cargo, AppErrorLogger errorLogger,
         ContractNameResolver names, AlertRows alertRows, ContractsService? contracts = null)
     {
+        PropertyChanged += (_, e) => { if (IsBehind(e.PropertyName)) this.RaisePropertyChanged(nameof(MoreInUse)); };
         _alertRows   = alertRows;
         AlertFilter  = new AlertFilterVm(ApplyFilter);
         _contracts   = contracts;
@@ -1214,6 +1230,11 @@ public class PublicContractsViewModel : ReactiveObject
         set { this.RaiseAndSetIfChanged(ref _typeFilter, value); _ = DebounceReloadAsync(); }
     }
 
+    /// <summary>How many of the filters behind "More filters" change what is listed.</summary>
+    public int MoreInUse => new[] { _selectedStatus != "Active", _selectedContractType.Length > 0, _selectedCategory != AllCategories }.Count(set => set);
+    /// <summary>What it counts: several places set these, and each says so by its name.</summary>
+    private static bool IsBehind(string? name) => name is nameof(SelectedStatus) or nameof(SelectedContractType) or nameof(SelectedCategory);
+
     private ContractRowVm? _selectedRow;
     public ContractRowVm? SelectedRow
     {
@@ -1292,6 +1313,7 @@ public class PublicContractsViewModel : ReactiveObject
         _errorLogger = errorLogger;
         _names       = names;
         _selectedSort = SortOptions[0];
+        PropertyChanged += (_, e) => { if (IsBehind(e.PropertyName)) this.RaisePropertyChanged(nameof(MoreInUse)); };
 
         RefreshCommand      = ReactiveCommand.CreateFromTask(ReloadPageAsync);
         ClearFiltersCommand = ReactiveCommand.Create(() =>

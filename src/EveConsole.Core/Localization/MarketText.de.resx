@@ -1507,6 +1507,9 @@
   <data name="DetailAboveBuild" xml:space="preserve">
     <value>Über Baukosten</value>
   </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>Verkaufsgebühren</value>
+  </data>
   <data name="DetailBestSells" xml:space="preserve">
     <value>Günstigste Verkaufsaufträge hier</value>
   </data>

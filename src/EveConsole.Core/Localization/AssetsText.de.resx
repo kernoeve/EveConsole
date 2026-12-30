@@ -1682,6 +1682,33 @@ holt sie zurück.</value>
   <data name="InvHeadBuild" xml:space="preserve">
     <value>Fehlendes bauen</value>
   </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>Der Bestand</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>Gewünscht</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>Vorhanden oder unterwegs</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>Fehlt</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>Übrig</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>Was gezählt wird</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>Wo der Besitz liegt</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>Um die Lücke zu füllen</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>Ort {0}</value>
+  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Fehlende Gegenstände ohne Preis, nicht mitgezählt: {0:N0}</value>
   </data>

@@ -18,6 +18,23 @@ public sealed class MarketDetailsService(IDbContextFactory<AppDbContext> dbFacto
     public async Task<RegionPrices?> PricesAtAsync(long locationId, int typeId, int days, CancellationToken ct = default) =>
         await trades.RegionOfAsync(locationId, ct).ConfigureAwait(false) is { } region ? await PricesInAsync(region, typeId, days, ct).ConfigureAwait(false) : null;
 
+    /// <summary>Jita's region: what an item sells for where nothing says which market is meant.</summary>
+    private const int TheForge = 10_000_002;
+
+    /// <summary>The same for an inventory group's scope: a station, a system or a region; everywhere is Jita's.</summary>
+    public async Task<RegionPrices?> PricesInScopeAsync(string scope, long? locationId, int typeId, int days, CancellationToken ct = default)
+    {
+        if (locationId is not { } id || scope == "Everywhere") return await PricesInAsync(TheForge, typeId, days, ct).ConfigureAwait(false);
+        if (scope == "Station") return await PricesAtAsync(id, typeId, days, ct).ConfigureAwait(false);
+        var region = (int)id;
+        if (scope == "System")
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+            region = await db.SdeSolarSystems.AsNoTracking().Where(s => s.SolarSystemId == region).Select(s => s.RegionId).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        }
+        return region > 0 ? await PricesInAsync(region, typeId, days, ct).ConfigureAwait(false) : null;
+    }
+
     public async Task<RegionPrices> PricesInAsync(int regionId, int typeId, int days, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
@@ -29,6 +46,13 @@ public sealed class MarketDetailsService(IDbContextFactory<AppDbContext> dbFacto
         #pragma warning restore CA1309
         var name = await db.SdeRegions.AsNoTracking().Where(r => r.RegionId == regionId).Select(r => r.Name).FirstOrDefaultAsync(ct).ConfigureAwait(false);
         return new RegionPrices(regionId, SdeNames.Region(regionId, name ?? ""), rows);
+    }
+
+    /// <summary>What building one costs, as last worked out; null for what isn't built.</summary>
+    public async Task<BuildCost?> BuildCostAsync(int typeId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.BuildCosts.AsNoTracking().FirstOrDefaultAsync(b => b.TypeId == typeId, ct).ConfigureAwait(false);
     }
 
     /// <summary>The best orders for an item at one place, on one side of the market, the best first.</summary>

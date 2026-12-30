@@ -613,4 +613,7 @@
   <data name="ColumnsReset" xml:space="preserve">
     <value>Spalten zurücksetzen</value>
   </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>Bild</value>
+  </data>
 </root>

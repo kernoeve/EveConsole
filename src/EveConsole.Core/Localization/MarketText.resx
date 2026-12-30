@@ -2008,6 +2008,9 @@
     <value>Above build cost</value>
     <comment>Label: the order's price less what the item costs to build, in ISK and as a percentage.</comment>
   </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>Selling fees</value>
+  </data>
   <data name="DetailBestSells" xml:space="preserve">
     <value>Cheapest sell orders here</value>
     <comment>Heading over the best few sell orders at the same station.</comment>

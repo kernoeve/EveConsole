@@ -613,4 +613,7 @@
   <data name="ColumnsReset" xml:space="preserve">
     <value>Réinitialiser les colonnes</value>
   </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>Image</value>
+  </data>
 </root>

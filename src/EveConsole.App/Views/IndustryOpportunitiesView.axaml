@@ -92,6 +92,34 @@
           </StackPanel>
 
           <StackPanel Orientation="Horizontal" Spacing="12">
+          <TextBlock Text="{x:Static loc:IndustryText.MinMarginPct}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
+                     VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin}" />
+          <TextBox Text="{Binding MinMargin}" Width="80" FontSize="{x:Static themes:FontSizes.Body}"
+                   PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}"
+                   ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin}"
+                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          </StackPanel>
+
+          <CheckBox IsChecked="{Binding OwnedOnly}"
+                    Content="{x:Static loc:IndustryText.OnlyBlueprintsIOwn}"
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
+                    VerticalAlignment="Center"
+                    ToolTip.Tip="{x:Static loc:IndustryText.TipOnlyBlueprintsIOwn}" />
+
+          <CheckBox IsChecked="{Binding OwnedInvents}"
+                    IsVisible="{Binding OwnedOnly}"
+                    Content="{x:Static loc:IndustryText.OwnedIncludeInvented}"
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
+                    VerticalAlignment="Center"
+                    ToolTip.Tip="{x:Static loc:IndustryText.TipOwnedIncludeInvented}" />
+
+          <views:MoreFilters x:Name="More" KeptAs="industry_opps" InUse="{Binding MoreInUse}" FontSize="{x:Static themes:FontSizes.Body}" />
+
+        </WrapPanel>
+      </DockPanel>
+
+      <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="6" IsVisible="{Binding #More.IsChecked}">
+          <StackPanel Orientation="Horizontal" Spacing="12">
           <TextBlock Text="{x:Static loc:IndustryText.Min30dIskVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                      VerticalAlignment="Center" />
           <TextBox Text="{Binding MinIskVolume}" Width="110" FontSize="{x:Static themes:FontSizes.Body}"
@@ -104,15 +132,6 @@
                      VerticalAlignment="Center" />
           <TextBox Text="{Binding MinUnitVolume}" Width="110" FontSize="{x:Static themes:FontSizes.Body}"
                    PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}"
-                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
-          </StackPanel>
-
-          <StackPanel Orientation="Horizontal" Spacing="12">
-          <TextBlock Text="{x:Static loc:IndustryText.MinMarginPct}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
-                     VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin}" />
-          <TextBox Text="{Binding MinMargin}" Width="80" FontSize="{x:Static themes:FontSizes.Body}"
-                   PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}"
-                   ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
           </StackPanel>
 
@@ -133,30 +152,12 @@
                     VerticalAlignment="Center"
                     ToolTip.Tip="{x:Static loc:IndustryText.TipOnlyItemsWhoseBlueprint}" />
 
-          <CheckBox IsChecked="{Binding OwnedOnly}"
-                    Content="{x:Static loc:IndustryText.OnlyBlueprintsIOwn}"
-                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
-                    VerticalAlignment="Center"
-                    ToolTip.Tip="{x:Static loc:IndustryText.TipOnlyBlueprintsIOwn}" />
-
-          <CheckBox IsChecked="{Binding OwnedInvents}"
-                    IsEnabled="{Binding OwnedOnly}"
-                    Content="{x:Static loc:IndustryText.OwnedIncludeInvented}"
-                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
-                    VerticalAlignment="Center"
-                    ToolTip.Tip="{x:Static loc:IndustryText.TipOwnedIncludeInvented}" />
-
           <CheckBox IsChecked="{Binding HideDoubtful}"
                     Content="{x:Static loc:MarketText.HideDoubtful}"
                     Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}"
                     VerticalAlignment="Center"
                     ToolTip.Tip="{x:Static loc:MarketText.TipHideDoubtful}" />
-
-        </WrapPanel>
-      </DockPanel>
-
-      <TextBlock Text="{Binding PricesRead}" IsVisible="{Binding PricesRead, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                 Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
+      </WrapPanel>
 
      </StackPanel>
     </Border>
@@ -165,10 +166,15 @@
     <Border DockPanel.Dock="Bottom"
             Background="{DynamicResource SurfaceInputBrush}" Padding="12 8"
             BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 1 0 0">
-      <TextBlock Text="{Binding StatusText}"
-                 Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
-                 VerticalAlignment="Center" />
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding PricesRead}" IsVisible="{Binding PricesRead, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="16 0 0 0"
+                   Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+      </Grid>
     </Border>
+
+    <!-- ── The row picked, in either tab ───────────────────────────────────────── -->
+    <views:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}" />
 
     <!-- ── Results area ───────────────────────────────────────────────────────── -->
     <Grid>
@@ -215,7 +221,7 @@
                     <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}" Classes="summary" RowHeight="20"
                               AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="True"
                               CanUserResizeColumns="True" CanUserReorderColumns="False"
-                              SelectionMode="Extended" ContextRequested="OnGridContextRequested"
+                              SelectionMode="Extended" ContextRequested="OnGridContextRequested" SelectionChanged="OnSummaryPicked"
                               Background="Transparent" IsVisible="{Binding !IsEmpty}">
                         <DataGrid.ContextMenu>
                           <ContextMenu>
@@ -311,9 +317,30 @@
       <!-- ── Detail: every item, narrowed by its own filters ─────────────────── -->
       <TabItem Header="{x:Static loc:IndustryText.OppsTabDetail}">
         <DockPanel>
+            <!-- What the list comes to, and a box that narrows it as typed. Always there: its filters may have emptied the list. -->
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+                    BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+              <!-- Where both don't fit side by side, the buttons go under the figures rather than over them. -->
+              <WrapPanel ItemSpacing="28" LineSpacing="8">
+                <views:HeadlineFigures Items="{Binding Headline}" IsVisible="{Binding HasHeadline}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <views:MoreFilters x:Name="MoreGroups" KeptAs="industry_opps_groups" Named="{x:Static loc:SalesText.ItemGroups}" InUse="{Binding GroupsInUse}" FontSize="{x:Static themes:FontSizes.Body}" />
+                  <TextBlock Text="{Binding NameFilter.Shown}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
+                             VerticalAlignment="Center" />
+                  <TextBox Text="{Binding NameFilter.Text}" Width="200" FontSize="{x:Static themes:FontSizes.Body}"
+                           PlaceholderText="{x:Static loc:CommonText.ItemNameFilterHint}"
+                           ToolTip.Tip="{x:Static loc:CommonText.TipItemNameFilter}"
+                           Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #ResultsGrid}"
+                          FontSize="{x:Static themes:FontSizes.Body}" />
+                </StackPanel>
+              </WrapPanel>
+            </Border>
+
             <!-- The Detail tab's own filters: they narrow this grid only, as they change, without
                  recalculating. The Summary tab sorts every kind of item. -->
-            <Border DockPanel.Dock="Top" Padding="12 8" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+            <Border DockPanel.Dock="Top" Padding="12 8" IsVisible="{Binding #MoreGroups.IsChecked}" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
              <StackPanel Spacing="8">
               <StackPanel Orientation="Horizontal" Spacing="12">
           <TextBlock Text="{x:Static loc:IndustryText.MetaGroupsLabel}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
@@ -403,32 +430,15 @@
              </StackPanel>
             </Border>
 
-            <!-- What the list comes to, and a box that narrows it as typed -->
-            <Border DockPanel.Dock="Top" IsVisible="{Binding HasHeadline}"
-                    Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
-                    BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
-              <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="16 0 0 0" VerticalAlignment="Center">
-                  <TextBlock Text="{Binding NameFilter.Shown}" Foreground="{DynamicResource TextFaintBrush}" FontSize="{x:Static themes:FontSizes.Body}"
-                             VerticalAlignment="Center" />
-                  <TextBox Text="{Binding NameFilter.Text}" Width="200" FontSize="{x:Static themes:FontSizes.Body}"
-                           PlaceholderText="{x:Static loc:CommonText.ItemNameFilterHint}"
-                           ToolTip.Tip="{x:Static loc:CommonText.TipItemNameFilter}"
-                           Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
-                </StackPanel>
-                <views:HeadlineFigures Items="{Binding Headline}" />
-              </DockPanel>
-            </Border>
-
           <!-- ResultsView, not Results: the sort lives there, so it survives the tab being left. -->
-          <DataGrid
+          <DataGrid x:Name="ResultsGrid" views:TableMemory.Name="industry_opps"
+                    SelectedItem="{Binding SelectedRow}"
                     ItemsSource="{Binding ResultsView}"
                     DoubleTapped="OnGridDoubleTapped"
                     AutoGenerateColumns="False"
                     IsReadOnly="True"
                     CanUserSortColumns="True"
                     CanUserResizeColumns="True"
-                    CanUserReorderColumns="False"
                     SelectionMode="Extended" ContextRequested="OnGridContextRequested">
             <DataGrid.ContextMenu>
               <ContextMenu>
@@ -442,7 +452,7 @@
             <DataGrid.Columns>
 
               <!-- The mark: why the row should be looked at first. Copied with the row, as words. -->
-              <DataGridTemplateColumn x:DataType="svc:IndustryRow" Header="⚠" Width="34" SortMemberPath="DoubtCount" ClipboardContentBinding="{Binding DoubtInLine}">
+              <DataGridTemplateColumn x:DataType="svc:IndustryRow" Header="⚠" views:TableMemory.Title="{x:Static loc:MarketText.HeadCheckFirst}" Width="34" SortMemberPath="DoubtCount" ClipboardContentBinding="{Binding DoubtInLine}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:IndustryRow">
                     <TextBlock Text="⚠" IsVisible="{Binding HasDoubts}" ToolTip.Tip="{Binding DoubtTip}" FontSize="{x:Static themes:FontSizes.Body}"

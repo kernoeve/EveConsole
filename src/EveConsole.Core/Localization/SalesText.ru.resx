@@ -1277,6 +1277,21 @@
   <data name="ColAcquired" xml:space="preserve">
     <value>Приобретение</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>Эта продажа</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>Цена за штуку</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>Что продано</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>Все его продажи в этом списке</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Эта продажа относительно неё</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Продано за {0}, минус сборы {1} и себестоимость {2}.</value>
   </data>

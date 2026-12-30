@@ -1972,6 +1972,21 @@
   <data name="OppsHeadSlotDay" xml:space="preserve">
     <value>Mejor por día-ranura</value>
   </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>Fabricar una unidad</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>de ello, materiales</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>de ello, tasas de los trabajos</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>Margen a ese precio</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>Beneficio de todas</value>
+  </data>
   <data name="TipOppsHeadSlotDay" xml:space="preserve">
     <value>El que más gana por cada día que ocupa una ranura de trabajo.</value>
   </data>

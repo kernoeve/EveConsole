@@ -131,6 +131,15 @@ static partial class Scenarios
         var row = vm.Rows.FirstOrDefault(r => r.SaleId == sale);
         Check.Equal("637.5K", (row?.FeesRaw / 1000)?.ToString("0.0") + "K", "the sale's fees: its tax, and 3 % where no order says");
         Check.Equal(3_362_500, row?.ProfitRaw, "its profit on build cost");
+        // Picked: this sale beside the list, still picked and brought up to date when the list is filled again.
+        var beside = Ui.All<RowDetails>(view).Single();
+        Check.That(!beside.IsVisible, "the sale's details show with none picked");
+        vm.SelectedRow = row;
+        await Ui.Settle(300);
+        string Sale() => string.Join(" | ", vm.Details?.Groups.SelectMany(g => g.Lines).Select(l => $"{l.Label} {l.Value}") ?? []);
+        Check.That(beside.IsEffectivelyVisible && vm.Details!.Groups[0].Lines.Any(l => l.Label == SalesText.ColProfit && l.Value == IskText.Exact(3_362_500) && l.IsGood), $"the details of the sale picked: {Sale()}");
+        Check.That(Ui.All<DataGrid>(view).Single(g => g.Name == "SalesGrid").SelectedItem == row, "the sale picked is not the one lit in the list");
+        Ui.Shot(window, "scenario-fees-sale-details");
         double Profit() => vm.Rows.Where(r => r.CostRaw is not null).Sum(r => r.ProfitRaw);
         string Above() => string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}"));
         Check.That(vm.Headline.Count >= 4 && vm.Headline[0].Figure == IskText.Short(vm.Rows.Sum(r => r.TotalRaw)) && vm.Headline[1].Figure == IskText.Short(Profit())
@@ -139,6 +148,26 @@ static partial class Scenarios
         await Ui.Select(Ui.All<ComboBox>(view).First(c => c.SelectedItem as string == SalesText.BasisBuild), SalesText.BasisAcquisition);
         await Ui.Expect(() => row?.ProfitRaw is 362_500, $"profit on acquisition cost is {row?.ProfitRaw}, with market value standing in");
         Check.Equal(IskText.Short(Profit()), vm.Headline[1].Figure, "the profit above the sales, on the other basis");
+        await Ui.Settle(200);
+        Check.That(vm.SelectedRow?.SaleId == sale && vm.Details is { HasNotes: true } again && again.Groups[0].Lines.Any(l => l.Label == SalesText.ColProfit && l.Value == IskText.Exact(362_500)),
+            $"on the other basis, the details are left as they were: {Sale()}");
+        var moreSales = Ui.All<MoreFilters>(view).Single();
+        var profitless = Ui.All<CheckBox>(view).Single(b => b.IsChecked == vm.ShowNotForProfit && b.Content as string == SalesText.ShowNotForProfit);
+        Check.That(moreSales.IsChecked != true && !profitless.IsEffectivelyVisible && vm.MoreInUse == 0, $"the less used sale filters to begin with: {vm.MoreInUse} in use");
+        vm.ShowNotForProfit = true;
+        Check.Equal(1, vm.MoreInUse, "sale filters in use behind the button");
+        vm.ShowNotForProfit = false;
+        vm.SelectedType = vm.SaleTypeOptions.First(o => o.Kind == "Contract");
+        await Ui.Settle(200);
+        Check.That(vm.SelectedRow is null && !beside.IsVisible, "a sale filtered out stays picked");
+        vm.SelectedType = vm.SaleTypeOptions[0];
+        await Ui.Settle(200);
+        vm.SelectedRow = vm.Rows.First(r => r.SaleId == sale);
+        await Ui.Settle(200);
+        vm.Details?.Close();
+        await Ui.Settle(200);
+        Check.That(vm.SelectedRow is null && !beside.IsVisible, "closing the sale's details leaves them, or the sale picked");
+        row = vm.Rows.First(r => r.SaleId == sale);
         Check.That(vm.StatusText.Contains(string.Format(SalesText.CostFromMarketCount, 1)) || row!.CostIsMarket, "market value standing in is not said");
         Ui.Shot(window, "scenario-fees-sales");
         await Ui.SelectTab(view, SalesText.TabPeriods);
@@ -150,12 +179,19 @@ static partial class Scenarios
         if (ops is not IndustryOpportunitiesViewModel industry || opsView is null || opsWindow is null) { Check.Fail("Industry Opportunities did not open"); return; }
         await Ui.Expect(() => industry.Selling.TaxHint.Length > 0, "no rate from the wallet is shown in the empty box");
         await Ui.UntilNotBusy(industry);
+        var moreOps = Ui.All<MoreFilters>(opsView).First();
+        Check.That(!Ui.All<TextBox>(opsView).Any(b => b.Name == "TaxBox" && b.IsEffectivelyVisible), "the less used filters show before they are asked for");
+        moreOps.IsChecked = true;
+        await Ui.Settle(200);
         await Ui.Type(Ui.Named<TextBox>(opsView, "TaxBox")!, "4.5");
         industry.RefreshCommand.Execute().Subscribe();
         await Ui.UntilNotBusy(industry);
         Check.That(industry.HasHeadline == industry.Results.Count > 0 && (industry.Results.Count == 0 || industry.Headline[0].Figure == $"{industry.Results.Count:N0}"),
             $"with {industry.Results.Count} item(s) listed, the first figure is {industry.Headline.FirstOrDefault()?.Figure}");
         Ui.Shot(opsWindow, "scenario-fees-industry");
+        await Ui.Expect(() => !industry.IsCalculating, "the calculation did not end");
+        await IndustryPickedAsync(industry, opsView, opsWindow, item);
+        moreOps.IsChecked = false;
         await Ui.Expect(() => Ui.Services.GetRequiredService<AppPreferencesService>().Get("selling.sales_tax_pct") == "4.5", "the tax typed was not kept");
         var (tradeWindow, _, trade) = await Ui.OpenTool("trade");
         await Ui.Expect(() => (trade as TradeOpportunitiesViewModel)?.Selling.TaxPct == "4.5", "the other tool does not show it");
@@ -171,5 +207,34 @@ static partial class Scenarios
         Check.Equal("3.6", UiState.Get(UiState.ProdCalcSalesTaxPct), "the tax kept for next time");
         Ui.Shot(calcWindow, "scenario-fees-calculator");
         tax.Value = 0;
+    }
+
+    /// <summary>A row picked in either tab is beside the lists; a new calculation, or closing it, takes it away.</summary>
+    private static async Task IndustryPickedAsync(IndustryOpportunitiesViewModel vm, Control view, Window window, int item)
+    {
+        var made = new IndustryRow { TypeId = item, TypeName = "Harness Module", TypeNameEn = "Harness Module", BuildCost = 6_000_000, SellPrice = 10_000_000, ProfitPerUnit = 3_500_000, Margin = .583, Kept = .95, BuildSeconds = 3600 };
+        vm.Results.Add(made);
+        await Ui.SelectTab(view, IndustryText.OppsTabDetail);
+        await Ui.Settle(200);
+        var panel = Ui.All<RowDetails>(view).Single();
+        Check.That(!panel.IsVisible, "the item's details show with none picked");
+        vm.SelectedRow = made;
+        await Ui.Settle(300);
+        Check.That(panel.IsEffectivelyVisible && vm.Details!.Groups[0].Lines.Any(l => l.Label == MarketText.DetailSellingFees && l.Value == IskText.Exact(500_000)),
+            $"the item picked: {string.Join(" | ", vm.Details?.Groups[0].Lines.Select(l => $"{l.Label} {l.Value}") ?? [])}");
+        Ui.Shot(window, "scenario-fees-industry-details");
+        vm.PickInSummary(new IndustryRow { TypeId = item, TypeName = "Harness Module", TypeNameEn = "Harness Module", BuildCost = 1, SellPrice = 2, Kept = 1 });
+        await Ui.Settle(200);
+        Check.That(vm.SelectedRow is null && vm.Details is not null, "a row picked in the Summary leaves the list's own picked, or shows nothing");
+        vm.Details?.Close();
+        await Ui.Settle(200);
+        Check.That(!panel.IsVisible && vm.Picked is null, "closing the item's details leaves them");
+        vm.Results.Remove(made);
+        var (behind, groups) = (vm.MoreInUse, vm.GroupsInUse);
+        vm.HideDoubtful = !vm.HideDoubtful;
+        Check.Equal(behind + (vm.HideDoubtful ? 1 : -1), vm.MoreInUse, "item filters in use behind the button");
+        vm.HideDoubtful = !vm.HideDoubtful;
+        Check.Equal(0, groups, "kinds of item chosen, to begin with");
+        await Ui.UntilNotBusy(vm);
     }
 }

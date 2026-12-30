@@ -1681,6 +1681,33 @@ Modifier la liste la fait réapparaître.</value>
   <data name="InvHeadBuild" xml:space="preserve">
     <value>Le construire</value>
   </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>Le niveau</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>Voulu</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>Présent ou en route</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>Manquant</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>En trop</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>Ce qui est compté</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>Où sont les biens</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>Pour combler le manque</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>Lieu {0}</value>
+  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Objets manquants sans prix, non comptés : {0:N0}</value>
   </data>

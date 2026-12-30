@@ -1268,6 +1268,21 @@
   <data name="ColAcquired" xml:space="preserve">
     <value>취득</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>이 판매</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>개당 가격</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>판매한 물품</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>이 목록에 있는 이 물품의 모든 판매</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>평균 대비 이 판매</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>판매가 {0}에서 수수료 {1}과 비용 {2}을 뺀 금액입니다.</value>
   </data>

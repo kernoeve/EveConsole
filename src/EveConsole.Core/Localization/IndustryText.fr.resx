@@ -1972,6 +1972,21 @@
   <data name="OppsHeadSlotDay" xml:space="preserve">
     <value>Meilleur par jour-créneau</value>
   </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>Construire une unité</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>dont matériaux</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>dont coût des travaux</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>Marge à ce prix</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>Bénéfice sur toutes</value>
+  </data>
   <data name="TipOppsHeadSlotDay" xml:space="preserve">
     <value>Rapporte le plus pour chaque jour où un créneau est occupé.</value>
   </data>

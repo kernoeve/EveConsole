@@ -1826,6 +1826,33 @@ Warrior II 5
   <data name="InvHeadBuild" xml:space="preserve">
     <value>Построить недостающее</value>
   </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>Уровень</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>Нужно</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>Есть или в пути</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>Не хватает</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>Лишнее</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>Что учитывается</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>Где находится имущество</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>Чтобы восполнить нехватку</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>Место {0}</value>
+  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Недостающие предметы без цены, не учтены: {0:N0}</value>
   </data>

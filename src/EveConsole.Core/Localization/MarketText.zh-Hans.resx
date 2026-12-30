@@ -1486,6 +1486,9 @@
   <data name="DetailAboveBuild" xml:space="preserve">
     <value>高于制造成本</value>
   </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>出售费用</value>
+  </data>
   <data name="DetailBestSells" xml:space="preserve">
     <value>此处最低价卖单</value>
   </data>

@@ -2225,6 +2225,33 @@ away: Edit list brings it back.</value>
     <value>To build it</value>
     <comment>Above the inventory levels: caption over what it costs, in ISK, to build what is missing instead.</comment>
   </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>The level</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>Wanted</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>There or on the way</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>To spare</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>What is counted</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>Where the assets are</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>To fill the gap</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>Place {0}</value>
+  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Missing items without a price, not counted: {0:N0}</value>
     <comment>Tooltip on InvHeadBuy and InvHeadBuild. {0} is a number of items.</comment>

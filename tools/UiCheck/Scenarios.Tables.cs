@@ -64,5 +64,48 @@ static partial class Scenarios
         if (await Open() is { } bad) Check.Equal(first, Say(bad), "the table with a layout that can't be read");
         UiState.Set(kept, null);
         Ui.CloseTool("trade");
+        foreach (var (tool, tab, name) in new[] { ("industry_opps", IndustryText.OppsTabDetail, "industry_opps"), ("sales_tracker", SalesText.TabDetail, "sales_tracker"), ("contracts", null, "contracts"),
+                     ("contracts", MarketText.TabPublic, "contracts_public"), ("inv_levels", null, "inv_levels") })
+            await TableRemembers(tool, tab, name);
+    }
+
+    /// <summary>Another tool's table: every column can be told from the others in its list, and one hidden stays so until put back.</summary>
+    private static async Task TableRemembers(string tool, string? tab, string name)
+    {
+        var kept = $"table.{name}";
+        UiState.Set(kept, null);
+        async Task<DataGrid?> Open()
+        {
+            Ui.CloseTool(tool);
+            var (_, view, _) = await Ui.OpenTool(tool);
+            if (view is null) return null;
+            if (tab is not null) await Ui.SelectTab(view, tab);
+            await Ui.Settle(300);
+            return Ui.All<DataGrid>(view).FirstOrDefault(g => TableMemory.GetName(g) == name);
+        }
+        static string Say(DataGrid g) => string.Join(",", g.Columns.Select(c => $"{c.DisplayIndex}{(c.IsVisible ? "" : "-")}"));
+        static List<MenuItem> Ticks(DataGrid g) => [.. TableMemory.MenuOf(g)!.Items.OfType<MenuItem>().Where(i => i.ToggleType == MenuItemToggleType.CheckBox)];
+
+        if (await Open() is not { } grid) { Check.Fail($"{name}: no table that is remembered"); return; }
+        var first  = Say(grid);
+        var titles = Ticks(grid).Select(i => i.Header as string ?? "").ToList();
+        Check.That(titles.Count == grid.Columns.Count && titles.All(h => h.Length > 0) && titles.Distinct().Count() == titles.Count, $"{name}: the list of its {grid.Columns.Count} columns: {string.Join(", ", titles)}");
+        var last = Ticks(grid)[^1];
+        last.IsChecked = false;
+        last.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        grid.Columns[^2].DisplayIndex = 1;
+        var next = Ticks(grid)[^3];
+        next.IsChecked = false;
+        next.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        var left = Say(grid);
+        Check.That(left != first && UiState.Get(kept) is not null, $"{name}: hiding and moving columns did nothing, or isn't kept: {left}");
+
+        if (await Open() is not { } again) { Check.Fail($"{name}: did not open again"); return; }
+        Check.Equal(left, Say(again), $"{name}: the table as it was left");
+        var reset = TableMemory.MenuOf(again)!.Items.OfType<MenuItem>().Single(i => i.Header as string == CommonText.ColumnsReset);
+        reset.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Check.Equal(first, Say(again), $"{name}: the table put back");
+        UiState.Set(kept, null);
+        Ui.CloseTool(tool);
     }
 }

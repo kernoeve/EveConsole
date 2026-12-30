@@ -20,6 +20,10 @@ public sealed class MoreFilters : ToggleButton
     public static readonly StyledProperty<string> KeptAsProperty = AvaloniaProperty.Register<MoreFilters, string>(nameof(KeptAs), "");
     public string KeptAs { get => GetValue(KeptAsProperty); set => SetValue(KeptAsProperty, value); }
 
+    /// <summary>What it says instead of "More filters", where a screen has two of them.</summary>
+    public static readonly StyledProperty<string?> NamedProperty = AvaloniaProperty.Register<MoreFilters, string?>(nameof(Named));
+    public string? Named { get => GetValue(NamedProperty); set => SetValue(NamedProperty, value); }
+
     // Looks like the buttons beside it: the arrow says whether it is open.
     protected override Type StyleKeyOverride => typeof(Button);
 
@@ -30,10 +34,10 @@ public sealed class MoreFilters : ToggleButton
         base.OnPropertyChanged(change);
         if (change.Property == KeptAsProperty) IsChecked = UiState.GetBool(Key, false);
         if (change.Property == IsCheckedProperty && KeptAs.Length > 0) UiState.SetBool(Key, IsChecked == true);
-        if (change.Property == InUseProperty || change.Property == IsCheckedProperty) Say();
+        if (change.Property == InUseProperty || change.Property == IsCheckedProperty || change.Property == NamedProperty) Say();
     }
 
     private string Key => "more_filters." + KeptAs;
 
-    private void Say() => Content = (InUse > 0 ? string.Format(CommonText.MoreFiltersInUse, InUse) : CommonText.MoreFilters) + (IsChecked == true ? "  ▴" : "  ▾");
+    private void Say() => Content = (Named is { } named ? InUse > 0 ? $"{named} · {InUse}" : named : InUse > 0 ? string.Format(CommonText.MoreFiltersInUse, InUse) : CommonText.MoreFilters) + (IsChecked == true ? "  ▴" : "  ▾");
 }

@@ -1507,6 +1507,9 @@
   <data name="DetailAboveBuild" xml:space="preserve">
     <value>Au-dessus du coût de fabrication</value>
   </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>Frais de vente</value>
+  </data>
   <data name="DetailBestSells" xml:space="preserve">
     <value>Ordres de vente les moins chers ici</value>
   </data>

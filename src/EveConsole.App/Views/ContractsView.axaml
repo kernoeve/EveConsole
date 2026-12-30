@@ -52,26 +52,40 @@
         <!-- Filter bar -->
         <Border Grid.Row="1" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1"
                 Padding="12 8">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <StackPanel x:Name="OwnedFilters" Orientation="Horizontal" Spacing="8" IsEnabled="{Binding AlertFilter.IsOff}">
+          <StackPanel Spacing="8">
+          <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="6">
             <!-- Scope: the contracts from, to, or accepted by the party chosen — every
                  character and personal corporation together by default. -->
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.ScopeLabel}" />
-            <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}"
-                      MinWidth="230" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.StatusLabel}" />
-            <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}"
-                      MinWidth="120" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.AssigneeLabel}" />
-            <ComboBox ItemsSource="{Binding Assignees}" SelectedItem="{Binding SelectedAssignee}"
-                      MinWidth="170" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.AcceptorLabel}" />
-            <ComboBox ItemsSource="{Binding Acceptors}" SelectedItem="{Binding SelectedAcceptor}"
-                      MinWidth="170" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            <StackPanel x:Name="OwnedFilters" Orientation="Horizontal" Spacing="14" IsEnabled="{Binding AlertFilter.IsOff}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.ScopeLabel}" />
+              <ComboBox ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}"
+                        MinWidth="230" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
             </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.StatusLabel}" />
+              <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding SelectedStatus}"
+                        MinWidth="120" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            </StackPanel>
+            </StackPanel>
+            <views:MoreFilters x:Name="OwnedMore" KeptAs="contracts" InUse="{Binding MoreInUse}" FontSize="{x:Static themes:FontSizes.Body}" />
             <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:MarketText.Refresh}"
                     FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #OwnedGrid}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
             <TextBlock Text="{Binding StatusText}" Classes="flabel" Foreground="{DynamicResource TextMutedBrush}" />
+          </WrapPanel>
+          <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="6" IsVisible="{Binding #OwnedMore.IsChecked}" IsEnabled="{Binding AlertFilter.IsOff}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.AssigneeLabel}" />
+              <ComboBox ItemsSource="{Binding Assignees}" SelectedItem="{Binding SelectedAssignee}"
+                        MinWidth="170" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.AcceptorLabel}" />
+              <ComboBox ItemsSource="{Binding Acceptors}" SelectedItem="{Binding SelectedAcceptor}"
+                        MinWidth="170" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            </StackPanel>
+          </WrapPanel>
           </StackPanel>
         </Border>
 
@@ -84,11 +98,11 @@
 
         <!-- Grid + detail -->
         <Grid Grid.Row="3" ColumnDefinitions="*,4,600">
-          <DataGrid Grid.Column="0" x:Name="OwnedGrid"
+          <DataGrid Grid.Column="0" x:Name="OwnedGrid" views:TableMemory.Name="contracts"
                     ItemsSource="{Binding Rows}"
                     SelectedItem="{Binding SelectedRow}"
                     AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
-                    CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
+                    CanUserResizeColumns="True" CanUserSortColumns="True"
                     Background="{DynamicResource SurfaceBaseBrush}">
             <DataGrid.Columns>
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="#"        Binding="{Binding ContractId}" Width="96" MinWidth="96" />
@@ -154,7 +168,13 @@
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColPrice}"    Binding="{Binding Price}"  SortMemberPath="PriceRaw"  Width="90" MinWidth="75" CellStyleClasses="num" />
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColReward}"   Binding="{Binding Reward}" SortMemberPath="RewardRaw" Width="90" MinWidth="75" CellStyleClasses="num" />
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColIssued}"   Binding="{Binding DateIssued}"  SortMemberPath="DateIssuedRaw"  Width="130" MinWidth="110" />
-              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColExpires}"  Binding="{Binding DateExpires}" SortMemberPath="DateExpiresRaw" Width="130" MinWidth="110" />
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColExpires}" SortMemberPath="DateExpiresRaw" Width="140" MinWidth="110" ClipboardContentBinding="{Binding DateExpires}">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:ContractRowVm">
+                    <views:TimeBar Text="{Binding DateExpires}" Left="{Binding TimeLeft}" IsShort="{Binding EndsSoon}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
 
@@ -191,44 +211,62 @@
         <!-- Filter bar -->
         <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1"
                 Padding="12 8">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.ShowLabel}" />
-            <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}"
-                      MinWidth="100" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.ContractLabel}" />
-            <ComboBox ItemsSource="{Binding ContractTypeOptions}" SelectedItem="{Binding SelectedContractType}"
-                      MinWidth="120" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.RegionLabel}" />
-            <ComboBox ItemsSource="{Binding Regions}" SelectedItem="{Binding SelectedRegion}"
-                      MinWidth="180" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.CategoryLabel}" />
-            <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
-                      MinWidth="180" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.ItemLabel}" />
-            <TextBox Text="{Binding TypeFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:MarketText.HintTypeName}"
-                     FontSize="{x:Static themes:FontSizes.Body}" Width="160" Height="24"
-                     Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2"
-                     VerticalAlignment="Center" />
-            <Button Command="{Binding ClearFiltersCommand}" Content="{x:Static loc:MarketText.Clear}"
-                    FontSize="{x:Static themes:FontSizes.Small}" Padding="8 2" Height="24"
-                    Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
-                    VerticalAlignment="Center" />
-            <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.SortLabel}" />
-            <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
-                      MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+          <StackPanel Spacing="8">
+          <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.ItemLabel}" />
+              <TextBox Text="{Binding TypeFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:MarketText.HintTypeName}"
+                       FontSize="{x:Static themes:FontSizes.Body}" Width="160" Height="24"
+                       Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2"
+                       VerticalAlignment="Center" />
+              <Button Command="{Binding ClearFiltersCommand}" Content="{x:Static loc:MarketText.Clear}"
+                      FontSize="{x:Static themes:FontSizes.Small}" Padding="8 2" Height="24"
+                      Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                      VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.RegionLabel}" />
+              <ComboBox ItemsSource="{Binding Regions}" SelectedItem="{Binding SelectedRegion}"
+                        MinWidth="180" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.SortLabel}" />
+              <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
+                        MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            </StackPanel>
+            <views:MoreFilters x:Name="PublicMore" KeptAs="contracts_public" InUse="{Binding MoreInUse}" FontSize="{x:Static themes:FontSizes.Body}" />
             <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:MarketText.Refresh}"
                     FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #PublicGrid}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
             <TextBlock Text="{Binding StatusText}" Classes="flabel" Foreground="{DynamicResource TextMutedBrush}" />
+          </WrapPanel>
+          <WrapPanel Orientation="Horizontal" ItemSpacing="14" LineSpacing="6" IsVisible="{Binding #PublicMore.IsChecked}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.ShowLabel}" />
+              <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}"
+                        MinWidth="100" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.ContractLabel}" />
+              <ComboBox ItemsSource="{Binding ContractTypeOptions}" SelectedItem="{Binding SelectedContractType}"
+                        MinWidth="120" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.CategoryLabel}" />
+              <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                        MinWidth="180" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+            </StackPanel>
+          </WrapPanel>
           </StackPanel>
         </Border>
 
         <!-- Grid + detail -->
         <Grid Grid.Row="1" ColumnDefinitions="*,4,600">
-          <DataGrid Grid.Column="0"
+          <DataGrid Grid.Column="0" x:Name="PublicGrid" views:TableMemory.Name="contracts_public"
                     ItemsSource="{Binding Rows}"
                     SelectedItem="{Binding SelectedRow}"
                     AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
-                    CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="False"
+                    CanUserResizeColumns="True" CanUserSortColumns="False"
                     Background="{DynamicResource SurfaceBaseBrush}">
             <DataGrid.Columns>
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="#"        Binding="{Binding ContractId}" Width="96" MinWidth="96" />
@@ -280,7 +318,13 @@
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColReward}"   Binding="{Binding Reward}" SortMemberPath="RewardRaw" Width="90" MinWidth="74" CellStyleClasses="num" />
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColVolM}"   Binding="{Binding Volume}"     Width="80" MinWidth="70" CellStyleClasses="num" />
               <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColIssued}"   Binding="{Binding DateIssued}"  SortMemberPath="DateIssuedRaw"  Width="130" MinWidth="104" />
-              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColExpires}"  Binding="{Binding DateExpires}" SortMemberPath="DateExpiresRaw" Width="130" MinWidth="104" />
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColExpires}" SortMemberPath="DateExpiresRaw" Width="140" MinWidth="104" ClipboardContentBinding="{Binding DateExpires}">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:ContractRowVm">
+                    <views:TimeBar Text="{Binding DateExpires}" Left="{Binding TimeLeft}" IsShort="{Binding EndsSoon}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
             </DataGrid.Columns>
           </DataGrid>
 

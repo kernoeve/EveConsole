@@ -1271,6 +1271,21 @@ Klicken, um Vertrag {0} im Tool „Verträge“ zu öffnen.</value>
   <data name="ColAcquired" xml:space="preserve">
     <value>Anschaffung</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>Dieser Verkauf</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>Stückpreis</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>Was verkauft wurde</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>Alle Verkäufe davon in dieser Liste</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Dieser Verkauf dagegen</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Verkauft für {0}, abzüglich {1} Gebühren und Kosten von {2}.</value>
   </data>

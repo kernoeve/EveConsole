@@ -613,4 +613,7 @@
   <data name="ColumnsReset" xml:space="preserve">
     <value>열 초기화</value>
   </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>그림</value>
+  </data>
 </root>

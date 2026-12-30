@@ -512,6 +512,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
             // Same reason as SelectedOwner: a detaching ComboBox must not be able to clear it.
             if (value is null) { this.RaisePropertyChanged(); return; }
             this.RaiseAndSetIfChanged(ref _selectedType, value);
+            this.RaisePropertyChanged(nameof(MoreInUse));
             ApplyFilters();
         }
     }
@@ -548,8 +549,10 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
 
     private readonly OrderLabelService _labels;
 
-    public SalesTrackerViewModel(SalesHistory sales, BatchAddService batchAdd, AppErrorLogger errorLogger, OrderLabelService labels)
+    public SalesTrackerViewModel(SalesHistory sales, BatchAddService batchAdd, AppErrorLogger errorLogger, OrderLabelService labels, MarketDetailsService market)
     {
+        _market = market;
+        ItemGroups.CollectionChanged += (_, _) => this.RaisePropertyChanged(nameof(MoreInUse));
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
@@ -587,7 +590,103 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
     public bool ShowNotForProfit
     {
         get => _showNotForProfit;
-        set { this.RaiseAndSetIfChanged(ref _showNotForProfit, value); ApplyFilters(); }
+        set { this.RaiseAndSetIfChanged(ref _showNotForProfit, value); this.RaisePropertyChanged(nameof(MoreInUse)); ApplyFilters(); }
+    }
+
+    /// <summary>How many of the filters behind "More filters" change what is listed.</summary>
+    public int MoreInUse => new[] { SelectedType.Kind is not null, ShowNotForProfit, ItemGroups.Count > 0 }.Count(set => set);
+
+    // ── The sale picked ───────────────────────────────────────────────────────
+
+    private readonly MarketDetailsService _market;
+    private bool _filling;
+
+    private SaleRowVm? _selectedRow;
+    /// <summary>The sale picked in the Detail tab's list; the same sale stays picked when the list is filled again.</summary>
+    public SaleRowVm? SelectedRow
+    {
+        get => _selectedRow;
+        set
+        {
+            if (_filling || value == _selectedRow) return;   // emptied to be filled again, the list lets go of its row
+            this.RaiseAndSetIfChanged(ref _selectedRow, value);
+            ShowPicked();
+        }
+    }
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the sale picked, beside the list; null with none picked.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private (string Kind, long SaleId)? _detailsOf;
+
+    private void ShowPicked()
+    {
+        if (_selectedRow is not { } r) { _detailsOf = null; Details = null; return; }
+        var notes = r.CostIsMarket ? SalesText.TipCostIsMarket : "";
+        // The same sale read again: its figures may have changed, the panel and its chart stay.
+        if (Details is { } shown && _detailsOf == (r.Kind, r.SaleId) && shown.Notes == notes) { shown.Groups = GroupsOf(r); return; }
+        _detailsOf = (r.Kind, r.SaleId);
+        Details = new(r.TypeId, r.Items, () => SelectedRow = null) { Under = $"{r.KindText} · {r.WhenText}", Notes = notes, Groups = GroupsOf(r) };
+        _ = ReadPricesAsync(Details, r);
+    }
+
+    /// <summary>As many items of a contract as the panel names.</summary>
+    private const int PartsShown = 12;
+
+    private List<RowDetailGroup> GroupsOf(SaleRowVm r)
+    {
+        var tone  = r.CostRaw is null ? FigureTone.Plain : r.ProfitRaw >= 0 ? FigureTone.Good : FigureTone.Bad;
+        var units = r.Parts.Count == 1 ? r.Parts[0].Quantity : 0;
+        List<RowDetailLine> sale = [];
+        void Say(string label, string value, FigureTone of = FigureTone.Plain) { if (value.Length > 0) sale.Add(new(label, value, of)); }
+        Say(SalesText.ColOwner,     r.Owner);
+        Say(SalesText.ColBuyer,     r.Buyer);
+        Say(SalesText.ColLocation,  r.Location);
+        Say(SalesText.ColContract,  r.Contract);
+        Say(SalesText.ColUnits,     units > 0 ? r.Units : "");
+        Say(SalesText.DetailEach,   units > 1 ? IskText.Exact(r.TotalRaw / units) : "");
+        Say(SalesText.ColTotalSale, IskText.Exact(r.TotalRaw));
+        Say(SalesText.ColFees,      IskText.Exact(r.FeesRaw));
+        Say($"{SalesText.ColCost} · {(r.CostIsMarket ? SalesText.BasisMarket : SelectedProfitBasis)}", r.CostRaw is { } cost ? IskText.Exact(cost) : "—");
+        Say(SalesText.ColProfit,    r.CostRaw is null ? "—" : IskText.Exact(r.ProfitRaw), tone);
+        Say(SalesText.ColProfit2,   r.ProfitPct, tone);
+        List<RowDetailGroup> groups = [new(SalesText.DetailThisSale, sale)];
+
+        if (r.Parts.Count > 1)
+        {
+            List<RowDetailLine> parts = [.. r.Parts.Take(PartsShown).Select(p => new RowDetailLine(p.Name, $"{p.Quantity:N0}"))];
+            if (r.Parts.Count > PartsShown) parts.Add(new(Plurals.Format(SalesText.ResourceManager, nameof(SalesText.MoreItemsTailOther), r.Parts.Count - PartsShown), ""));
+            groups.Add(new(SalesText.DetailWhatWasSold, parts));
+        }
+        // A price for one item is only known where nothing else was sold with it.
+        var same = r.Parts.Count == 1 ? Rows.Where(o => o.TypeId == r.TypeId && o.Parts.Count == 1 && o.Parts[0].Quantity > 0).ToList() : [];
+        if (units > 0 && same.Count > 1)
+        {
+            var sold    = same.Sum(o => o.Parts[0].Quantity);
+            var average = same.Sum(o => o.TotalRaw) / sold;
+            List<RowDetailLine> all =
+            [
+                new(SalesText.ColSales, $"{same.Count:N0}"),
+                new(SalesText.ColUnits, $"{sold:N0}"),
+                new(MarketText.DetailAveragePrice, IskText.Exact(average)),
+            ];
+            if (average > 0) all.Add(new(SalesText.DetailAgainstAverage, (r.TotalRaw / units / average - 1).ToString("+0.0%;-0.0%;0.0%")));
+            if (same.Where(o => o.CostRaw is not null).ToList() is { Count: > 0 } costed && costed.Sum(o => o.ProfitRaw) is var profit)
+                all.Add(new(SalesText.ColProfit, IskText.Exact(profit), profit >= 0 ? FigureTone.Good : FigureTone.Bad));
+            groups.Add(new(SalesText.DetailItemListed, all));
+        }
+        return groups;
+    }
+
+    private async Task ReadPricesAsync(RowDetailsViewModel details, SaleRowVm r)
+    {
+        if (r.LocationId <= 0 || r.TypeId <= 0) return;
+        try
+        {
+            if (await _market.PricesAtAsync(r.LocationId, r.TypeId, RowDetailsViewModel.ChartDays) is { } prices)
+                details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errorLogger.Log(nameof(SalesTrackerViewModel), nameof(ReadPricesAsync), ex); }
     }
 
     /// <summary>
@@ -653,8 +752,16 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         var excluded  = matched.Count - forProfit.Count;
         var list      = ShowNotForProfit ? matched : forProfit;
 
+        _filling = true;
         Rows.Clear();
         foreach (var r in list) Rows.Add(r);
+        _filling = false;
+        var picked = _selectedRow is { } was ? Rows.FirstOrDefault(r => r.Kind == was.Kind && r.SaleId == was.SaleId && r.OwnerId == was.OwnerId) : null;
+        _selectedRow = null;
+        this.RaisePropertyChanged(nameof(SelectedRow));   // the list let go of it, and is told again
+        _selectedRow = picked;
+        this.RaisePropertyChanged(nameof(SelectedRow));
+        ShowPicked();
         _ = Task.WhenAll(list.Select(r => r.LoadIconAsync()));   // one batch, off the cache after the first time
 
         StatusText = list.Count == 0

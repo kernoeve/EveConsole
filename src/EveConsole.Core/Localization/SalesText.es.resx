@@ -1271,6 +1271,21 @@ Haz clic para abrir el contrato {0} en la herramienta Contratos.</value>
   <data name="ColAcquired" xml:space="preserve">
     <value>Adquisición</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>Esta venta</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>Precio por unidad</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>Lo que se vendió</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>Todas sus ventas en esta lista</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Esta venta frente a él</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Vendido por {0}, menos {1} de tasas y un coste de {2}.</value>
   </data>

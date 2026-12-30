@@ -613,4 +613,7 @@
   <data name="ColumnsReset" xml:space="preserve">
     <value>重置列</value>
   </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>图片</value>
+  </data>
 </root>

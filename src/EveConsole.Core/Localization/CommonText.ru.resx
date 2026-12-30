@@ -613,4 +613,7 @@
   <data name="ColumnsReset" xml:space="preserve">
     <value>Сбросить столбцы</value>
   </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>Картинка</value>
+  </data>
 </root>

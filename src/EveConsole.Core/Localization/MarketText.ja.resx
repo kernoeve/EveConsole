@@ -1486,6 +1486,9 @@
   <data name="DetailAboveBuild" xml:space="preserve">
     <value>製造コストとの差</value>
   </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>販売手数料</value>
+  </data>
   <data name="DetailBestSells" xml:space="preserve">
     <value>ここの最安の売り注文</value>
   </data>

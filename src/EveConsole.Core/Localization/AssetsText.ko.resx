@@ -1609,6 +1609,33 @@
   <data name="InvHeadBuild" xml:space="preserve">
     <value>부족분 제작 비용</value>
   </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>수준</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>목표</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>보유 또는 입고 예정</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>부족</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>여유</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>집계 내역</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>자산 위치</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>부족분을 채우려면</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>장소 {0}</value>
+  </data>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>가격이 없어 계산에서 빠진 부족 아이템: {0:N0}</value>
   </data>

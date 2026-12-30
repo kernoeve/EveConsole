@@ -30,9 +30,23 @@ public partial class IndustryOpportunitiesView : UserControl
                     return await win.ShowDialog<MarketGroupPickerResult?>(GetWindow());
                 };
 
+                // The details are of one row: picked in another list, or closed, it is no longer highlighted here.
+                vm.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName != nameof(vm.Details)) return;
+                    foreach (var grid in this.GetVisualDescendants().OfType<DataGrid>())
+                        if (grid.Classes.Contains("summary") && grid.SelectedItem is not null && !grid.SelectedItems.Contains(vm.Picked))
+                            grid.SelectedItem = null;
+                };
+
                 await vm.InitializeAsync();
             }
         };
+    }
+
+    private void OnSummaryPicked(object? sender, SelectionChangedEventArgs e)
+    {
+        if (DataContext is IndustryOpportunitiesViewModel vm && sender is DataGrid { SelectedItem: IndustryRow row }) vm.PickInSummary(row);
     }
 
     private Window GetWindow() => (TopLevel.GetTopLevel(this) as Window)!;

@@ -6,6 +6,7 @@ using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Tools.FakeEsi;
 using EveConsole.ViewModels;
+using EveConsole.Views;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -258,6 +259,7 @@ static partial class Use
                 && vm.Headline[0].IsGood == items.All(i => i.Diff >= 0);
         }, $"the figures above the levels: {string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}"))}", 15);
 
+        await InvPickedAsync(t, vm, group, Owned(FakeWorld.MinA));
         await InvMissingAsync(vm, group, Collection()!);
 
         // Exported, as Export does once the view has a file.
@@ -294,6 +296,31 @@ static partial class Use
         await Ui.Expect(() => vm.GridRows.OfType<InvGroupRow>().All(g => g.GroupName != "Harness build stock"), "the deleted group is still listed");
 
         await InvCollectionsAsync(vm, group);
+    }
+
+    /// <summary>An item picked is beside the levels, with where its units are; a header is not, and a new target is followed.</summary>
+    private static async Task InvPickedAsync(Tool t, InvLevelViewModel vm, InvGroupRow group, long owned)
+    {
+        var panel = Ui.All<RowDetails>(t.View).Single();
+        var item  = group.AllItems.First(i => i.TypeId == FakeWorld.MinA);
+        string Said() => string.Join(" | ", vm.Details?.Groups.SelectMany(g => g.Lines).Select(l => $"{l.Label} {l.Value}") ?? []);
+        string? Line(string label) => vm.Details?.Groups.SelectMany(g => g.Lines).FirstOrDefault(l => l.Label == label)?.Value;
+
+        vm.SelectedRow = group;
+        await Ui.Settle(200);
+        Check.That(!panel.IsVisible && vm.Details is null, "a group picked shows an item's details");
+        vm.SelectedRow = item;
+        await Ui.Settle(200);
+        Check.That(panel.IsEffectivelyVisible && Line(AssetsText.InvDetailWanted) == $"{5_000:N0}" && Line(AssetsText.Assets) == $"{owned:N0}" && Line(AssetsText.IncludeContractsShort) is null,
+            $"the item picked: {Said()}");
+        await Ui.Expect(() => vm.Details?.Groups.FirstOrDefault(g => g.Title == AssetsText.InvDetailWhere) is { Lines.Count: > 0 } where
+            && where.Lines.Sum(l => long.Parse(l.Value, System.Globalization.NumberStyles.AllowThousands, System.Globalization.CultureInfo.CurrentCulture)) == owned, $"where its {owned} units are: {Said()}", 15);
+        item.TargetQty = 6_000;
+        await Ui.Expect(() => Line(AssetsText.InvDetailWanted) == $"{6_000:N0}" && vm.Details!.Groups.Any(g => g.Title == AssetsText.InvDetailWhere), $"after a new target: {Said()}");
+        item.TargetQty = 5_000;
+        vm.Details?.Close();
+        await Ui.Settle(200);
+        Check.That(!panel.IsVisible && vm.SelectedRow is null, "closing the item's details leaves them, or the item picked");
     }
 
     // Add Missing to Production Calc Queue: from the highlighted rows, a group and a collection. The component is 35
@@ -809,6 +836,18 @@ static partial class Use
             Check.That(vm.HasHeadline && vm.Headline[0].Figure == $"{given:N0}" && vm.Headline[0].IsWarn == given > 0 && vm.Headline[1].Figure == $"{made.Count:N0}",
                 $"with {given} to accept and {made.Count} not taken, the figures above the contracts: {string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}"))}");
             vm.SelectedScope = vm.Scopes[0];
+        }
+
+        // What is left of an open one's time, and no bar on one that is over.
+        Check.That(vm.Rows.All(r => r.TimeLeft is null == !(r.IsActive && r.Record.Status == "outstanding") && r.TimeLeft is null or >= 0 and <= 100),
+            $"the time left of the contracts: {string.Join(", ", vm.Rows.Select(r => $"{r.Record.Status} {r.TimeLeft:0}"))}");
+        var parties = Ui.All<MoreFilters>(t.View).First();
+        Check.That(parties.IsChecked != true && vm.MoreInUse == 0, $"{vm.MoreInUse} contract filter(s) in use behind the button to begin with");
+        if (vm.Assignees.FirstOrDefault(a => a.Id is not null) is { } party)
+        {
+            vm.SelectedAssignee = party;
+            Check.Equal(1, vm.MoreInUse, "contract filters in use behind the button");
+            vm.SelectedAssignee = vm.Assignees[0];
         }
 
         var first = W.Alpha.Contracts[0];

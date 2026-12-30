@@ -1549,6 +1549,9 @@
   <data name="DetailAboveBuild" xml:space="preserve">
     <value>Выше стоимости производства</value>
   </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>Комиссии за продажу</value>
+  </data>
   <data name="DetailBestSells" xml:space="preserve">
     <value>Самые дешёвые ордера на продажу здесь</value>
   </data>
