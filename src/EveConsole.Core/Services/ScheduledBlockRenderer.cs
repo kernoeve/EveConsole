@@ -1289,7 +1289,7 @@ public class ScheduledBlockRenderer(
         var heading = b.SectionTitle.Trim();
 
         return StandingProjectReport.Export(
-            [.. wanted], heading, b.ProjectType, b.ShowHeaders, b.ShowIskLeft, b.ShowLastCompleted, formatName, b.IntroText);
+            [.. wanted], heading, b.ProjectType, b.ShowHeaders, b.ShowIskLeft, b.ShowLastCompleted, formatName, b.IntroText, b.ProjectFilter);
     }
 
     /// <summary>The same rows, columns and order as the text table, in a box.</summary>
@@ -1298,7 +1298,7 @@ public class ScheduledBlockRenderer(
         var wanted = await StandingProjectRowsAsync(b, ct);
         if (wanted.Count == 0) return [];
 
-        var cols = StandingProjectReport.Columns(b.ProjectType, b.ShowIskLeft, b.ShowLastCompleted, bareIsk: true);
+        var cols = StandingProjectReport.Columns(b.ProjectType, b.ShowIskLeft, b.ShowLastCompleted, bareIsk: true, b.ProjectFilter);
 
         return SlackRichBlocks.ListBoxes(new SlackListBox(
             StandingProjectReport.BoxTitle(b.SectionTitle, b.ProjectType, b.ProjectFilter),

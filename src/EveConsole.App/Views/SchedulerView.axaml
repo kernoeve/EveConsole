@@ -589,7 +589,7 @@
                                 </StackPanel>
 
                                 <StackPanel Orientation="Horizontal" Spacing="14">
-                                  <CheckBox IsChecked="{Binding ShowIskLeft}" Content="{x:Static loc:AlarmsText.IskLeftColumn}" />
+                                  <CheckBox IsChecked="{Binding ShowIskLeft}" IsVisible="{Binding OffersIskLeft}" Content="{x:Static loc:AlarmsText.IskLeftColumn}" />
                                   <CheckBox IsChecked="{Binding ShowLastCompleted}" Content="{x:Static loc:AlarmsText.LastCompletedColumn}" />
                                 </StackPanel>
 

@@ -88,8 +88,9 @@ public static class StandingProjectReport
     /// </summary>
     /// <param name="bareIsk">ISK Left without the unit on every row, where the width is short and
     /// the header already says it.</param>
+    /// <param name="filter">What the rows were filtered to: see <see cref="HasProgress"/>.</param>
     public static List<(string Header, Func<StandingProjectGridRow, string> Cell, bool Right)> Columns(
-        string projectType, bool showIskLeft, bool showLastCompleted, bool bareIsk = false)
+        string projectType, bool showIskLeft, bool showLastCompleted, bool bareIsk = false, string filter = ProjectFilters.All)
     {
         var cols = new List<(string Header, Func<StandingProjectGridRow, string> Cell, bool Right)>();
 
@@ -115,14 +116,23 @@ public static class StandingProjectReport
         // Remaining is the count still to do; ISK Left is what that count is worth at the
         // project's reward per contribution. One answers "how much work", the other "how much is
         // in it", and neither implies the other.
-        cols.Add((CorpText.ReportColRemaining, r => r.RemainingText, true));
-        if (showIskLeft) cols.Add((CorpText.ReportColIskLeft, r => bareIsk ? Bare(r.RemainingPayoutText) : r.RemainingPayoutText, true));
+        if (HasProgress(filter))
+        {
+            cols.Add((CorpText.ReportColRemaining, r => r.RemainingText, true));
+            if (showIskLeft) cols.Add((CorpText.ReportColIskLeft, r => bareIsk ? Bare(r.RemainingPayoutText) : r.RemainingPayoutText, true));
+            cols.Add(("%", r => r.RemainingPercentText, true));
+        }
 
-        cols.Add(("%", r => r.RemainingPercentText, true));
         if (showLastCompleted) cols.Add((CorpText.ReportColLastCompleted, LastDone, false));
 
         return cols;
     }
+
+    /// <summary>
+    /// Whether a list filtered to <paramref name="filter"/> can hold a running project, the only rows
+    /// with anything remaining. One of missing projects alone never does, and had three empty columns.
+    /// </summary>
+    public static bool HasProgress(string filter) => filter != ProjectFilters.Missing;
 
     private const string IskUnit = " ISK";
 
@@ -154,12 +164,13 @@ public static class StandingProjectReport
         bool   showIskLeft      = true,
         bool   showLastCompleted = true,
         string formatName       = "Slack",
-        string intro            = "")
+        string intro            = "",
+        string filter           = ProjectFilters.All)
     {
         if (rows.Count == 0) return "";
 
         var ordered = Ordered(rows, projectType);
-        var cols    = Columns(projectType, showIskLeft, showLastCompleted);
+        var cols    = Columns(projectType, showIskLeft, showLastCompleted, filter: filter);
 
         var headers = cols.Select(c => c.Header).ToArray();
         var aligns  = cols.Select(c => c.Right).ToArray();

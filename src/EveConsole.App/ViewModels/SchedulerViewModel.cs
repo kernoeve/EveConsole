@@ -483,6 +483,7 @@ public sealed class MessageBlockVm : ReactiveObject
         {
             var followed = FollowsDefault;
             this.RaiseAndSetIfChanged(ref _projectFilter, value ?? ProjectFilterOptions[^1]);
+            this.RaisePropertyChanged(nameof(OffersIskLeft));
             this.RaisePropertyChanged(nameof(DefaultTitle));
             if (followed) SectionTitle = DefaultTitle;
         }
@@ -530,6 +531,9 @@ public sealed class MessageBlockVm : ReactiveObject
 
     private bool _showIskLeft = true;
     public bool ShowIskLeft { get => _showIskLeft; set => this.RaiseAndSetIfChanged(ref _showIskLeft, value); }
+
+    /// <summary>Whether the list has that column to offer. The choice itself is kept for when it has again.</summary>
+    public bool OffersIskLeft => StandingProjectReport.HasProgress(ProjectFilter.Key);
 
     private bool _showLastCompleted = true;
     public bool ShowLastCompleted

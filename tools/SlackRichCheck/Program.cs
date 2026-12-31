@@ -1107,10 +1107,10 @@ try
         definition = project.Id;
     }
 
-    MessageBlock ProjectList(bool rich, long[] include, string title = "") => new()
+    MessageBlock ProjectList(bool rich, long[] include, string title = "", string filter = ProjectFilters.All) => new()
     {
         Type = MessageBlock.TypeProjects, CorpId = Corp, ProjectType = StandingProjectReport.DestroyNpc,
-        ProjectFilter = ProjectFilters.All, SlackRich = rich, SectionTitle = title, ShowHeaders = true,
+        ProjectFilter = filter, SlackRich = rich, SectionTitle = title, ShowHeaders = true,
         IntroText = "About this list", PictureKind = SlackPicture.Alliance, PictureId = 99, PictureName = "Anyone",
         IncludedProjectIds = [.. include],
     };
@@ -1127,6 +1127,16 @@ try
     Check("project post: the row", projectBox.GetProperty("child_blocks")[2].GetProperty("elements")[0].GetProperty("text").GetString()!.Contains("Jita"));
     Check("project post: a title that was written is kept",
         Json((await renderer.RenderSlackRichAsync([ProjectList(true, [definition], "Mine")], DateTime.UtcNow)).Messages[0].Blocks[0]).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("title").GetProperty("text").GetString() == "Mine");
+
+    // Only a running project has anything remaining, so a list of the missing alone has no columns for it.
+    foreach (var filter in new[] { ProjectFilters.All, ProjectFilters.MissingAndLow, ProjectFilters.Missing })
+        foreach (var asBox in new[] { true, false })
+        {
+            var listed = JsonSerializer.Serialize((await renderer.RenderSlackRichAsync([ProjectList(asBox, [definition], filter: filter)], DateTime.UtcNow)).Messages.SelectMany(m => m.Blocks));
+            string[] progress = [EveConsole.Localization.CorpText.ReportColRemaining, EveConsole.Localization.CorpText.ReportColIskLeft, "%"];
+            Check($"project post: {(asBox ? "box" : "text")}, {filter}: {(filter == ProjectFilters.Missing ? "nothing about what remains" : "what remains")}",
+                listed.Contains("Jita") && listed.Contains(EveConsole.Localization.CorpText.ReportColStatus) && progress.All(h => listed.Contains(h) == (filter != ProjectFilters.Missing)), listed);
+        }
 
     var nothingListed = await renderer.RenderSlackRichAsync([ProjectList(true, [])], DateTime.UtcNow);
     Check("project post: no rows, no title or text either", nothingListed.Messages.Count == 0 && !nothingListed.AnyDynamicContent, nothingListed.Messages.Count.ToString());
