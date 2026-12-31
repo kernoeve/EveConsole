@@ -2556,6 +2556,10 @@
   <data name="RichShareOfTotal" xml:space="preserve">
     <value>{0} of total</value>
   </data>
+  <data name="RichSummaryCompared" xml:space="preserve">
+    <value>Changes are against the month before.</value>
+    <comment>Under the heading of the monthly summary posted to Slack in boxes.</comment>
+  </data>
   <data name="RunPostedRich" xml:space="preserve">
     <value>Posted {0} message(s) with images.</value>
   </data>

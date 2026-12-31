@@ -1942,6 +1942,9 @@
   <data name="RichShareOfTotal" xml:space="preserve">
     <value>{0} der Summe</value>
   </data>
+  <data name="RichSummaryCompared" xml:space="preserve">
+    <value>Veränderungen gegenüber dem Vormonat.</value>
+  </data>
   <data name="RunPostedRich" xml:space="preserve">
     <value>{0} Nachricht(en) mit Bildern gepostet.</value>
   </data>

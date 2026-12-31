@@ -102,7 +102,7 @@ public sealed class MessageBlock
     [JsonIgnore]
     public bool UsesSlackRich => Type switch
     {
-        TypeTop10 or TypeProjects or TypeIndustryOpps => SlackRich,
+        TypeTop10 or TypeMonthly or TypeProjects or TypeIndustryOpps => SlackRich,
 
         // Text says so by having a box at all.
         TypeText => SlackBoxWidth.IsBox(BoxWidth),
@@ -917,6 +917,15 @@ public class ScheduledBlockRenderer(
                     said.AddRange(lists.Select(l => l.Title));
                 }
             }
+            else if (b.UsesSlackRich && b.Type == MessageBlock.TypeMonthly)
+            {
+                if (await MonthlySummaryAsync(b, nowUtc, ct) is { } month)
+                {
+                    items.AddRange(SlackRichBlocks.SummaryBoxes(month.Header, AlarmsText.RichSummaryCompared,
+                        SlackRichBlocks.EntityImage(b.CorpId, "corporation", 128), MonthlySummaryReport.SlackSections(month.Lines)));
+                    said.Add(month.Header);
+                }
+            }
             else if (b.UsesSlackRich && b.Type == MessageBlock.TypeProjects)
             {
                 var boxes = await StandingProjectsBoxesAsync(b, ct);
@@ -1215,9 +1224,15 @@ public class ScheduledBlockRenderer(
     /// <para>⚠️ The same report the screen shows, not a second set of numbers. MonthlySummaryReport
     /// holds what that summary says; both the export button and this ask it.</para>
     /// </summary>
-    private async Task<string> MonthlyAsync(MessageBlock b, DateTime nowUtc, string formatName, CancellationToken ct)
+    private async Task<string> MonthlyAsync(MessageBlock b, DateTime nowUtc, string formatName, CancellationToken ct) =>
+        await MonthlySummaryAsync(b, nowUtc, ct) is { } month
+            ? MonthlySummaryReport.Export(month.Lines, month.Header, formatName)
+            : "";
+
+    private async Task<(List<MonthlySummaryReport.SummaryLine> Lines, string Header)?> MonthlySummaryAsync(
+        MessageBlock b, DateTime nowUtc, CancellationToken ct)
     {
-        if (b.CorpId <= 0) return "";
+        if (b.CorpId <= 0) return null;
 
         var (year, month, _) = Month(b.MonthsBack, nowUtc);
 
@@ -1232,7 +1247,7 @@ public class ScheduledBlockRenderer(
             year,
             titles.HeaderPrefix);
 
-        return MonthlySummaryReport.Export(lines, header, formatName);
+        return (lines, header);
     }
 
     /// <summary>

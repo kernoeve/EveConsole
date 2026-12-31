@@ -1906,6 +1906,9 @@
   <data name="RichShareOfTotal" xml:space="preserve">
     <value>占总额 {0}</value>
   </data>
+  <data name="RichSummaryCompared" xml:space="preserve">
+    <value>变化均与上月相比。</value>
+  </data>
   <data name="RunPostedRich" xml:space="preserve">
     <value>已发布 {0} 条带图片的消息。</value>
   </data>

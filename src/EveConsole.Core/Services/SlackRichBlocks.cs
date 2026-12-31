@@ -183,6 +183,13 @@ public sealed record SlackRichList(string Title, IReadOnlyList<SlackRichRow> Row
 /// <param name="Share">The share of the whole, not of the list.</param>
 public sealed record SlackRichRow(string Name, string Icon, string LargeIcon, string? Value, string? FeaturedValue, string Share);
 
+/// <summary>One line of the monthly summary in a box: what it is, how much, and its change.</summary>
+public sealed record SlackSummaryRow(string Label, string Value, string Change);
+
+/// <summary>One section of the monthly summary.</summary>
+/// <param name="Main">What the section adds up to, or its only line; null where it has neither.</param>
+public sealed record SlackSummarySection(string Title, SlackSummaryRow? Main, IReadOnlyList<SlackSummaryRow> Rows);
+
 /// <summary>One column of a list in a box.</summary>
 public sealed record SlackRichColumn(string Header, bool Right);
 
@@ -436,12 +443,17 @@ public static partial class SlackRichBlocks
     public static Dictionary<string, object> Top10Boxes(
         IReadOnlyList<SlackRichList> lists, string label, string topLabel, string shareOfTotal)
     {
+        return TwoToARow([.. lists.Select(l => ListBox(l, topLabel, shareOfTotal))], label);
+    }
+
+    private static Dictionary<string, object> TwoToARow(IReadOnlyList<Dictionary<string, object>> boxes, string label)
+    {
         var rows = new List<object>();
 
-        for (var i = 0; i < lists.Count; i += BoxesPerRow)
+        for (var i = 0; i < boxes.Count; i += BoxesPerRow)
         {
-            var items = lists.Skip(i).Take(BoxesPerRow)
-                .Select(l => (object)new Dictionary<string, object> { ["block"] = ListBox(l, topLabel, shareOfTotal) })
+            var items = boxes.Skip(i).Take(BoxesPerRow)
+                .Select(b => (object)new Dictionary<string, object> { ["block"] = b })
                 .ToList();
 
             if (items.Count < BoxesPerRow)
@@ -563,6 +575,75 @@ public static partial class SlackRichBlocks
     /// <summary>Bold, and with a digit's width in front of a single digit, so "9." and "10." end
     /// together.</summary>
     private static string RankText(int rank) => rank < 10 ? $"*\u2007{rank}.*" : $"*{rank}.*";
+
+    // ── Monthly summary ──────────────────────────────────────────────────────
+
+    /// <summary>
+    /// The monthly summary: whose it is and for which month beside the corp's logo, then a box for
+    /// each section, two to a row.
+    ///
+    /// <para>⚠️ A row's change is its percentage only. The amount, the change and the percentage
+    /// together are wider than a box two to a row takes, and a row that wraps loses its columns. The
+    /// line a section adds up to stands above its rows and has all three.</para>
+    ///
+    /// <para>⚠️ The rows are lines of one text block, so a section is not held to a box's ten.</para>
+    /// </summary>
+    public static List<SlackRichItem> SummaryBoxes(
+        string heading, string about, string logoUrl, IReadOnlyList<SlackSummarySection> sections)
+    {
+        if (sections.Count == 0) return [];
+
+        bool[] right = [false, true, true];
+
+        var boxes = sections.Select(s =>
+        {
+            // Box by box. The month's widest figure is the units mined, and measured across every
+            // box it took the room the longer names elsewhere need.
+            var value  = s.Rows.Select(r => SlackColumns.Width(r.Value)).DefaultIfEmpty(0).Max();
+            var change = s.Rows.Select(r => SlackColumns.Width(r.Change)).DefaultIfEmpty(0).Max();
+            var room   = JobRowLimit - JobLeadGap - value - JobLeadGap - change;
+            var name   = s.Rows.Select(r => SlackColumns.Width(SlackColumns.Cut(r.Label, room))).DefaultIfEmpty(0).Max();
+
+            int[] starts = [0, name + JobLeadGap, name + JobLeadGap + value + JobLeadGap];
+            int[] widths = [name, value, change];
+
+            var children = new List<object>();
+            if (s.Main is { } main)
+            {
+                var figure = $"*{SlackColumns.Escape(main.Value)}*";
+                if (main.Change.Length > 0) figure += $"   {SlackColumns.Escape(main.Change)}";
+                children.Add(new Dictionary<string, object>
+                {
+                    ["type"] = "section",
+                    ["text"] = Mrkdwn($"{SlackColumns.Escape(main.Label)}\n{figure}"),
+                });
+            }
+
+            if (s.Rows.Count > 0)
+                children.Add(Context(Mrkdwn(string.Join("\n", s.Rows.Select(r =>
+                    SlackColumns.Place([SlackColumns.Cut(r.Label, room), r.Value, r.Change], starts, widths, right))))));
+
+            return new Dictionary<string, object>
+            {
+                ["type"]            = "container",
+                ["title"]           = PlainTitle(s.Title),
+                ["rich_text_title"] = RichTitle(s.Title),
+                ["width"]           = "full",
+                ["child_blocks"]    = children,
+            };
+        }).ToList();
+
+        return
+        [
+            new SlackRichItem(new Dictionary<string, object>
+            {
+                ["type"]      = "section",
+                ["text"]      = Mrkdwn($"*{SlackColumns.Escape(heading)}*\n{SlackColumns.Escape(about)}"),
+                ["accessory"] = Image(logoUrl, heading),
+            }),
+            new SlackRichItem(TwoToARow(boxes, heading.Length > MaxTitle ? heading[..MaxTitle] : heading)),
+        ];
+    }
 
     // ── Lists in a box ───────────────────────────────────────────────────────
 

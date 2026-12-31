@@ -204,6 +204,33 @@ public static class MonthlySummaryReport
         return plain ? body : fmt.Finalize(body);
     }
 
+    /// <summary>The same lines, section by section, for <see cref="SlackRichBlocks.SummaryBoxes"/>.</summary>
+    public static List<SlackSummarySection> SlackSections(IReadOnlyList<SummaryLine> lines)
+    {
+        // A dash where nothing changed, as the other boxes write it.
+        static string Said(string cell) => cell == "—" ? "–" : cell;
+
+        // The change itself where there is no percentage: nothing the month before to be a share of,
+        // or a figure that is a percentage already.
+        static SlackSummaryRow Row(SummaryLine l) =>
+            new(l.Label, Said(l.Value), Said(l.Percent.Length > 0 ? l.Percent : l.Change));
+
+        static SlackSummaryRow Main(SummaryLine l) =>
+            new(l.Label, Said(l.Value), l.Percent.Length > 0 && l.Change != "—" ? $"{l.Change} ({l.Percent})" : Said(l.Change));
+
+        var sections = new List<SlackSummarySection>();
+        for (var at = 0; at < lines.Count; at++)
+        {
+            if (!lines[at].IsHeader) continue;
+
+            var rows = lines.Skip(at + 1).TakeWhile(l => !l.IsHeader).ToList();
+            var main = rows.Count == 1 ? rows[0] : rows.FirstOrDefault(l => l.IsTotal);
+            sections.Add(new SlackSummarySection(lines[at].Label, main is null ? null : Main(main),
+                [.. rows.Where(l => l != main).Select(Row)]));
+        }
+        return sections;
+    }
+
     /// <summary>The title line, built the one way so the screen and a scheduled post agree.</summary>
     public static string Header(string? corpName, string monthName, int year, string prefix = "")
     {
