@@ -1292,6 +1292,31 @@ try
     var (okNone, saidNone) = await Run([Top10("ratting")]);
     Check("run: an empty month posts nothing", okNone && fake.Posts.Count == 0 && saidNone == EveConsole.Localization.AlarmsText.RunRenderedEmpty, saidNone);
 
+    // ── The buttons on Corp Activity, for the month picked there ──
+
+    await slack.SetWebhookIdAsync(SlackService.AreaCorpMonthly, 1);
+    await slack.SetWebhookIdAsync(SlackService.AreaCorpTop10, 1);
+    var made   = new Corporation { Id = (int)Corp, Name = "Made-up Holdings" };
+    var screen = new EveConsole.ViewModels.CorpActivityViewModel(corp, [made], excludes, new CorpReportTitles(prefs), slack, errorLogger: errors, posts: renderer);
+    screen.SelectedCorp         = made;
+    screen.SelectedSummaryYear  = screen.SelectedTop10Year  = 2026;
+    screen.SelectedSummaryMonth = screen.SelectedTop10Month = screen.Top10Months.First(m => m.Number == 10);
+
+    async Task<List<string>> Press(Func<Task> button, string? answer = null)
+    {
+        fake.Reset(answer, int.MaxValue);
+        await button();
+        return [.. fake.Posts];
+    }
+    var pressed = await Press(screen.PostMonthlySummaryToSlackAsync);
+    Check("button: the summary goes in boxes, for its month", pressed.Count == 1 && pressed[0].Contains("\"blocks\"") && pressed[0].Contains("October") && pressed[0].Contains($"/corporations/{Corp}/logo"), string.Join("\n", pressed) + screen.SlackStatus);
+    pressed = await Press(() => screen.PostTop10ToSlackAsync(includeIsk: false));
+    Check("button: the Top 10 go in boxes with portraits, every list that has anybody", pressed.Count == 1 && pressed[0].Contains("\"blocks\"") && pressed[0].Contains("/portrait") && pressed[0].Contains("Solo") && !pressed[0].Contains(" ISK"), string.Join("\n", pressed) + screen.SlackStatus);
+    pressed = await Press(screen.PostMonthlySummaryToSlackAsync, answer: "invalid_blocks");
+    Check("button: refused, it goes as text", pressed.Count == 2 && !pressed[1].Contains("\"blocks\""), string.Join("\n", pressed));
+    pressed = await Press(screen.PostMonthlySummaryToSlackAsync, answer: "no_service");
+    Check("button: a removed webhook says so, and nothing more is tried", pressed.Count == 1 && screen.SlackStatus.Contains("no_service"), screen.SlackStatus);
+
     // ── Sections in order, their pictures with them, their heading once ──
 
     await using (var db = factory.CreateDbContext())

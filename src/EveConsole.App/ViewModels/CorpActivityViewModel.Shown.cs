@@ -461,8 +461,8 @@ public partial class CorpActivityViewModel
 
     // ── The month's summary in boxes ──────────────────────────────────────────
 
-    private IReadOnlyList<MonthSummaryStackVm> _summaryStacks = [];
-    public IReadOnlyList<MonthSummaryStackVm> SummaryStacks { get => _summaryStacks; private set => this.RaiseAndSetIfChanged(ref _summaryStacks, value); }
+    private IReadOnlyList<MonthSummaryPairVm> _summaryPairs = [];
+    public IReadOnlyList<MonthSummaryPairVm> SummaryPairs { get => _summaryPairs; private set => this.RaiseAndSetIfChanged(ref _summaryPairs, value); }
 }
 
 /// <summary>A section of the Monthly Summary: what it adds up to, or its only line, over its rows.</summary>
@@ -491,11 +491,11 @@ public sealed class MonthSummaryBoxVm
     }
 }
 
-/// <summary>What stands in one column of the Monthly Summary: a box, or two short ones, the last as tall as the row leaves it.</summary>
-public sealed record MonthSummaryStackVm(MonthSummaryBoxVm? Top, MonthSummaryBoxVm Last)
+/// <summary>Two boxes of the Monthly Summary side by side, equally tall.</summary>
+public sealed record MonthSummaryPairVm(MonthSummaryBoxVm Left, MonthSummaryBoxVm? Right)
 {
-    /// <summary>The short sections two to a column (net over mining, projects over members), so that the columns come out about equally tall.</summary>
-    public static IReadOnlyList<MonthSummaryStackVm> Of(IReadOnlyList<MonthSummaryLineVm> lines)
+    /// <summary>The sections as the boxes posted to Slack stand (see <c>SlackRichBlocks.SummaryBoxes</c>): each beside one of about its height.</summary>
+    public static IReadOnlyList<MonthSummaryPairVm> Of(IReadOnlyList<MonthSummaryLineVm> lines)
     {
         // The report writes every section, in this order.
         var starts = Enumerable.Range(0, lines.Count).Where(i => lines[i].IsHeader).Append(lines.Count).ToList();
@@ -504,8 +504,8 @@ public sealed record MonthSummaryStackVm(MonthSummaryBoxVm? Top, MonthSummaryBox
             .ToDictionary(x => x.Key, x => x.Box);
         return
         [
-            new(null, box["income"]), new(null, box["expenses"]), new(box["net"], box["mining"]),
-            new(null, box["combat"]), new(box["projects"], box["members"]),
+            new(box["income"], box["expenses"]), new(box["net"], box["mining"]),
+            new(box["combat"], box["projects"]), new(box["members"], null),
         ];
     }
 }

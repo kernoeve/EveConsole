@@ -5,6 +5,7 @@ using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
+using EveConsole.Themes;
 using EveConsole.Tools.FakeEsi;
 using EveConsole.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -351,10 +352,14 @@ static partial class Use
         await titles.SetOverrideAsync(CorpReportTitles.SummaryGroup, "income", ":moneybag: Coming in");
         await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the summary with another heading", 30);
         await Ui.Expect(() => vm.SummaryLines.Any(l => l.Label == ":moneybag: Coming in"), "the summary has not got its new heading", 20);
-        var boxes = vm.SummaryStacks.SelectMany(s => new[] { s.Top, s.Last }).OfType<MonthSummaryBoxVm>().ToList();
+        var boxes = vm.SummaryPairs.SelectMany(s => new[] { s.Left, s.Right }).OfType<MonthSummaryBoxVm>().ToList();
         Check.Equal(vm.SummaryLines.Count, boxes.Sum(b => 1 + b.Rows.Count + (b.HasMain ? 1 : 0)), "the lines in the summary's boxes");
         Check.Equal(string.Join(", ", CorpReportTitles.SummarySections.Select(s => s.Title).Order()), string.Join(", ", boxes.Select(b => b.Title).Order()), "the summary's boxes");
         Check.That(boxes[0].MainLabel == CorpText.SummaryRowTotalIncome && boxes[0].Rows.Count == 6, $"the first box is not the income: {boxes[0].MainLabel}, {boxes[0].Rows.Count} row(s)");
+        string[] lessIsBetter = [.. vm.SummaryLines.Where(l => l.LessIsBetter).Select(l => l.Label)];
+        Check.Equal(string.Join(", ", [.. boxes[1].Rows.Select(l => l.Label), CorpText.SummaryRowTotalExpenses, CorpText.SummaryRowLosses, CorpText.SummaryRowIskLost]), string.Join(", ", lessIsBetter), "the lines where a fall is good");
+        Check.That(new MonthSummaryLineVm { Change = "-1", LessIsBetter = true }.ChangeBrush == Palette.Good && new MonthSummaryLineVm { Change = "+1", LessIsBetter = true }.ChangeBrush == Palette.Bad
+                && new MonthSummaryLineVm { Change = "-1" }.ChangeBrush == Palette.Bad && new MonthSummaryLineVm { Change = "+1" }.ChangeBrush == Palette.Good, "a change is not colored by whether it is good");
         Check.That(vm.BuildMonthlySummaryExport("Slack").Contains(":moneybag: Coming in", StringComparison.Ordinal), "the post lost the reader's heading");
         await titles.SetOverrideAsync(CorpReportTitles.SummaryGroup, "income", null);
 

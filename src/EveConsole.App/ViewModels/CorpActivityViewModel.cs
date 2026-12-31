@@ -535,7 +535,10 @@ public sealed class MonthSummaryLineVm
         _          => Palette.TextPrimary,
     };
 
-    public IBrush ChangeBrush => Change.StartsWith('+') ? Palette.Good : Change.StartsWith('-') ? Palette.Bad : Palette.TextMuted;
+    public bool   LessIsBetter { get; init; }
+
+    /// <summary>Whether the movement is good for the corporation, which for what it spent or lost is a fall.</summary>
+    public IBrush ChangeBrush => Change is not ['+' or '-', ..] ? Palette.TextMuted : Change[0] == '-' == LessIsBetter ? Palette.Good : Palette.Bad;
 }
 
 public sealed class TaxPayerRowVm : ICorpMemberRow
@@ -1370,9 +1373,11 @@ public partial class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, I
                                  ExportFormatSettings? exportFormat = null,
                                  AppErrorLogger? errorLogger = null,
                                  DiscordService? discord = null,
-                                 ReprocessingYields? yields = null)
+                                 ReprocessingYields? yields = null,
+                                 ScheduledBlockRenderer? posts = null)
     {
         _yields       = yields;
+        _posts        = posts;
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
@@ -1813,35 +1818,57 @@ public partial class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, I
     /// <summary>Asked before re-posting within the cooldown; return true to post anyway.</summary>
     public Func<string, Task<bool>>? ConfirmSlackRepost { get; set; }
 
-    /// <summary>Posts the Top 10 export to the configured channel, as the capsuleer.</summary>
-    public async Task PostTop10ToSlackAsync(bool includeIsk)
+    private readonly ScheduledBlockRenderer? _posts;
+
+    /// <summary>Posts the Top 10 lists to their configured channel, as the capsuleer.</summary>
+    public Task PostTop10ToSlackAsync(bool includeIsk) =>
+        PostToSlackAsync(SlackService.AreaCorpTop10, CorpText.Top10AlreadyPosted, SelectedTop10Year, SelectedTop10Month?.Number,
+            new() { Type = MessageBlock.TypeTop10, Categories = [.. CorpReportTitles.Top10Categories.Select(c => c.Key)], HideIsk = !includeIsk },
+            () => BuildTop10Export("Slack", includeIsk));
+
+    /// <summary>
+    /// Posts a month to an area's channel in boxes with pictures.
+    ///
+    /// <para>⚠️ Built by what renders a scheduled post, so that the button and the schedule cannot come to
+    /// say it differently. Where Slack refuses the format it goes as text, as a scheduled one does.</para>
+    /// </summary>
+    private async Task PostToSlackAsync(string area, string alreadyPosted, int year, int? month, MessageBlock block, Func<string> asText)
     {
         if (_slack is null) return;
-        var channel = _slack.ChannelId(SlackService.AreaCorpTop10);
-        var viaHook = _slack.UsesWebhook(SlackService.AreaCorpTop10);
-        if (string.IsNullOrEmpty(channel) && !viaHook) { SlackStatus = CorpText.SlackNoDestination; return; }
+        if (string.IsNullOrEmpty(_slack.ChannelId(area)) && !_slack.UsesWebhook(area)) { SlackStatus = CorpText.SlackNoDestination; return; }
 
         // Guard against accidental double-posting.
-        if (_slack.LastPostAt(SlackService.AreaCorpTop10) is { } last
+        if (_slack.LastPostAt(area) is { } last
             && AppClock.UtcNow - last < SlackRepostWindow
             && ConfirmSlackRepost is not null)
         {
             var confirmed = await ConfirmSlackRepost(
-                string.Format(CorpText.Top10AlreadyPosted, NotificationSummary.Age(last)) + "\n\n" +
+                string.Format(alreadyPosted, NotificationSummary.Age(last)) + "\n\n" +
                 CorpText.PostItAgain);
             if (!confirmed) { SlackStatus = CorpText.SlackPostCancelled; return; }
         }
 
         SlackStatus = CorpText.SlackPosting;
-        // Plain Text is wrapped in a code block so the padded columns line up in Slack's
-        // proportional font; a markup format is posted raw, since a code block would show
-        // its bold markers literally instead of rendering them.
-        var plain = _selectedExportFormat == "Plain Text";
-        var body  = BuildTop10Export(includeIsk);
-        var sent  = await SlackMessageSplitter.PostAsync(plain ? $"```\n{body}\n```" : body,
-            (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpTop10, part, ct: ct), CancellationToken.None);
-        if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpTop10, AppClock.UtcNow);
-        SlackStatus = SlackPostStatus(sent, SlackDestination(SlackService.AreaCorpTop10));
+
+        IReadOnlyList<SlackRichMessage> boxes = [];
+        if (_posts is not null && SelectedCorp is { } corp)
+            try
+            {
+                block.CorpId     = corp.Id;
+                block.SlackRich  = true;
+                block.MonthsBack = 0;
+                var shown = new DateTime(year, month ?? AppClock.UtcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+                boxes = (await _posts.RenderSlackRichAsync([block], shown)).Messages;
+            }
+            catch (Exception ex) { _errorLogger?.Log("CorpActivityViewModel", "Slack post in boxes", ex); }
+
+        var sent = await SchedulerService.PostRichAsync(boxes,
+            (m, ct) => _slack.PostAreaAsync(area, m.Fallback, blocks: m.Blocks, ct: ct), CancellationToken.None);
+        if (boxes.Count == 0 || (sent.Posted == 0 && SlackRichBlocks.RefusedForFormat(sent.Error)))
+            sent = await SlackMessageSplitter.PostAsync(asText(), (part, ct) => _slack.PostAreaAsync(area, part, ct: ct), CancellationToken.None);
+
+        if (sent.Posted > 0) await _slack.SetLastPostAsync(area, AppClock.UtcNow);
+        SlackStatus = SlackPostStatus(sent, SlackDestination(area));
     }
 
     /// <summary>
@@ -1861,38 +1888,10 @@ public partial class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, I
             ? string.Format(CorpText.SlackPostFailed, sent.Error)
             : string.Format(CorpText.SlackPostedPartly, sent.Posted, sent.Total, where, sent.Error);
 
-    /// <summary>
-    /// Posts the monthly summary to its own configured channel.
-    ///
-    /// Plain Text goes inside a code block so the padded columns survive Slack's
-    /// proportional font. Any other format is posted as-is: its whole point is markup, and
-    /// a code block would show the bold markers literally instead of rendering them.
-    /// </summary>
-    public async Task PostMonthlySummaryToSlackAsync()
-    {
-        if (_slack is null) return;
-        var channel = _slack.ChannelId(SlackService.AreaCorpMonthly);
-        var viaHook = _slack.UsesWebhook(SlackService.AreaCorpMonthly);
-        if (string.IsNullOrEmpty(channel) && !viaHook) { SlackStatus = CorpText.SlackNoDestination; return; }
-
-        if (_slack.LastPostAt(SlackService.AreaCorpMonthly) is { } last
-            && AppClock.UtcNow - last < SlackRepostWindow
-            && ConfirmSlackRepost is not null)
-        {
-            var confirmed = await ConfirmSlackRepost(
-                string.Format(CorpText.SummaryAlreadyPosted, NotificationSummary.Age(last)) + "\n\n" +
-                CorpText.PostItAgain);
-            if (!confirmed) { SlackStatus = CorpText.SlackPostCancelled; return; }
-        }
-
-        SlackStatus = CorpText.SlackPosting;
-        var plain = _selectedExportFormat == "Plain Text";
-        var body  = BuildMonthlySummaryExport();
-        var sent  = await SlackMessageSplitter.PostAsync(plain ? $"```\n{body}\n```" : body,
-            (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpMonthly, part, ct: ct), CancellationToken.None);
-        if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpMonthly, AppClock.UtcNow);
-        SlackStatus = SlackPostStatus(sent, SlackDestination(SlackService.AreaCorpMonthly));
-    }
+    /// <summary>Posts the monthly summary to its own configured channel.</summary>
+    public Task PostMonthlySummaryToSlackAsync() =>
+        PostToSlackAsync(SlackService.AreaCorpMonthly, CorpText.SummaryAlreadyPosted, SelectedSummaryYear, SelectedSummaryMonth?.Number,
+            new() { Type = MessageBlock.TypeMonthly }, () => BuildMonthlySummaryExport("Slack"));
 
     // ── Discord ──────────────────────────────────────────────────────────────
     // A button of its own beside Slack's, shown only once a Discord webhook is set for the area:
@@ -1987,7 +1986,7 @@ public partial class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, I
         {
             _errorLogger?.Log("CorpActivityViewModel", "Monthly summary", ex);
             SummaryLines.Clear();
-            SummaryStacks = [];
+            SummaryPairs = [];
         }
         finally { IsSummaryLoading = false; }
     }
@@ -2012,8 +2011,9 @@ public partial class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, I
                 IsHeader   = l.IsHeader,
                 IsTotal    = l.IsTotal,
                 ValueColor = l.ValueColor,
+                LessIsBetter = l.LessIsBetter,
             });
-        SummaryStacks = MonthSummaryStackVm.Of(SummaryLines);
+        SummaryPairs = MonthSummaryPairVm.Of(SummaryLines);
     }
 
     /// <summary>Month-over-month movement as a percentage. Blank when the previous month

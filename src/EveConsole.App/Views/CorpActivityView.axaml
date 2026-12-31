@@ -1306,19 +1306,16 @@
             <StackPanel>
               <TextBlock Text="{x:Static loc:AlarmsText.RichSummaryCompared}" Margin="8 6 8 2"
                          FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
-              <ItemsControl ItemsSource="{Binding SummaryStacks}" Margin="8 4 0 0">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+              <ItemsControl ItemsSource="{Binding SummaryPairs}" Width="800" HorizontalAlignment="Left" Margin="8 4 0 0">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:MonthSummaryStackVm">
-                    <!-- The last box takes what is left, so that a row of columns ends on one line. -->
-                    <DockPanel Width="388" LastChildFill="True">
-                      <ContentControl DockPanel.Dock="Top" Content="{Binding Top}" IsVisible="{Binding Top, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                      ContentTemplate="{StaticResource SummaryBox}" HorizontalContentAlignment="Stretch" />
-                      <ContentControl Content="{Binding Last}" ContentTemplate="{StaticResource SummaryBox}"
+                  <DataTemplate x:DataType="vm:MonthSummaryPairVm">
+                    <Grid ColumnDefinitions="*,*">
+                      <ContentControl Content="{Binding Left}" ContentTemplate="{StaticResource SummaryBox}"
                                       HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                    </DockPanel>
+                      <ContentControl Grid.Column="1" Content="{Binding Right}" ContentTemplate="{StaticResource SummaryBox}"
+                                      IsVisible="{Binding Right, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

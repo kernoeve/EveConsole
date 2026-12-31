@@ -32,7 +32,9 @@ public static class MonthlySummaryReport
         bool   IsHeader   = false,
         string ValueColor = "#ccccdd",
         /// <summary>A summing line, ruled off from the rows it adds up.</summary>
-        bool   IsTotal    = false);
+        bool   IsTotal    = false,
+        /// <summary>A fall in it is good for the corporation: what it spent, and what it lost.</summary>
+        bool   LessIsBetter = false);
 
     // ── The lines ────────────────────────────────────────────────────────────
 
@@ -55,15 +57,15 @@ public static class MonthlySummaryReport
                                       IsHeader: true));
 
         // ISK line: value, signed absolute change, and the same change as a percentage.
-        void Isk(string label, decimal cur, decimal prev, string? color = null, bool total = false) =>
+        void Isk(string label, decimal cur, decimal prev, string? color = null, bool total = false, bool less = false) =>
             lines.Add(new SummaryLine(
                 label, IskText.Short(cur), SignedIsk(cur - prev), Pct(cur, prev),
-                ValueColor: color ?? "#ccccdd", IsTotal: total));
+                ValueColor: color ?? "#ccccdd", IsTotal: total, LessIsBetter: less));
 
-        void Count(string label, long cur, long prev, string? color = null) =>
+        void Count(string label, long cur, long prev, string? color = null, bool less = false) =>
             lines.Add(new SummaryLine(
                 label, cur.ToString("N0"), SignedCount(cur - prev), Pct(cur, prev),
-                ValueColor: color ?? "#ccccdd"));
+                ValueColor: color ?? "#ccccdd", LessIsBetter: less));
 
         var w  = c.Wallet;
         var pw = p.Wallet;
@@ -81,21 +83,21 @@ public static class MonthlySummaryReport
         Isk(CorpText.SummaryRowTotalIncome, c.TotalIncome,           p.TotalIncome, total: true);
 
         Header("expenses");
-        Isk(CorpText.SummaryRowMarket,         w?.MarketExpense   ?? 0m, pw?.MarketExpense   ?? 0m);
-        Isk(CorpText.SummaryRowContracts,      w?.ContractExpense ?? 0m, pw?.ContractExpense ?? 0m);
-        Isk(CorpText.SummaryRowProjectPayouts, w?.ProjectPayouts  ?? 0m, pw?.ProjectPayouts  ?? 0m);
-        Isk(CorpText.SummaryRowWithdrawals,    w?.AccountWithdraw ?? 0m, pw?.AccountWithdraw ?? 0m);
-        Isk(CorpText.SummaryRowOther,          w?.OtherExpense    ?? 0m, pw?.OtherExpense    ?? 0m);
-        Isk(CorpText.SummaryRowTotalExpenses,  c.TotalExpense,           p.TotalExpense, total: true);
+        Isk(CorpText.SummaryRowMarket,         w?.MarketExpense   ?? 0m, pw?.MarketExpense   ?? 0m, less: true);
+        Isk(CorpText.SummaryRowContracts,      w?.ContractExpense ?? 0m, pw?.ContractExpense ?? 0m, less: true);
+        Isk(CorpText.SummaryRowProjectPayouts, w?.ProjectPayouts  ?? 0m, pw?.ProjectPayouts  ?? 0m, less: true);
+        Isk(CorpText.SummaryRowWithdrawals,    w?.AccountWithdraw ?? 0m, pw?.AccountWithdraw ?? 0m, less: true);
+        Isk(CorpText.SummaryRowOther,          w?.OtherExpense    ?? 0m, pw?.OtherExpense    ?? 0m, less: true);
+        Isk(CorpText.SummaryRowTotalExpenses,  c.TotalExpense,           p.TotalExpense, total: true, less: true);
 
         Header("net");
         Isk(CorpText.SummarySectionNet, c.Net, p.Net, c.Net >= 0 ? "#70ad47" : "#cc6666");
 
         Header("combat");
         Count(CorpText.SummaryRowKills,  c.Kills,  p.Kills);
-        Count(CorpText.SummaryRowLosses, c.Losses, p.Losses);
+        Count(CorpText.SummaryRowLosses, c.Losses, p.Losses, less: true);
         Isk(CorpText.SummaryRowIskDestroyed, c.IskDestroyed, p.IskDestroyed);
-        Isk(CorpText.SummaryRowIskLost,      c.IskLost,      p.IskLost);
+        Isk(CorpText.SummaryRowIskLost,      c.IskLost,      p.IskLost, less: true);
         lines.Add(new SummaryLine(
             CorpText.SummaryRowIskEfficiency,
             c.IskEfficiency is { } e ? $"{e:F1}%" : "—",
