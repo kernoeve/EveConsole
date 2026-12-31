@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using EveConsole.Localization;
 using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
@@ -26,6 +27,24 @@ public partial class PanelWorklistControl : UserControl
         base.OnDetachedFromVisualTree(e);
         if (ManagesLifetime) (DataContext as PanelWorklistVm)?.Dispose();
     }
+
+    private Action? _togglePin;
+
+    /// <summary>Shows the pin, for a list that drops down from a single line and is otherwise put away by a click elsewhere.</summary>
+    public void ShowPin(Action toggle)
+    {
+        _togglePin = toggle;
+        PinButton.IsVisible = true;
+        SetPinned(false);
+    }
+
+    public void SetPinned(bool pinned)
+    {
+        PinButton.Classes.Set("pinned", pinned);
+        ToolTip.SetTip(PinButton, pinned ? ClientLayoutsText.WorklistUnpin : ClientLayoutsText.WorklistPin);
+    }
+
+    private void OnPin(object? sender, RoutedEventArgs e) => _togglePin?.Invoke();
 
     private void OnToggle(object? sender, RoutedEventArgs e)
     {

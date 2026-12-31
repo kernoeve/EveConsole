@@ -267,10 +267,13 @@ public class LogisticsGenerator(
         foreach (var site in stock.Keys.Select(k => k.Station).Where(IsInTransit).Distinct().ToList())
             systems[site] = systems.GetValueOrDefault(ArrivesAt(site));
 
-        var moves = new List<Move>(await RefiningMovesAsync(db, ctx, parkId, stock, ct));
-        moves.AddRange(await AllocateAsync(want, stock, systems, ct));
+        // In a hangar here, but another owner's until a Transfer task is done: not to be picked up.
+        var toHandOver = await TransferGenerator.ToHandOverAsync(db, assignment, settings, ct);
+
+        var moves = new List<Move>(await RefiningMovesAsync(db, ctx, parkId, stock, toHandOver, ct));
+        moves.AddRange(await AllocateAsync(want, stock, toHandOver, systems, ct));
         moves.AddRange(spareOriginals.Select(m => new Move(m.From, m.To, m.TypeId, 1, HaulReason.Unblocking, m.Priority)));
-        moves.AddRange(SurplusMoves(await SurplusHomesAsync(db, ct), want, stock));
+        moves.AddRange(SurplusMoves(await SurplusHomesAsync(db, ct), want, stock, toHandOver));
 
         // Covered by a courier still on its way: nothing to fly until it lands — a want at its
         // destination is met then, and one further on is a leg from there, planned once it has.
@@ -1850,7 +1853,8 @@ public class LogisticsGenerator(
     /// </summary>
     private static async Task<List<Move>> RefiningMovesAsync(
         AppDbContext db, ProductionContext ctx, int parkId,
-        Dictionary<(long Station, int TypeId), long> stock, CancellationToken ct)
+        Dictionary<(long Station, int TypeId), long> stock,
+        Dictionary<(long Station, int TypeId), long> toHandOver, CancellationToken ct)
     {
         // ⚠️ Shared with RefiningGenerator, which raises the task once this haul has landed. Two
         // copies of the routing could disagree, and the failure would be silent: material hauled
@@ -1870,8 +1874,9 @@ public class LogisticsGenerator(
         var routeOf = kinds.ToDictionary(k => k.TypeId, k => RefiningRoutes.Route(k.CategoryId, k.GroupId));
 
         var moves = new List<Move>();
-        foreach (var ((station, typeId), qty) in stock)
+        foreach (var ((station, typeId), all) in stock)
         {
+            var qty = all - toHandOver.GetValueOrDefault((station, typeId));
             if (qty <= 0 || station < 0) continue;   // a pilot's hold: only ever sent where it is wanted
             if (!routeOf.TryGetValue(typeId, out var key) || key is null) continue;
             if (target.GetValueOrDefault(key) is not { } to) continue;
@@ -1895,10 +1900,15 @@ public class LogisticsGenerator(
     /// <para>A source is only offered what it holds beyond its own need and its level, so satisfying
     /// one structure never starves another. Same system first, then gate distance, then station id
     /// so two equally good sources always resolve the same way.</para>
+    ///
+    /// <para>What a transfer has still to hand over is no source. Where nothing else covers a want
+    /// it does, with nothing to fly: once handed over it is the corporation's stock, and the next
+    /// plan fetches it.</para>
     /// </summary>
     private async Task<List<Move>> AllocateAsync(
         Dictionary<(long Station, int TypeId), Want> want,
         Dictionary<(long Station, int TypeId), long> stock,
+        Dictionary<(long Station, int TypeId), long> toHandOver,
         Dictionary<long, int> systems, CancellationToken ct)
     {
         var moves = new List<Move>();
@@ -1908,10 +1918,16 @@ public class LogisticsGenerator(
         // what a station already holds, so one large need elsewhere cannot wipe out every buffer in
         // the region. What it does not do is pull stock in while a job wants it: see below.
         var spare = new Dictionary<(long Station, int TypeId), long>();
+        // ⚠️ The station's own need is met first from what can be reached: what is still to be handed
+        // over may be a while, and the trip would leave the station short until then.
+        var spareLater = new Dictionary<(long Station, int TypeId), long>();
         foreach (var (key, qty) in stock)
         {
             var free = qty - (want.GetValueOrDefault(key)?.Qty ?? 0);
-            if (free > 0) spare[key] = free;
+            if (free <= 0) continue;
+            var now = Math.Max(0, free - toHandOver.GetValueOrDefault(key));
+            if (now > 0) spare[key] = now;
+            if (free > now) spareLater[key] = free - now;
         }
         var spareBefore = new Dictionary<(long Station, int TypeId), long>(spare);
 
@@ -1979,6 +1995,16 @@ public class LogisticsGenerator(
                 spare[s.Key] -= take;
                 gap -= take;
                 suppliers.Add(s.Key.Station);
+                received[(dest, typeId)] = received.GetValueOrDefault((dest, typeId)) + take;
+            }
+
+            foreach (var key in spareLater.Where(s => s.Key.TypeId == typeId && s.Key.Station != dest && s.Value > 0)
+                                          .Select(s => s.Key).OrderBy(k => k.Station).ToList())
+            {
+                if (gap <= 0) break;
+                var take = Math.Min(gap, spareLater[key]);
+                spareLater[key] -= take;
+                gap -= take;
                 received[(dest, typeId)] = received.GetValueOrDefault((dest, typeId)) + take;
             }
             return gap;
@@ -2065,7 +2091,8 @@ public class LogisticsGenerator(
     private List<Move> SurplusMoves(
         Dictionary<int, (long Station, string Group)> homes,
         Dictionary<(long Station, int TypeId), Want> want,
-        Dictionary<(long Station, int TypeId), long> stock)
+        Dictionary<(long Station, int TypeId), long> stock,
+        Dictionary<(long Station, int TypeId), long> toHandOver)
     {
         var moves = new List<Move>();
         if (homes.Count == 0) return moves;
@@ -2094,7 +2121,7 @@ public class LogisticsGenerator(
             // station that has been told to keep some of this, which is the same mistake the
             // spare calculation makes if a level is not registered.
             var mine = want.GetValueOrDefault((station, typeId));
-            var free = qty - (mine?.Qty ?? 0);
+            var free = qty - toHandOver.GetValueOrDefault((station, typeId)) - (mine?.Qty ?? 0);
             if (free <= 0) continue;
 
             // And not until it is over by enough to be worth the trip, for the same reason the

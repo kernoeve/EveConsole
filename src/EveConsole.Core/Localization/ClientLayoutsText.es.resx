@@ -127,6 +127,12 @@
   <data name="WorklistOpenTool" xml:space="preserve">
     <value>Abrir la lista de tareas</value>
   </data>
+  <data name="WorklistPin" xml:space="preserve">
+    <value>Fijar: se mantiene abierto al hacer clic en otro sitio</value>
+  </data>
+  <data name="WorklistUnpin" xml:space="preserve">
+    <value>Soltar: un clic en otro sitio vuelve a cerrarlo</value>
+  </data>
   <data name="WorklistLoading" xml:space="preserve">
     <value>Cargando la lista de tareas…</value>
   </data>

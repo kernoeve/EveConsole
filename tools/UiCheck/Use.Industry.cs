@@ -1,5 +1,6 @@
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input.Platform;
 using EveConsole.Localization;
 using EveConsole.Models;
@@ -137,6 +138,7 @@ static partial class Use
         await Ui.Expect(() => vm.Rows.Count(r => !r.IsChild) == all, $"{vm.Rows.Count(r => !r.IsChild)} row(s) after clearing the filter, not {all}");
 
         await PanelWorklistAsync(vm);
+        await PanelWorklistLineAsync(vm);
 
         // Snoozed, a row leaves the list.
         if (haulers is not null)
@@ -281,6 +283,86 @@ static partial class Use
             Check.That(kept is null || !panel.Rows.Contains(kept.Children[0]), "closing a task left its lines");
         }
         panel.Dispose();
+    }
+
+    // The worklist as one line on a client panel: clicked, the list drops down; a click in it (a heading, a
+    // task's arrow) leaves it down; a click elsewhere on the panel puts it away, but not once it is pinned,
+    // nor does building the panel again; and the line puts it away, pinned or not, and lets go of it.
+    // ⚠️ Headless draws a popup inside its window, so what Windows does with a popup's own window (a click
+    // in the list put it behind the game client, once) can't show here: see ClientPanelWindow.BringPopupsForward.
+    private static async Task PanelWorklistLineAsync(WorklistViewModel vm)
+    {
+        const string M1 = "M1";
+        if (!vm.PoolRows.Any(r => r.Item.CharacterId == FakeWorld.AlphaId)) return;
+        var focus = new EveConsole.Services.ClientLayouts.MonitorFocus();
+        focus.Update([new(1, M1, false, "Pilot Alpha")]);
+        focus.Foreground(1);
+        var options = new EveConsole.Services.ClientLayouts.ControlOptions { WorklistMode = nameof(EveConsole.Services.ClientLayouts.WorklistControlMode.SingleLine) };
+        EveConsole.Services.ClientLayouts.PlacedPanel Panel(int width) => new("p", "Panel", new(0, 0, width, 700), null,
+            [new(EveConsole.Services.ClientLayouts.PlacedPartKind.Control, "line", "", new(0, 0, 600, 30),
+                 Control: nameof(EveConsole.Services.ClientLayouts.PanelControlKind.Worklist), Options: options)]);
+
+        var window = new ClientPanelWindow();
+        try
+        {
+            window.Show(Panel(900), new PanelSurroundings(Ui.Vm, M1, focus));
+            await Ui.Settle();
+            PanelWorklistLine? Line() => Ui.All<PanelWorklistLine>(window).FirstOrDefault();
+            PanelWorklistControl? List() => Ui.All<PanelWorklistControl>(window).FirstOrDefault();
+            Button? Pin() => List() is { } l ? Ui.Named<Button>(l, "PinButton") : null;
+            bool Down() => Line()?.IsDropped == true;
+            async Task At(double x, double y)
+            {
+                window.MouseMove(new Avalonia.Point(x, y), Avalonia.Input.RawInputModifiers.None);
+                window.MouseDown(new Avalonia.Point(x, y), Avalonia.Input.MouseButton.Left);
+                window.MouseUp(new Avalonia.Point(x, y), Avalonia.Input.MouseButton.Left);
+                await Ui.Settle();
+            }
+            Task OnLine() => At(300, 15);
+            Task Elsewhere() => At(850, 650);
+
+            await OnLine();
+            if (!Check.That(Down() && List() is not null, "clicking the line dropped no list down")) return;
+            var heading = Ui.All<Button>(List()!).FirstOrDefault(b => b.DataContext is PanelWorklistGroupVm);
+            var group = heading?.DataContext as PanelWorklistGroupVm;
+            await Ui.PointerClick(heading, "a heading in the dropped list");
+            Check.That(group is { IsExpanded: false } && Down(), $"a click on a heading: closed {group?.IsExpanded == false}, list still down {Down()}");
+            await Ui.PointerClick(Ui.All<Button>(List()!).FirstOrDefault(b => b.DataContext == group), "the heading again");
+            var arrow = Ui.All<Button>(List()!).FirstOrDefault(b => b.IsVisible && b.DataContext is WorklistRowVm { IsChild: false, CanExpand: true });
+            var task = arrow?.DataContext as WorklistRowVm;
+            await Ui.PointerClick(arrow, "a task's arrow in the dropped list");
+            Check.That(task is { IsExpanded: true } && Down(), $"a click on a task's arrow: opened {task?.IsExpanded}, list still down {Down()}");
+            Ui.Shot(window, "panel-worklist-unpinned");
+            await Elsewhere();
+            Check.That(!Down(), "a click elsewhere on the panel left the unpinned list down");
+
+            await OnLine();
+            await Ui.PointerClick(Pin(), "the pin");
+            Check.That(Line() is { IsPinned: true } && Down(), "the pin did not go in");
+            Check.Equal(ClientLayoutsText.WorklistUnpin, ToolTip.GetTip(Pin()!) as string, "the pin's tip while it is in");
+            Ui.Shot(window, "panel-worklist-pinned");
+            await Elsewhere();
+            Check.That(Down(), "a click elsewhere put the pinned list away");
+            var before = Line();
+            window.Show(Panel(901), new PanelSurroundings(Ui.Vm, M1, focus));
+            await Ui.Expect(() => Line() is { IsPinned: true } && Line() != before && Down(), "the pinned list did not come back when the panel was built again");
+            window.Hide();
+            await Ui.Settle();
+            Check.That(!Down(), "the pinned list stayed up without its panel");
+            window.Show();
+            await Ui.Expect(Down, "the pinned list did not come back with its panel");
+
+            await Ui.PointerClick(Pin(), "the pin, to unpin");
+            Check.That(Line() is { IsPinned: false } && Down(), "unpinning put the list away at once, or did not unpin it");
+            await Elsewhere();
+            Check.That(!Down(), "a click elsewhere left the list down after it was unpinned");
+
+            await OnLine();
+            await Ui.PointerClick(Pin(), "the pin once more");
+            await OnLine();
+            Check.That(Line() is { IsPinned: false } && !Down(), "the line did not put the pinned list away, or it is still pinned");
+        }
+        finally { window.Close(); }
     }
 
     // ── Corporation activity ─────────────────────────────────────────────────

@@ -127,6 +127,12 @@
   <data name="WorklistOpenTool" xml:space="preserve">
     <value>Arbeitsliste öffnen</value>
   </data>
+  <data name="WorklistPin" xml:space="preserve">
+    <value>Anheften: bleibt offen, wenn du woanders klickst</value>
+  </data>
+  <data name="WorklistUnpin" xml:space="preserve">
+    <value>Lösen: ein Klick woanders schließt es wieder</value>
+  </data>
   <data name="WorklistLoading" xml:space="preserve">
     <value>Arbeitsliste wird geladen…</value>
   </data>

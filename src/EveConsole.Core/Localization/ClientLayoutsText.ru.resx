@@ -127,6 +127,12 @@
   <data name="WorklistOpenTool" xml:space="preserve">
     <value>Открыть список задач</value>
   </data>
+  <data name="WorklistPin" xml:space="preserve">
+    <value>Закрепить: не закрывать при щелчке в другом месте</value>
+  </data>
+  <data name="WorklistUnpin" xml:space="preserve">
+    <value>Открепить: щелчок в другом месте снова закроет</value>
+  </data>
   <data name="WorklistLoading" xml:space="preserve">
     <value>Загрузка списка задач…</value>
   </data>

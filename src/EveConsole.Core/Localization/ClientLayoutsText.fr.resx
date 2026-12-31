@@ -127,6 +127,12 @@
   <data name="WorklistOpenTool" xml:space="preserve">
     <value>Ouvrir la liste de tâches</value>
   </data>
+  <data name="WorklistPin" xml:space="preserve">
+    <value>Épingler : reste ouvert quand vous cliquez ailleurs</value>
+  </data>
+  <data name="WorklistUnpin" xml:space="preserve">
+    <value>Détacher : un clic ailleurs le referme</value>
+  </data>
   <data name="WorklistLoading" xml:space="preserve">
     <value>Chargement de la liste de tâches…</value>
   </data>
