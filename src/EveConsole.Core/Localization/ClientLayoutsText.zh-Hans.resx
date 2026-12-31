@@ -127,6 +127,12 @@
   <data name="WorklistOpenTool" xml:space="preserve">
     <value>打开工作清单</value>
   </data>
+  <data name="WorklistPin" xml:space="preserve">
+    <value>固定：点击其他位置时保持打开</value>
+  </data>
+  <data name="WorklistUnpin" xml:space="preserve">
+    <value>取消固定：点击其他位置时关闭</value>
+  </data>
   <data name="WorklistLoading" xml:space="preserve">
     <value>正在加载工作清单…</value>
   </data>

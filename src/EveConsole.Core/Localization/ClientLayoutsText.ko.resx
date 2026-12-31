@@ -127,6 +127,12 @@
   <data name="WorklistOpenTool" xml:space="preserve">
     <value>작업 목록 열기</value>
   </data>
+  <data name="WorklistPin" xml:space="preserve">
+    <value>고정: 다른 곳을 클릭해도 열어 둡니다</value>
+  </data>
+  <data name="WorklistUnpin" xml:space="preserve">
+    <value>고정 해제: 다른 곳을 클릭하면 다시 닫힙니다</value>
+  </data>
   <data name="WorklistLoading" xml:space="preserve">
     <value>작업 목록을 불러오는 중…</value>
   </data>

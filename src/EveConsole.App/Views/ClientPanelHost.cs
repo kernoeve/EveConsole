@@ -349,6 +349,9 @@ public sealed class ClientPanelHost
             window.BringForward();
             lowest ??= window;
         }
+        // After all of the panels, since what one has open can reach over another.
+        foreach (var (key, window) in _windows)
+            if (key.Monitor == monitor && window.IsVisible) window.BringPopupsForward();
         return lowest;
     }
 

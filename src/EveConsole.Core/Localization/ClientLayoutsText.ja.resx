@@ -127,6 +127,12 @@
   <data name="WorklistOpenTool" xml:space="preserve">
     <value>ワークリストを開く</value>
   </data>
+  <data name="WorklistPin" xml:space="preserve">
+    <value>ピン留め：ほかの場所をクリックしても開いたままにする</value>
+  </data>
+  <data name="WorklistUnpin" xml:space="preserve">
+    <value>ピン留めを外す：ほかの場所をクリックすると閉じる</value>
+  </data>
   <data name="WorklistLoading" xml:space="preserve">
     <value>ワークリストを読み込み中…</value>
   </data>

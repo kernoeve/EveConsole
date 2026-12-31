@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -48,7 +49,11 @@ public partial class ClientPanelWindow : Window
     /// </summary>
     public void BringForwardWithClients()
     {
-        if (MonitorForwardRequested is null) BringForward();
+        if (MonitorForwardRequested is null)
+        {
+            BringForward();
+            BringPopupsForward();
+        }
         else MonitorForwardRequested();
     }
 
@@ -110,6 +115,62 @@ public partial class ClientPanelWindow : Window
         SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, flags);
         SetWindowPos(handle, HWND_NOTOPMOST, 0, 0, 0, 0, flags);
     }
+
+    /// <summary>
+    /// What has dropped down or opened from this panel, back in front of it, once every panel on the
+    /// monitor has been brought forward.
+    /// <para>⚠️ Windows doesn't carry them along: <see cref="BringForward"/> moves the panel's window
+    /// alone, and the clients then go right beneath it, over anything the panel had open. Avalonia 11
+    /// kept every popup on top of everything, so it didn't show; from Avalonia 12 they are ordinary
+    /// windows, and a click inside a dropped panel put it behind the game client, as if it had closed.</para>
+    /// </summary>
+    public void BringPopupsForward()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        const uint flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
+        foreach (var popup in PopupHandles(OpenedPopups))
+        {
+            SetWindowPos(popup, HWND_TOPMOST, 0, 0, 0, 0, flags);
+            SetWindowPos(popup, HWND_NOTOPMOST, 0, 0, 0, 0, flags);
+        }
+    }
+
+    /// <summary>
+    /// What this panel has open, right above it and under whatever is over the panel: for something
+    /// opened by itself rather than by a click, which would otherwise come up over the main window.
+    /// </summary>
+    public void KeepPopupsWithPanel()
+    {
+        if (!OperatingSystem.IsWindows() || TryGetPlatformHandle()?.Handle is not { } handle) return;
+        const uint flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
+        foreach (var popup in PopupHandles(OpenedPopups))
+        {
+            var above = GetWindow(handle, GW_HWNDPREV);
+            // ⚠️ Not beneath one kept on top: that could keep this on top too.
+            if (above != IntPtr.Zero && (GetWindowLongPtr(above, GWL_EXSTYLE).ToInt64() & WS_EX_TOPMOST) != 0) above = HWND_NOTOPMOST;
+            if (above != popup) SetWindowPos(popup, above, 0, 0, 0, 0, flags);
+            handle = popup;
+        }
+    }
+
+    /// <summary>Whether a window is this panel's, or one of what it has open.</summary>
+    public bool IsOrHolds(IntPtr window) =>
+        window != IntPtr.Zero && (TryGetPlatformHandle()?.Handle == window || PopupHandles(OpenedPopups).Contains(window));
+
+    /// <summary>In the order opened, each before what was opened from it. One kept on top stays as it is.</summary>
+    private IEnumerable<IntPtr> PopupHandles(IReadOnlyList<Popup> popups)
+    {
+        foreach (var popup in popups)
+        {
+            if (!popup.Topmost && popup.Child is { } child && GetTopLevel(child) is { } top && top != this
+                && top.TryGetPlatformHandle()?.Handle is { } handle)
+                yield return handle;
+            foreach (var inner in PopupHandles(popup.OpenedPopups)) yield return inner;
+        }
+    }
+
+    /// <summary>The controls whose dropped panel is pinned, by part, so building the panel again keeps them down.</summary>
+    private readonly HashSet<string> _pinned = [];
 
     /// <param name="around">Where controls get their values and actions.</param>
     public void Show(PlacedPanel panel, PanelSurroundings around)
@@ -232,9 +293,15 @@ public partial class ClientPanelWindow : Window
                 {
                     OpenWorklist = () => main.ShowTool("worklist"),
                 };
-                return PanelControls.WorklistModeOf(part.Options) == WorklistControlMode.SingleLine
-                    ? new PanelWorklistLine(worklist)
-                    : new PanelWorklistControl { DataContext = worklist };
+                if (PanelControls.WorklistModeOf(part.Options) != WorklistControlMode.SingleLine)
+                    return new PanelWorklistControl { DataContext = worklist };
+                var line = new PanelWorklistLine(worklist) { IsPinned = _pinned.Contains(part.Id) };
+                line.PinnedChanged += pinned =>
+                {
+                    if (pinned) _pinned.Add(part.Id);
+                    else _pinned.Remove(part.Id);
+                };
+                return line;
 
             case PlacedPartKind.Control when PanelControls.Parse(part.Control) == PanelControlKind.Intel:
                 return _around?.MainScreen is not { } intelMain ? null : BuildIntel(intelMain, part.Options, _around);
@@ -420,13 +487,15 @@ public partial class ClientPanelWindow : Window
     }
 
     private const int GWL_EXSTYLE = -20, RGN_DIFF = 4;
-    private const long WS_EX_NOACTIVATE = 0x08000000, WS_EX_TOOLWINDOW = 0x00000080;
+    private const uint GW_HWNDPREV = 3;
+    private const long WS_EX_NOACTIVATE = 0x08000000, WS_EX_TOOLWINDOW = 0x00000080, WS_EX_TOPMOST = 0x00000008;
     private const uint SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010, SWP_NOOWNERZORDER = 0x0200, SWP_NOSENDCHANGING = 0x0400;
     private static readonly IntPtr HWND_TOPMOST = new(-1), HWND_NOTOPMOST = new(-2);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr h, int index);
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static extern IntPtr SetWindowLongPtr(IntPtr h, int index, IntPtr value);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int width, int height, uint flags);
+    [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr h, uint which);
     [DllImport("user32.dll")] private static extern int SetWindowRgn(IntPtr h, IntPtr region, bool redraw);
     [DllImport("gdi32.dll")] private static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
     [DllImport("gdi32.dll")] private static extern int CombineRgn(IntPtr into, IntPtr a, IntPtr b, int mode);

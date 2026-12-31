@@ -306,6 +306,8 @@ public static class AppKnowledge
         jumps (gates and Thera/Turnur), standings colour, age; threats only, within 3–20 jumps (10 by
         default), as a list or one line that drops the list down when clicked. Its paste icon opens
         the Intel tool's Paste tab with that character and its system chosen.
+        A Worklist control shows that character's ready tasks, as a list or one line that drops the
+        list down; a click elsewhere puts it away unless its pin is in. A click on the line closes it.
 
         ### Mercenary Dens
         Your characters' dens (read hourly): planet, skyhook owner, state, infomorphs an hour,
