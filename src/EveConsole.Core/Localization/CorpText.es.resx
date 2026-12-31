@@ -322,9 +322,6 @@
   <data name="MonthlySummaryLabel" xml:space="preserve">
     <value>Resumen mensual</value>
   </data>
-  <data name="ThisMonth" xml:space="preserve">
-    <value>Este mes</value>
-  </data>
   <data name="Change" xml:space="preserve">
     <value>Cambio</value>
   </data>

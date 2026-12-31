@@ -428,10 +428,6 @@
     <value>MONTHLY SUMMARY</value>
     <comment>Label in CorpActivityView.</comment>
   </data>
-  <data name="ThisMonth" xml:space="preserve">
-    <value>This month</value>
-    <comment>Text in CorpActivityView.</comment>
-  </data>
   <data name="Change" xml:space="preserve">
     <value>Change</value>
     <comment>Text in CorpActivityView.</comment>

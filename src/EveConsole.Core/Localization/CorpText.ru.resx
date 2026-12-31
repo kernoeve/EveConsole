@@ -322,9 +322,6 @@
   <data name="MonthlySummaryLabel" xml:space="preserve">
     <value>Месячная сводка</value>
   </data>
-  <data name="ThisMonth" xml:space="preserve">
-    <value>Этот месяц</value>
-  </data>
   <data name="Change" xml:space="preserve">
     <value>Изменение</value>
   </data>

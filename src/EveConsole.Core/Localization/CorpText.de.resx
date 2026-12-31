@@ -322,9 +322,6 @@
   <data name="MonthlySummaryLabel" xml:space="preserve">
     <value>Monatszusammenfassung</value>
   </data>
-  <data name="ThisMonth" xml:space="preserve">
-    <value>Dieser Monat</value>
-  </data>
   <data name="Change" xml:space="preserve">
     <value>Veränderung</value>
   </data>

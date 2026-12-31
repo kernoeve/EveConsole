@@ -129,6 +129,49 @@
         </Grid>
       </Border>
     </DataTemplate>
+
+    <!-- A section of the Monthly Summary -->
+    <DataTemplate x:Key="SummaryBox" x:DataType="vm:MonthSummaryBoxVm">
+      <Border Margin="0 0 8 8" Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3"
+              BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Padding="10 7">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding Title}"
+                     FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+          <StackPanel IsVisible="{Binding HasMain}">
+            <TextBlock Text="{Binding MainLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding MainValue}" Foreground="{Binding MainBrush}" FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding MainChange}" Foreground="{Binding MainChangeBrush}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
+                         ToolTip.Tip="{x:Static loc:CorpText.TipChangeVsThePreviousMonth}" />
+            </StackPanel>
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Rows}" Grid.IsSharedSizeScope="True">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:MonthSummaryLineVm">
+                <Grid Margin="0 2">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Value" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Change" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Percent" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Label}" ToolTip.Tip="{Binding Label}" TextTrimming="CharacterEllipsis"
+                             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="{Binding ValueBrush}"
+                             FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Right" Margin="14 0 0 0" />
+                  <TextBlock Grid.Column="2" Text="{Binding Change}" Foreground="{Binding ChangeBrush}"
+                             FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Right" Margin="14 0 0 0"
+                             ToolTip.Tip="{x:Static loc:CorpText.TipChangeVsThePreviousMonth}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Percent}" Foreground="{Binding ChangeBrush}"
+                             FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Right" Margin="14 0 0 0"
+                             ToolTip.Tip="{x:Static loc:CorpText.TipPercentChangeVsThePrevious}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
   </UserControl.Resources>
 
   <UserControl.Styles>
@@ -1260,52 +1303,25 @@
           <ScrollViewer Grid.Row="1"
                         HorizontalScrollBarVisibility="Disabled"
                         VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="12 8 12 12" MaxWidth="600" HorizontalAlignment="Left">
-
-              <!-- Column headers -->
-              <Grid ColumnDefinitions="*,110,110,70" Margin="0 0 0 4">
-                <TextBlock Grid.Column="1" Text="{x:Static loc:CorpText.ThisMonth}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
-                           HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="2" Text="{x:Static loc:CorpText.Change}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
-                           HorizontalAlignment="Right" />
-                <TextBlock Grid.Column="3" Text="%" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
-                           HorizontalAlignment="Right" Margin="8 0 0 0" />
-              </Grid>
-
-              <ItemsControl ItemsSource="{Binding SummaryLines}">
+            <StackPanel>
+              <TextBlock Text="{x:Static loc:AlarmsText.RichSummaryCompared}" Margin="8 6 8 2"
+                         FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" />
+              <ItemsControl ItemsSource="{Binding SummaryStacks}" Margin="8 4 0 0">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:MonthSummaryLineVm">
-                    <Grid ColumnDefinitions="*,110,110,70">
-                      <!-- Section header -->
-                      <TextBlock Grid.Column="0" Grid.ColumnSpan="4"
-                                 Text="{Binding Label}"
-                                 IsVisible="{Binding IsHeader}"
-                                 FontSize="{x:Static themes:FontSizes.Small}" FontWeight="SemiBold" Foreground="{DynamicResource GoodBrush}"
-                                 Margin="0 10 0 3" />
-
-                      <!-- Value row -->
-                      <TextBlock Grid.Column="0" Text="{Binding Label}"
-                                 IsVisible="{Binding IsValue}"
-                                 FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" Margin="8 1 0 1" />
-                      <TextBlock Grid.Column="1" Text="{Binding Value}"
-                                 IsVisible="{Binding IsValue}"
-                                 Foreground="{Binding ValueBrush}"
-                                 FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Right" Margin="0 1" />
-                      <TextBlock Grid.Column="2" Text="{Binding Change}"
-                                 IsVisible="{Binding IsValue}"
-                                 Foreground="{Binding ChangeColor}"
-                                 FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Right" Margin="0 1"
-                                 ToolTip.Tip="{x:Static loc:CorpText.TipChangeVsThePreviousMonth}" />
-                      <TextBlock Grid.Column="3" Text="{Binding Percent}"
-                                 IsVisible="{Binding IsValue}"
-                                 Foreground="{Binding ChangeColor}"
-                                 FontSize="{x:Static themes:FontSizes.Small}" HorizontalAlignment="Right" Margin="8 1 0 1"
-                                 ToolTip.Tip="{x:Static loc:CorpText.TipPercentChangeVsThePrevious}" />
-                    </Grid>
+                  <DataTemplate x:DataType="vm:MonthSummaryStackVm">
+                    <!-- The last box takes what is left, so that a row of columns ends on one line. -->
+                    <DockPanel Width="388" LastChildFill="True">
+                      <ContentControl DockPanel.Dock="Top" Content="{Binding Top}" IsVisible="{Binding Top, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                      ContentTemplate="{StaticResource SummaryBox}" HorizontalContentAlignment="Stretch" />
+                      <ContentControl Content="{Binding Last}" ContentTemplate="{StaticResource SummaryBox}"
+                                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    </DockPanel>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-
             </StackPanel>
           </ScrollViewer>
 

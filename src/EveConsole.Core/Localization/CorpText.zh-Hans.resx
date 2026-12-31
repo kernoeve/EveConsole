@@ -322,9 +322,6 @@
   <data name="MonthlySummaryLabel" xml:space="preserve">
     <value>月度摘要</value>
   </data>
-  <data name="ThisMonth" xml:space="preserve">
-    <value>本月</value>
-  </data>
   <data name="Change" xml:space="preserve">
     <value>变化</value>
   </data>

@@ -7,6 +7,7 @@ using EveConsole.Services;
 using EveConsole.Services.Worklist;
 using EveConsole.Tools.FakeEsi;
 using EveConsole.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using EveConsole.Views;
 using Microsoft.EntityFrameworkCore;
 
@@ -345,6 +346,18 @@ static partial class Use
             var summary = vm.BuildMonthlySummaryExport(format.Value);
             Check.That(summary.Length > 0, $"the month's summary as {format.Label} is empty");
         }
+        // In boxes: every line of the post is in one, under the section's own name, and the reader's name for it is only in the post.
+        var titles = Ui.Services.GetRequiredService<CorpReportTitles>();
+        await titles.SetOverrideAsync(CorpReportTitles.SummaryGroup, "income", ":moneybag: Coming in");
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the summary with another heading", 30);
+        await Ui.Expect(() => vm.SummaryLines.Any(l => l.Label == ":moneybag: Coming in"), "the summary has not got its new heading", 20);
+        var boxes = vm.SummaryStacks.SelectMany(s => new[] { s.Top, s.Last }).OfType<MonthSummaryBoxVm>().ToList();
+        Check.Equal(vm.SummaryLines.Count, boxes.Sum(b => 1 + b.Rows.Count + (b.HasMain ? 1 : 0)), "the lines in the summary's boxes");
+        Check.Equal(string.Join(", ", CorpReportTitles.SummarySections.Select(s => s.Title).Order()), string.Join(", ", boxes.Select(b => b.Title).Order()), "the summary's boxes");
+        Check.That(boxes[0].MainLabel == CorpText.SummaryRowTotalIncome && boxes[0].Rows.Count == 6, $"the first box is not the income: {boxes[0].MainLabel}, {boxes[0].Rows.Count} row(s)");
+        Check.That(vm.BuildMonthlySummaryExport("Slack").Contains(":moneybag: Coming in", StringComparison.Ordinal), "the post lost the reader's heading");
+        await titles.SetOverrideAsync(CorpReportTitles.SummaryGroup, "income", null);
+
         Check.That(vm.BuildTop10Export().Contains("Pilot Alpha", StringComparison.Ordinal) && vm.BuildTop10ExportNoIsk().Contains("Pilot Alpha", StringComparison.Ordinal),
             "the top-ten post does not name Pilot Alpha");
 

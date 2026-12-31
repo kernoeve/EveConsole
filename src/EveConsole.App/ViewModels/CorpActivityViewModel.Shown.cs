@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using EveConsole.Localization;
 using EveConsole.Services;
 using LiveChartsCore;
@@ -456,5 +457,55 @@ public partial class CorpActivityViewModel
         DropProject();
         Details = null;
         Unpicked?.Invoke();
+    }
+
+    // ── The month's summary in boxes ──────────────────────────────────────────
+
+    private IReadOnlyList<MonthSummaryStackVm> _summaryStacks = [];
+    public IReadOnlyList<MonthSummaryStackVm> SummaryStacks { get => _summaryStacks; private set => this.RaiseAndSetIfChanged(ref _summaryStacks, value); }
+}
+
+/// <summary>A section of the Monthly Summary: what it adds up to, or its only line, over its rows.</summary>
+public sealed class MonthSummaryBoxVm
+{
+    /// <summary>The section's own name. ⚠️ Not the reader's: theirs is written for the posts, with codes that are pictures only in their Slack, and the Top 10 lists leave it to the posts too.</summary>
+    public string Title { get; }
+
+    public MonthSummaryLineVm? Main { get; }
+    public IReadOnlyList<MonthSummaryLineVm> Rows { get; }
+
+    public bool    HasMain         => Main is not null;
+    public string? MainLabel       => Main?.Label;
+    public string? MainValue       => Main?.Value;
+    public IBrush? MainBrush       => Main?.ValueBrush;
+    public IBrush? MainChangeBrush => Main?.ChangeBrush;
+
+    /// <summary>How far the main figure moved, with the percentage where there is one.</summary>
+    public string MainChange => Main is null ? "" : Main.Percent.Length > 0 && Main.Change is ['+' or '-', ..] ? $"{Main.Change} ({Main.Percent})" : Main.Change;
+
+    public MonthSummaryBoxVm(string title, IReadOnlyList<MonthSummaryLineVm> lines)
+    {
+        Title = title;
+        Main  = lines.Count == 1 ? lines[0] : lines.FirstOrDefault(l => l.IsTotal);
+        Rows  = [.. lines.Where(l => l != Main)];
+    }
+}
+
+/// <summary>What stands in one column of the Monthly Summary: a box, or two short ones, the last as tall as the row leaves it.</summary>
+public sealed record MonthSummaryStackVm(MonthSummaryBoxVm? Top, MonthSummaryBoxVm Last)
+{
+    /// <summary>The short sections two to a column (net over mining, projects over members), so that the columns come out about equally tall.</summary>
+    public static IReadOnlyList<MonthSummaryStackVm> Of(IReadOnlyList<MonthSummaryLineVm> lines)
+    {
+        // The report writes every section, in this order.
+        var starts = Enumerable.Range(0, lines.Count).Where(i => lines[i].IsHeader).Append(lines.Count).ToList();
+        var box    = CorpReportTitles.SummarySections
+            .Select((section, i) => (section.Key, Box: new MonthSummaryBoxVm(section.Title, [.. lines.Take(starts[i + 1]).Skip(starts[i] + 1)])))
+            .ToDictionary(x => x.Key, x => x.Box);
+        return
+        [
+            new(null, box["income"]), new(null, box["expenses"]), new(box["net"], box["mining"]),
+            new(null, box["combat"]), new(box["projects"], box["members"]),
+        ];
     }
 }

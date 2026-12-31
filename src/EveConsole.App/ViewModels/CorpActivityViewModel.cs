@@ -535,10 +535,7 @@ public sealed class MonthSummaryLineVm
         _          => Palette.TextPrimary,
     };
 
-    public bool   IsValue    => !IsHeader;
-    public string ChangeColor => Change.StartsWith('+') ? "#70ad47"
-                              : Change.StartsWith('-')  ? "#cc6666"
-                              : "#666677";
+    public IBrush ChangeBrush => Change.StartsWith('+') ? Palette.Good : Change.StartsWith('-') ? Palette.Bad : Palette.TextMuted;
 }
 
 public sealed class TaxPayerRowVm : ICorpMemberRow
@@ -1990,6 +1987,7 @@ public partial class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, I
         {
             _errorLogger?.Log("CorpActivityViewModel", "Monthly summary", ex);
             SummaryLines.Clear();
+            SummaryStacks = [];
         }
         finally { IsSummaryLoading = false; }
     }
@@ -2015,6 +2013,7 @@ public partial class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, I
                 IsTotal    = l.IsTotal,
                 ValueColor = l.ValueColor,
             });
+        SummaryStacks = MonthSummaryStackVm.Of(SummaryLines);
     }
 
     /// <summary>Month-over-month movement as a percentage. Blank when the previous month
