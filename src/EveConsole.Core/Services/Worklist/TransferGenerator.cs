@@ -64,7 +64,8 @@ public static class CharacterLevelTargets
 /// <para>⚠️ Never touched: blueprints (what an alt outside the corporation holds is what it can
 /// build), assembled ships, anything fitted to a ship or in one of its bays (the fuel bay among
 /// them), the fuels in a ship's cargo hold (see <see cref="ShipFuel"/>), and anything in asset
-/// safety. The rest of a docked ship's cargo hold is given like a hangar's. An item two owners' snapshots both list counts where the newest
+/// safety. The rest of a docked ship's cargo hold is given like a hangar's, less what a
+/// haul puts down out of it (<see cref="WithoutCarried"/>). An item two owners' snapshots both list counts where the newest
 /// one has it, or a hold just unloaded into the corporation's hangar would be "given" twice.</para>
 ///
 /// <para>Done when the next asset polls show it moved: like every task, it simply stops appearing.</para>
@@ -92,26 +93,80 @@ public class TransferGenerator(
     /// </summary>
     private static readonly HashSet<int> ShipFuel = [16273, 16275, 16274, 17887, 17888, 17889];
 
-    private sealed record Row(long ItemId, long OwnerId, bool IsCorp, int TypeId, long Station, long Quantity, bool InShip);
-
-    public async Task<List<WorklistItem>> GenerateAsync(CancellationToken ct = default)
+    private sealed record Row(long ItemId, long OwnerId, bool IsCorp, int TypeId, long Station, long Quantity, long Ship)
     {
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        /// <summary>In the cargo hold of <see cref="Ship"/>, rather than in the hangar.</summary>
+        public bool InShip => Ship != 0;
+    }
 
+    private sealed record Pilot(long Id, string Name, long Corp);
+
+    /// <summary>What there is to hand over, and between whom: what the tasks are made from.</summary>
+    private sealed record Holdings(
+        long Home, HashSet<int> Types, List<Pilot> Characters, HashSet<long> HomeStations,
+        Dictionary<(long CharacterId, long Station, int TypeId), long> Targets, List<Row> Rows,
+        Dictionary<(long OwnerId, long Station, int TypeId), long> Held,
+        Dictionary<(long OwnerId, long Station, int TypeId), long> InFlownHold, double SurplusBand)
+    {
+        /// <summary>
+        /// What each owner gives the default corporation, by station and item. What a character's
+        /// level keeps stays, and the rest goes back once it is more than the surplus band over that
+        /// level — then all of it, down to the level. Nothing kept is nothing over: all of it goes.
+        /// </summary>
+        public IEnumerable<(long OwnerId, long Station, int TypeId, long Give)> ToHome()
+        {
+            if (Home == 0) yield break;
+            var ours = Characters.Select(c => c.Id).ToHashSet();
+            foreach (var ((owner, station, typeId), units) in Held)
+            {
+                if (owner == Home || !HomeStations.Contains(station)) continue;
+                var keep = ours.Contains(owner) ? Targets.GetValueOrDefault((owner, station, typeId)) : 0;
+                if (units > keep * (1 + SurplusBand) && units > keep) yield return (owner, station, typeId, units - keep);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The units a transfer to the default corporation still has to hand over, by station and item:
+    /// in a hangar, but someone else's, so no hauler can pick them up until the transfer is done.
+    ///
+    /// <para>⚠️ For the hauling plan, and from the same reckoning as the tasks, so an item is never
+    /// both one pilot's to hand over and another's to carry off: 5,400 Reinforced Carbon Fiber in a
+    /// pilot's own hangar was a stop on another corporation's hauling loop, which could not touch it.
+    /// Where no transfer is raised, as at a station the corporation has no hangar in, nothing is
+    /// held back: goods bought by a trading alt are fetched as they always were.</para>
+    ///
+    /// <para>Not what is in a ship's hold, which the plan's stock never counts at a station.</para>
+    /// </summary>
+    internal static async Task<Dictionary<(long Station, int TypeId), long>> ToHandOverAsync(
+        AppDbContext db, IndustryAssignmentService assignment, WorklistSettings settings, CancellationToken ct)
+    {
+        if (settings.DefaultCorporationId == 0 || await LoadAsync(db, assignment, settings, ct) is not { } all) return [];
+        var inHangar = all.Rows.Where(r => !r.InShip)
+            .GroupBy(r => (r.OwnerId, r.Station, r.TypeId))
+            .ToDictionary(g => g.Key, g => g.Sum(r => r.Quantity));
+        return all.ToHome()
+            .Select(x => (x.Station, x.TypeId, Units: Math.Min(x.Give, inHangar.GetValueOrDefault((x.OwnerId, x.Station, x.TypeId)))))
+            .Where(x => x.Units > 0)
+            .GroupBy(x => (x.Station, x.TypeId))
+            .ToDictionary(g => g.Key, g => g.Sum(x => x.Units));
+    }
+
+    /// <summary>Null when there is nothing a transfer could be about.</summary>
+    private static async Task<Holdings?> LoadAsync(
+        AppDbContext db, IndustryAssignmentService assignment, WorklistSettings settings, CancellationToken ct)
+    {
         var home    = settings.DefaultCorporationId;
         var targets = await CharacterLevelTargets.LoadAsync(db, ct);
-        if (home == 0 && targets.Count == 0) return [];
+        if (home == 0 && targets.Count == 0) return null;
 
         var types = await WorklistTypesAsync(db, ct);
-        if (types.Count == 0) return [];
+        if (types.Count == 0) return null;
 
-        var characters = await db.Characters.AsNoTracking()
-            .Select(c => new { c.Id, c.Name, Corp = (long)c.CorporationId }).ToListAsync(ct);
-        var corpOf  = characters.ToDictionary(c => c.Id, c => c.Corp);
+        var characters = (await db.Characters.AsNoTracking()
+                .Select(c => new { c.Id, c.Name, Corp = (long)c.CorporationId }).ToListAsync(ct))
+            .Select(c => new Pilot(c.Id, c.Name, c.Corp)).ToList();
         var corps   = await assignment.UsableCorporationsAsync(settings.IncludeNonPersonalCorps, ct);
-        var givers  = settings.DefaultCorpFromOtherCorps;
-        var restockBand = settings.CharacterRestockBandPercent / 100.0;
-        var surplusBand = settings.CharacterSurplusBandPercent / 100.0;
 
         // The default corporation's hangars: wherever it holds anything at all.
         var homeStations = home == 0 ? [] : (await db.EsiAssets.AsNoTracking()
@@ -128,12 +183,118 @@ public class TransferGenerator(
         }
         var stations = homeStations.Concat(targets.Keys.Select(k => k.Station))
             .Where(s => scope is null || scope.Contains(s)).ToHashSet();
-        if (stations.Count == 0) return [];
+        if (stations.Count == 0) return null;
 
-        var rows = await RowsAsync(db, types, stations, home, givers, corps, ct);
-
+        var rows = await RowsAsync(db, types, stations, home, settings.DefaultCorpFromOtherCorps, corps, ct);
+        var ships = await ShipsAsync(db, ct);
+        rows = await StillAboardAsync(db, rows, ships, ct);
         var held = rows.GroupBy(r => (r.OwnerId, r.Station, r.TypeId))
                        .ToDictionary(g => g.Key, g => g.Sum(r => r.Quantity));
+        // Only the ship its pilot is in: the hold a haul puts cargo down out of.
+        var flown = rows.Where(r => r.InShip && (ships.GetValueOrDefault(r.OwnerId) is not { } ship || ship == r.Ship))
+                        .GroupBy(r => (r.OwnerId, r.Station, r.TypeId))
+                        .ToDictionary(g => g.Key, g => g.Sum(r => r.Quantity));
+        return new Holdings(home, types, characters, homeStations, targets, rows, held, flown, settings.CharacterSurplusBandPercent / 100.0);
+    }
+
+    /// <summary>The ship each pilot is sitting in; null where it is not known.</summary>
+    private static async Task<Dictionary<long, long?>> ShipsAsync(AppDbContext db, CancellationToken ct) =>
+        (await db.CharacterStatuses.AsNoTracking().Select(s => new { s.CharacterId, s.ShipItemId }).ToListAsync(ct))
+            .ToDictionary(s => s.CharacterId, s => s.ShipItemId);
+
+    /// <summary>
+    /// The rows less what has been ticked off as put down out of a hold since its pilot's asset poll:
+    /// delivered on a haul, it would otherwise be asked for as a transfer until the next poll.
+    /// </summary>
+    private static async Task<List<Row>> StillAboardAsync(
+        AppDbContext db, List<Row> rows, Dictionary<long, long?> ships, CancellationToken ct)
+    {
+        if (!rows.Any(r => r.InShip)) return rows;
+        var marks = await db.HaulMarks.AsNoTracking().ToListAsync(ct);
+        if (marks.Count == 0) return rows;
+        var clocks = await HaulLag.AssetClocksAsync(db, ct);
+
+        var kept = rows.Where(r => !r.InShip).ToList();
+        foreach (var hold in rows.Where(r => r.InShip).GroupBy(r => (r.OwnerId, r.Ship)))
+        {
+            var (pilot, ship) = hold.Key;
+            if ((ships.GetValueOrDefault(pilot) is { } current && current != ship) || !clocks.TryGetValue(pilot, out var polled))
+            {
+                kept.AddRange(hold);
+                continue;
+            }
+            // What was picked up since the poll is in none of these rows, so it has no part in this.
+            var mine = marks.Where(m => m.PilotId == pilot && (m.FromHold || m.PickedAt <= polled)).ToList();
+            var left = HaulLag.HoldNow(hold.Select(r => (r.Ship, r.TypeId, r.Quantity)), mine, polled);
+            foreach (var r in hold)
+            {
+                var units = Math.Clamp(left.GetValueOrDefault(r.TypeId), 0, r.Quantity);
+                left[r.TypeId] = left.GetValueOrDefault(r.TypeId) - units;
+                if (units > 0) kept.Add(r with { Quantity = units });
+            }
+        }
+        return kept;
+    }
+
+    /// <summary>
+    /// A transfer less what a haul on the list puts down out of the same pilot's hold, or null when
+    /// that is all of it. It is on its way to where it is wanted, and handing it over at the station
+    /// the pilot happened to be polled in is a task that undoes the other: one G-O Trigger Neurolink
+    /// Conduit, picked up out of the corporation's hangar for the next stop of a loop, was asked for
+    /// back at the stop before it.
+    /// </summary>
+    /// <param name="carried">Units each type the hauls put down out of the pilot's hold.</param>
+    internal static WorklistItem? WithoutCarried(WorklistItem item, IReadOnlyDictionary<int, long> carried)
+    {
+        if (item.TransferHold is not { } hold) return item;
+        long Moving(int typeId) => Math.Min(hold.Units.GetValueOrDefault(typeId), carried.GetValueOrDefault(typeId));
+
+        IReadOnlyList<WorklistLine> was = item.Lines.Count > 0
+            ? item.Lines : [new WorklistLine(item.TypeId, item.TypeName, item.Quantity)];
+        if (was.All(l => Moving(l.TypeId) == 0)) return item;
+
+        var lines = was.Select(l => l with { Quantity = l.Quantity - Moving(l.TypeId) }).Where(l => l.Quantity > 0).ToList();
+        if (lines.Count == 0) return null;
+
+        var left = hold.Units.Where(u => u.Value > Moving(u.Key)).ToDictionary(u => u.Key, u => u.Value - Moving(u.Key));
+        // Said only while something in a hold is still to be handed over; another ship's may be.
+        var some = hold.OtherShips || lines.Any(l => left.ContainsKey(l.TypeId));
+        return WithLines(item with
+        {
+            Detail       = some ? item.MarkedDetail : hold.DetailWithout,
+            TransferHold = hold with { Units = left },
+        }, lines, hold.ToName);
+    }
+
+    /// <summary>The task for these lines: one is the task's own item, more are listed under it.</summary>
+    private static WorklistItem WithLines(WorklistItem item, List<WorklistLine> lines, string toName)
+    {
+        var one    = lines.Count == 1 ? lines[0] : null;
+        var phrase = one is not null
+            ? string.Format(WorklistText.TransferOneLine, one.Quantity, one.TypeName)
+            : Plurals.Format(WorklistText.ResourceManager, nameof(WorklistText.TransferTypesOther), lines.Count);
+        return item with
+        {
+            // The station in the title: the row is read without being opened, and a transfer
+            // is done where the goods are.
+            Title    = string.Format(WorklistText.TransferTitle, phrase, toName, item.LocationName),
+            TypeId   = one?.TypeId ?? 0,
+            TypeName = one?.TypeName ?? "",
+            Quantity = one?.Quantity ?? 0,
+            Lines    = one is null ? lines : [],
+            IconUrl  = one is null ? item.IconUrl : null,
+        };
+    }
+
+    public async Task<List<WorklistItem>> GenerateAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+
+        if (await LoadAsync(db, assignment, settings, ct) is not { } all) return [];
+        var (home, types, characters, _, targets, rows, held, flownHold, _) = all;
+        var corpOf      = characters.ToDictionary(c => c.Id, c => c.Corp);
+        var restockBand = settings.CharacterRestockBandPercent / 100.0;
+        var ships  = await ShipsAsync(db, ct);
         var inHold = rows.Where(r => r.InShip).Select(r => (r.OwnerId, r.Station)).ToHashSet();
 
         var names     = await NamesAsync(db, ct);
@@ -156,56 +317,35 @@ public class TransferGenerator(
         WorklistItem Task(long from, bool fromCorp, long to, bool toCorp, long station, long doer,
                           List<WorklistLine> lines, string detail, int priority)
         {
-            var phrase = lines.Count == 1
-                ? string.Format(WorklistText.TransferOneLine, lines[0].Quantity, lines[0].TypeName)
-                : Plurals.Format(WorklistText.ResourceManager, nameof(WorklistText.TransferTypesOther), lines.Count);
             var asOf = new[] { from, to }.Select(o => clocks.GetValueOrDefault(o)).Where(t => t != default).DefaultIfEmpty().Min();
-            return new WorklistItem
+            return WithLines(new WorklistItem
             {
                 Key           = $"transfer:{from}:{to}:{station}",
                 Source        = Id,
                 Kind          = WorklistKind.Transfer,
-                // The station in the title: the row is read without being opened, and a transfer
-                // is done where the goods are.
-                Title         = string.Format(WorklistText.TransferTitle, phrase, NameOf(to, toCorp), PlaceOf(station)),
+                Title         = "",   // with its lines, below
                 Detail        = detail,
                 CharacterId   = doer,
                 CharacterName = doer == 0 ? "" : NameOf(doer, false),
                 LocationId    = station,
                 LocationName  = PlaceOf(station),
-                TypeId        = lines.Count == 1 ? lines[0].TypeId : 0,
-                TypeName      = lines.Count == 1 ? lines[0].TypeName : "",
-                Quantity      = lines.Count == 1 ? lines[0].Quantity : 0,
-                Lines         = lines.Count == 1 ? [] : lines,
                 Priority      = priority,
-                IconUrl       = lines.Count == 1 ? null : toCorp ? WorklistIcons.CorporationLogo(to) : WorklistIcons.Portrait(to),
+                IconUrl       = toCorp ? WorklistIcons.CorporationLogo(to) : WorklistIcons.Portrait(to),
                 DataAsOf      = asOf == default ? null : asOf,
-            };
+            }, lines, NameOf(to, toCorp));
         }
 
         // ── To the default corporation ────────────────────────────────────────
         if (home != 0)
         {
-            foreach (var group in held.Where(h => h.Key.OwnerId != home && homeStations.Contains(h.Key.Station))
-                                      .GroupBy(h => (h.Key.OwnerId, h.Key.Station)))
+            foreach (var group in all.ToHome().GroupBy(x => (x.OwnerId, x.Station)))
             {
                 var (owner, station) = group.Key;
                 var isCorp = !corpOf.ContainsKey(owner);
-                // What a character's level keeps stays, and the rest goes back once it is more
-                // than the surplus band over that level — then all of it, down to the level.
-                // Nothing kept is nothing over: all of it goes.
                 var lines = group
-                    .Select(h =>
-                    {
-                        var keep = isCorp ? 0 : targets.GetValueOrDefault((owner, station, h.Key.TypeId));
-                        var over = h.Value > keep * (1 + surplusBand);
-                        return (h.Key.TypeId, Give: over ? h.Value - keep : 0);
-                    })
-                    .Where(x => x.Give > 0)
                     .Select(x => new WorklistLine(x.TypeId, TypeOf(x.TypeId), x.Give))
                     .OrderBy(l => l.TypeName, StringComparer.CurrentCulture)
                     .ToList();
-                if (lines.Count == 0) continue;
 
                 var place = PlaceOf(station);
                 var corp  = NameOf(home, true);
@@ -229,9 +369,18 @@ public class TransferGenerator(
                 }
 
                 // Said, since the hold has to be opened to find them.
+                var plain = detail;
                 if (inHold.Contains((owner, station))) detail += " " + WorklistText.TransferSomeInHold;
 
-                items.Add(Task(owner, isCorp, home, true, station, doer, lines, detail, WorklistPriority.TransferToCorp));
+                var task = Task(owner, isCorp, home, true, station, doer, lines, detail, WorklistPriority.TransferToCorp);
+                var inFlown = flownHold.Where(h => h.Key.OwnerId == owner && h.Key.Station == station)
+                                       .ToDictionary(h => h.Key.TypeId, h => h.Value);
+                items.Add(inFlown.Count == 0 ? task : task with
+                {
+                    TransferHold = new TransferHold(owner, inFlown, NameOf(home, true), plain,
+                        rows.Any(r => r.InShip && r.OwnerId == owner && r.Station == station
+                                   && ships.GetValueOrDefault(owner) is { } ship && r.Ship != ship)),
+                });
             }
         }
 
@@ -361,7 +510,7 @@ public class TransferGenerator(
             // Up the chain: fitted to a ship, in one of its bays, a fuel in its hold, or in asset
             // safety, is never moved.
             var keep = true;
-            var inShip = false;
+            var ship = 0L;
             var (loc, locType, flag) = (a.LocationId, a.LocationType, a.LocationFlag);
             for (var depth = 0; depth < 8 && locType == "item" && parents.TryGetValue(loc, out var p); depth++)
             {
@@ -371,14 +520,14 @@ public class TransferGenerator(
                     // ship's own jump fuel, the other bays are packed for the ship's work, and a
                     // cyno ship's ozone in its hold lights its cyno.
                     if (flag != CargoFlag || ShipFuel.Contains(a.TypeId)) { keep = false; break; }
-                    inShip = true;
+                    ship = loc;
                 }
                 if (p.Flag == "AssetSafety") { keep = false; break; }
                 (loc, locType, flag) = (p.LocationId, p.LocationType, p.Flag);
             }
             if (!keep) continue;
 
-            rows.Add(new Row(a.ItemId, a.OwnerId, a.OwnerType == "corporation", a.TypeId, a.RootLocationId, a.Quantity, inShip));
+            rows.Add(new Row(a.ItemId, a.OwnerId, a.OwnerType == "corporation", a.TypeId, a.RootLocationId, a.Quantity, ship));
         }
         return rows;
     }

@@ -24,18 +24,32 @@
     <Style Selector="Button.link:pointerover TextBlock">
       <Setter Property="TextDecorations" Value="Underline" />
     </Style>
+    <!-- The pin leans while it isn't in, and stands up in the accent colour while it is. -->
+    <Style Selector="Button.pin Path">
+      <Setter Property="Stroke"          Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="RenderTransform" Value="rotate(45deg)" />
+    </Style>
+    <Style Selector="Button.pin.pinned Path">
+      <Setter Property="Stroke"          Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Fill"            Value="{DynamicResource AccentBrush}" />
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
   </UserControl.Styles>
 
   <!-- One character's tasks, read only, in the same compact form as the Overview's list. Items and
        stations open as they do in the Worklist tool. -->
   <Grid RowDefinitions="Auto,*" Margin="6 4" RowSpacing="4">
-    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
       <ComboBox HorizontalAlignment="Stretch" FontSize="{x:Static themes:FontSizes.Body}" MinHeight="0" Padding="6 2"
                 ItemsSource="{Binding Names}" SelectedItem="{Binding SelectedName}" />
       <!-- The full tool, for everything this leaves out. -->
       <Button Grid.Column="1" Classes="link" Command="{Binding OpenWorklistCommand}" Padding="4 2"
               ToolTip.Tip="{x:Static loc:ClientLayoutsText.WorklistOpenTool}">
         <Path Data="M7 1h4v4M11 1L5.5 6.5M9 7v4H1V3h4" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.2" Width="12" Height="12" />
+      </Button>
+      <!-- Keeps the list down while other things are clicked. Only where it drops down from a line. -->
+      <Button x:Name="PinButton" Grid.Column="2" Classes="link pin" Click="OnPin" Padding="4 2" IsVisible="False">
+        <Path Data="M4 1h4M4.5 1v4L3 7h6L7.5 5V1M6 7v4" StrokeThickness="1.2" Width="12" Height="12" />
       </Button>
     </Grid>
     <TextBlock Grid.Row="1" Text="{Binding Note}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />

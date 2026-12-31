@@ -4,13 +4,15 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using EveConsole.Services;
 
 namespace EveConsole.Views;
 
 /// <summary>
 /// A control on a panel that is one line, and drops a panel down under it when clicked (or above
-/// it, at the bottom of a monitor). Clicking anywhere else, a game client included, puts it away.
+/// it, at the bottom of a monitor). Clicking anywhere else, a game client included, puts it away,
+/// unless it is pinned: then only unpinning it, or a click on the line, lets it go.
 /// </summary>
 public class PanelDropLine : Border
 {
@@ -32,7 +34,10 @@ public class PanelDropLine : Border
         {
             PlacementTarget = this,
             Placement = PlacementMode.BottomEdgeAlignedLeft,
-            IsLightDismissEnabled = true,
+            // ⚠️ Put away from here instead (OnWindowPressed, Watch). Avalonia's own way lays a sheet
+            // over the whole panel for as long as this is down, which takes every click: with the
+            // dropped panel pinned, nothing else on the panel could be clicked, the line included.
+            IsLightDismissEnabled = false,
             Child = new Border
             {
                 Width = dropWidth,
@@ -60,11 +65,29 @@ public class PanelDropLine : Border
             _window?.TakeFocus();
             if (!_drop.IsOpen && _drop.Child is Border box) box.Width = Math.Max(_dropWidth, Bounds.Width);
             _drop.IsOpen = !_drop.IsOpen;
+            // Put away by its own line, it is let go of too: the next time, it drops down unpinned.
+            if (!_drop.IsOpen) IsPinned = false;
             e.Handled = true;
         };
     }
 
     public bool IsDropped => _drop.IsOpen;
+
+    private bool _isPinned;
+
+    /// <summary>Kept down whatever else is clicked. Unpinned, the next click elsewhere puts it away.</summary>
+    public bool IsPinned
+    {
+        get => _isPinned;
+        set
+        {
+            if (_isPinned == value) return;
+            _isPinned = value;
+            PinnedChanged?.Invoke(value);
+        }
+    }
+
+    public event Action<bool>? PinnedChanged;
 
     /// <summary>Puts the dropped panel away, as after following a link in it.</summary>
     public void PutAway() => _drop.IsOpen = false;
@@ -82,15 +105,28 @@ public class PanelDropLine : Border
     {
         base.OnAttachedToVisualTree(e);
         _window = TopLevel.GetTopLevel(this) as ClientPanelWindow;
-        // A click on a game client or anything else outside the app: the panel has lost focus.
-        if (_window != null) _window.Deactivated += OnWindowDeactivated;
+        if (_window != null)
+        {
+            // A click on a game client or anything else outside the app: the panel has lost focus.
+            _window.Deactivated += OnWindowDeactivated;
+            _window.PropertyChanged += OnWindowChanged;
+            // Handled or not: a click on another control of the panel is a click elsewhere too.
+            _window.AddHandler(PointerPressedEvent, OnWindowPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
+        }
         Shown();
+        // Built again with the panel, as when the layout or the monitors change, while pinned.
+        DropIfPinned();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        if (_window != null) _window.Deactivated -= OnWindowDeactivated;
+        if (_window != null)
+        {
+            _window.Deactivated -= OnWindowDeactivated;
+            _window.PropertyChanged -= OnWindowChanged;
+            _window.RemoveHandler(PointerPressedEvent, OnWindowPressed);
+        }
         _window = null;
         _drop.IsOpen = false;
         _watch?.Stop();
@@ -98,7 +134,42 @@ public class PanelDropLine : Border
     }
 
     /// <summary>
-    /// Put away when another program comes to the front, such as a game client: looked at a few
+    /// A click on the panel this line is on. ⚠️ Clicks inside the dropped panel come through here
+    /// as well, and so do those in a dropdown opened from it.
+    /// </summary>
+    private void OnWindowPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!_drop.IsOpen || IsPinned || e.Source is not Visual at) return;
+        // The line's own clicks are its own.
+        if (at == this || this.IsVisualAncestorOf(at) || IsIn(_drop, at)) return;
+        _drop.IsOpen = false;
+    }
+
+    private static bool IsIn(Popup popup, Visual at) => popup.IsInsidePopup(at) || popup.OpenedPopups.Any(p => IsIn(p, at));
+
+    /// <summary>The panel hidden with its layout takes the dropped panel with it, and a pinned one comes back with it.</summary>
+    private void OnWindowChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property != IsVisibleProperty) return;
+        if (_window is { IsVisible: true }) DropIfPinned();
+        else _drop.IsOpen = false;
+    }
+
+    /// <summary>Once the panel is laid out, since the dropped panel is placed by where the line is.</summary>
+    private void DropIfPinned()
+    {
+        if (!IsPinned) return;
+        OnUi.Post(() =>
+        {
+            if (!IsPinned || _drop.IsOpen || _window is not { IsVisible: true } window) return;
+            if (_drop.Child is Border box) box.Width = Math.Max(_dropWidth, Bounds.Width);
+            _drop.IsOpen = true;
+            window.KeepPopupsWithPanel();
+        }, Avalonia.Threading.DispatcherPriority.Background);
+    }
+
+    /// <summary>
+    /// Put away when anything but this panel comes to the front, such as a game client: looked at a few
     /// times a second while the panel is down, and when the panel window stops being active.
     /// <para>⚠️ Not just because the panel window stopped being active: a dropdown in the dropped
     /// panel opens a window of its own, which takes that, and the panel closed under the click that
@@ -110,11 +181,11 @@ public class PanelDropLine : Border
 
     private Avalonia.Threading.DispatcherTimer? _watch;
 
-    private bool _oursSeen;
+    private bool _panelSeen;
 
     private void OnDropOpened(object? sender, EventArgs e)
     {
-        _oursSeen = false;
+        _panelSeen = false;
         _watch ??= new Avalonia.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(250), Avalonia.Threading.DispatcherPriority.Background,
             (_, _) => Watch());
         _watch.Start();
@@ -124,29 +195,23 @@ public class PanelDropLine : Border
     private void OnDropClosed(object? sender, EventArgs e) => _watch?.Stop();
 
     /// <summary>
-    /// Only once the app has been in front with the panel down: if Windows didn't let the panel come
-    /// forward, nothing says the user went elsewhere, and a click elsewhere in the app still puts it away.
+    /// Only once the panel has been in front with this down: if Windows didn't let the panel come
+    /// forward, nothing says the user went elsewhere, and a click elsewhere on the panel still puts it away.
     /// </summary>
     private void Watch()
     {
-        if (OursInFront()) _oursSeen = true;
-        else if (_oursSeen) _drop.IsOpen = false;
+        if (PanelInFront()) _panelSeen = true;
+        else if (_panelSeen && !IsPinned) _drop.IsOpen = false;
     }
 
     private void PutAwayIfElsewhere()
     {
-        if (_drop.IsOpen && !OursInFront()) _drop.IsOpen = false;
+        if (_drop.IsOpen && !IsPinned && !PanelInFront()) _drop.IsOpen = false;
     }
 
-    private static bool OursInFront()
-    {
-        if (!OperatingSystem.IsWindows()) return false;
-        var front = GetForegroundWindow();
-        if (front == IntPtr.Zero) return false;
-        _ = GetWindowThreadProcessId(front, out var pid);
-        return pid == (uint)Environment.ProcessId;
-    }
+    /// <summary>This panel, or what has dropped down from it. Not the app's other windows: going to one is going elsewhere.</summary>
+    private bool PanelInFront() =>
+        OperatingSystem.IsWindows() && _window is { } window && window.IsOrHolds(GetForegroundWindow());
 
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
-    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
 }

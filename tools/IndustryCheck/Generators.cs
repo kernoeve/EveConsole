@@ -34,6 +34,7 @@ static class GeneratorChecks
     public static async Task RunAsync(Func<Action<Seed>?, Task<World>> newWorld)
     {
         await TransfersAsync(newWorld);
+        await CarriedTransfersAsync(newWorld);
         await RefiningAsync(newWorld);
         await AssetSafetyAsync(newWorld);
         await StandingBuyOrdersAsync(newWorld);
@@ -88,6 +89,84 @@ static class GeneratorChecks
         await w.AddAsync(s => s.Db.WorklistCharacterLevels.RemoveRange(s.Db.WorklistCharacterLevels));
         var none = From(await BuildAsync(w), TransferGenerator.SourceId);
         Check("transfers: none without a default corporation or a level", none.Count == 0, Dump(none));
+    }
+
+    // ═════ Transfers out of a hold a haul is emptying ════════════════════════════════
+    //
+    // Pilot A sits in a ship at the hub, where the corporation has a hangar, with 30 Mineral A and
+    // 5 Mineral B in the hold. The 30 were picked up for the yard: a haul puts them down there, so
+    // only the 5 are to hand over. Anything no haul is taking stays a task.
+    static async Task CarriedTransfersAsync(Func<Action<Seed>?, Task<World>> newWorld)
+    {
+        var polled = DateTimeOffset.UtcNow.AddMinutes(-10);
+        void Hold(Seed s)
+        {
+            s.Pref(WorklistSettings.DefaultCorpKey, Inv(Map.OwnCorp));
+            s.Rule("Build", false, (Map.MinA, 1), (Map.MinB, 1));
+            s.Asset(Map.Hub, Map.MinC, 1, owner: Map.OwnCorp, ownerType: "corporation");
+            var ship = s.Asset(Map.Hub, Map.Frig, 1);
+            s.Db.EsiAssets.Local.Single(a => a.ItemId == ship).IsSingleton = true;
+            foreach (var (typeId, qty) in new[] { (Map.MinA, 30), (Map.MinB, 5) })
+            {
+                var item  = s.Asset(Map.Hub, typeId, qty);
+                var cargo = s.Db.EsiAssets.Local.Single(a => a.ItemId == item);
+                (cargo.LocationId, cargo.LocationType, cargo.LocationFlag) = (ship, "item", "Cargo");
+            }
+            s.Db.CharacterStatuses.Add(new CharacterStatus { CharacterId = Map.PilotA, Online = true, SolarSystemId = Map.SysHub, ShipTypeId = Map.Frig, ShipItemId = ship });
+            s.Db.AssetSnapshots.Add(new AssetSnapshot { OwnerId = Map.PilotA, OwnerType = "character", Kind = "assets", AsOf = polled, PolledAt = polled });
+        }
+        void PickedUp(Seed s) => s.Db.HaulMarks.Add(new HaulMark
+        {
+            PilotId = Map.PilotA, FromId = Map.Hub, ToId = Map.Yard, TypeId = Map.MinA, Units = 30,
+            OwnerType = "corporation", OwnerId = Map.OwnCorp, PickedAt = polled.AddMinutes(-10),
+        });
+        var hold = WorklistText.TransferSomeInHold;
+
+        await using (var w = await newWorld(Hold))
+        {
+            var moves = From(await BuildAsync(w), TransferGenerator.SourceId);
+            Check("carried: with no haul taking it, all of the hold is to hand over",
+                  moves is [{ Lines: [{ TypeId: Map.MinA, Quantity: 30 }, { TypeId: Map.MinB, Quantity: 5 }] } t] && t.Detail.EndsWith(hold, StringComparison.Ordinal), Dump(moves));
+
+            await w.AddAsync(PickedUp);
+            var run = await BuildAsync(w);
+            moves = From(run, TransferGenerator.SourceId);
+            Check("carried: the haul puts down the 30 at the yard", run.AllItems.SelectMany(i => i.OutOfHold()).ToList() is [(Map.PilotA, Map.MinA, 30)], Dump(run.AllItems));
+            Check("carried: only the 5 nothing is taking are to hand over",
+                  moves is [{ TypeId: Map.MinB, Quantity: 5, Lines: [] } b] && b.Detail.EndsWith(hold, StringComparison.Ordinal)
+                  && b.Title.Contains("Test Mineral B", StringComparison.Ordinal), Dump(moves));
+
+            // More of the same in the hangar is still to hand over.
+            await w.AddAsync(s => s.Asset(Map.Hub, Map.MinA, 12));
+            moves = From(await BuildAsync(w), TransferGenerator.SourceId);
+            Check("carried: what is in the hangar still is",
+                  moves is [{ Lines: [{ TypeId: Map.MinA, Quantity: 12 }, { TypeId: Map.MinB, Quantity: 5 }] }], Dump(moves));
+
+            // Put down, and the pilot not polled since: the poll still has it in the hold.
+            await w.AddAsync(s => s.Db.HaulMarks.Single().DeliveredAt = polled.AddMinutes(5));
+            run = await BuildAsync(w);
+            moves = From(run, TransferGenerator.SourceId);
+            Check("carried: put down, it does not come back before the next poll",
+                  !run.AllItems.SelectMany(i => i.OutOfHold()).Any()
+                  && moves is [{ Lines: [{ TypeId: Map.MinA, Quantity: 12 }, { TypeId: Map.MinB, Quantity: 5 }] }], Dump(moves));
+        }
+
+        // Nothing but what the haul is taking: no task at all.
+        await using (var w = await newWorld(s =>
+        {
+            Hold(s);
+            PickedUp(s);
+            s.Db.EsiAssets.Remove(s.Db.EsiAssets.Local.Single(a => a.TypeId == Map.MinB));
+        }))
+        {
+            var moves = From(await BuildAsync(w), TransferGenerator.SourceId);
+            Check("carried: all of it on its way, no transfer", moves.Count == 0, Dump(moves));
+
+            // The hold is another ship's: not what the pilot is carrying.
+            await w.AddAsync(s => s.Db.CharacterStatuses.Single().ShipItemId = 1);
+            moves = From(await BuildAsync(w), TransferGenerator.SourceId);
+            Check("carried: another ship's hold is not the one being emptied", moves is [{ TypeId: Map.MinA, Quantity: 30 }], Dump(moves));
+        }
     }
 
     // ═════ Refining ════════════════════════════════════════════════════════════════

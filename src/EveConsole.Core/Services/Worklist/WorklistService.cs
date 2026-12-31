@@ -91,6 +91,9 @@ public class WorklistService(
         // the same bid is losing is a duplicate however the amounts work out.
         DropDuplicateOutbid(sections);
 
+        // Before the volumes, which are of what is left to hand over.
+        DropCarriedTransfers(sections);
+
         // Before volume and state: the merged task must be sized and aged as the one task it is,
         // not as whichever fragment happened to be written first.
         MergeDuplicatePurchases(sections);
@@ -522,6 +525,29 @@ public class WorklistService(
                 };
             }
         }
+    }
+
+    /// <summary>
+    /// Takes off each transfer what a haul on the list is about to put down out of the pilot's hold.
+    ///
+    /// <para>⚠️ Here rather than in the transfers' generator: only the haul plan says which cargo is
+    /// going anywhere. Cargo no haul puts down is still asked for, and all of it with hauling off.</para>
+    /// </summary>
+    private static void DropCarriedTransfers(List<WorklistSection> sections)
+    {
+        var carried = sections.SelectMany(s => s.Items).Where(i => i.Kind == WorklistKind.Haul)
+            .SelectMany(i => i.OutOfHold())
+            .GroupBy(c => c.PilotId)
+            .ToDictionary(g => g.Key, g => g.GroupBy(c => c.TypeId).ToDictionary(t => t.Key, t => t.Sum(c => c.Quantity)));
+        if (carried.Count == 0) return;
+
+        foreach (var section in sections)
+            for (var i = section.Items.Count - 1; i >= 0; i--)
+            {
+                if (section.Items[i].TransferHold is not { } hold || !carried.TryGetValue(hold.PilotId, out var moving)) continue;
+                if (TransferGenerator.WithoutCarried(section.Items[i], moving) is { } left) section.Items[i] = left;
+                else section.Items.RemoveAt(i);
+            }
     }
 
     /// <summary>

@@ -22,9 +22,16 @@ public sealed class PanelWorklistLine : PanelDropLine
     private readonly PanelWorklistVm _vm;
 
     public PanelWorklistLine(PanelWorklistVm vm)
-        : base(Line(vm), new PanelWorklistControl { DataContext = vm, ManagesLifetime = false }, DropWidth, DropHeight)
+        : this(vm, new PanelWorklistControl { DataContext = vm, ManagesLifetime = false })
+    {
+    }
+
+    private PanelWorklistLine(PanelWorklistVm vm, PanelWorklistControl list)
+        : base(Line(vm), list, DropWidth, DropHeight)
     {
         _vm = vm;
+        list.ShowPin(() => IsPinned = !IsPinned);
+        PinnedChanged += list.SetPinned;
         DataContext = vm;
         Padding = new Thickness(6, 0);
     }

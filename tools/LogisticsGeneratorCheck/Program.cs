@@ -320,6 +320,70 @@ try
         Check("level: disabled, nothing hauled", (await w.Gen.GenerateAsync()).Count == 0);
     }
 
+    // ═════ What a transfer has still to hand over is not to be picked up ═══════
+
+    // In Pilot B's own hangar, for the corporation: Pilot B's to hand over, and only then a trip.
+    {
+        const string home = WorklistSettings.DefaultCorpKey;
+        void Yard(Seed s)
+        {
+            s.Pref(home, Map.OwnCorp.ToString(CultureInfo.InvariantCulture));
+            s.Level(Map.YardC, s.Group("Yard stock", 1, (Map.MinA, 1_000)));
+            s.Asset(Map.HubA, Map.MinB, 1, Map.OwnCorp, "corporation");   // the corporation's hangar at the hub
+        }
+
+        await using var w = await NewWorld(s => { Yard(s); s.Asset(Map.HubA, Map.MinA, 1_000, Map.PilotB); });
+        var items = await w.Gen.GenerateAsync();
+        Check("hand over: nothing hauled out of another pilot's hangar", items.Count == 0, Show(items));
+        Check("hand over: nor counted as spare", !w.Gen.LastFacts!.Spare.ContainsKey((Map.HubA, Map.MinA)));
+        await w.AddAsync(s =>
+        {
+            s.Db.EsiAssets.Remove(s.Db.EsiAssets.Single(a => a.TypeId == Map.MinA));
+            s.Asset(Map.HubA, Map.MinA, 1_000, Map.OwnCorp, "corporation");
+        });
+        items = await w.Gen.GenerateAsync();
+        Check("hand over: hauled once it is the corporation's", items.Count == 1 && Carries(Trip(items, Map.HubA, Map.YardC), Map.MinA) == 1_000, Show(items));
+
+        // Only the pilot's part is held back, and the corporation's own covers what it can.
+        await using var part = await NewWorld(s => { Yard(s); s.Asset(Map.HubA, Map.MinA, 900, Map.PilotB); s.Asset(Map.HubA, Map.MinA, 400, Map.OwnCorp, "corporation"); });
+        items = await part.Gen.GenerateAsync();
+        Check("hand over: the corporation's own part still goes", items.Count == 1 && Carries(Trip(items, Map.HubA, Map.YardC), Map.MinA) == 400, Show(items));
+
+        // Stock that can be fetched comes first, even from further away.
+        await using var other = await NewWorld(s => { Yard(s); s.Asset(Map.PostD, Map.MinA, 1_000, Map.PilotB); s.Asset(Map.PostD, Map.MinB, 1, Map.OwnCorp, "corporation");
+                                                      s.Asset(Map.HubA, Map.MinA, 1_000, Map.OwnCorp, "corporation"); });
+        items = await other.Gen.GenerateAsync();
+        Check("hand over: fetched from where it can be", items.Count == 1 && Carries(Trip(items, Map.HubA, Map.YardC), Map.MinA) == 1_000, Show(items));
+
+        // No corporation hangar there, so no transfer either: fetched as it always was.
+        await using var alone = await NewWorld(s => { Yard(s); s.Asset(Map.PostD, Map.MinA, 1_000, Map.PilotB); });
+        items = await alone.Gen.GenerateAsync();
+        Check("hand over: no transfer, no waiting", items.Count == 1 && Carries(Trip(items, Map.PostD, Map.YardC), Map.MinA) == 1_000, Show(items));
+
+        // What a pilot's level keeps with them is not to hand over, nor to haul off.
+        await using var kept = await NewWorld(s => { Yard(s); s.Asset(Map.HubA, Map.MinA, 1_000, Map.PilotB); s.CharacterLevel(Map.HubA, s.Group("Pilot B's", 1, (Map.MinA, 1_000)), Map.PilotB); });
+        items = await kept.Gen.GenerateAsync();
+        Check("hand over: a level kept with its pilot stays", items.Count == 0, Show(items));
+    }
+
+    // Surplus going home, and ore going to be refined, wait for it as well.
+    {
+        await using var w = await NewWorld(s =>
+        {
+            s.Pref(WorklistSettings.DefaultCorpKey, Map.OwnCorp.ToString(CultureInfo.InvariantCulture));
+            s.Level(Map.YardC, s.Group("Collected", 1, (Map.MinA, 10), (Map.Ore, 10)), acceptsSurplus: true);
+            s.Processing("reprocessing", Map.YardB);
+            s.Asset(Map.YardC, Map.MinA, 10, Map.OwnCorp, "corporation");
+            s.Asset(Map.YardC, Map.Ore, 10, Map.OwnCorp, "corporation");
+            s.Asset(Map.HubA, Map.MinA, 500, Map.PilotB);
+            s.Asset(Map.HubA, Map.Ore, 500, Map.PilotB);
+            s.Asset(Map.HubA, Map.MinA, 70, Map.OwnCorp, "corporation");
+        });
+        var items = await w.Gen.GenerateAsync();
+        Check("hand over: only the corporation's surplus goes home", Carries(Trip(items, Map.HubA, Map.YardC), Map.MinA) == 70, Show(items));
+        Check("hand over: no ore hauled out of the pilot's hangar", Trip(items, Map.HubA, Map.YardB) is null, Show(items));
+    }
+
     // ═════ Deadbands: a level may run a little light, a job may not ════════════
 
     {

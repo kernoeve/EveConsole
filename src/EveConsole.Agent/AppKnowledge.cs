@@ -302,10 +302,11 @@ public static class AppKnowledge
         Windows only. Shares monitors between game clients and panels, placing clients as they log
         in. Profiles set each monitor's layout and who goes where. It only sizes, places and raises
         clients.
-        An Intel control on a panel shows live intel near the character in that monitor's client:
-        jumps (gates and Thera/Turnur), standings colour, age; threats only, within 3–20 jumps (10 by
-        default), as a list or one line that drops the list down when clicked. Its paste icon opens
-        the Intel tool's Paste tab with that character and its system chosen.
+        A panel's Intel control shows live threats near that monitor's character: jumps (gates and
+        Thera/Turnur), standings colour, age; within 3–20 jumps (10 by default), as a list or one
+        line that drops it down on a click. Its paste icon opens the Intel tool's Paste tab for that
+        character and system. A Worklist control lists their ready tasks the same way, and its list
+        can be pinned open.
 
         ### Mercenary Dens
         Your characters' dens (read hourly): planet, skyhook owner, state, infomorphs an hour,
