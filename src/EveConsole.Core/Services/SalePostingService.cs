@@ -258,6 +258,16 @@ public class SalePostingService(
         return await db.SalePostingItems.Where(i => i.SectionId == sectionId).ToListAsync(ct);
     }
 
+    /// <summary>Every posting's items with their names, in one read: a read for each section was one round trip each.</summary>
+    public async Task<ILookup<int, (SalePostingItem Item, string Name)>> LoadAllItemsAsync(CancellationToken ct = default)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        var items = await db.SalePostingItems.ToListAsync(ct);
+        var ids   = items.Select(i => i.TypeId).Distinct().ToList();
+        var names = await db.SdeTypes.AsNoTracking().Where(t => ids.Contains(t.TypeId)).Select(t => new { t.TypeId, t.Name }).ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
+        return items.ToLookup(i => i.SectionId, i => (i, SdeNames.Type(i.TypeId, names.GetValueOrDefault(i.TypeId) ?? string.Format(WorklistText.TypeWithId, i.TypeId))));
+    }
+
     public async Task<SalePostingItem?> AddItemAsync(int sectionId, int typeId, CancellationToken ct = default)
     {
         await using var db = dbFactory.CreateDbContext();
@@ -753,6 +763,25 @@ public class SalePostingService(
                 p.Name, p.PostType,
                 fmt.Finalize(SalePostingRenderer.Render(view, fmt, p, blocked))))
             .ToList();
+    }
+
+    /// <summary>
+    /// The figures for a posting's sections, by section id. Sections that count and price alike are
+    /// worked out together: most only follow their posting, and one at a time each asked the same dozen questions.
+    /// </summary>
+    public async Task<Dictionary<int, Dictionary<int, SalePostingCalc>>> ComputeSectionsAsync(
+        SalePosting posting, IReadOnlyList<(SalePostingSection Section, IReadOnlyList<int> TypeIds)> sections, CancellationToken ct = default)
+    {
+        Dictionary<int, Dictionary<int, SalePostingCalc>> found = [];
+        var alike = sections.Where(s => s.TypeIds.Count > 0)
+            .Select(s => (s.Section.Id, s.TypeIds, As: EffectiveFor(posting, s.Section)))
+            .GroupBy(s => (s.As.Scope, s.As.LocationId, s.As.PricingBasis, s.As.PricePercent, s.As.MarketStationId, s.As.MarketPriceType, s.As.OnlyPackaged));
+        foreach (var group in alike)
+        {
+            var calc = await ComputeAsync(group.First().As, [.. group.SelectMany(s => s.TypeIds).Distinct()], ct);
+            foreach (var s in group) found[s.Id] = calc;
+        }
+        return found;
     }
 
     public async Task<Dictionary<int, SalePostingCalc>> ComputeAsync(

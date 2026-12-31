@@ -661,7 +661,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
     private void ShowFigures()
     {
         if (_allPostings.Count > 0 && StatusText == SalesText.NoPostingsYet) StatusText = "";
-        Headline = HeadlineOf([.. _allPostings.SelectMany(p => p.Sections)]);
+        Headline = _priced ? HeadlineOf([.. _allPostings.SelectMany(p => p.Sections)]) : [];
         ShowPicked();
     }
 
@@ -861,27 +861,27 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
             // once as the rows are built; this first runs at start, so wait for the names.
             await SdeNames.EnsureLoadedAsync();
 
-            _allPostings = postings.Select(MakePostingRow).ToList();
-            foreach (var pr in _allPostings)
+            var items = await _svc.LoadAllItemsAsync();
+            var rows  = postings.Select(MakePostingRow).ToList();
+            foreach (var pr in rows)
             {
                 pr.Sections = sections.Where(s => s.PostingId == pr.PostingId)
                     .Select(s => MakeSectionRow(pr, s)).ToList();
                 pr.Locations = places.Where(l => l.PostingId == pr.PostingId)
                     .Select(l => MakeLocationRow(pr, l)).ToList();
                 foreach (var sr in pr.Sections)
-                {
-                    var items = await _svc.LoadItemsAsync(sr.SectionId);
-                    // Names are placeholders here; ComputePostingAsync fills them from ComputeAsync.
-                    sr.AllItems = items
-                        .Select(i => new SalePostingItemRow(i, string.Format(SalesText.TypeNumbered, i.TypeId), _svc) { Counted = OnCounted })
-                        .ToList();
-                }
-                await ComputePostingAsync(pr);
+                    sr.AllItems = items[sr.SectionId].Select(i => new SalePostingItemRow(i.Item, i.Name, _svc) { Counted = OnCounted }).ToList();
                 SortPostingItems(pr);
             }
+            _priced      = rows.Count == 0;
+            _allPostings = rows;
 
+            // The postings first, then what they hold and sell for, and last what is still needed:
+            // that is the whole production plan, and the table stood empty while it was worked out.
             RebuildGridRows();
             SyncPostings();
+            await PriceAllAsync();
+            foreach (var pr in _allPostings) await ReadNeedAsync(pr);
             StatusText = _allPostings.Count == 0 ? SalesText.NoPostingsYet : "";
         }
         catch (Exception ex)
@@ -900,8 +900,8 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
     {
         try
         {
-            foreach (var pr in _allPostings) await ComputePostingAsync(pr);
-            ShowFigures();
+            await PriceAllAsync();
+            foreach (var pr in _allPostings) await ReadNeedAsync(pr);
             StatusText = "";
         }
         catch (Exception ex)
@@ -910,31 +910,48 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
         }
     }
 
+    /// <summary>Every posting has its figures. Until then nothing adds them up, and none can be rendered or sent.</summary>
+    private bool _priced;
+
+    private async Task PriceAllAsync()
+    {
+        foreach (var pr in _allPostings) await PricePostingAsync(pr);
+        if (_priced) { ShowFigures(); return; }
+        _priced = true;
+        ShowFigures();
+        SyncPostings();
+    }
+
     private async Task ComputePostingAsync(SalePostingRow pr)
     {
-        // Each section resolves its own effective scope + pricing (its overrides, else the posting's).
-        foreach (var s in pr.Sections)
-        {
-            var typeIds = s.AllItems.Select(i => i.TypeId).Distinct().ToList();
-            if (typeIds.Count == 0) continue;
-            var eff  = BuildEffectivePosting(pr.Model, s.Model);
-            var calc = await _svc.ComputeAsync(eff, typeIds);
-            foreach (var it in s.AllItems)
-                if (calc.TryGetValue(it.TypeId, out var c))
-                    it.ApplyCalc(c, _selectedProfitBasis, pr.Model.IncludeCompletionDate);
-        }
+        await PricePostingAsync(pr);
+        await ReadNeedAsync(pr);
+    }
 
-        // A posting a store buys into "only what's needed": what each item still needs, as the
-        // store asks for it. Blank for every other posting.
-        if (_needs is not null)
-        {
-            var items = pr.Sections.SelectMany(s => s.AllItems).ToList();
-            Dictionary<int, ItemNeed>? needs = null;
-            try { needs = await _needs.ForPostingAsync(pr.PostingId, [.. items.Select(i => i.TypeId).Distinct()]); }
-            catch (Exception ex) { StatusText = ex.Message; }   // the figures stay blank; prices still show
-            foreach (var it in items) it.ApplyNeed(needs?.GetValueOrDefault(it.TypeId));
-        }
+    private async Task PricePostingAsync(SalePostingRow pr)
+    {
+        // Each section resolves its own effective scope + pricing (its overrides, else the posting's).
+        var calcs = await _svc.ComputeSectionsAsync(pr.Model, [.. pr.Sections.Select(s => (s.Model, (IReadOnlyList<int>)[.. s.AllItems.Select(i => i.TypeId).Distinct()]))]);
+        foreach (var s in pr.Sections)
+            if (calcs.TryGetValue(s.SectionId, out var calc))
+                foreach (var it in s.AllItems)
+                    if (calc.TryGetValue(it.TypeId, out var c))
+                        it.ApplyCalc(c, _selectedProfitBasis, pr.Model.IncludeCompletionDate);
         pr.RecomputeTotals();
+    }
+
+    /// <summary>
+    /// For a posting a store buys into "only what's needed": what each item still needs, as the
+    /// store asks for it. Blank for every other posting.
+    /// </summary>
+    private async Task ReadNeedAsync(SalePostingRow pr)
+    {
+        if (_needs is null) return;
+        Dictionary<int, ItemNeed>? needs = null;
+        try { needs = await _needs.ForPostingAsync(pr.PostingId, [.. pr.Sections.SelectMany(s => s.AllItems).Select(i => i.TypeId).Distinct()]); }
+        catch (Exception ex) { StatusText = ex.Message; }   // the figures stay blank; prices still show
+        foreach (var it in pr.Sections.SelectMany(s => s.AllItems)) it.ApplyNeed(needs?.GetValueOrDefault(it.TypeId));
+        ShowPicked();
     }
 
     // Moved to the service: the headless render resolves overrides the same way, and two copies
@@ -985,6 +1002,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
     // ── Posting-tab rendering ───────────────────────────────────────────────────
     private void SyncPostings()
     {
+        if (!_priced) return;   // PriceAllAsync does it: one rendered or sent without its prices would be wrong
         var keepId = _selectedPostingForTab?.PostingId;
         Postings.Clear();
         foreach (var p in _allPostings) Postings.Add(p);

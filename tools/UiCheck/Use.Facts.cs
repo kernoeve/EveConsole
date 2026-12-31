@@ -1198,6 +1198,52 @@ static partial class Use
             await Ui.Expect(() => vm.Postings.Count == postings, "the deleted copy is still listed");
         }
         vm.ConfirmDelete = null;
+        await PostingsFirstAsync(vm, Posting()!);
+    }
+
+    // The postings and their prices show while the production plan, for what is still needed, is being worked out.
+    private static async Task PostingsFirstAsync(SalePostingViewModel vm, SalePostingRow posting)
+    {
+        // By market price: nothing here has a build cost. A second section at another price: sections that price alike are worked out together, and these two are not.
+        vm.ShowAddSectionDialog = () => Task.FromResult<SectionDialogResult?>(new(
+            "Harness more", "MORE", "", "", false, "Everywhere", null, "", true, "Market", 200, FakeWorld.Hub, "Sys-Alpha I - Hub", "Sell", false, false));
+        vm.ShowEditSectionDialog = _ => Task.FromResult<SectionDialogResult?>(new(
+            "Harness parts", "PART", "", "", false, "Everywhere", null, "", true, "Market", 110, FakeWorld.Hub, "Sys-Alpha I - Hub", "Sell", false, false));
+        await Ui.Wait(posting.Sections.First(s => s.SectionName == "Harness parts").EditCommand.Execute().ToTask(), "pricing the section by the market");
+        await Ui.Wait(posting.AddSectionCommand.Execute().ToTask(), "adding a second section");
+        vm.ShowAddItemDialog = () => Task.FromResult<AddItemDialogResult?>(new(FakeWorld.Hull, "Testhull", 1));
+        await Ui.Wait(posting.Sections.First(s => s.SectionName == "Harness more").AddItemCommand.Execute().ToTask(), "adding the hull to it");
+
+        SalePostingItemRow? Hull(string section) => vm.GridRows.OfType<SalePostingRow>().FirstOrDefault(p => p.PostingId == posting.PostingId)?
+            .Sections.FirstOrDefault(s => s.SectionName == section)?.AllItems.FirstOrDefault(i => i.TypeId == FakeWorld.Hull);
+        var gate = (SemaphoreSlim)typeof(StoreNeedService).GetField("_gate", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(Ui.Services.GetRequiredService<StoreNeedService>())!;
+        await using var db = await Ui.Db.CreateDbContextAsync();
+        var buys = new StorePosting { StoreId = 990001, PostingId = posting.PostingId, Side = StorePosting.Buy, TrackNeed = true };
+        db.StorePostings.Add(buys);
+        await db.SaveChangesAsync();
+        await gate.WaitAsync();
+        Task read;
+        try
+        {
+            read = (Task)typeof(SalePostingViewModel).GetMethod("InitAsync", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(vm, null)!;
+            await Ui.Expect(() => Hull("Harness parts")?.SalePriceValue is > 0 && vm.HasHeadline && vm.Postings.Any(p => p.PostingId == posting.PostingId),
+                "the postings wait for the production plan", 20);
+            Check.That(!read.IsCompleted && Hull("Harness parts")?.NeededText == "", "the production plan was not held up: this shows nothing");
+            Check.That(Hull("Harness parts")?.SalePriceValue is { } at110 && Hull("Harness more")?.SalePriceValue is { } at200 && Math.Abs(at200 / at110 - 200.0 / 110) < 1e-6,
+                $"the hull at 110 % and at 200 % of the market: {Hull("Harness parts")?.SalePriceValue}, {Hull("Harness more")?.SalePriceValue}");
+        }
+        finally { gate.Release(); }
+        await Ui.Wait(read, "working out what is still needed", 60);
+        Check.That(Hull("Harness parts")?.NeededText.Length > 0, "what is still needed did not follow");
+        Check.That(vm.StatusText == "", $"after reading the postings: {vm.StatusText}");
+        db.StorePostings.Remove(buys);
+        await db.SaveChangesAsync();
+        vm.ConfirmDelete = _ => Task.FromResult(true);
+        await Ui.Wait(vm.GridRows.OfType<SalePostingRow>().First(p => p.PostingId == posting.PostingId).Sections.First(s => s.SectionName == "Harness more").DeleteCommand.Execute().ToTask(), "deleting the second section");
+        vm.ConfirmDelete = null;
+        vm.ShowEditSectionDialog = _ => Task.FromResult<SectionDialogResult?>(new(
+            "Harness parts", "PART", "", "", false, "Everywhere", null, "", true, "Build", 110, null, "", "Sell", false, false));
+        await Ui.Wait(vm.Postings.First(p => p.PostingId == posting.PostingId).Sections.First(s => s.SectionName == "Harness parts").EditCommand.Execute().ToTask(), "pricing the section as it was");
     }
 
     // ── Stores ───────────────────────────────────────────────────────────────
