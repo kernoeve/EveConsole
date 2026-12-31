@@ -13,18 +13,6 @@
   <data name="TabActivity24h" xml:space="preserve">
     <value>활동 (24시간)</value>
   </data>
-  <data name="PlayersActiveLabel" xml:space="preserve">
-    <value>활동 플레이어:</value>
-  </data>
-  <data name="IncomeLabel" xml:space="preserve">
-    <value>수익:</value>
-  </data>
-  <data name="ExpensesLabel" xml:space="preserve">
-    <value>지출:</value>
-  </data>
-  <data name="RattingLabel" xml:space="preserve">
-    <value>랫질</value>
-  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>캐릭터</value>
   </data>
@@ -33,12 +21,6 @@
   </data>
   <data name="ColValue" xml:space="preserve">
     <value>금액</value>
-  </data>
-  <data name="IndustryLabel" xml:space="preserve">
-    <value>산업</value>
-  </data>
-  <data name="MiningLabel" xml:space="preserve">
-    <value>채굴</value>
   </data>
   <data name="RecentKillsLossesLabel" xml:space="preserve">
     <value>최근 킬 및 손실</value>
@@ -133,9 +115,6 @@
   <data name="MiningReprocessedValue" xml:space="preserve">
     <value>채굴 (정제 가치)</value>
   </data>
-  <data name="TabIncome" xml:space="preserve">
-    <value>수익</value>
-  </data>
   <data name="IncomeByTypeLabel" xml:space="preserve">
     <value>유형별 수익</value>
   </data>
@@ -175,14 +154,8 @@
   <data name="ColReason" xml:space="preserve">
     <value>사유</value>
   </data>
-  <data name="TabExpense" xml:space="preserve">
-    <value>지출</value>
-  </data>
   <data name="ExpensesByTypeLabel" xml:space="preserve">
     <value>유형별 지출</value>
-  </data>
-  <data name="TabRattingTaxes" xml:space="preserve">
-    <value>랫질 세금</value>
   </data>
   <data name="RattingTaxLabel" xml:space="preserve">
     <value>랫질 세금</value>
@@ -190,35 +163,17 @@
   <data name="DailyRattingTaxLabel" xml:space="preserve">
     <value>일일 랫질 세금</value>
   </data>
-  <data name="TabIndustryTaxes" xml:space="preserve">
-    <value>산업세</value>
-  </data>
   <data name="IndustryTaxLabel" xml:space="preserve">
     <value>산업세</value>
   </data>
   <data name="DailyIndustryTaxLabel" xml:space="preserve">
     <value>일일 산업세</value>
   </data>
-  <data name="TabDonations" xml:space="preserve">
-    <value>기부</value>
-  </data>
-  <data name="DonationsLabel" xml:space="preserve">
-    <value>기부</value>
-  </data>
-  <data name="ColDonated" xml:space="preserve">
-    <value>기부액</value>
-  </data>
   <data name="DailyDonationsLabel" xml:space="preserve">
     <value>일일 기부</value>
   </data>
-  <data name="ColDonor" xml:space="preserve">
-    <value>기부자</value>
-  </data>
   <data name="TabMining" xml:space="preserve">
     <value>채굴</value>
-  </data>
-  <data name="MiningLedgerLabel" xml:space="preserve">
-    <value>채굴 기록</value>
   </data>
   <data name="NoMiningDataForNote" xml:space="preserve">
     <value>이 기간의 채굴 데이터가 없습니다. 어떤 단계가 실패했다면 위의 상태 표시줄에 표시됩니다.</value>
@@ -241,9 +196,6 @@
   <data name="TabKillmails" xml:space="preserve">
     <value>킬 메일</value>
   </data>
-  <data name="KillmailsLabel" xml:space="preserve">
-    <value>킬 메일</value>
-  </data>
   <data name="DailyKillsLossesLabel" xml:space="preserve">
     <value>일일 킬 / 손실</value>
   </data>
@@ -252,12 +204,6 @@
   </data>
   <data name="TabActive" xml:space="preserve">
     <value>활성</value>
-  </data>
-  <data name="TotalRewardLabel" xml:space="preserve">
-    <value>총보상:</value>
-  </data>
-  <data name="RemainingLabel" xml:space="preserve">
-    <value>잔여:</value>
   </data>
   <data name="NoActiveCorpProjects" xml:space="preserve">
     <value>활성 코퍼레이션 프로젝트가 없습니다.</value>
@@ -333,24 +279,6 @@
   </data>
   <data name="NoStandingProjectsDefinedNote" xml:space="preserve">
     <value>정의된 상시 프로젝트가 없습니다. '+ 프로젝트 추가'를 클릭하여 만드십시오.</value>
-  </data>
-  <data name="SelectAProjectAboveNote" xml:space="preserve">
-    <value>위에서 프로젝트를 선택하면 세부 정보를 볼 수 있습니다.</value>
-  </data>
-  <data name="TabDetails" xml:space="preserve">
-    <value>세부 정보</value>
-  </data>
-  <data name="ConfigurationLabel" xml:space="preserve">
-    <value>구성</value>
-  </data>
-  <data name="TabContributors" xml:space="preserve">
-    <value>기여자</value>
-  </data>
-  <data name="ColContributed" xml:space="preserve">
-    <value>기여량</value>
-  </data>
-  <data name="ColOfTarget" xml:space="preserve">
-    <value>목표 대비 %</value>
   </data>
   <data name="TabTop10Lists" xml:space="preserve">
     <value>상위 10 목록</value>
@@ -1464,9 +1392,6 @@
   </data>
   <data name="SummaryRowTotalExpenses" xml:space="preserve">
     <value>총지출</value>
-  </data>
-  <data name="SummaryRowNetPosition" xml:space="preserve">
-    <value>순손익</value>
   </data>
   <data name="SummaryRowKills" xml:space="preserve">
     <value>킬</value>
@@ -2619,5 +2544,83 @@
   </data>
   <data name="CareerSoldierOfFortune" xml:space="preserve">
     <value>용병</value>
+  </data>
+  <data name="TabWallet" xml:space="preserve">
+    <value>지갑</value>
+  </data>
+  <data name="WalletShow" xml:space="preserve">
+    <value>표시</value>
+  </data>
+  <data name="WalletAllIncome" xml:space="preserve">
+    <value>전체 수익</value>
+  </data>
+  <data name="WalletAllExpenses" xml:space="preserve">
+    <value>전체 지출</value>
+  </data>
+  <data name="TipPeriodShared" xml:space="preserve">
+    <value>지갑, 채굴, 킬메일에 함께 적용되는 기간</value>
+  </data>
+  <data name="HeadAgainstBefore" xml:space="preserve">
+    <value>이전 기간 대비 {0}</value>
+  </data>
+  <data name="HeadInMonth" xml:space="preserve">
+    <value>{1}: {0}</value>
+  </data>
+  <data name="HeadMonth" xml:space="preserve">
+    <value>월</value>
+  </data>
+  <data name="HeadLast24Hours" xml:space="preserve">
+    <value>최근 24시간</value>
+  </data>
+  <data name="HeadPaidIn" xml:space="preserve">
+    <value>납부자 수</value>
+  </data>
+  <data name="HeadPaidInTip" xml:space="preserve">
+    <value>이 기간에 랫질 세금이나 산업세를 냈거나 기부한 모든 사람</value>
+  </data>
+  <data name="HeadTopPayer" xml:space="preserve">
+    <value>최다 납부자</value>
+  </data>
+  <data name="HeadMiners" xml:space="preserve">
+    <value>채굴한 플레이어</value>
+  </data>
+  <data name="HeadTopMiner" xml:space="preserve">
+    <value>최고 채굴자</value>
+  </data>
+  <data name="HeadMostMined" xml:space="preserve">
+    <value>최고 가치 광석</value>
+  </data>
+  <data name="HeadActiveProjects" xml:space="preserve">
+    <value>진행 중인 프로젝트</value>
+  </data>
+  <data name="HeadNearestDone" xml:space="preserve">
+    <value>완료에 가장 가까움</value>
+  </data>
+  <data name="HeadPaidToCorp" xml:space="preserve">
+    <value>코퍼레이션에 낸 금액</value>
+  </data>
+  <data name="HeadPaidOutToThem" xml:space="preserve">
+    <value>지급받은 금액</value>
+  </data>
+  <data name="HeadPaidByMonth" xml:space="preserve">
+    <value>납부액, 최근 12개월</value>
+  </data>
+  <data name="HeadProject" xml:space="preserve">
+    <value>프로젝트</value>
+  </data>
+  <data name="HeadProjectAsks" xml:space="preserve">
+    <value>요구 사항</value>
+  </data>
+  <data name="HeadProgress" xml:space="preserve">
+    <value>진행도</value>
+  </data>
+  <data name="HeadContributors" xml:space="preserve">
+    <value>기여자</value>
+  </data>
+  <data name="ColDestroyed" xml:space="preserve">
+    <value>파괴 가치</value>
+  </data>
+  <data name="ColLost" xml:space="preserve">
+    <value>손실 가치</value>
   </data>
 </root>

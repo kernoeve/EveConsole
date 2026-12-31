@@ -13,18 +13,6 @@
   <data name="TabActivity24h" xml:space="preserve">
     <value>活动（24 小时）</value>
   </data>
-  <data name="PlayersActiveLabel" xml:space="preserve">
-    <value>活跃玩家：</value>
-  </data>
-  <data name="IncomeLabel" xml:space="preserve">
-    <value>收入：</value>
-  </data>
-  <data name="ExpensesLabel" xml:space="preserve">
-    <value>支出：</value>
-  </data>
-  <data name="RattingLabel" xml:space="preserve">
-    <value>刷怪</value>
-  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>角色</value>
   </data>
@@ -33,12 +21,6 @@
   </data>
   <data name="ColValue" xml:space="preserve">
     <value>价值</value>
-  </data>
-  <data name="IndustryLabel" xml:space="preserve">
-    <value>工业</value>
-  </data>
-  <data name="MiningLabel" xml:space="preserve">
-    <value>采矿</value>
   </data>
   <data name="RecentKillsLossesLabel" xml:space="preserve">
     <value>近期击毁与损失</value>
@@ -133,9 +115,6 @@
   <data name="MiningReprocessedValue" xml:space="preserve">
     <value>采矿（精炼价值）</value>
   </data>
-  <data name="TabIncome" xml:space="preserve">
-    <value>收入</value>
-  </data>
   <data name="IncomeByTypeLabel" xml:space="preserve">
     <value>收入（按类型）</value>
   </data>
@@ -175,14 +154,8 @@
   <data name="ColReason" xml:space="preserve">
     <value>事由</value>
   </data>
-  <data name="TabExpense" xml:space="preserve">
-    <value>支出</value>
-  </data>
   <data name="ExpensesByTypeLabel" xml:space="preserve">
     <value>支出（按类型）</value>
-  </data>
-  <data name="TabRattingTaxes" xml:space="preserve">
-    <value>刷怪税</value>
   </data>
   <data name="RattingTaxLabel" xml:space="preserve">
     <value>刷怪税</value>
@@ -190,35 +163,17 @@
   <data name="DailyRattingTaxLabel" xml:space="preserve">
     <value>每日刷怪税</value>
   </data>
-  <data name="TabIndustryTaxes" xml:space="preserve">
-    <value>工业税</value>
-  </data>
   <data name="IndustryTaxLabel" xml:space="preserve">
     <value>工业税</value>
   </data>
   <data name="DailyIndustryTaxLabel" xml:space="preserve">
     <value>每日工业税</value>
   </data>
-  <data name="TabDonations" xml:space="preserve">
-    <value>捐赠</value>
-  </data>
-  <data name="DonationsLabel" xml:space="preserve">
-    <value>捐赠</value>
-  </data>
-  <data name="ColDonated" xml:space="preserve">
-    <value>捐赠额</value>
-  </data>
   <data name="DailyDonationsLabel" xml:space="preserve">
     <value>每日捐赠</value>
   </data>
-  <data name="ColDonor" xml:space="preserve">
-    <value>捐赠者</value>
-  </data>
   <data name="TabMining" xml:space="preserve">
     <value>采矿</value>
-  </data>
-  <data name="MiningLedgerLabel" xml:space="preserve">
-    <value>采矿记录</value>
   </data>
   <data name="NoMiningDataForNote" xml:space="preserve">
     <value>此时间范围内没有采矿数据。如果某个步骤失败，上方的状态行会注明。</value>
@@ -241,9 +196,6 @@
   <data name="TabKillmails" xml:space="preserve">
     <value>击毁报告</value>
   </data>
-  <data name="KillmailsLabel" xml:space="preserve">
-    <value>击毁报告</value>
-  </data>
   <data name="DailyKillsLossesLabel" xml:space="preserve">
     <value>每日击毁 / 损失</value>
   </data>
@@ -252,12 +204,6 @@
   </data>
   <data name="TabActive" xml:space="preserve">
     <value>进行中</value>
-  </data>
-  <data name="TotalRewardLabel" xml:space="preserve">
-    <value>总奖励：</value>
-  </data>
-  <data name="RemainingLabel" xml:space="preserve">
-    <value>剩余：</value>
   </data>
   <data name="NoActiveCorpProjects" xml:space="preserve">
     <value>没有进行中的军团项目。</value>
@@ -333,24 +279,6 @@
   </data>
   <data name="NoStandingProjectsDefinedNote" xml:space="preserve">
     <value>尚未定义长期项目。点击“+ 添加项目”创建一个。</value>
-  </data>
-  <data name="SelectAProjectAboveNote" xml:space="preserve">
-    <value>在上方选择一个项目以查看详情。</value>
-  </data>
-  <data name="TabDetails" xml:space="preserve">
-    <value>详情</value>
-  </data>
-  <data name="ConfigurationLabel" xml:space="preserve">
-    <value>配置</value>
-  </data>
-  <data name="TabContributors" xml:space="preserve">
-    <value>贡献者</value>
-  </data>
-  <data name="ColContributed" xml:space="preserve">
-    <value>贡献量</value>
-  </data>
-  <data name="ColOfTarget" xml:space="preserve">
-    <value>占目标比例</value>
   </data>
   <data name="TabTop10Lists" xml:space="preserve">
     <value>前十榜单</value>
@@ -1464,9 +1392,6 @@
   </data>
   <data name="SummaryRowTotalExpenses" xml:space="preserve">
     <value>总支出</value>
-  </data>
-  <data name="SummaryRowNetPosition" xml:space="preserve">
-    <value>净收支</value>
   </data>
   <data name="SummaryRowKills" xml:space="preserve">
     <value>击毁</value>
@@ -2619,5 +2544,83 @@
   </data>
   <data name="CareerSoldierOfFortune" xml:space="preserve">
     <value>雇佣兵</value>
+  </data>
+  <data name="TabWallet" xml:space="preserve">
+    <value>钱包</value>
+  </data>
+  <data name="WalletShow" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="WalletAllIncome" xml:space="preserve">
+    <value>全部收入</value>
+  </data>
+  <data name="WalletAllExpenses" xml:space="preserve">
+    <value>全部支出</value>
+  </data>
+  <data name="TipPeriodShared" xml:space="preserve">
+    <value>钱包、采矿和击毁邮件共用一个时间范围</value>
+  </data>
+  <data name="HeadAgainstBefore" xml:space="preserve">
+    <value>较上一时段 {0}</value>
+  </data>
+  <data name="HeadInMonth" xml:space="preserve">
+    <value>{1} 为 {0}</value>
+  </data>
+  <data name="HeadMonth" xml:space="preserve">
+    <value>月份</value>
+  </data>
+  <data name="HeadLast24Hours" xml:space="preserve">
+    <value>最近 24 小时</value>
+  </data>
+  <data name="HeadPaidIn" xml:space="preserve">
+    <value>缴款人数</value>
+  </data>
+  <data name="HeadPaidInTip" xml:space="preserve">
+    <value>在此时间范围内缴纳刷怪税、工业税或捐赠的所有人</value>
+  </data>
+  <data name="HeadTopPayer" xml:space="preserve">
+    <value>缴款最多</value>
+  </data>
+  <data name="HeadMiners" xml:space="preserve">
+    <value>采矿玩家</value>
+  </data>
+  <data name="HeadTopMiner" xml:space="preserve">
+    <value>采矿最多</value>
+  </data>
+  <data name="HeadMostMined" xml:space="preserve">
+    <value>价值最高的矿石</value>
+  </data>
+  <data name="HeadActiveProjects" xml:space="preserve">
+    <value>进行中的项目</value>
+  </data>
+  <data name="HeadNearestDone" xml:space="preserve">
+    <value>最接近完成</value>
+  </data>
+  <data name="HeadPaidToCorp" xml:space="preserve">
+    <value>向军团缴纳</value>
+  </data>
+  <data name="HeadPaidOutToThem" xml:space="preserve">
+    <value>已支付给对方</value>
+  </data>
+  <data name="HeadPaidByMonth" xml:space="preserve">
+    <value>最近 12 个月的缴款</value>
+  </data>
+  <data name="HeadProject" xml:space="preserve">
+    <value>项目</value>
+  </data>
+  <data name="HeadProjectAsks" xml:space="preserve">
+    <value>要求内容</value>
+  </data>
+  <data name="HeadProgress" xml:space="preserve">
+    <value>进度</value>
+  </data>
+  <data name="HeadContributors" xml:space="preserve">
+    <value>贡献者</value>
+  </data>
+  <data name="ColDestroyed" xml:space="preserve">
+    <value>击毁价值</value>
+  </data>
+  <data name="ColLost" xml:space="preserve">
+    <value>损失价值</value>
   </data>
 </root>

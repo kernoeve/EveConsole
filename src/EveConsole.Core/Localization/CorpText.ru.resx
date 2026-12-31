@@ -13,18 +13,6 @@
   <data name="TabActivity24h" xml:space="preserve">
     <value>Активность (24 ч)</value>
   </data>
-  <data name="PlayersActiveLabel" xml:space="preserve">
-    <value>Активных игроков:</value>
-  </data>
-  <data name="IncomeLabel" xml:space="preserve">
-    <value>Доход:</value>
-  </data>
-  <data name="ExpensesLabel" xml:space="preserve">
-    <value>Расходы:</value>
-  </data>
-  <data name="RattingLabel" xml:space="preserve">
-    <value>Охота на пиратов</value>
-  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>Персонаж</value>
   </data>
@@ -33,12 +21,6 @@
   </data>
   <data name="ColValue" xml:space="preserve">
     <value>Сумма</value>
-  </data>
-  <data name="IndustryLabel" xml:space="preserve">
-    <value>Промышленность</value>
-  </data>
-  <data name="MiningLabel" xml:space="preserve">
-    <value>Добыча</value>
   </data>
   <data name="RecentKillsLossesLabel" xml:space="preserve">
     <value>Последние победы и потери</value>
@@ -133,9 +115,6 @@
   <data name="MiningReprocessedValue" xml:space="preserve">
     <value>Добыча (стоимость при переработке)</value>
   </data>
-  <data name="TabIncome" xml:space="preserve">
-    <value>Доходы</value>
-  </data>
   <data name="IncomeByTypeLabel" xml:space="preserve">
     <value>Доходы по типам</value>
   </data>
@@ -175,14 +154,8 @@
   <data name="ColReason" xml:space="preserve">
     <value>Причина</value>
   </data>
-  <data name="TabExpense" xml:space="preserve">
-    <value>Расходы</value>
-  </data>
   <data name="ExpensesByTypeLabel" xml:space="preserve">
     <value>Расходы по типам</value>
-  </data>
-  <data name="TabRattingTaxes" xml:space="preserve">
-    <value>Налог с охоты</value>
   </data>
   <data name="RattingTaxLabel" xml:space="preserve">
     <value>Налог с охоты на пиратов</value>
@@ -190,35 +163,17 @@
   <data name="DailyRattingTaxLabel" xml:space="preserve">
     <value>Налог с охоты по дням</value>
   </data>
-  <data name="TabIndustryTaxes" xml:space="preserve">
-    <value>Промышленный налог</value>
-  </data>
   <data name="IndustryTaxLabel" xml:space="preserve">
     <value>Промышленный налог</value>
   </data>
   <data name="DailyIndustryTaxLabel" xml:space="preserve">
     <value>Промышленный налог по дням</value>
   </data>
-  <data name="TabDonations" xml:space="preserve">
-    <value>Пожертвования</value>
-  </data>
-  <data name="DonationsLabel" xml:space="preserve">
-    <value>Пожертвования</value>
-  </data>
-  <data name="ColDonated" xml:space="preserve">
-    <value>Пожертвовано</value>
-  </data>
   <data name="DailyDonationsLabel" xml:space="preserve">
     <value>Пожертвования по дням</value>
   </data>
-  <data name="ColDonor" xml:space="preserve">
-    <value>Жертвователь</value>
-  </data>
   <data name="TabMining" xml:space="preserve">
     <value>Добыча</value>
-  </data>
-  <data name="MiningLedgerLabel" xml:space="preserve">
-    <value>Журнал учёта добычи</value>
   </data>
   <data name="NoMiningDataForNote" xml:space="preserve">
     <value>Нет данных о добыче за этот период. Если какой-то шаг не удался, об этом сказано в строке состояния выше.</value>
@@ -241,9 +196,6 @@
   <data name="TabKillmails" xml:space="preserve">
     <value>Отчёты о боях</value>
   </data>
-  <data name="KillmailsLabel" xml:space="preserve">
-    <value>Отчёты о боях</value>
-  </data>
   <data name="DailyKillsLossesLabel" xml:space="preserve">
     <value>Победы / потери по дням</value>
   </data>
@@ -252,12 +204,6 @@
   </data>
   <data name="TabActive" xml:space="preserve">
     <value>Действующие</value>
-  </data>
-  <data name="TotalRewardLabel" xml:space="preserve">
-    <value>Общее вознаграждение:</value>
-  </data>
-  <data name="RemainingLabel" xml:space="preserve">
-    <value>Осталось:</value>
   </data>
   <data name="NoActiveCorpProjects" xml:space="preserve">
     <value>Нет действующих проектов корпорации.</value>
@@ -333,24 +279,6 @@
   </data>
   <data name="NoStandingProjectsDefinedNote" xml:space="preserve">
     <value>Постоянные проекты не заданы. Нажмите «+ Добавить проект», чтобы создать проект.</value>
-  </data>
-  <data name="SelectAProjectAboveNote" xml:space="preserve">
-    <value>Выберите проект выше, чтобы увидеть подробности.</value>
-  </data>
-  <data name="TabDetails" xml:space="preserve">
-    <value>Подробности</value>
-  </data>
-  <data name="ConfigurationLabel" xml:space="preserve">
-    <value>Конфигурация</value>
-  </data>
-  <data name="TabContributors" xml:space="preserve">
-    <value>Участники</value>
-  </data>
-  <data name="ColContributed" xml:space="preserve">
-    <value>Вклад</value>
-  </data>
-  <data name="ColOfTarget" xml:space="preserve">
-    <value>% от цели</value>
   </data>
   <data name="TabTop10Lists" xml:space="preserve">
     <value>Списки топ-10</value>
@@ -1500,9 +1428,6 @@
   </data>
   <data name="SummaryRowTotalExpenses" xml:space="preserve">
     <value>Общие расходы</value>
-  </data>
-  <data name="SummaryRowNetPosition" xml:space="preserve">
-    <value>Чистый результат</value>
   </data>
   <data name="SummaryRowKills" xml:space="preserve">
     <value>Победы</value>
@@ -2655,5 +2580,83 @@
   </data>
   <data name="CareerSoldierOfFortune" xml:space="preserve">
     <value>Солдат удачи</value>
+  </data>
+  <data name="TabWallet" xml:space="preserve">
+    <value>Кошелёк</value>
+  </data>
+  <data name="WalletShow" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="WalletAllIncome" xml:space="preserve">
+    <value>Все доходы</value>
+  </data>
+  <data name="WalletAllExpenses" xml:space="preserve">
+    <value>Все расходы</value>
+  </data>
+  <data name="TipPeriodShared" xml:space="preserve">
+    <value>Один период для кошелька, добычи и киллмейлов</value>
+  </data>
+  <data name="HeadAgainstBefore" xml:space="preserve">
+    <value>{0} к предыдущему периоду</value>
+  </data>
+  <data name="HeadInMonth" xml:space="preserve">
+    <value>{0} за {1}</value>
+  </data>
+  <data name="HeadMonth" xml:space="preserve">
+    <value>Месяц</value>
+  </data>
+  <data name="HeadLast24Hours" xml:space="preserve">
+    <value>Последние 24 часа</value>
+  </data>
+  <data name="HeadPaidIn" xml:space="preserve">
+    <value>Плательщиков</value>
+  </data>
+  <data name="HeadPaidInTip" xml:space="preserve">
+    <value>Все, кто за этот период платил налоги с охоты или промышленности либо делал пожертвования</value>
+  </data>
+  <data name="HeadTopPayer" xml:space="preserve">
+    <value>Больше всех внёс</value>
+  </data>
+  <data name="HeadMiners" xml:space="preserve">
+    <value>Игроков в добыче</value>
+  </data>
+  <data name="HeadTopMiner" xml:space="preserve">
+    <value>Лучший добытчик</value>
+  </data>
+  <data name="HeadMostMined" xml:space="preserve">
+    <value>Самая ценная руда</value>
+  </data>
+  <data name="HeadActiveProjects" xml:space="preserve">
+    <value>Активных проектов</value>
+  </data>
+  <data name="HeadNearestDone" xml:space="preserve">
+    <value>Ближе всего к завершению</value>
+  </data>
+  <data name="HeadPaidToCorp" xml:space="preserve">
+    <value>Внесено в корпорацию</value>
+  </data>
+  <data name="HeadPaidOutToThem" xml:space="preserve">
+    <value>Выплачено участнику</value>
+  </data>
+  <data name="HeadPaidByMonth" xml:space="preserve">
+    <value>Внесено за последние 12 месяцев</value>
+  </data>
+  <data name="HeadProject" xml:space="preserve">
+    <value>Проект</value>
+  </data>
+  <data name="HeadProjectAsks" xml:space="preserve">
+    <value>Что требуется</value>
+  </data>
+  <data name="HeadProgress" xml:space="preserve">
+    <value>Прогресс</value>
+  </data>
+  <data name="HeadContributors" xml:space="preserve">
+    <value>Участники</value>
+  </data>
+  <data name="ColDestroyed" xml:space="preserve">
+    <value>Уничтожено</value>
+  </data>
+  <data name="ColLost" xml:space="preserve">
+    <value>Потеряно</value>
   </data>
 </root>

@@ -86,6 +86,27 @@ public sealed class RowDetailsViewModel(int typeId, string name, Action close) :
     public Axis[]    XAxes  { get; private set; } = [];
     public Axis[]    YAxes  { get; private set; } = [];
 
+    /// <summary>An amount for each month as columns, for a row about somebody rather than an item.</summary>
+    public void ShowMonths(string title, IReadOnlyList<(string Month, decimal Amount)> months)
+    {
+        ChartTitle = title;
+        Series =
+        [
+            new ColumnSeries<double>
+            {
+                Values = [.. months.Select(m => (double)m.Amount)], Fill = new SolidColorPaint(Palette.Sk("Accent")), Stroke = null, MaxBarWidth = 18,
+                YToolTipLabelFormatter = p => IskText.Short(p.Coordinate.PrimaryValue),
+            },
+        ];
+        XAxes = [new Axis { Labels = [.. months.Select(m => m.Month)], LabelsRotation = -45, LabelsPaint = ChartPaint.Labels, SeparatorsPaint = null, MinStep = 1, TextSize = FontSizes.Small }];
+        YAxes = [new Axis { MinLimit = 0, LabelsPaint = ChartPaint.Labels, SeparatorsPaint = ChartPaint.Separators, Labeler = v => IskText.Axis(v), TextSize = FontSizes.Small }];
+        ChartPaint.TrackAxesOf(this);
+        this.RaisePropertyChanged(nameof(Series));
+        this.RaisePropertyChanged(nameof(XAxes));
+        this.RaisePropertyChanged(nameof(YAxes));
+        HasChart = true;
+    }
+
     /// <summary>The average price each day as a line, and the units sold as columns behind it.</summary>
     public void ShowPrices(string region, IReadOnlyList<MarketTypeHistory> days)
     {

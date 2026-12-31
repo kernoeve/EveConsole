@@ -39,9 +39,10 @@
           <TextBlock Classes="small" Text="{Binding Caption}" />
           <StackPanel Orientation="Horizontal" Spacing="8" Height="27">
             <views:TypeIcon TypeId="{Binding TypeId}" IconSize="64" Width="26" Height="26" IsVisible="{Binding IsItem}" />
-            <TextBlock Classes="figure" Classes.item="{Binding IsItem}" Classes.good="{Binding IsGood}" Classes.warn="{Binding IsWarn}"
+            <Image views:WebImage.Path="{Binding Portrait}" Width="26" Height="26" IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="figure" Classes.item="{Binding IsNamed}" Classes.good="{Binding IsGood}" Classes.warn="{Binding IsWarn}"
                        Classes.bad="{Binding IsBad}" Text="{Binding Figure}" />
-            <TextBlock Classes="figure item good" FontWeight="Normal" Text="{Binding Gain}" IsVisible="{Binding IsItem}" />
+            <TextBlock Classes="figure item good" FontWeight="Normal" Text="{Binding Gain}" IsVisible="{Binding IsNamed}" />
             <StackPanel VerticalAlignment="Center" Spacing="3" IsVisible="{Binding HasBeside}">
               <TextBlock Classes="small" Text="{Binding Detail}" IsVisible="{Binding HasDetail}" />
               <ProgressBar Value="{Binding BarPercent}" Maximum="100" MinWidth="0" Width="120" HorizontalAlignment="Left" IsVisible="{Binding HasBar}" />

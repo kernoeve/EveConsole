@@ -21,6 +21,9 @@ public sealed record HeadlineFigure(string Caption, string Figure, FigureTone To
     /// <summary>An item named by the figure: its picture goes in front, and the name is written smaller than a number.</summary>
     public int TypeId { get; init; }
 
+    /// <summary>Somebody named by the figure: a portrait's or a logo's path on EVE's image server (<c>WebImage</c>), in front the same way.</summary>
+    public string? Portrait { get; init; }
+
     /// <summary>What that item brings, after its name.</summary>
     public string Gain { get; init; } = "";
 
@@ -31,6 +34,7 @@ public sealed record HeadlineFigure(string Caption, string Figure, FigureTone To
     public bool   IsWarn     => Tone == FigureTone.Warn;
     public bool   IsBad      => Tone == FigureTone.Bad;
     public bool   IsItem     => TypeId > 0;
+    public bool   IsNamed    => IsItem || Portrait is not null;
     public bool   HasBeside  => Detail.Length > 0 || Filled is not null;
     public bool   HasDetail  => Detail.Length > 0;
     public bool   HasBar     => Filled is not null;
