@@ -246,7 +246,7 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
     var sections = MonthlySummaryReport.SlackSections(lines);
     Check("summary: a section each", sections.Count == 3);
     Check("summary: a total stands apart with its change and percentage", sections[0].Main == new SlackSummaryRow("Total income", "1.62B", "+210.00M (+14.9%)") && sections[0].Rows.Count == 3, $"{sections[0].Main}");
-    Check("summary: so does an only line, and no change is a dash", sections[1].Main == new SlackSummaryRow("Net position", "680.00M", "–") && sections[1].Rows.Count == 0, $"{sections[1].Main}");
+    Check("summary: so does an only line, and no change is a dash", sections[1].Main is { Value: "680.00M", Change: "–" } && sections[1].Rows.Count == 0, $"{sections[1].Main}");
     Check("summary: a section with neither has only rows", sections[2].Main is null && sections[2].Rows.Count == 2);
     Check("summary: the change itself where there is no percentage", sections[0].Rows[2].Change == "+5.00M" && sections[2].Rows[1].Change == "+2.1 pts");
 
@@ -259,12 +259,23 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
     Check("summary: two to a row, a lone box keeping its width", grid.GetArrayLength() == 2 && grid.EnumerateArray().All(r => r.GetProperty("items").GetArrayLength() == 2));
     JsonElement Kids(int row, int item) => grid[row].GetProperty("items")[item].GetProperty("block").GetProperty("child_blocks");
     Check("summary: the total first, then the rows", Kids(0, 0).GetArrayLength() == 2 && Kids(0, 0)[0].GetProperty("text").GetProperty("text").GetString() == "Total income\n*1.62B*   +210.00M (+14.9%)");
-    Check("summary: an only line is the whole box", Kids(0, 1).GetArrayLength() == 1);
-    string[] rows = [.. new[] { Kids(0, 0)[1], Kids(1, 0)[0] }.SelectMany(k => k.GetProperty("elements")[0].GetProperty("text").GetString()!.Split('\n'))];
+    var wide = SlackRichBlocks.SummaryBoxes("x", "y", "z", [new("Wide", null, [new(new string('W', 14), "1855.08B", "+655.37B", "+54.6%")]), new("Room", null, [new("Ratting tax", "59.22B", "-13.98B", "-19.1%")])]);
+    var said = JsonSerializer.Serialize(wide[1].Block);
+    Check("summary: the change and the percentage where both fit", said.Contains("13.98B") && said.Contains("19.1%"));
+    Check("summary: only the percentage where a name would be cut", !said.Contains("655.37B") && said.Contains("54.6%"));
+    SlackSummarySection Tall(string title, int rows, bool main = false) =>
+        new(title, main ? new SlackSummaryRow("Sum", "1", "+1") : null, [.. Enumerable.Range(1, rows).Select(i => new SlackSummaryRow($"Row {i}", "1", "+1", "+1.0%"))]);
+    var paired = Json(SlackRichBlocks.SummaryBoxes("x", "y", "z", [Tall("Income", 6, true), Tall("Expenses", 5, true), Tall("Net", 0, true), Tall("Combat", 5), Tall("Mining", 2), Tall("Projects", 4), Tall("Members", 0, true)])[1].Block).GetProperty("rows");
+    var titles = paired.EnumerateArray().SelectMany(r => r.GetProperty("items").EnumerateArray()).Select(i => i.GetProperty("block")).Where(b => b.TryGetProperty("title", out _)).ToList();
+    Check("summary: each box beside one of about its height", string.Join(",", titles.Select(b => b.GetProperty("title").GetProperty("text").GetString())) == "Income,Expenses,Net,Mining,Combat,Projects,Members", string.Join(",", titles.Select(b => b.GetProperty("title").GetProperty("text").GetString())));
+    int LinesOf(JsonElement box) => box.GetProperty("child_blocks").EnumerateArray().Last().GetProperty("elements")[0].GetProperty("text").GetString()!.Split('\n').Length;
+    Check("summary: and as tall as it", LinesOf(titles[0]) == LinesOf(titles[1]) && LinesOf(titles[4]) == LinesOf(titles[5]));
+    Check("summary: an only line is the whole box", Json(SlackRichBlocks.SummaryBoxes("x", "y", "z", [sections[1]])[1].Block).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks").GetArrayLength() == 1);
+    string[] rows = [.. new[] { Kids(0, 0)[1], Kids(1, 0)[0] }.SelectMany(k => k.GetProperty("elements")[0].GetProperty("text").GetString()!.Split('\n')).Where(r => r != "\u2800")];
     Check("summary: every row", rows.Length == 5, rows.Length.ToString());
-    Check("summary: every row fits, a long name cut", rows.All(r => Drawn(r.Replace("&amp;", "&")) <= 21500 + 170) && rows[1].Contains("..."), string.Join(",", rows.Select(r => Drawn(r.Replace("&amp;", "&")))));
+    Check("summary: every row fits, a long name cut", rows.All(r => Drawn(r.Replace("&amp;", "&")) <= 23000 + 170) && rows[1].Contains("..."), string.Join(",", rows.Select(r => Drawn(r.Replace("&amp;", "&")))));
     var ends = rows.Select(r => Drawn(r.Replace("&amp;", "&"))).ToList();
-    Check("summary: a box's rows end together", ends[..3].Max() - ends[..3].Min() <= 170 && ends[3..].Max() - ends[3..].Min() <= 170, string.Join(",", ends));
+    Check("summary: a box's rows end together", ends[..3].Max() - ends[..3].Min() <= 170, string.Join(",", ends));
     Check("summary: no sections, no message", SlackRichBlocks.SummaryBoxes("x", "y", "z", []).Count == 0);
 
     // A real month, every section, in every language: nothing cut, nothing too wide.

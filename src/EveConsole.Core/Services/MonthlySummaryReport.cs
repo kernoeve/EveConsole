@@ -89,7 +89,7 @@ public static class MonthlySummaryReport
         Isk(CorpText.SummaryRowTotalExpenses,  c.TotalExpense,           p.TotalExpense, total: true);
 
         Header("net");
-        Isk(CorpText.SummaryRowNetPosition, c.Net, p.Net, c.Net >= 0 ? "#70ad47" : "#cc6666");
+        Isk(CorpText.SummarySectionNet, c.Net, p.Net, c.Net >= 0 ? "#70ad47" : "#cc6666");
 
         Header("combat");
         Count(CorpText.SummaryRowKills,  c.Kills,  p.Kills);
@@ -210,10 +210,7 @@ public static class MonthlySummaryReport
         // A dash where nothing changed, as the other boxes write it.
         static string Said(string cell) => cell == "—" ? "–" : cell;
 
-        // The change itself where there is no percentage: nothing the month before to be a share of,
-        // or a figure that is a percentage already.
-        static SlackSummaryRow Row(SummaryLine l) =>
-            new(l.Label, Said(l.Value), Said(l.Percent.Length > 0 ? l.Percent : l.Change));
+        static SlackSummaryRow Row(SummaryLine l) => new(l.Label, Said(l.Value), Said(l.Change), l.Percent);
 
         static SlackSummaryRow Main(SummaryLine l) =>
             new(l.Label, Said(l.Value), l.Percent.Length > 0 && l.Change != "—" ? $"{l.Change} ({l.Percent})" : Said(l.Change));

@@ -183,8 +183,8 @@ public sealed record SlackRichList(string Title, IReadOnlyList<SlackRichRow> Row
 /// <param name="Share">The share of the whole, not of the list.</param>
 public sealed record SlackRichRow(string Name, string Icon, string LargeIcon, string? Value, string? FeaturedValue, string Share);
 
-/// <summary>One line of the monthly summary in a box: what it is, how much, and its change.</summary>
-public sealed record SlackSummaryRow(string Label, string Value, string Change);
+/// <summary>One line of the monthly summary in a box: what it is, how much, its change, and that change as a percentage where it has one.</summary>
+public sealed record SlackSummaryRow(string Label, string Value, string Change, string Percent = "");
 
 /// <summary>One section of the monthly summary.</summary>
 /// <param name="Main">What the section adds up to, or its only line; null where it has neither.</param>
@@ -578,13 +578,50 @@ public static partial class SlackRichBlocks
 
     // ── Monthly summary ──────────────────────────────────────────────────────
 
+    /// <summary>A line that is drawn empty. ⚠️ Not a space of any kind: Slack takes those off the end of a text.</summary>
+    private const string BlankLine = "\u2800";
+
+    /// <summary>
+    /// The sections in the order they stand two to a row, and how many empty lines each box takes to be as tall as its neighbour.
+    ///
+    /// <para>Slack keeps each box its own height, and a short box beside a tall one leaves a hole. So the first
+    /// section left stands beside the earliest that is within a line of it, or beside the nearest where none is.</para>
+    /// </summary>
+    private static (IReadOnlyList<SlackSummarySection> Sections, int[] Blanks) SideBySide(IReadOnlyList<SlackSummarySection> sections)
+    {
+        // What a section adds up to is two lines, its name and its figure.
+        static int Lines(SlackSummarySection s) => s.Rows.Count + (s.Main is null ? 0 : 2);
+
+        var left    = sections.ToList();
+        var ordered = new List<SlackSummarySection>();
+        var blanks  = new int[sections.Count];
+        while (left.Count > 0)
+        {
+            var one = left[0];
+            left.RemoveAt(0);
+            ordered.Add(one);
+            if (left.MinBy(s => Math.Max(Math.Abs(Lines(s) - Lines(one)), 1)) is not { } other) break;
+            left.Remove(other);
+            ordered.Add(other);
+
+            var apart = Lines(one) - Lines(other);
+            blanks[apart > 0 ? ordered.Count - 1 : ordered.Count - 2] = Math.Abs(apart);
+        }
+        return (ordered, blanks);
+    }
+
+    /// <summary>What a summary's row may take in a box two to a row: about 303 px of the 315 between the box's edges, measured from a real post.</summary>
+    private const int SummaryRowLimit = 23000;
+
+    /// <summary>Between the summary's columns: as much as the first where the box has it. With less than the second, the change gives way to the percentage.</summary>
+    private const int SummaryGap = 2200, SummaryLeastGap = 1100;
+
     /// <summary>
     /// The monthly summary: whose it is and for which month beside the corp's logo, then a box for
     /// each section, two to a row.
     ///
-    /// <para>⚠️ A row's change is its percentage only. The amount, the change and the percentage
-    /// together are wider than a box two to a row takes, and a row that wraps loses its columns. The
-    /// line a section adds up to stands above its rows and has all three.</para>
+    /// <para>⚠️ A row has its change and its percentage where the box has room for both. Where that
+    /// would cut a name, the whole box keeps only the percentage: a row that wraps loses its columns.</para>
     ///
     /// <para>⚠️ The rows are lines of one text block, so a section is not held to a box's ten.</para>
     /// </summary>
@@ -593,19 +630,42 @@ public static partial class SlackRichBlocks
     {
         if (sections.Count == 0) return [];
 
-        bool[] right = [false, true, true];
+        bool[] right = [false, true, true, true];
+        var (ordered, blanks) = SideBySide(sections);
 
-        var boxes = sections.Select(s =>
+        static int Widest(IEnumerable<string> texts) => texts.Select(SlackColumns.Width).DefaultIfEmpty(0).Max();
+
+        var boxes = ordered.Select((s, at) =>
         {
             // Box by box. The month's widest figure is the units mined, and measured across every
             // box it took the room the longer names elsewhere need.
-            var value  = s.Rows.Select(r => SlackColumns.Width(r.Value)).DefaultIfEmpty(0).Max();
-            var change = s.Rows.Select(r => SlackColumns.Width(r.Change)).DefaultIfEmpty(0).Max();
-            var room   = JobRowLimit - JobLeadGap - value - JobLeadGap - change;
-            var name   = s.Rows.Select(r => SlackColumns.Width(SlackColumns.Cut(r.Label, room))).DefaultIfEmpty(0).Max();
+            var label   = Widest(s.Rows.Select(r => r.Label));
+            var value   = Widest(s.Rows.Select(r => r.Value));
+            var change  = Widest(s.Rows.Select(r => r.Change));
+            var percent = Widest(s.Rows.Select(r => r.Percent));
+            var gap     = Math.Min(SummaryGap, (SummaryRowLimit - label - value - change - percent) / 3);
+            var both    = percent > 0 && gap >= SummaryLeastGap;
 
-            int[] starts = [0, name + JobLeadGap, name + JobLeadGap + value + JobLeadGap];
-            int[] widths = [name, value, change];
+            // The change itself where there is no percentage: nothing the month before to be a share of, or a percentage already.
+            string Moved(SlackSummaryRow r) => both || r.Percent.Length == 0 ? r.Change : r.Percent;
+            if (!both)
+            {
+                change  = Widest(s.Rows.Select(Moved));
+                percent = 0;
+                gap     = Math.Clamp((SummaryRowLimit - label - value - change) / 2, JobLeadGap, SummaryGap);
+            }
+            var room = SummaryRowLimit - value - change - percent - (both ? 3 : 2) * gap;
+            var name = Math.Min(label, room);
+
+            var changeAt = name + gap + value + gap;
+            int[] starts = [0, name + gap, changeAt, changeAt + change + gap];
+            int[] widths = [name, value, change, percent];
+            string Line(SlackSummaryRow r)
+            {
+                string[] cells = [SlackColumns.Cut(r.Label, room), r.Value, Moved(r)];
+                var n = both && r.Percent.Length > 0 ? 4 : 3;
+                return SlackColumns.Place(n == 4 ? [.. cells, r.Percent] : cells, starts[..n], widths[..n], right[..n]);
+            }
 
             var children = new List<object>();
             if (s.Main is { } main)
@@ -619,9 +679,8 @@ public static partial class SlackRichBlocks
                 });
             }
 
-            if (s.Rows.Count > 0)
-                children.Add(Context(Mrkdwn(string.Join("\n", s.Rows.Select(r =>
-                    SlackColumns.Place([SlackColumns.Cut(r.Label, room), r.Value, r.Change], starts, widths, right))))));
+            var lines = s.Rows.Select(Line).Concat(Enumerable.Repeat(BlankLine, blanks[at])).ToList();
+            if (lines.Count > 0) children.Add(Context(Mrkdwn(string.Join("\n", lines))));
 
             return new Dictionary<string, object>
             {
