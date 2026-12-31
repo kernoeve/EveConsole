@@ -616,4 +616,7 @@
   <data name="ColPicture" xml:space="preserve">
     <value>图片</value>
   </data>
+  <data name="ColRowMark" xml:space="preserve">
+    <value>整行</value>
+  </data>
 </root>

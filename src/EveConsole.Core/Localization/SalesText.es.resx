@@ -2536,4 +2536,28 @@ No se destruye nada: sus encargos se quedan en Seguimiento de encargos, y se con
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare rechazó {0}: {1}</value>
   </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>Pedidos abiertos</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>Con faltantes</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>Pagarán los compradores</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>Pagaremos</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>Sin contar {0} sin coste de fabricación</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>Cómo va</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>Precio y beneficio</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>Este pedido</value>
+  </data>
 </root>

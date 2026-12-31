@@ -14,6 +14,10 @@ namespace EveConsole.ViewModels;
 /// <summary>A line of what is known about a row.</summary>
 public sealed record RowDetailLine(string Label, string Value, FigureTone Tone = FigureTone.Plain)
 {
+    /// <summary>Where a click on the value goes; null for one that names nothing to open.</summary>
+    public Action? Open { get; init; }
+    public bool IsLink => Open is not null;
+
     public bool IsGood => Tone == FigureTone.Good;
     public bool IsWarn => Tone == FigureTone.Warn;
     public bool IsBad  => Tone == FigureTone.Bad;

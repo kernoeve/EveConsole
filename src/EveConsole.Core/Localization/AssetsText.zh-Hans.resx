@@ -1639,4 +1639,22 @@ Warrior II 5
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>缺少但没有价格、未计入的物品：{0:N0}</value>
   </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>堆叠</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>地点</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>此堆叠</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>总计</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>其他地点（{0}）</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>单件制造成本</value>
+  </data>
 </root>

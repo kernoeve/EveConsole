@@ -1711,4 +1711,22 @@ Modifier la liste la fait réapparaître.</value>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Objets manquants sans prix, non comptés : {0:N0}</value>
   </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>Piles</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>Lieux</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>Cette pile</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>En tout</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>Autres lieux ({0})</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>Coût de fabrication par unité</value>
+  </data>
 </root>

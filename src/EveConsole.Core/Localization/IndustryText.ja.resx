@@ -1969,4 +1969,25 @@
   <data name="TipOppsHeadMonth" xml:space="preserve">
     <value>過去30日間にリージョンで購入された全量を製造していた場合に、利益が最も大きかったアイテム。</value>
   </data>
+  <data name="JobsHeadRunning" xml:space="preserve">
+    <value>進行中</value>
+  </data>
+  <data name="JobsHeadReady" xml:space="preserve">
+    <value>受け取り可能</value>
+  </data>
+  <data name="JobsHeadNext" xml:space="preserve">
+    <value>次の完了</value>
+  </data>
+  <data name="JobsHeadValue" xml:space="preserve">
+    <value>製造中の価値</value>
+  </data>
+  <data name="JobDetailJob" xml:space="preserve">
+    <value>このジョブ</value>
+  </data>
+  <data name="JobDetailMoney" xml:space="preserve">
+    <value>コストと価値</value>
+  </data>
+  <data name="JobDetailWhere" xml:space="preserve">
+    <value>担当と場所</value>
+  </data>
 </root>

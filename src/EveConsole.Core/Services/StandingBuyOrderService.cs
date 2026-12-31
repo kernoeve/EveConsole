@@ -56,7 +56,10 @@ public sealed record StandingBuyOrderRow(
 
     /// <summary>What a unit costs to build, as the build cost pass last worked it out; null for
     /// an item that is not built, or not yet costed.</summary>
-    double? BuildCost = null)
+    double? BuildCost = null,
+
+    /// <summary>What the game holds for the live orders behind it, together.</summary>
+    decimal Escrow = 0)
 {
     /// <summary>The nearest price the game takes that beats the bid ahead of ours; null when none is.</summary>
     public decimal? BeatingPrice => IsOutbid && CompetingBestBid is { } theirs ? PriceStep.Beating(theirs, buying: true) : null;
@@ -174,7 +177,7 @@ public class StandingBuyOrderService(IDbContextFactory<AppDbContext> dbFactory,
             .AsNoTracking()
             .Where(o => o.IsBuyOrder && !o.IsHistory)
             .Select(o => new { o.OrderId, o.OwnerId, o.OwnerType, o.TypeId, o.LocationId,
-                               o.Price, o.VolumeRemain, o.VolumeTotal,
+                               o.Price, o.VolumeRemain, o.VolumeTotal, o.Escrow,
                                o.Issued, o.Duration })
             .ToListAsync(ct);
 
@@ -395,7 +398,8 @@ public class StandingBuyOrderService(IDbContextFactory<AppDbContext> dbFactory,
                 PlacedById           : placedByHere,
                 PlacedByName         : placedByHere > 0 ? charNames.GetValueOrDefault(placedByHere, "") : "",
                 MarketValue          : ValueOf(sbo.TypeId),
-                BuildCost            : BuildOf(sbo.TypeId)));
+                BuildCost            : BuildOf(sbo.TypeId),
+                Escrow               : matches.Sum(m => m.Escrow ?? 0)));
         }
 
         return rows;

@@ -2023,4 +2023,13 @@
     <value>{0} · yours</value>
     <comment>A price in the list of orders at a station that is one of the user's own; {0} is the price.</comment>
   </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>Running out</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>Little volume or little time left</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>What it is worth</value>
+  </data>
 </root>

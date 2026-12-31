@@ -714,6 +714,18 @@ static partial class Use
         Check.That(Row(FakeWorld.MinA)?.Status != EveConsole.Localization.MarketText.OrderStateMissing, "Mineral Alpha's standing order is not matched to Pilot Alpha's bid");
         Check.Equal(EveConsole.Localization.MarketText.OrderStateMissing, Row(FakeWorld.Part)?.Status ?? "", "the component's standing order, which nobody bids for");
 
+        string? Above(string caption) => vm.Headline.FirstOrDefault(f => f.Caption == caption)?.Figure;
+        Check.Equal($"{vm.Rows.Count(r => r.Status == EveConsole.Localization.MarketText.OrderStateMissing):N0}", Above(EveConsole.Localization.MarketText.OrderStateMissing), "missing orders above the list");
+        Check.Equal(IskText.Short(bid.Escrow ?? 0), Above(EveConsole.Localization.MarketText.OrdersIskEscrow), "ISK in escrow above the list");
+        vm.Selected = Row(FakeWorld.MinA);
+        await Ui.Settle(300);
+        Picked(t, () => vm.Details, FakeWorld.MinA, EveConsole.Localization.MarketText.DetailThisOrder, EveConsole.Localization.MarketText.StandDetailWorth);
+        await Ui.Expect(() => vm.Details?.Groups.Any(g => g.Title == EveConsole.Localization.MarketText.DetailBestBuys) == true, "no bids at the station beside the order picked");
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "refreshing with an order picked", 30);
+        Check.That(vm.Selected?.TypeId == FakeWorld.MinA && vm.Details?.TypeId == FakeWorld.MinA, "a refresh lets go of the order picked");
+        await PanelClosesAsync(t, () => vm.Details);
+        Check.That(vm.Selected is null, "the order is still picked once its panel is closed");
+
         var added = await vm.AddItemsAsync([FakeWorld.MinB], o => Task.FromResult<StandingBuyOrder?>(o));
         Check.That(added is not null, "sending Mineral Bravo over added nothing");
         if (await Ui.Expect(() => Row(FakeWorld.MinB) is not null, "Mineral Bravo, sent from another tool, is not listed", 20))

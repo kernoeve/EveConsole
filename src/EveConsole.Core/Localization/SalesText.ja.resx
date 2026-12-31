@@ -2488,4 +2488,28 @@
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare が {0} を拒否しました：{1}</value>
   </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>未完了の注文</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>数量不足</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>買い手の支払額</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>当方の支払額</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>製造コスト不明の {0} 件を除く</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>進み具合</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>価格と利益</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>この注文</value>
+  </data>
 </root>

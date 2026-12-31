@@ -1498,4 +1498,13 @@
   <data name="DetailYours" xml:space="preserve">
     <value>{0}・自分の注文</value>
   </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>残りわずか</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>残り数量または残り時間がわずかです</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>アイテムの価値</value>
+  </data>
 </root>

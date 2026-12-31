@@ -616,4 +616,7 @@
   <data name="ColPicture" xml:space="preserve">
     <value>画像</value>
   </data>
+  <data name="ColRowMark" xml:space="preserve">
+    <value>行全体</value>
+  </data>
 </root>

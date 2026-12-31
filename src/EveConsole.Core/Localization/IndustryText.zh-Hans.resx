@@ -1969,4 +1969,25 @@
   <data name="TipOppsHeadMonth" xml:space="preserve">
     <value>若该星域过去 30 天买入的每一件都由你制造，利润最高的物品。</value>
   </data>
+  <data name="JobsHeadRunning" xml:space="preserve">
+    <value>进行中</value>
+  </data>
+  <data name="JobsHeadReady" xml:space="preserve">
+    <value>可交付</value>
+  </data>
+  <data name="JobsHeadNext" xml:space="preserve">
+    <value>下一个完成</value>
+  </data>
+  <data name="JobsHeadValue" xml:space="preserve">
+    <value>在制价值</value>
+  </data>
+  <data name="JobDetailJob" xml:space="preserve">
+    <value>此作业</value>
+  </data>
+  <data name="JobDetailMoney" xml:space="preserve">
+    <value>成本与价值</value>
+  </data>
+  <data name="JobDetailWhere" xml:space="preserve">
+    <value>人员与地点</value>
+  </data>
 </root>

@@ -32,6 +32,18 @@ internal static class ClockService
 // Shared time-remaining calculation used by SelectableCell and the detail panel.
 internal static class TimeRemainingHelper
 {
+    /// <summary>How much of a running job's time is left, 0 to 100; null for one that is done.</summary>
+    public static double? Left(GridRow row)
+    {
+        if (row["Status"].ToLowerInvariant() is not ("active" or "paused")
+            || When(row["Start Date Raw"]) is not { } start || When(row["End Date Raw"]) is not { } end || end <= start) return null;
+        var left = (end - AppClock.UtcNow) / (end - start) * 100;
+        return left > 0 ? Math.Min(left, 100) : null;
+    }
+
+    private static DateTimeOffset? When(string raw) => DateTimeOffset.TryParse(raw, null,
+        System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal, out var at) ? at : null;
+
     public static string Compute(GridRow row)
     {
         var status = row["Status"].ToLowerInvariant();
@@ -69,19 +81,21 @@ internal sealed class CellSelectionService
     private Dictionary<GridRow, int>? _rowIdx;
     private Dictionary<string, int>?  _colIdx;
     private int                       _rowCount;
+    private List<string>              _cols = [];   // the columns can be moved and hidden
 
     public void Set(DataGrid grid,
                     List<GridRow> rows, List<string> cols,
                     int r0, int r1, int c0, int c1)
     {
         bool rebuild = _grid != grid || _rowIdx is null || _colIdx is null
-                    || _rowCount != rows.Count;
+                    || _rowCount != rows.Count || !_cols.SequenceEqual(cols);
         _grid     = grid;
         _r0 = r0; _r1 = r1; _c0 = c0; _c1 = c1;
         _rowCount = rows.Count;
 
         if (rebuild)
         {
+            _cols   = cols;
             _rowIdx = new(rows.Count);
             for (int i = 0; i < rows.Count; i++) _rowIdx[rows[i]] = i;
             _colIdx = new(cols.Count);
@@ -159,6 +173,9 @@ internal sealed class SelectableCell : Border
     /// <summary>Where this cell's text goes when clicked. Null for an ordinary cell.</summary>
     private readonly Action<GridRow>? _onClick;
 
+    /// <summary>Under a countdown, as in <see cref="TimeBar"/>.</summary>
+    private readonly ProgressBar? _bar;
+
     private readonly CellIcon? _icon;
     private readonly Image? _picture;
     private readonly Avalonia.Controls.Shapes.Path? _glyph;
@@ -225,7 +242,14 @@ internal sealed class SelectableCell : Border
             TextAlignment       = rightAlign ? TextAlignment.Right         : TextAlignment.Left,
         };
         _icon = icon;
-        if (icon is null) Child = _tb;
+        if (_isTimeRemaining)
+        {
+            _bar = new ProgressBar { Minimum = 0, Maximum = 100, MinWidth = 0, MinHeight = 0, Height = 3, Margin = new Thickness(6, 0, 8, 0), Foreground = Palette.Info };
+            var time = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), VerticalAlignment = VerticalAlignment.Center, Children = { _tb, _bar } };
+            Grid.SetRow(_bar, 1);
+            Child = time;
+        }
+        else if (icon is null) Child = _tb;
         else
         {
             _picture = new Image { Width = 16, Height = 16, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -286,6 +310,13 @@ internal sealed class SelectableCell : Border
         _tb.Text = _isTimeRemaining && row is not null
             ? TimeRemainingHelper.Compute(row)
             : row?[_col] ?? "";
+
+        if (_bar is not null)
+        {
+            var left = row is null ? null : TimeRemainingHelper.Left(row);
+            _bar.IsVisible = left is not null;
+            _bar.Value     = left ?? 0;
+        }
 
         // A flagged row paints all of its text, not just the cell that explains why.
         // Every cell in the row reads the same GridRow, so setting it here is enough.

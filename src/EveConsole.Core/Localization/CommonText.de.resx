@@ -616,4 +616,7 @@
   <data name="ColPicture" xml:space="preserve">
     <value>Bild</value>
   </data>
+  <data name="ColRowMark" xml:space="preserve">
+    <value>Ganze Zeile</value>
+  </data>
 </root>

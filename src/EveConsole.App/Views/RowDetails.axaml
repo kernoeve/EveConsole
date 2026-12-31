@@ -7,6 +7,7 @@
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
              x:Class="EveConsole.Views.RowDetails"
              x:DataType="vm:RowDetailsViewModel"
+             x:Name="Root"
              IsVisible="False">
   <!-- What is known about the row picked in the table beside it. Shows itself when it is given a row, and is dragged wider by its edge. -->
   <UserControl.Styles>
@@ -23,6 +24,11 @@
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="VerticalAlignment" Value="Bottom" />
     </Style>
+    <Style Selector="TextBlock.link">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBlock.link:pointerover"><Setter Property="TextDecorations" Value="Underline" /></Style>
     <Style Selector="TextBlock.good"><Setter Property="Foreground" Value="{DynamicResource GoodBrush}" /></Style>
     <Style Selector="TextBlock.warn"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}" /></Style>
     <Style Selector="TextBlock.bad"><Setter Property="Foreground" Value="{DynamicResource BadBrush}" /></Style>
@@ -56,6 +62,8 @@
           <TextBlock Text="{Binding Notes}" Foreground="{DynamicResource WarnBrush}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
         </Border>
 
+        <ContentControl Content="{Binding #Root.Extra}" IsVisible="{Binding #Root.Extra, Converter={x:Static ObjectConverters.IsNotNull}}" HorizontalContentAlignment="Stretch" />
+
         <ItemsControl ItemsSource="{Binding Groups}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="14" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
@@ -68,7 +76,7 @@
                     <DataTemplate x:DataType="vm:RowDetailLine">
                       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <TextBlock Classes="label" Text="{Binding Label}" />
-                        <TextBlock Grid.Column="1" Classes="value" MaxWidth="230" Classes.good="{Binding IsGood}" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsBad}" Text="{Binding Value}" />
+                        <TextBlock Grid.Column="1" Classes="value" MaxWidth="230" Classes.good="{Binding IsGood}" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsBad}" Classes.link="{Binding IsLink}" Text="{Binding Value}" Tapped="OnValueTapped" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>

@@ -1969,4 +1969,25 @@
   <data name="TipOppsHeadMonth" xml:space="preserve">
     <value>지난 30일 동안 이 지역에서 구매된 수량을 모두 제작했다면 이익이 가장 컸을 아이템입니다.</value>
   </data>
+  <data name="JobsHeadRunning" xml:space="preserve">
+    <value>진행 중</value>
+  </data>
+  <data name="JobsHeadReady" xml:space="preserve">
+    <value>수령 가능</value>
+  </data>
+  <data name="JobsHeadNext" xml:space="preserve">
+    <value>다음 완료</value>
+  </data>
+  <data name="JobsHeadValue" xml:space="preserve">
+    <value>제작 중인 가치</value>
+  </data>
+  <data name="JobDetailJob" xml:space="preserve">
+    <value>이 작업</value>
+  </data>
+  <data name="JobDetailMoney" xml:space="preserve">
+    <value>비용과 가치</value>
+  </data>
+  <data name="JobDetailWhere" xml:space="preserve">
+    <value>담당자와 장소</value>
+  </data>
 </root>

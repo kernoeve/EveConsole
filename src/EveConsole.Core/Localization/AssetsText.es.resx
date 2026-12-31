@@ -1711,4 +1711,22 @@ con Enter. Una vez valorada, la lista se pliega:
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Objetos que faltan sin precio, no contados: {0:N0}</value>
   </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>Pilas</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>Lugares</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>Esta pila</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>En total</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>Otros lugares ({0})</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>Coste de fabricación por unidad</value>
+  </data>
 </root>

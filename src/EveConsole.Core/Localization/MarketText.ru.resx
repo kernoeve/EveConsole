@@ -1561,4 +1561,13 @@
   <data name="DetailYours" xml:space="preserve">
     <value>{0} · ваш</value>
   </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>Заканчиваются</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>Осталось мало объёма или времени</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>Сколько это стоит</value>
+  </data>
 </root>

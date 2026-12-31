@@ -2655,4 +2655,25 @@
     <value>Would have made the most if you had built every unit the region bought in the last 30 days.</value>
     <comment>Tooltip on OppsHeadMonth.</comment>
   </data>
+  <data name="JobsHeadRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="JobsHeadReady" xml:space="preserve">
+    <value>Ready to deliver</value>
+  </data>
+  <data name="JobsHeadNext" xml:space="preserve">
+    <value>Next one done</value>
+  </data>
+  <data name="JobsHeadValue" xml:space="preserve">
+    <value>Value being made</value>
+  </data>
+  <data name="JobDetailJob" xml:space="preserve">
+    <value>This job</value>
+  </data>
+  <data name="JobDetailMoney" xml:space="preserve">
+    <value>Cost and value</value>
+  </data>
+  <data name="JobDetailWhere" xml:space="preserve">
+    <value>Who and where</value>
+  </data>
 </root>

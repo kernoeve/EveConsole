@@ -323,7 +323,112 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
     public Func<OrderDialogResult?, Task<OrderDialogResult?>>? ShowOrderDialog { get; set; }
 
     private TrackedOrderRowVm? _selected;
-    public TrackedOrderRowVm? Selected { get => _selected; set => this.RaiseAndSetIfChanged(ref _selected, value); }
+    public TrackedOrderRowVm? Selected { get => _selected; set { if (_filling || value == _selected) return; this.RaiseAndSetIfChanged(ref _selected, value); ShowPicked(); } }
+    private bool _filling;
+
+    // ── The order picked, beside the table ────────────────────────────────────
+
+    private readonly MarketDetailsService _market;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the order picked, beside the table; null for none.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private int _detailsOf;
+
+    /// <summary>Called again when the list has been read again, and keeps the panel then.</summary>
+    private void ShowPicked()
+    {
+        if (_selected is not { } r) { Details = null; return; }
+        if (Details is { } shown && _detailsOf == r.Id && shown.TypeId == r.TypeId && shown.Notes == r.PurchaseTip) { shown.Groups = GroupsOf(r); return; }
+        _detailsOf = r.Id;
+        Details = new(r.TypeId, r.Type, () => Selected = null)
+        {
+            Under = string.Join(" · ", new[] { r.SideText, r.Buyer }.Where(s => s.Length > 0)), Notes = r.PurchaseTip, Groups = GroupsOf(r),
+        };
+        _ = ReadPricesAsync(Details);
+    }
+
+    private static List<RowDetailGroup> GroupsOf(TrackedOrderRowVm r)
+    {
+        static void Line(List<RowDetailLine> to, string label, string value, FigureTone tone = FigureTone.Plain, Action? open = null)
+        {
+            if (value.Length > 0) to.Add(new(label, value, tone) { Open = open });
+        }
+
+        List<RowDetailLine> order = [];
+        Line(order, SalesText.ColStatus,     r.Status);
+        Line(order, SalesText.ColUnits,      r.UnitsText);
+        Line(order, SalesText.ColOrder,      r.OrderRef);
+        Line(order, SalesText.ColCreated,    r.CreatedText);
+        Line(order, SalesText.ColEstDate,    r.EstDate);
+        Line(order, SalesText.ColCompleted,  r.CompletedOn);
+        Line(order, SalesText.ColBuyer,      r.Buyer,      open: r.HasBuyerLink      ? r.OpenBuyer      : null);
+        Line(order, SalesText.ColContractTo, r.ContractTo, open: r.HasContractToLink ? r.OpenContractTo : null);
+        Line(order, SalesText.ColStore,      r.Store);
+        Line(order, SalesText.ColLabels,     r.Labels);
+
+        List<RowDetailLine> supply = [];
+        Line(supply, SalesText.ColOnHand,     r.StockText);
+        Line(supply, SalesText.ColIndyJob,    r.IndyJob);
+        Line(supply, SalesText.ColShort,      r.ShortfallText, FigureTone.Bad);
+        Line(supply, SalesText.ColOnContract, r.OnContractText);
+        Line(supply, SalesText.ColDelivered,  r.DeliveredText);
+        Line(supply, SalesText.ColContract,   r.Contract,      open: r.HasContractLink ? r.OpenContract : null);
+
+        List<RowDetailLine> money = [];
+        Line(money, SalesText.ColPurchasePrice, r.Purchase, r.AsksMore ? FigureTone.Bad : FigureTone.Plain);
+        if (r.Units > 1) Line(money, SalesText.DetailEach, IskText.Exact(r.PurchaseRaw / r.Units));
+        Line(money, SalesText.ColBuildCost,     r.Build);
+        Line(money, SalesText.ColProfit,        r.ProfitRaw > double.MinValue ? $"{r.Profit} ({r.ProfitPct})" : r.Profit,
+             r.ProfitRaw <= double.MinValue ? FigureTone.Plain : r.ProfitRaw < 0 ? FigureTone.Bad : FigureTone.Good);
+
+        List<RowDetailGroup> groups = [new(SalesText.OrdersDetailOrder, order)];
+        if (supply.Count > 0) groups.Add(new(SalesText.OrdersDetailSupply, supply));
+        groups.Add(new(SalesText.OrdersDetailMoney, money));
+        return groups;
+    }
+
+    private async Task ReadPricesAsync(RowDetailsViewModel details)
+    {
+        try
+        {
+            if (await Task.Run(() => _market.PricesInScopeAsync("Everywhere", null, details.TypeId, RowDetailsViewModel.ChartDays)) is { } prices)
+                details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errorLogger.Log(nameof(OrderTrackerViewModel), nameof(ReadPricesAsync), ex); }
+    }
+
+    // ── What the open orders come to ──────────────────────────────────────────
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>Of every order still open, whatever the filters list.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(List<TrackedOrderRowVm> orders)
+    {
+        var open = orders.Where(r => r.StatusRaw == "pending").ToList();
+        if (open.Count == 0) return [];
+        var lacking = open.Where(r => r.Shortfall > 0).ToList();
+        var costed  = open.Where(r => r.ProfitRaw > double.MinValue).ToList();
+        var profit  = costed.Sum(r => r.ProfitRaw);
+        List<HeadlineFigure> figures =
+        [
+            new(SalesText.OrdersHeadOpen,  $"{open.Count:N0}"),
+            new(SalesText.OrdersHeadShort, $"{lacking.Count:N0}", lacking.Count > 0 ? FigureTone.Bad : FigureTone.Good)
+                { Detail = lacking.Count > 0 ? Plurals.Format(SalesText.ResourceManager, nameof(SalesText.ContractUnitsOther), lacking.Sum(r => r.Shortfall)) : "" },
+        ];
+        if (open.Where(r => !r.IsBuy).Sum(r => r.PurchaseRaw) is > 0 and var selling) figures.Add(new(SalesText.OrdersHeadSelling, IskText.Short(selling)));
+        if (open.Where(r => r.IsBuy).Sum(r => r.PurchaseRaw) is > 0 and var buying)   figures.Add(new(SalesText.OrdersHeadBuying,  IskText.Short(buying)));
+        if (costed.Count > 0)
+            figures.Add(new(SalesText.ColProfit, IskText.Short(profit), profit < 0 ? FigureTone.Bad : FigureTone.Good)
+                { Tip = costed.Count < open.Count ? string.Format(SalesText.TipOrdersHeadUncosted, open.Count - costed.Count) : null });
+        return figures;
+    }
 
     // ── Filters ───────────────────────────────────────────────────────────────
     public IReadOnlyList<OrderStatusFilter> StatusFilters { get; } =
@@ -378,8 +483,10 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
                                  OrderLabelService labels,
                                  EntityBrowserService entities,
                                  AppErrorLogger errorLogger,
+                                 MarketDetailsService market,
                                  OrderFulfilmentService? fulfilment = null)
     {
+        _market        = market;
         _orders        = orders;
         _contracts     = contracts;
         _game          = game;
@@ -500,8 +607,12 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
         finally { _loading = false; }
     }
 
+    /// <summary>How many of the filters behind "More filters" are set.</summary>
+    public int MoreInUse => new[] { CreatedFrom.Length > 0 || CreatedThru.Length > 0, BuyerFilter.Length > 0, LabelFilter != AnyLabel }.Count(set => set);
+
     private void ApplyFilters()
     {
+        this.RaisePropertyChanged(nameof(MoreInUse));
         IEnumerable<TrackedOrderRowVm> q = _all;
 
         if (_statusFilter?.Value is string s) q = q.Where(r => r.StatusRaw == s);
@@ -531,9 +642,12 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
         // In place where the rows and their order have not changed, so a timed refresh does not
         // blank the grid and throw away the reader's scroll position. Falls back to a single
         // reset when the shape of the list changes.
+        _filling = true;
         Rows.SyncTo(list, r => r.Id, r => r.Signature);
+        _filling = false;
 
         if (keepId is { } id) Selected = Rows.FirstOrDefault(r => r.Id == id);
+        Headline = HeadlineOf(_all);
         StatusText = Plurals.Format(SalesText.ResourceManager, nameof(SalesText.OrdersShownOther), list.Count);
     }
 

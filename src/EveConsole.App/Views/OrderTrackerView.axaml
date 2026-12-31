@@ -3,6 +3,7 @@
              xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.OrderTrackerView"
              x:DataType="vm:OrderTrackerViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -67,34 +68,52 @@
           </StackPanel>
         </Grid>
 
+        <!-- Of every open order, whatever the filters below list. -->
+        <views:HeadlineFigures Items="{Binding Headline}" IsVisible="{Binding HasHeadline}" />
+
         <!-- Filters -->
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Status}" />
-          <ComboBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" MinWidth="110" />
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Created}" Margin="8 0 0 0" />
-          <TextBox Text="{Binding CreatedFrom}" PlaceholderText="{x:Static loc:SalesText.HintFromYyyyMmDd}" Width="115" />
-          <TextBox Text="{Binding CreatedThru}" PlaceholderText="{x:Static loc:SalesText.HintThruYyyyMmDd}" Width="115" />
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Type}" Margin="8 0 0 0" />
-          <TextBox Text="{Binding TypeFilter}" PlaceholderText="{x:Static loc:SalesText.HintItemName}" Width="150" />
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Buyer}" Margin="8 0 0 0" />
-          <TextBox Text="{Binding BuyerFilter}" PlaceholderText="{x:Static loc:SalesText.HintBuyer}" Width="130" />
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Label}" Margin="8 0 0 0" />
-          <!-- "(any)" is no filter at all; "(labelled)" is anything tagged, whatever the tag —
-               the two questions people actually ask, alongside picking one label. -->
-          <ComboBox ItemsSource="{Binding LabelOptions}" SelectedItem="{Binding LabelFilter}"
-                    MinWidth="160" />
-        </StackPanel>
+        <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Status}" />
+            <ComboBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" MinWidth="110" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Type}" />
+            <TextBox Text="{Binding TypeFilter}" PlaceholderText="{x:Static loc:SalesText.HintItemName}" Width="190" />
+          </StackPanel>
+          <views:MoreFilters x:Name="More" KeptAs="order_tracker" InUse="{Binding MoreInUse}" FontSize="{x:Static themes:FontSizes.Body}" />
+          <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #OrdersGrid}" FontSize="{x:Static themes:FontSizes.Body}" />
+        </WrapPanel>
+        <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="6" IsVisible="{Binding #More.IsChecked}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Created}" />
+            <TextBox Text="{Binding CreatedFrom}" PlaceholderText="{x:Static loc:SalesText.HintFromYyyyMmDd}" Width="140" />
+            <TextBox Text="{Binding CreatedThru}" PlaceholderText="{x:Static loc:SalesText.HintThruYyyyMmDd}" Width="140" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Buyer}" />
+            <TextBox Text="{Binding BuyerFilter}" PlaceholderText="{x:Static loc:SalesText.HintBuyer}" Width="130" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Label}" />
+            <!-- "(any)" is no filter at all; "(labelled)" is anything tagged, whatever the tag —
+                 the two questions people actually ask, alongside picking one label. -->
+            <ComboBox ItemsSource="{Binding LabelOptions}" SelectedItem="{Binding LabelFilter}" MinWidth="160" />
+          </StackPanel>
+        </WrapPanel>
 
       </StackPanel>
     </Border>
 
+    <DockPanel Grid.Row="1">
+    <views:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}" />
     <!-- ⚠️ Extended selection, so a right-click can label a batch. Labelling twenty orders one
          at a time is not a feature anybody would use. -->
-    <DataGrid Grid.Row="1" x:Name="OrdersGrid"
+    <DataGrid x:Name="OrdersGrid" views:TableMemory.Name="order_tracker"
               ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               SelectionMode="Extended"
               AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
-              CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
+              CanUserResizeColumns="True" CanUserSortColumns="True"
               Background="{DynamicResource SurfaceBaseBrush}" DoubleTapped="OnRowDoubleTapped">
       <DataGrid.ContextMenu>
         <ContextMenu>
@@ -103,7 +122,7 @@
         </ContextMenu>
       </DataGrid.ContextMenu>
       <DataGrid.Columns>
-        <DataGridTemplateColumn Header="" Width="26" IsReadOnly="True" CanUserSort="False" CanUserResize="False">
+        <DataGridTemplateColumn Header="" Tag="Icon" views:TableMemory.Title="{x:Static loc:CommonText.ColPicture}" Width="26" IsReadOnly="True" CanUserSort="False" CanUserResize="False">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TrackedOrderRowVm">
               <Image Source="{Binding Icon}" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" />
@@ -159,7 +178,7 @@
         <!-- Chips rather than a comma-separated string: colour is what makes a column of tags
              readable at a glance, which is the only reason to have the column at all. Read-only
              here — labels are added by right-click or in the edit window. -->
-        <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColLabels}" Width="180" ClipboardContentBinding="{Binding Labels}">
+        <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColLabels}" SortMemberPath="Labels" Width="180" ClipboardContentBinding="{Binding Labels}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <ItemsControl ItemsSource="{Binding LabelChips}" Margin="0 2" VerticalAlignment="Center">
@@ -255,6 +274,7 @@
         <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColProfit2}"       Binding="{Binding ProfitPct}"   SortMemberPath="ProfitPctRaw" Width="90" CellStyleClasses="num" />
       </DataGrid.Columns>
     </DataGrid>
+    </DockPanel>
 
   </Grid>
 </UserControl>

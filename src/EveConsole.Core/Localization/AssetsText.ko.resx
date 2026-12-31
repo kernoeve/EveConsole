@@ -1639,4 +1639,22 @@
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>가격이 없어 계산에서 빠진 부족 아이템: {0:N0}</value>
   </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>묶음</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>장소</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>이 묶음</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>전체</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>다른 장소({0})</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>개당 제작 비용</value>
+  </data>
 </root>

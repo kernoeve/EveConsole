@@ -1519,4 +1519,13 @@
   <data name="DetailYours" xml:space="preserve">
     <value>{0} · Ihrer</value>
   </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>Laufen aus</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>Wenig Menge oder wenig Zeit übrig</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>Was es wert ist</value>
+  </data>
 </root>

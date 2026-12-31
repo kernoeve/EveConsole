@@ -65,7 +65,8 @@ static partial class Scenarios
         UiState.Set(kept, null);
         Ui.CloseTool("trade");
         foreach (var (tool, tab, name) in new[] { ("industry_opps", IndustryText.OppsTabDetail, "industry_opps"), ("sales_tracker", SalesText.TabDetail, "sales_tracker"), ("contracts", null, "contracts"),
-                     ("contracts", MarketText.TabPublic, "contracts_public"), ("inv_levels", null, "inv_levels") })
+                     ("contracts", MarketText.TabPublic, "contracts_public"), ("inv_levels", null, "inv_levels"),
+                     ("industry", null, "industry"), ("standing_buy_orders", null, "standing_buy_orders"), ("order_tracker", null, "order_tracker"), ("assets", null, "assets") })
             await TableRemembers(tool, tab, name);
     }
 
@@ -81,7 +82,10 @@ static partial class Scenarios
             if (view is null) return null;
             if (tab is not null) await Ui.SelectTab(view, tab);
             await Ui.Settle(300);
-            return Ui.All<DataGrid>(view).FirstOrDefault(g => TableMemory.GetName(g) == name);
+            var table = Ui.All<DataGrid>(view).FirstOrDefault(g => TableMemory.GetName(g) == name);
+            // Assets has its columns from what was read.
+            if (table is not null) await Ui.Expect(() => table.Columns.Count > 3, $"{name}: no columns", 20);
+            return table;
         }
         static string Say(DataGrid g) => string.Join(",", g.Columns.Select(c => $"{c.DisplayIndex}{(c.IsVisible ? "" : "-")}"));
         static List<MenuItem> Ticks(DataGrid g) => [.. TableMemory.MenuOf(g)!.Items.OfType<MenuItem>().Where(i => i.ToggleType == MenuItemToggleType.CheckBox)];

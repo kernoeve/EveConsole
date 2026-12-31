@@ -75,5 +75,24 @@ static partial class Use
         vm.Scope = scope;
         vm.GroupBy = vm.GroupByChoices.First(c => c.Value == AssetGroupBy.None);
         await Ui.Expect(() => vm.DisplayRows.Count > 0 && vm.DisplayRows.All(r => r is not AssetGroupRow), "no grouping still shows groups", 20);
+        await Ui.UntilNotBusy(vm, 20);
+        await Ui.Settle(300);
+
+        // The ids are there for who asks, and what the list comes to is above it.
+        DataGridColumn Column(string tag) => grid.Columns.First(c => c.Tag as string == tag);
+        Check.That(!Column("Item Id").IsVisible && Column("Type Name").IsVisible, "the ids are shown to start with");
+        var tick = TableMemory.MenuOf(grid)!.Items.OfType<MenuItem>().First(i => i.Header as string == AssetBrowserViewModel.ColumnLabel("Item Id"));
+        void Tick(bool on) { tick.IsChecked = on; tick.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent)); }
+        Tick(true);
+        Check.That(Column("Item Id").IsVisible && UiState.Get("table.assets")?.Contains("Item Id") == true, "an id ticked is not shown, or not kept");
+        Tick(false);
+        Check.That(vm.HasHeadline && vm.Headline.Any(f => f.Caption == EveConsole.Localization.AssetsText.AssetColTotalValue), "nothing above the assets");
+
+        var stack = vm.DisplayRows.First(r => r["Type Id"] == FakeWorld.MinA.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        vm.Pick(stack);
+        await Ui.Settle(200);
+        Picked(t, () => vm.Details, FakeWorld.MinA, EveConsole.Localization.AssetsText.AssetsDetailStack);
+        await Ui.Expect(() => vm.Details?.Groups.Any(g => g.Title == EveConsole.Localization.AssetsText.InvDetailWhere && g.Lines.Count > 1) == true, "the panel does not say where else the item is");
+        await PanelClosesAsync(t, () => vm.Details);
     }
 }

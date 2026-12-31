@@ -38,6 +38,11 @@ public sealed class TableMemory
     public static string? GetTitle(DataGridColumn e) => e.GetValue(TitleProperty);
     public static void SetTitle(DataGridColumn e, string? v) => e.SetValue(TitleProperty, v);
 
+    /// <summary>On a column few want to see: hidden until it is ticked in the list.</summary>
+    public static readonly AttachedProperty<bool> StartsHiddenProperty = AvaloniaProperty.RegisterAttached<TableMemory, DataGridColumn, bool>("StartsHidden");
+    public static bool GetStartsHidden(DataGridColumn e) => e.GetValue(StartsHiddenProperty);
+    public static void SetStartsHidden(DataGridColumn e, bool v) => e.SetValue(StartsHiddenProperty, v);
+
     private static readonly AttachedProperty<Layout?> LayoutProperty = AvaloniaProperty.RegisterAttached<TableMemory, DataGrid, Layout?>("Layout");
 
     static TableMemory()
@@ -61,6 +66,14 @@ public sealed class TableMemory
             grid.SetValue(LayoutProperty, new Layout(grid, name));
     }
 
+    /// <summary>For a view that makes a table's columns in code: called each time it has made them.</summary>
+    public static void Rebuilt(DataGrid grid)
+    {
+        if (GetName(grid) is not { Length: > 0 } name) return;
+        if (grid.GetValue(LayoutProperty) is { } layout) layout.Take();
+        else grid.SetValue(LayoutProperty, new Layout(grid, name));
+    }
+
     private static void OnButton(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button && GetFor(button)?.GetValue(LayoutProperty) is { } layout) layout.Menu().Open(button);
@@ -69,16 +82,16 @@ public sealed class TableMemory
     /// <summary>The list of a table's columns, to show and hide; null for a table that keeps nothing.</summary>
     public static ContextMenu? MenuOf(DataGrid grid) => grid.GetValue(LayoutProperty)?.Menu();
 
-    /// <summary>What is kept: the columns' keys in the order shown, those hidden, and the widths set by hand.</summary>
-    private sealed record Kept(List<string>? Order, List<string>? Hidden, Dictionary<string, string>? Widths);
+    /// <summary>What is kept: the columns' keys in the order shown, those hidden, the widths set by hand, and those shown that start hidden.</summary>
+    private sealed record Kept(List<string>? Order, List<string>? Hidden, Dictionary<string, string>? Widths, List<string>? Shown = null);
 
     private sealed class Layout
     {
-        private sealed record Column(string Key, DataGridColumn Of, DataGridLength Width, bool Visible);
+        private sealed record Column(string Key, DataGridColumn Of, DataGridLength Width, bool Visible, bool StartsHidden);
 
         private readonly DataGrid     _grid;
         private readonly string       _key;
-        private readonly List<Column> _columns;   // as the view has them
+        private readonly List<Column> _columns = [];   // as the view has them
         private bool _onHeader;
 
         /// <summary>What the view gives the column, or its header where that is wider: the words differ by language.</summary>
@@ -89,15 +102,7 @@ public sealed class TableMemory
         {
             _grid    = grid;
             _key     = "table." + name;
-            _columns = [];
-            foreach (var (c, i) in grid.Columns.Select((c, i) => (c, i)))
-            {
-                var key = KeyOf(c) ?? $"#{i}";
-                for (var n = 2; _columns.Any(o => o.Key == key); n++) key = $"{KeyOf(c)}#{n}";
-                _columns.Add(new Column(key, c, c.Width, c.IsVisible));
-            }
-            grid.CanUserReorderColumns = true;
-            Apply(Read());
+            Take();
             grid.ColumnReordered += (_, _) => Save();
             // A width is dragged on the header, which says nothing when it is let go.
             grid.AddHandler(InputElement.PointerPressedEvent, (_, e) => _onHeader = HeaderAt(e.Source) is not null, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -109,6 +114,20 @@ public sealed class TableMemory
                 e.Handled = true;
                 Menu().Open(header);
             }, RoutingStrategies.Tunnel);
+        }
+
+        /// <summary>The table's columns as they are now, put as they were left.</summary>
+        public void Take()
+        {
+            _columns.Clear();
+            foreach (var (c, i) in _grid.Columns.Select((c, i) => (c, i)))
+            {
+                var key = KeyOf(c) ?? $"#{i}";
+                for (var n = 2; _columns.Any(o => o.Key == key); n++) key = $"{KeyOf(c)}#{n}";
+                _columns.Add(new Column(key, c, c.Width, c.IsVisible, GetStartsHidden(c)));
+            }
+            _grid.CanUserReorderColumns = true;
+            Apply(Read());
         }
 
         private static DataGridColumnHeader? HeaderAt(object? source) => (source as Visual)?.FindAncestorOfType<DataGridColumnHeader>(includeSelf: true);
@@ -135,7 +154,7 @@ public sealed class TableMemory
         {
             foreach (var c in _columns)
             {
-                c.Of.IsVisible = c.Visible && kept?.Hidden?.Contains(c.Key) != true;
+                c.Of.IsVisible = c.Visible && (c.StartsHidden ? kept?.Shown?.Contains(c.Key) == true : kept?.Hidden?.Contains(c.Key) != true);
                 var width = kept?.Widths?.GetValueOrDefault(c.Key) is { } text && Parse(text) is { } parsed ? parsed : AtFirst(c);
                 if (c.Of.Width != width) c.Of.Width = width;
             }
@@ -152,11 +171,13 @@ public sealed class TableMemory
 
         private void Save()
         {
+            if (!_columns.TrueForAll(c => _grid.Columns.Contains(c.Of))) return;   // being made again
             var order  = _columns.OrderBy(c => c.Of.DisplayIndex).Select(c => c.Key).ToList();
-            var hidden = _columns.Where(c => c.Visible && !c.Of.IsVisible).Select(c => c.Key).ToList();
+            var hidden = _columns.Where(c => c.Visible && !c.StartsHidden && !c.Of.IsVisible).Select(c => c.Key).ToList();
+            var shown  = _columns.Where(c => c.StartsHidden && c.Of.IsVisible).Select(c => c.Key).ToList();
             var widths = _columns.Where(c => !Same(c.Of.Width, AtFirst(c))).ToDictionary(c => c.Key, c => Text(c.Of.Width));
-            var kept   = new Kept(order.SequenceEqual(_columns.Select(c => c.Key)) ? null : order, hidden.Count == 0 ? null : hidden, widths.Count == 0 ? null : widths);
-            UiState.Set(_key, kept is { Order: null, Hidden: null, Widths: null } ? null : JsonSerializer.Serialize(kept));
+            var kept   = new Kept(order.SequenceEqual(_columns.Select(c => c.Key)) ? null : order, hidden.Count == 0 ? null : hidden, widths.Count == 0 ? null : widths, shown.Count == 0 ? null : shown);
+            UiState.Set(_key, kept is { Order: null, Hidden: null, Widths: null, Shown: null } ? null : JsonSerializer.Serialize(kept));
         }
 
         private static bool Same(DataGridLength a, DataGridLength b) => a.UnitType == b.UnitType && Math.Abs(a.Value - b.Value) < 0.5;

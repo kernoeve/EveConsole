@@ -1498,4 +1498,13 @@
   <data name="DetailYours" xml:space="preserve">
     <value>{0} · 내 주문</value>
   </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>곧 소진</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>남은 수량이나 시간이 적습니다</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>아이템 가치</value>
+  </data>
 </root>

@@ -2488,4 +2488,28 @@
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare 拒绝了 {0}：{1}</value>
   </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>未完成订单</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>缺货订单</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>买家应付</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>我方应付</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>不含 {0} 个没有制造成本的订单</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>进展</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>价格与利润</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>此订单</value>
+  </data>
 </root>

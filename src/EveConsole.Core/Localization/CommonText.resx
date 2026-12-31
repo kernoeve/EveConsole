@@ -816,4 +816,8 @@
   <data name="ColPicture" xml:space="preserve">
     <value>Picture</value>
   </data>
+  <data name="ColRowMark" xml:space="preserve">
+    <value>Whole row</value>
+    <comment>The narrow column a click on which picks the whole row, in the list of columns to show.</comment>
+  </data>
 </root>

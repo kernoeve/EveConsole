@@ -26,6 +26,7 @@ static partial class Use
         ["characters"]       = CharactersAsync,
         ["wallet"]           = WalletAsync,
         ["assets"]           = AssetsAsync,
+        ["industry"]         = IndustryJobsAsync,
         ["eve_mail"]         = MailAsync,
         ["notifications"]    = NotificationsAsync,
         ["killmails"]        = KillmailsAsync,
@@ -1181,6 +1182,54 @@ static partial class Use
     // Two orders of haulers (nothing in the made-up world delivers one) taken for Trader Zulu through the tool's own Add, one still to fill and one
     // done; each status filter shows its own, the buyer filter both, and an edit changes the
     // units shown.
+    /// <summary>The panel beside a table is there, for the item picked and with these groups.</summary>
+    private static void Picked(Tool t, Func<RowDetailsViewModel?> details, int typeId, params string[] groups)
+    {
+        var panel = Ui.All<RowDetails>(t.View).Single();
+        var said  = string.Join(" | ", details()?.Groups.Select(g => g.Title) ?? []);
+        Check.That(panel.IsEffectivelyVisible && details()?.TypeId == typeId && groups.All(g => details()!.Groups.Any(d => d.Title == g)), $"the panel for the row picked: item {details()?.TypeId}, {said}");
+    }
+
+    private static string? DetailSays(RowDetailsViewModel? details, string label) => details?.Groups.SelectMany(g => g.Lines).FirstOrDefault(l => l.Label == label)?.Value;
+
+    private static async Task PanelClosesAsync(Tool t, Func<RowDetailsViewModel?> details)
+    {
+        Ui.Shot(t.Window, $"picked-{t.Vm.GetType().Name}");
+        details()?.Close();
+        await Ui.Settle(200);
+        Check.That(!Ui.All<RowDetails>(t.View).Single().IsVisible && details() is null, "the panel's ✕ leaves it open");
+    }
+
+    private static async Task IndustryJobsAsync(Tool t)
+    {
+        var vm   = (IndustryBrowserViewModel)t.Vm;
+        var grid = Ui.Named<DataGrid>(t.View, "JobsGrid")!;
+        if (!await Ui.Expect(() => vm.Rows.Count > 0 && vm.HasHeadline, "no jobs listed, or nothing above them", 20)) return;
+        int open;
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+            open = await db.EsiIndustryJobs.Where(j => j.Status == "active" || j.Status == "paused" || j.Status == "ready").Select(j => j.JobId).Distinct().CountAsync();
+        int Figure(string caption) => int.Parse(vm.Headline.FirstOrDefault(f => f.Caption == caption)?.Figure ?? "-1", System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.CurrentCulture);
+        Check.Equal(open, Figure(IndustryText.JobsHeadRunning) + Figure(IndustryText.JobsHeadReady), "jobs running and ready, above the list");
+
+        // A job with time left has a bar under its countdown, as long as the time left is.
+        if (vm.Rows.FirstOrDefault(r => TimeRemainingHelper.Left(r) is not null) is { } running)
+        {
+            grid.ScrollIntoView(running, null);
+            await Ui.Settle(300);
+            Check.That(Ui.All<ProgressBar>(grid).Any(b => b.IsEffectivelyVisible && Math.Abs(b.Value - TimeRemainingHelper.Left(running)!.Value) < 1), "no bar for the time a running job has left");
+        }
+        else Check.Fail("no running job to look at");
+
+        var row = vm.Rows[0];
+        vm.SelectedRow = row;
+        await Ui.Settle(300);
+        Picked(t, () => vm.Details, (int)IndustryBrowserViewModel.Id(row, IndustryBrowserViewModel.ColProductTypeId), IndustryText.JobDetailJob, IndustryText.JobDetailWhere);
+        Check.Equal(row["Product"], Ui.Named<TextBlock>(t.View, "DetailProduct")?.Text, "what the job picked makes");
+        Check.That(vm.Details!.Groups.SelectMany(g => g.Lines).Any(l => l.Label == IndustryText.ColFacility && l.IsLink), "the facility is no link");
+        await PanelClosesAsync(t, () => vm.Details);
+        Check.That(vm.SelectedRow is null, "the job is still picked once its panel is closed");
+    }
+
     private static async Task OrderTrackerAsync(Tool t)
     {
         var vm = (OrderTrackerViewModel)t.Vm;
@@ -1202,10 +1251,25 @@ static partial class Use
         vm.BuyerFilter = "";
 
         vm.Selected = vm.Rows.FirstOrDefault(r => r.Units == 12);
+        Picked(t, () => vm.Details, FakeWorld.Hauler, SalesText.OrdersDetailOrder, SalesText.OrdersDetailMoney);
+        Check.Equal("12", DetailSays(vm.Details, SalesText.ColUnits), "the units of the order picked");
+        Check.Equal($"{vm.Rows.Count(r => r.StatusRaw == "pending"):N0}", vm.Headline.FirstOrDefault(f => f.Caption == SalesText.OrdersHeadOpen)?.Figure, "open orders above the list");
+        var headline = string.Join("|", vm.Headline.Select(f => f.Figure));
+        vm.BuyerFilter = "nobody";
+        await Ui.Settle(100);
+        Check.That(vm.Rows.Count == 0 && vm.Selected is null && vm.Details is null, "an order filtered away is still beside the list");
+        Check.Equal(headline, string.Join("|", vm.Headline.Select(f => f.Figure)), "what the open orders come to, with a filter on");
+        Check.Equal(1, vm.MoreInUse, "filters counted on the More filters button");
+        vm.BuyerFilter = "";
+        await Ui.Settle(100);
+        vm.Selected = vm.Rows.FirstOrDefault(r => r.Units == 12);
+
         vm.ShowOrderDialog = r => Task.FromResult(r is null ? null : r with { Units = 14 });
         await Ui.Wait(vm.EditCommand.Execute().ToTask(), "editing an order");
         await Ui.Expect(() => vm.Rows.Any(r => r.Units == 14), "the edit did not change the units shown", 10);
         await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the orders again", 20);
+        Check.Equal("14", DetailSays(vm.Details, SalesText.ColUnits), "the panel, once the order picked is changed");
+        await PanelClosesAsync(t, () => vm.Details);
 
         // The label box, filled again now that an order has a label, still says what it filters by.
         var box = Ui.All<ComboBox>(t.View).FirstOrDefault(c => ReferenceEquals(c.ItemsSource, vm.LabelOptions));

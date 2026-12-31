@@ -2536,4 +2536,28 @@ Rien n'est détruit : ses commandes restent dans le suivi des commandes, et ses
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare a refusé {0} : {1}</value>
   </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>Commandes ouvertes</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>Unités manquantes</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>Les acheteurs paieront</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>Nous paierons</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>Sans {0} dont le coût de fabrication est inconnu</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>Avancement</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>Prix et bénéfice</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>Cette commande</value>
+  </data>
 </root>

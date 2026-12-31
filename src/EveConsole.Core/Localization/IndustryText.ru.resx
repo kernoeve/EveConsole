@@ -2050,4 +2050,25 @@
   <data name="TipOppsHeadMonth" xml:space="preserve">
     <value>Принёс бы больше всего, если бы вы построили все единицы, купленные в регионе за последние 30 дней.</value>
   </data>
+  <data name="JobsHeadRunning" xml:space="preserve">
+    <value>В работе</value>
+  </data>
+  <data name="JobsHeadReady" xml:space="preserve">
+    <value>Готовы к выдаче</value>
+  </data>
+  <data name="JobsHeadNext" xml:space="preserve">
+    <value>Следующий готов</value>
+  </data>
+  <data name="JobsHeadValue" xml:space="preserve">
+    <value>Стоимость в работе</value>
+  </data>
+  <data name="JobDetailJob" xml:space="preserve">
+    <value>Эта работа</value>
+  </data>
+  <data name="JobDetailMoney" xml:space="preserve">
+    <value>Затраты и стоимость</value>
+  </data>
+  <data name="JobDetailWhere" xml:space="preserve">
+    <value>Кто и где</value>
+  </data>
 </root>

@@ -2536,4 +2536,28 @@ Nichts wird vernichtet: Seine Bestellungen bleiben in der Bestellverfolgung, und
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare hat {0} abgelehnt: {1}</value>
   </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>Offene Bestellungen</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>Es fehlt etwas</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>Käufer zahlen</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>Wir zahlen</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>Ohne {0} ohne Baukosten</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>Stand der Dinge</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>Preis und Gewinn</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>Diese Bestellung</value>
+  </data>
 </root>

@@ -1712,4 +1712,22 @@ holt sie zurück.</value>
   <data name="TipInvHeadNoPrice" xml:space="preserve">
     <value>Fehlende Gegenstände ohne Preis, nicht mitgezählt: {0:N0}</value>
   </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>Stapel</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>Orte</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>Dieser Stapel</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>Insgesamt</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>Weitere Orte ({0})</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>Baukosten pro Stück</value>
+  </data>
 </root>

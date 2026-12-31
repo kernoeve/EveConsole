@@ -3274,4 +3274,28 @@ Nothing is destroyed: its orders stay in the Order Tracker, and its settings, al
     <value>Cloudflare refused {0}: {1}</value>
     <comment>Stores and the own-server window. {0} is what was asked, such as "PUT accounts/…", {1} Cloudflare's own reason, in English.</comment>
   </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>Open orders</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>Short of units</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>Buyers will pay</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>We will pay</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>Without {0} that have no build cost</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>Where it stands</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>Price and profit</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>This order</value>
+  </data>
 </root>

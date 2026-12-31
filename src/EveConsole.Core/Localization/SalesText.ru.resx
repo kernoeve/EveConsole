@@ -2626,4 +2626,28 @@
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare отклонил {0}: {1}</value>
   </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>Открытые заказы</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>Не хватает</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>Заплатят покупатели</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>Заплатим мы</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>Без учёта {0} без стоимости постройки</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>Как продвигается</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>Цена и прибыль</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>Этот заказ</value>
+  </data>
 </root>

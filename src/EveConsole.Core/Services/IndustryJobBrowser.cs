@@ -16,7 +16,17 @@ public sealed record IndustryJobFilter(
 {
     /// <summary>Only these jobs, each once; null for all.</summary>
     public IReadOnlySet<long>? JobIds { get; init; }
+
+    /// <summary>Only those not delivered or called off yet.</summary>
+    public bool OpenOnly { get; init; }
 }
+
+/// <summary>What the jobs not delivered yet come to.</summary>
+/// <param name="Running">Those with time left, paused ones too.</param>
+/// <param name="Ready">Those done and waiting to be delivered.</param>
+/// <param name="Value">What all of them make, as assets are valued.</param>
+/// <param name="Next">When the next running one is done; null for none running.</param>
+public sealed record OpenJobs(int Running, int Ready, double Value, DateTimeOffset? Next);
 
 /// <summary>What the Industry Browser lists: every job of the user's characters and corporations, with what it makes and is worth.</summary>
 public sealed class IndustryJobBrowser(EsiClient esi)
@@ -32,6 +42,8 @@ public sealed class IndustryJobBrowser(EsiClient esi)
         // Written into the statement: they are numbers the app produced.
         if (filter.JobIds is { } only)
             conds.Add($"Base.\"Job Id\" IN ({string.Join(",", only.Select(id => id.ToString(CultureInfo.InvariantCulture)))})");
+        if (filter.OpenOnly)
+            conds.Add("Base.\"Status\" IN ('active', 'paused', 'ready')");
         if (!string.IsNullOrEmpty(filter.Activity))
             conds.Add("Base.\"Activity\" = @activity");
         if (!string.IsNullOrEmpty(filter.Status))
@@ -100,6 +112,33 @@ public sealed class IndustryJobBrowser(EsiClient esi)
             jobs.Add(job);
         }
         return filter.JobIds is null ? jobs : [.. jobs.DistinctBy(j => Convert.ToInt64(j["Job Id"], CultureInfo.InvariantCulture))];
+    }
+
+    /// <summary>Every open job added up, whoever's and whatever is listed.</summary>
+    public async Task<OpenJobs> OpenAsync(CancellationToken ct = default)
+    {
+        int running = 0, ready = 0;
+        double value = 0;
+        DateTimeOffset? next = null;
+        // A name joined twice gives a job two lines.
+        foreach (var job in (await FindAsync(new(null, null, null, null, null, null) { OpenOnly = true }, ct).ConfigureAwait(false))
+                 .DistinctBy(j => Convert.ToInt64(j["Job Id"], CultureInfo.InvariantCulture)))
+        {
+            if (job["Market Value"] is { } worth) value += Convert.ToDouble(worth, CultureInfo.InvariantCulture);
+            // ⚠️ Text on SQLite, a timestamp on PostgreSQL.
+            DateTimeOffset? end = job["End Date"] switch
+            {
+                DateTimeOffset o => o,
+                DateTime d       => new DateTimeOffset(DateTime.SpecifyKind(d, d.Kind == DateTimeKind.Unspecified ? DateTimeKind.Utc : d.Kind)),
+                { } v when DateTimeOffset.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at) => at,
+                _                => null,
+            };
+            // The game goes on calling a job active after its time is up, until somebody looks.
+            if (job["Status"] is "ready" || end <= AppClock.UtcNow) { ready++; continue; }
+            running++;
+            if (job["Status"] is "active" && (next is null || end < next)) next = end;
+        }
+        return new OpenJobs(running, ready, value, next);
     }
 
     /// <summary>The name of everyone who has a job, sorted.</summary>
@@ -228,6 +267,7 @@ public sealed class IndustryJobBrowser(EsiClient esi)
                 j."StartDate"                                                                   AS "Start Date",
                 j."EndDate"                                                                     AS "End Date",
                 j."EndDate"                                                                     AS "End Date Raw",
+                j."StartDate"                                                                   AS "Start Date Raw",
                 j."CompletedDate"                                                               AS "Completed Date",
                 j."StartDate"                                                                   AS "Created",
                 -- Actual completion if delivered, otherwise the projected end date (active jobs)

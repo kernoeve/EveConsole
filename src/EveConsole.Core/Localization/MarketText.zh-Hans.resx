@@ -1498,4 +1498,13 @@
   <data name="DetailYours" xml:space="preserve">
     <value>{0} · 您的</value>
   </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>即将耗尽</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>剩余数量或时间不多</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>物品价值</value>
+  </data>
 </root>

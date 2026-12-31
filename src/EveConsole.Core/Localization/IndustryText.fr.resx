@@ -1996,4 +1996,25 @@
   <data name="TipOppsHeadMonth" xml:space="preserve">
     <value>Aurait rapporté le plus si vous aviez construit chaque unité achetée dans la région ces 30 derniers jours.</value>
   </data>
+  <data name="JobsHeadRunning" xml:space="preserve">
+    <value>En cours</value>
+  </data>
+  <data name="JobsHeadReady" xml:space="preserve">
+    <value>Prêts à livrer</value>
+  </data>
+  <data name="JobsHeadNext" xml:space="preserve">
+    <value>Prochain terminé</value>
+  </data>
+  <data name="JobsHeadValue" xml:space="preserve">
+    <value>Valeur en production</value>
+  </data>
+  <data name="JobDetailJob" xml:space="preserve">
+    <value>Ce travail</value>
+  </data>
+  <data name="JobDetailMoney" xml:space="preserve">
+    <value>Coût et valeur</value>
+  </data>
+  <data name="JobDetailWhere" xml:space="preserve">
+    <value>Qui et où</value>
+  </data>
 </root>

@@ -2256,4 +2256,22 @@ away: Edit list brings it back.</value>
     <value>Missing items without a price, not counted: {0:N0}</value>
     <comment>Tooltip on InvHeadBuy and InvHeadBuild. {0} is a number of items.</comment>
   </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>Stacks</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>Places</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>This stack</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>In all</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>Other places ({0})</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>Build cost per unit</value>
+  </data>
 </root>
