@@ -310,6 +310,30 @@
   <data name="ColUpdated" xml:space="preserve">
     <value>갱신 시각</value>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>코퍼레이션</value>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>최고 평균</value>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>보유 LP의 최선 사용처</value>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>LP당 ISK</value>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>평균</value>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>보유분</value>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>기록 보기</value>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>갱신: {0}</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>기록</value>
   </data>

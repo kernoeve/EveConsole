@@ -16,6 +16,33 @@
   <data name="DoubleClickARowNote" xml:space="preserve">
     <value>行をダブルクリックすると「詳細」タブで開きます。</value>
   </data>
+  <data name="HeadCharacters" xml:space="preserve">
+    <value>キャラクター</value>
+  </data>
+  <data name="HeadOnline" xml:space="preserve">
+    <value>{0} オンライン</value>
+  </data>
+  <data name="HeadQueues" xml:space="preserve">
+    <value>キューが空または1日未満</value>
+  </data>
+  <data name="HeadFreeSlots" xml:space="preserve">
+    <value>空きジョブスロット</value>
+  </data>
+  <data name="DetailNow" xml:space="preserve">
+    <value>現在</value>
+  </data>
+  <data name="DetailWorth" xml:space="preserve">
+    <value>資産価値</value>
+  </data>
+  <data name="DetailQueueEnds" xml:space="preserve">
+    <value>キュー終了</value>
+  </data>
+  <data name="DetailLastSeen" xml:space="preserve">
+    <value>最終確認</value>
+  </data>
+  <data name="OpenDetail" xml:space="preserve">
+    <value>「詳細」タブで開く</value>
+  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>キャラクター</value>
   </data>
@@ -43,8 +70,8 @@
   <data name="ColSkillQueue" xml:space="preserve">
     <value>スキルキュー</value>
   </data>
-  <data name="TipEntriesInTheQueue" xml:space="preserve">
-    <value>キュー内のスキル数と、最後のスキルが完了するまでの時間です。</value>
+  <data name="TipQueueBar" xml:space="preserve">
+    <value>キュー内のスキル数と、最後のスキルが完了するまでの時間です。30日以上でバーが満杯になります。</value>
   </data>
   <data name="ColTotalSp" xml:space="preserve">
     <value>総SP</value>

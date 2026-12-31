@@ -66,6 +66,10 @@ public sealed class RowDetailsViewModel(int typeId, string name, Action close) :
     /// <summary>A row that is about no item has no picture.</summary>
     public bool HasPicture => TypeId > 0;
 
+    /// <summary>For a row about somebody: a portrait's or a logo's path on EVE's image server (<c>WebImage</c>).</summary>
+    public string? Portrait    { get; init; }
+    public bool    HasPortrait => Portrait is not null;
+
     // ── What it traded at ─────────────────────────────────────────────────────
 
     /// <summary>As far back as the chart goes, in days.</summary>

@@ -50,6 +50,7 @@
 
         <Grid ColumnDefinitions="Auto,*,Auto">
           <views:TypeIcon TypeId="{Binding TypeId}" IconSize="64" Width="40" Height="40" Margin="0 0 10 0" VerticalAlignment="Top" IsVisible="{Binding HasPicture}" />
+          <Image views:WebImage.Path="{Binding Portrait}" Width="40" Height="40" Margin="0 0 10 0" VerticalAlignment="Top" IsVisible="{Binding HasPortrait}" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
             <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" TextWrapping="Wrap" />
             <TextBlock Classes="label" Text="{Binding Under}" IsVisible="{Binding HasUnder}" />

@@ -69,7 +69,7 @@ static class CutText
     private static Rect Seen(TextBlock t)
     {
         var seen = new Rect(t.Bounds.Size);
-        for (Visual? v = t.GetVisualParent(); v is not null && v is not (ScrollContentPresenter or ScrollViewer or DataGridRow or DataGridCellsPresenter or DataGridColumnHeadersPresenter); v = v.GetVisualParent())
+        for (Visual? v = t.GetVisualParent(); v is not null && v is not (ScrollContentPresenter or ScrollViewer or DataGridRow or DataGridCellsPresenter or DataGridColumnHeadersPresenter or EveConsole.Controls.DataGridColumnGroups); v = v.GetVisualParent())
             if ((v.ClipToBounds || v is DataGridCell or DataGridColumnHeader) && v.TransformToVisual(t) is { } m)
                 seen = seen.Intersect(new Rect(v.Bounds.Size).TransformToAABB(m));
         return seen;

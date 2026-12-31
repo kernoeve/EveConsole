@@ -310,6 +310,30 @@
   <data name="ColUpdated" xml:space="preserve">
     <value>Actualizado</value>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>Corporaciones</value>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>Mejor media</value>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>Mejor uso de tus PL</value>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>ISK por PL</value>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>Media</value>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>Lo que tienes</value>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>Ver su historial</value>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>Actualizado {0}</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>Historial</value>
   </data>

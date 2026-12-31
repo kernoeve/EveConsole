@@ -1283,6 +1283,36 @@
   <data name="DetailAgainstAverage" xml:space="preserve">
     <value>此笔相对均价</value>
   </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>挂售总额</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>有现货的物品</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>低于成本</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>所有出售列表合计：现货与制造中的数量按售价计算。同一物品出现在多个列表时分别计入。</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>现货</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>制造中</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>预留</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · 手动设置</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>下一批完成</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>售价</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>售价 {0}，减去费用 {1} 和成本 {2}。</value>
   </data>

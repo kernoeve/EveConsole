@@ -30,21 +30,28 @@
        The detail tab answers "what about this one". This answers "which one",
        which is the question actually being asked when deciding who to log in. -->
   <TabItem Header="{x:Static loc:CharactersText.TabSummary}">
-    <Grid RowDefinitions="Auto,Auto,*" Margin="14 12">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="14 12">
 
       <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0 0 0 8">
         <TextBlock Text="{x:Static loc:CharactersText.AllCharacters}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold"
                    Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
         <Button Content="{x:Static loc:CharactersText.Refresh}" Command="{Binding RefreshSummaryCommand}"
                 IsEnabled="{Binding !SummaryLoading}" FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
+        <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}"
+                local:TableMemory.For="{Binding #SummaryGrid}" FontSize="{x:Static themes:FontSizes.Body}" Padding="10 4"/>
         <TextBlock Text="{x:Static loc:CharactersText.DoubleClickARowNote}"
                    FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"/>
       </StackPanel>
 
-      <TextBlock Grid.Row="1" Text="{Binding SummaryStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
+      <local:HeadlineFigures Grid.Row="1" Items="{Binding Headline}" IsVisible="{Binding HasHeadline}" Margin="0 0 0 8"/>
+
+      <TextBlock Grid.Row="2" Text="{Binding SummaryStatus}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}"
                  TextWrapping="Wrap" Margin="0 0 0 8"/>
 
-      <DataGrid Grid.Row="2" x:Name="SummaryGrid"
+      <DockPanel Grid.Row="3">
+      <local:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}"/>
+      <DataGrid x:Name="SummaryGrid" local:TableMemory.Name="characters"
+                SelectedItem="{Binding SelectedSummary}" RowHeight="28"
                 ItemsSource="{Binding SummaryRows}"
                 IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                 CanUserSortColumns="True"
@@ -62,7 +69,16 @@
         </DataGrid.Styles>
 
         <DataGrid.Columns>
-          <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColCharacter}" Binding="{Binding Name}"     Width="150"/>
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColCharacter}" Width="170" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
+                <Grid ColumnDefinitions="28,*" VerticalAlignment="Center">
+                  <Image local:WebImage.Path="{Binding Portrait}" Width="22" Height="22" HorizontalAlignment="Left"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                </Grid>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
           <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColCorp}"      Binding="{Binding CorpName}" Width="150"/>
           <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColAlliance}"  Binding="{Binding Alliance}" Width="140"/>
 
@@ -95,7 +111,7 @@
           </DataGridTemplateColumn>
 
           <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColPodValue}" Binding="{Binding PodValue}"
-                              SortMemberPath="PodValueRaw" Width="90"/>
+                              SortMemberPath="PodValueRaw" CellStyleClasses="num" Width="90"/>
 
           <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColHomeStation}" Width="190" SortMemberPath="HomeStation" ClipboardContentBinding="{Binding HomeStation}">
             <DataGridTemplateColumn.CellTemplate>
@@ -109,23 +125,22 @@
           <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColSkillQueue}" Width="100" SortMemberPath="QueueEndsRaw" ClipboardContentBinding="{Binding QueueText}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
-                <TextBlock Text="{Binding QueueText}" Foreground="{Binding QueueColor}"
-                           VerticalAlignment="Center"
-                           ToolTip.Tip="{x:Static loc:CharactersText.TipEntriesInTheQueue}"/>
+                <local:TimeBar Text="{Binding QueueText}" Left="{Binding QueueLeft}" IsShort="{Binding QueueShort}" IsUrgent="{Binding QueueEmpty}"
+                               Background="Transparent" ToolTip.Tip="{x:Static loc:CharactersText.TipQueueBar}"/>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
 
           <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColTotalSp}"  Binding="{Binding TotalSp}"
-                              SortMemberPath="TotalSpRaw" Width="100"/>
+                              SortMemberPath="TotalSpRaw" CellStyleClasses="num" Width="100"/>
           <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="ISK"       Binding="{Binding Isk_}"
-                              SortMemberPath="IskRaw" Width="90"/>
+                              SortMemberPath="IskRaw" CellStyleClasses="num" Width="90"/>
           <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColAssets}"    Binding="{Binding AssetValue}"
-                              SortMemberPath="AssetValueRaw" Width="90"/>
+                              SortMemberPath="AssetValueRaw" CellStyleClasses="num" Width="90"/>
 
           <!-- Coloured by how much room is left, as a share of that character's own capacity —
                two free is comfortable on three and nearly nothing on eleven. -->
-          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColMfg}" Width="70" SortMemberPath="ManufacturingFreeRaw" ClipboardContentBinding="{Binding Manufacturing}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColMfg}" CellStyleClasses="num" Width="75" SortMemberPath="ManufacturingFreeRaw" ClipboardContentBinding="{Binding Manufacturing}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding Manufacturing}" Foreground="{Binding ManufacturingColor}"
@@ -135,7 +150,7 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
 
-          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColRxn}" Width="70" SortMemberPath="ReactionFreeRaw" ClipboardContentBinding="{Binding Reaction}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColRxn}" CellStyleClasses="num" Width="75" SortMemberPath="ReactionFreeRaw" ClipboardContentBinding="{Binding Reaction}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding Reaction}" Foreground="{Binding ReactionColor}"
@@ -145,7 +160,7 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
 
-          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColSci}" Width="*" SortMemberPath="ScienceFreeRaw" ClipboardContentBinding="{Binding Science}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColSci}" CellStyleClasses="num" Width="75" SortMemberPath="ScienceFreeRaw" ClipboardContentBinding="{Binding Science}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding Science}" Foreground="{Binding ScienceColor}"
@@ -156,6 +171,7 @@
           </DataGridTemplateColumn>
         </DataGrid.Columns>
       </DataGrid>
+      </DockPanel>
     </Grid>
   </TabItem>
 

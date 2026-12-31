@@ -310,6 +310,30 @@
   <data name="ColUpdated" xml:space="preserve">
     <value>更新日時</value>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>コーポレーション</value>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>最高の平均</value>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>所持LPの最良の使い道</value>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>LPあたりのISK</value>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>平均</value>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>保有分</value>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>履歴を表示</value>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>更新: {0}</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>履歴</value>
   </data>

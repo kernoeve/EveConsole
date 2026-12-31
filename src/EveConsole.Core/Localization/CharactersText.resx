@@ -20,6 +20,42 @@
     <value>Double-click a row to open it on the Detail tab.</value>
     <comment>Note in CharacterViewerView.</comment>
   </data>
+  <data name="HeadCharacters" xml:space="preserve">
+    <value>Characters</value>
+    <comment>Characters: figure above the summary, how many characters there are.</comment>
+  </data>
+  <data name="HeadOnline" xml:space="preserve">
+    <value>{0} online</value>
+    <comment>Characters: beside the number of characters, how many of them are in the game now.</comment>
+  </data>
+  <data name="HeadQueues" xml:space="preserve">
+    <value>Queue empty or under a day</value>
+    <comment>Characters: figure above the summary, how many characters have no skill queue or one that ends within a day.</comment>
+  </data>
+  <data name="HeadFreeSlots" xml:space="preserve">
+    <value>Free job slots</value>
+    <comment>Characters: figure above the summary, industry job slots free over all characters the worklist may use.</comment>
+  </data>
+  <data name="DetailNow" xml:space="preserve">
+    <value>Now</value>
+    <comment>Characters: heading in the panel beside the summary, over status, location and ship.</comment>
+  </data>
+  <data name="DetailWorth" xml:space="preserve">
+    <value>Worth</value>
+    <comment>Characters: heading in the panel beside the summary, over ISK, assets and implants.</comment>
+  </data>
+  <data name="DetailQueueEnds" xml:space="preserve">
+    <value>Queue ends</value>
+    <comment>Characters: line in the panel beside the summary, when the last skill in the queue finishes.</comment>
+  </data>
+  <data name="DetailLastSeen" xml:space="preserve">
+    <value>Last seen</value>
+    <comment>Characters: line in the panel beside the summary, when a character who is offline was last in the game.</comment>
+  </data>
+  <data name="OpenDetail" xml:space="preserve">
+    <value>Open on the Detail tab</value>
+    <comment>Characters: button in the panel beside the summary.</comment>
+  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>Character</value>
     <comment>Column header in CharacterViewerView.</comment>
@@ -56,9 +92,9 @@
     <value>Skill queue</value>
     <comment>Column header in CharacterViewerView.</comment>
   </data>
-  <data name="TipEntriesInTheQueue" xml:space="preserve">
-    <value>Entries in the queue, and how long until the last one finishes.</value>
-    <comment>Tooltip in CharacterViewerView.</comment>
+  <data name="TipQueueBar" xml:space="preserve">
+    <value>Entries in the queue, and how long until the last one finishes. The bar is full at 30 days or more.</value>
+    <comment>Characters: tooltip on the skill queue column.</comment>
   </data>
   <data name="ColTotalSp" xml:space="preserve">
     <value>Total SP</value>

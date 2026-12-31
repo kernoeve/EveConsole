@@ -412,6 +412,38 @@
     <value>Updated</value>
     <comment>Column header in LpMarketValuesView.</comment>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>Corporations</value>
+    <comment>LP Market Values: figure above the table, how many corporations' stores have a value.</comment>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>Best average</value>
+    <comment>LP Market Values: figure above the table, the highest mean ISK per LP of any store; the corporation's name follows.</comment>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>Best use of your LP</value>
+    <comment>LP Market Values: figure above the table, the item with the most ISK per LP among the stores the user has LP with.</comment>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>ISK per LP</value>
+    <comment>LP Market Values: heading in the panel beside the table.</comment>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>Average</value>
+    <comment>LP Market Values: line in the panel beside the table, the mean ISK per LP.</comment>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>What you hold</value>
+    <comment>LP Market Values: heading in the panel beside the table, over the user's LP and its worth.</comment>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>Show its history</value>
+    <comment>LP Market Values: button in the panel beside the table, opens the History tab on the corporation.</comment>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>Updated {0}</value>
+    <comment>LP Market Values: under the corporation's name in the panel beside the table; {0} is a date and time.</comment>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>History</value>
     <comment>Tab in LpMarketValuesView.</comment>

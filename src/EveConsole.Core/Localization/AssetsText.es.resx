@@ -730,11 +730,23 @@ con Enter. Una vez valorada, la lista se pliega:
   <data name="TabValues" xml:space="preserve">
     <value>Valores</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>volumen</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>Vale más</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>objetos / unidades</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>Objetos</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0} unidades</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>Sin valorar</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>Cada uno</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>Los {0}</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>filtrar por nombre de objeto…</value>

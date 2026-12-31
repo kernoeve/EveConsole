@@ -397,6 +397,9 @@ public class SalePostingItemRow : ReactiveObject
         }
     }
 
+    /// <summary>A quantity was set by hand: the totals and the panel follow at once.</summary>
+    internal Action? Counted { get; set; }
+
     // ── Editable: quantity overrides (string-backed for clean null/empty handling) ──
     private int? _inStockOverride;
     public string InStockOverrideText
@@ -408,6 +411,7 @@ public class SalePostingItemRow : ReactiveObject
             if (p == _inStockOverride) return;
             _inStockOverride = p; this.RaisePropertyChanged();
             _ = _svc.UpdateItemInStockOverrideAsync(ItemId, p);
+            Counted?.Invoke();
         }
     }
 
@@ -421,6 +425,7 @@ public class SalePostingItemRow : ReactiveObject
             if (p == _inBuildOverride) return;
             _inBuildOverride = p; this.RaisePropertyChanged();
             _ = _svc.UpdateItemInBuildOverrideAsync(ItemId, p);
+            Counted?.Invoke();
         }
     }
 
@@ -434,6 +439,7 @@ public class SalePostingItemRow : ReactiveObject
             if (p == _reservedOverride) return;
             _reservedOverride = p; this.RaisePropertyChanged();
             _ = _svc.UpdateItemReservedOverrideAsync(ItemId, p);
+            Counted?.Invoke();
         }
     }
 
@@ -519,6 +525,33 @@ public class SalePostingItemRow : ReactiveObject
         this.RaisePropertyChanged(nameof(NeedTip));
     }
 
+    /// <summary>For the panel beside the table.</summary>
+    internal List<RowDetailGroup> Details()
+    {
+        static string Count(long worked, int? byHand) => byHand is { } own ? string.Format(SalesText.PostDetailByHand, $"{own:N0}") : $"{worked:N0}";
+        var tone = _profit is not { } p ? FigureTone.Plain : p >= 0 ? FigureTone.Good : FigureTone.Bad;
+        List<RowDetailLine> stock =
+        [
+            new(SalesText.PostDetailInStock,  Count(_inStock,  _inStockOverride), EffectiveInStock > 0 ? FigureTone.Plain : FigureTone.Warn),
+            new(SalesText.PostDetailInBuild,  Count(_inBuild,  _inBuildOverride)),
+            new(SalesText.PostDetailReserved, Count(_reserved, _reservedOverride)),
+        ];
+        if (_need is not null) stock.Add(new(SalesText.ColNeeded, NeededText));
+        if (_earliestJobEnd is { } ready) stock.Add(new(SalesText.PostDetailReady, Services.Pi.PiFormat.When(ready)));
+
+        List<RowDetailLine> prices = [];
+        void Price(string label, double? price, FigureTone of = FigureTone.Plain) { if (price is { } v) prices.Add(new(label, IskText.Exact(v), of)); }
+        Price(SalesText.PostDetailSalePrice, _salePrice);
+        Price(SalesText.ColBuildCost,        _buildCost);
+        Price(MarketText.ColMarketValue,     _marketValue);
+        Price(SalesText.ColContract,         _contractValue);
+        Price(SalesText.ColProfit,           _profit, tone);
+        if (_profitPct is not null) prices.Add(new(SalesText.ColProfit2, ProfitPctText, tone));
+        List<RowDetailGroup> groups = [new(SalesText.ColStock, stock)];
+        if (prices.Count > 0) groups.Add(new(MarketText.MlDetailPrices, prices));
+        return groups;
+    }
+
     // ── Exposed for posting-level totals ──
     private double? _currentCost;
     public long    EffectiveInStock  => _inStockOverride ?? _inStock;
@@ -553,6 +586,8 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
     private readonly StoreNeedService?  _needs;
     private readonly SlackService?      _slack;
     private readonly ExportFormatSettings? _exportFormat;
+    private readonly MarketDetailsService? _market;
+    private readonly AppErrorLogger?       _errors;
 
     // ⚠️ Replaced, never changed in place, like each row's Sections and AllItems. A refresh awaits
     // between postings while it walks this list, and adding or deleting a posting in the meantime
@@ -571,9 +606,83 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
             this.RaisePropertyChanged(nameof(IsItemRowSelected));
             this.RaisePropertyChanged(nameof(HasItemRowsSelected));
             this.RaisePropertyChanged(nameof(DeleteItemsHeader));
+            ShowPicked();
         }
     }
     public bool IsItemRowSelected => _selectedRow is SalePostingItemRow;
+
+    // ── The item picked, beside the table ─────────────────────────────────────
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the item picked; null with none picked, or a posting, section or place.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private SalePostingItemRow? _detailsOf;
+
+    /// <summary>The panel for the item picked. Called again as its figures change, and keeps the panel then.</summary>
+    private void ShowPicked()
+    {
+        var item    = _selectedRow as SalePostingItemRow;
+        var posting = item is null ? null : _allPostings.FirstOrDefault(p => p.Sections.Any(s => s.SectionId == item.SectionId));
+        var section = posting?.Sections.FirstOrDefault(s => s.SectionId == item!.SectionId);
+        if (item is null || posting is null || section is null) { _detailsOf = null; Details = null; return; }
+        if (Details is { } shown && ReferenceEquals(_detailsOf, item)) { shown.Groups = item.Details(); return; }
+        _detailsOf = item;
+        Details    = new(item.TypeId, item.DisplayName, () => SelectedRow = null) { Under = $"{posting.PostingName} · {section.SectionName}", Groups = item.Details() };
+        _ = ReadPricesAsync(Details, item, BuildEffectivePosting(posting.Model, section.Model));
+    }
+
+    private async Task ReadPricesAsync(RowDetailsViewModel details, SalePostingItemRow item, SalePosting at)
+    {
+        if (_market is null) return;
+        // The market it is priced by, where it is; else where it is sold.
+        var (scope, place) = at is { PricingBasis: "Market", MarketStationId: > 0 and var station } ? ("Station", station) : (at.Scope, at.LocationId);
+        try
+        {
+            if (await Task.Run(() => _market.PricesInScopeAsync(scope, place, item.TypeId, RowDetailsViewModel.ChartDays)) is { } prices)
+                details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors?.Log(nameof(SalePostingViewModel), nameof(ReadPricesAsync), ex); }
+    }
+
+    // ── What the postings come to ─────────────────────────────────────────────
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private void OnCounted()
+    {
+        foreach (var posting in _allPostings) posting.RecomputeTotals();
+        ShowFigures();
+    }
+
+    private void ShowFigures()
+    {
+        if (_allPostings.Count > 0 && StatusText == SalesText.NoPostingsYet) StatusText = "";
+        Headline = HeadlineOf([.. _allPostings.SelectMany(p => p.Sections)]);
+        ShowPicked();
+    }
+
+    private static List<HeadlineFigure> HeadlineOf(List<SalePostingSectionRow> sections)
+    {
+        var items = sections.SelectMany(s => s.AllItems).ToList();
+        if (items.Count == 0) return [];
+        double value = sections.Sum(s => s.SaleValueRaw), cost = sections.Sum(s => s.CostRaw), profit = value - cost;
+        var tone    = profit < 0 ? FigureTone.Bad : FigureTone.Good;
+        var stocked = items.Count(i => i.EffectiveInStock > 0);
+        var below   = items.Count(i => i.SalePriceValue is { } price && i.CurrentUnitCost is { } unit && price < unit);
+        List<HeadlineFigure> figures = [new(SalesText.PostHeadValue, IskText.Short(value)) { Tip = SalesText.TipPostHead }];
+        if (cost > 0)
+        {
+            figures.Add(new(SalesText.ColProfit,  IskText.Short(profit), tone) { Tip = SalesText.TipPostHead });
+            figures.Add(new(SalesText.ColProfit2, SalePostFmt.Pct(profit / cost * 100), tone) { Tip = SalesText.TipPostHead });
+        }
+        figures.Add(new(SalesText.PostHeadInStock, $"{stocked:N0}", stocked == 0 ? FigureTone.Warn : FigureTone.Plain) { Detail = string.Format(MarketText.HeadOfLimit, $"{items.Count:N0}") });
+        figures.Add(new(SalesText.PostHeadBelowCost, $"{below:N0}", below > 0 ? FigureTone.Bad : FigureTone.Good));
+        return figures;
+    }
 
     private string _statusText = "";
     public string StatusText { get => _statusText; private set => this.RaiseAndSetIfChanged(ref _statusText, value); }
@@ -661,8 +770,10 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
     public SalePostingViewModel(SalePostingService svc,
         BatchAddService? batchSvc = null, SlackService? slack = null,
         ExportFormatSettings? exportFormat = null, DiscordService? discord = null, EsiClient? esi = null,
-        StoreNeedService? needs = null)
+        StoreNeedService? needs = null, MarketDetailsService? market = null, AppErrorLogger? errors = null)
     {
+        _market       = market;
+        _errors       = errors;
         _svc          = svc;
         _needs        = needs;
         _esi          = esi;
@@ -762,7 +873,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
                     var items = await _svc.LoadItemsAsync(sr.SectionId);
                     // Names are placeholders here; ComputePostingAsync fills them from ComputeAsync.
                     sr.AllItems = items
-                        .Select(i => new SalePostingItemRow(i, string.Format(SalesText.TypeNumbered, i.TypeId), _svc))
+                        .Select(i => new SalePostingItemRow(i, string.Format(SalesText.TypeNumbered, i.TypeId), _svc) { Counted = OnCounted })
                         .ToList();
                 }
                 await ComputePostingAsync(pr);
@@ -790,6 +901,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
         try
         {
             foreach (var pr in _allPostings) await ComputePostingAsync(pr);
+            ShowFigures();
             StatusText = "";
         }
         catch (Exception ex)
@@ -839,6 +951,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
                     it.ApplyBasis(_selectedProfitBasis);
             pr.RecomputeTotals();
         }
+        ShowFigures();
     }
 
     // ⚠️ By the name the posting prints, in the interface language: the posting is rendered in
@@ -852,20 +965,21 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
 
     private void RebuildGridRows()
     {
-        GridRows.Clear();
+        List<object> rows = [];
         foreach (var p in _allPostings)
         {
-            GridRows.Add(p);
+            rows.Add(p);
             if (!p.IsExpanded) continue;
             foreach (var s in p.Sections)
             {
-                GridRows.Add(s);
-                if (!s.IsExpanded) continue;
-                foreach (var it in s.AllItems) GridRows.Add(it);
+                rows.Add(s);
+                if (s.IsExpanded) rows.AddRange(s.AllItems);
             }
-            foreach (var l in p.Locations) GridRows.Add(l);
+            rows.AddRange(p.Locations);
         }
+        GridRows.BringTo(rows);   // the picked row and the place scrolled to stay
         HasAnyPosting = _allPostings.Count > 0;
+        ShowFigures();
     }
 
     // ── Posting-tab rendering ───────────────────────────────────────────────────
@@ -1276,7 +1390,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
         if (r is null) return;
         var model = await _svc.AddItemAsync(section.SectionId, r.TypeId);
         if (model is null) return; // duplicate in section
-        section.AllItems = section.AllItems.Append(new SalePostingItemRow(model, r.TypeName, _svc))
+        section.AllItems = section.AllItems.Append(new SalePostingItemRow(model, r.TypeName, _svc) { Counted = OnCounted })
             .OrderBy(i => i.TypeName, StringComparer.OrdinalIgnoreCase).ToList();
         section.IsExpanded = true;
         await ComputePostingAsync(parent);
@@ -1302,7 +1416,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
         {
             var model = await _svc.AddItemAsync(section.SectionId, typeId);
             if (model is null) continue;
-            newRows.Add(new SalePostingItemRow(model, name, _svc));
+            newRows.Add(new SalePostingItemRow(model, name, _svc) { Counted = OnCounted });
             added++;
         }
         if (added == 0) { StatusText = SalesText.ItemsAlreadyInSection; return; }

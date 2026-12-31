@@ -1283,6 +1283,36 @@
   <data name="DetailAgainstAverage" xml:space="preserve">
     <value>それに対するこの販売</value>
   </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>出品総額</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>在庫のある品目</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>原価割れ</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>すべての掲載の合計です。在庫と製造中の数を販売価格で計算します。複数の掲載にある品目はそれぞれで数えます。</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>在庫</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>製造中</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>予約済み</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · 手動設定</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>次の完成</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>販売価格</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>売値 {0} から、手数料 {1} とコスト {2} を差し引いた額。</value>
   </data>

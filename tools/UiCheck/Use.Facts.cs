@@ -57,7 +57,84 @@ static partial class Use
         ["overview"]         = OverviewAsync,
         ["battle_report"]    = BattleAsync,
         ["market_viewer"]    = MarketSourcesAsync,
+        ["sale_list_build"]  = SaleListingAsync,
+        ["sale_list_market"] = SaleListingAsync,
+        ["lp_market_values"] = LpValuesAsync,
     };
+
+    // ── Sale listings ────────────────────────────────────────────────────────
+    private static async Task SaleListingAsync(Tool t)
+    {
+        var vm = (SaleListingViewModel)t.Vm;
+        // Asked for while it is reading, it does nothing.
+        async Task Again()
+        {
+            await Ui.Expect(() => !vm.IsLoading, "the sales are still being read", 20);
+            await (Task)typeof(SaleListingViewModel).GetMethod("LoadAsync", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(vm, null)!;
+        }
+        vm.SelectedOwner = vm.OwnerOptions[0];
+        vm.DateFrom = "";
+        await Ui.Wait(Again(), "reading the sales again", 20);
+        if (!await Ui.Expect(() => vm.Rows.Count > 0 && vm.HasHeadline, "no sales listed, or nothing above them", 20)) return;
+        Check.That(vm.Headline[0].Caption == SalesText.ColSales && vm.Headline[0].Figure == IskText.Short(vm.Rows.Sum(r => r.AmountRaw)), $"the figures above the sales: {Figures(vm.Headline)}");
+        var row = vm.Rows.First();
+        vm.SelectedRow = row;
+        await Ui.Settle(200);
+        Picked(t, () => vm.Details, row.TypeId, SalesText.DetailThisSale);
+        Check.Equal(IskText.Exact(row.AmountRaw), DetailSays(vm.Details, SalesText.ColAmount), "the sale picked");
+        await Ui.Wait(Again(), "reading the sales with one picked", 20);
+        await Ui.Settle(200);
+        Check.That(!ReferenceEquals(vm.SelectedRow, row) && vm.SelectedRow?.SaleId == row.SaleId && vm.Details is not null, "reading the sales again let go of the one picked");
+
+        // As a section of the Overview it is the list alone, with a sale picked as well.
+        var section = new Window { Width = 700, Height = 400, Content = new SaleListingView { IsSection = true, DataContext = vm } };
+        section.Show();
+        await Ui.Settle(300);
+        Check.That(Ui.All<DataGrid>(section).Single().IsEffectivelyVisible && !Ui.All<RowDetails>(section).Any(d => d.IsEffectivelyVisible) && !Ui.All<HeadlineFigures>(section).Any(h => h.IsEffectivelyVisible),
+            "the Overview's section shows the figures or the panel as well");
+        section.Close();
+        await PanelClosesAsync(t, () => vm.Details);
+    }
+
+    // ── LP Market Values ─────────────────────────────────────────────────────
+    // Two made-up stores beside whatever was worked out: the fake serves no offers to value.
+    private static async Task LpValuesAsync(Tool t)
+    {
+        var vm = (LpMarketValuesViewModel)t.Vm;
+        const int First = 1_999_001, Second = 1_999_002;
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            foreach (var (corp, rate) in new[] { (First, 9_900_000d), (Second, 800d) })
+                db.LpCorpValues.Add(new EveConsole.Models.LpCorpValue { CorporationId = corp, IskPerLp = rate, MedianIskPerLp = rate / 2, ValuedOffers = 3, TotalOffers = 10, BestIskPerLp = rate * 2, BestTypeId = FakeWorld.Part, ComputedAt = DateTimeOffset.UtcNow });
+            db.EsiLoyaltyPoints.Add(new EveConsole.Models.LoyaltyPoint { CharacterId = FakeWorld.AlphaId, CorporationId = First, Points = 1000 });
+            await db.SaveChangesAsync();
+        }
+        await Ui.Wait(vm.LoadAsync(), "reading the values", 20);
+        LpCorpValueVm? Row(int corp) => vm.Corps.FirstOrDefault(c => c.CorporationId == corp);
+        Check.That(vm.Headline.FirstOrDefault(f => f.Caption == MarketText.LpHeadCorps)?.Figure == $"{vm.Corps.Count:N0}" && vm.Headline.FirstOrDefault(f => f.Caption == MarketText.LpHeadBestUse)?.TypeId == FakeWorld.Part,
+            $"the figures above the values: {Figures(vm.Headline)}");
+        vm.SelectedCorp = Row(First);
+        await Ui.Settle(200);
+        Picked(t, () => vm.Details, 0, MarketText.LpDetailRates, MarketText.LpDetailHolding);
+        Check.Equal($"{1000:N0}", DetailSays(vm.Details, MarketText.ColYourLp), "the LP held with the corporation picked");
+        vm.SelectedHistoryCorp = Row(Second);
+        await Ui.Wait(vm.LoadAsync(), "reading the values again", 20);
+        await Ui.Settle(200);
+        Check.That(vm.SelectedCorp?.CorporationId == First && vm.Details is not null, "reading the values again let go of the corporation picked");
+        Check.That(vm.SelectedHistoryCorp?.CorporationId == Second, "reading the values again moved the History tab to another corporation");
+        vm.Details!.OpenOwn!();
+        await Ui.Settle(200);
+        Check.That(vm.SelectedTabIndex == 1 && vm.SelectedHistoryCorp?.CorporationId == First, "the panel's button did not open the corporation's history");
+        vm.SelectedTabIndex = 0;
+        await Ui.Settle(200);
+        await PanelClosesAsync(t, () => vm.Details);
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            await db.LpCorpValues.Where(v => v.CorporationId == First || v.CorporationId == Second).ExecuteDeleteAsync();
+            await db.EsiLoyaltyPoints.Where(v => v.CorporationId == First).ExecuteDeleteAsync();
+        }
+        await Ui.Wait(vm.LoadAsync(), "reading the values without the made-up stores", 20);
+    }
 
     // ── Characters ───────────────────────────────────────────────────────────
     // The summary lists every signed-in pilot with their skill points as served; picking one
@@ -74,6 +151,15 @@ static partial class Use
             if (!Check.That(row is not null, $"the summary does not list {p.Name}")) continue;
             Check.Equal(p.Skills.Sum(s => (long)s.SkillpointsInSkill), row!.TotalSpRaw, $"{p.Name}: skill points on the summary");
         }
+
+        Check.That(vm.HasHeadline && vm.Headline[0].Caption == CharactersText.HeadCharacters && vm.Headline[0].Figure == $"{vm.SummaryRows.Count:N0}", $"the figures above the characters: {Figures(vm.Headline)}");
+        vm.SelectedSummary = vm.SummaryRows.FirstOrDefault(r => r.CharacterId == FakeWorld.AlphaId);
+        await Ui.Settle(200);
+        Picked(t, () => vm.Details, 0, CharactersText.DetailNow, CharactersText.TabSkills, CharactersText.DetailWorth);
+        Check.That(vm.Details is { HasPortrait: true, CanOpen: true } && vm.Details.OpenText == CharactersText.OpenDetail, "the character picked has no portrait or no way to its Detail tab");
+        await Ui.Wait(vm.RefreshSummaryCommand.Execute().ToTask(), "refreshing the summary again", 20);
+        await Ui.Expect(() => !vm.SummaryLoading && vm.SelectedSummary?.CharacterId == FakeWorld.AlphaId && vm.Details is not null, "refreshing the summary let go of the character picked");
+        await PanelClosesAsync(t, () => vm.Details);
 
         vm.SelectedCharacter = vm.Characters.First(c => c.Id == FakeWorld.AlphaId);
         await Ui.Expect(() => vm.Queue.Count == W.Alpha.SkillQueue.Count, $"Pilot Alpha's queue shows {vm.Queue.Count}, not {W.Alpha.SkillQueue.Count}", 15);
@@ -235,6 +321,17 @@ static partial class Use
         vm.Selected = vm.Rows.FirstOrDefault();
         await Ui.Expect(() => vm.DetailFields.Count > 0, "picking a den shows no detail");
         await Ui.Expect(() => vm.OperationRows.Count == W.Alpha.Operations.Count, $"the den's operations show {vm.OperationRows.Count}, not {W.Alpha.Operations.Count}");
+        Check.That(vm.HasHeadline && vm.Headline[0].Figure == $"{vm.Rows.Count:N0}", $"the figures above the dens: {Figures(vm.Headline)}");
+        await Ui.Settle(200);
+        var panel = Ui.All<SidePanel>(t.View).Single();
+        Check.That(panel.IsEffectivelyVisible, "the den picked has no panel");
+        vm.CloseDetail();
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the dens after closing the panel", 20);
+        await Ui.Settle(200);
+        Check.That(!panel.IsVisible && vm.Selected is null, "the panel closed came back when the dens were read again");
+        vm.Selected = vm.Rows.FirstOrDefault();
+        await Ui.Settle(200);
+        Check.That(panel.IsEffectivelyVisible, "picking a den did not bring the panel back");
     }
 
     // ── Corporation structures ───────────────────────────────────────────────
@@ -1041,6 +1138,23 @@ static partial class Use
             Check.That(vm.RenderedBlocks.Any(b => b.RawText.Contains("Harness hull", StringComparison.Ordinal)), "the renamed hull is not in the posting");
         }
 
+        // What the postings come to above them, and the item picked in the panel beside them.
+        Check.That(vm.Headline.FirstOrDefault(f => f.Caption == SalesText.PostHeadInStock)?.Detail?.Contains($"{vm.Postings.Sum(p => p.Sections.Sum(s => s.AllItems.Count)):N0}", StringComparison.Ordinal) == true, $"the figures above the postings: {Figures(vm.Headline)}");
+        vm.SelectedRow = Section();
+        await Ui.Settle(200);
+        Check.That(vm.Details is null, "a section picked shows an item's details");
+        if (hull is not null)
+        {
+            vm.SelectedRow = hull;
+            await Ui.Settle(200);
+            Picked(t, () => vm.Details, FakeWorld.Hull, SalesText.ColStock);
+            Check.That(DetailSays(vm.Details, SalesText.PostDetailInStock) == string.Format(SalesText.PostDetailByHand, $"{7:N0}"), $"the hull picked, in stock: {DetailSays(vm.Details, SalesText.PostDetailInStock)}");
+            hull.InStockOverrideText = "8";
+            await Ui.Expect(() => DetailSays(vm.Details, SalesText.PostDetailInStock) == string.Format(SalesText.PostDetailByHand, $"{8:N0}"), $"the hull picked after its stock was changed: {DetailSays(vm.Details, SalesText.PostDetailInStock)}");
+            Check.That(ReferenceEquals(vm.SelectedRow, hull), "changing the hull's stock let go of it");
+            await PanelClosesAsync(t, () => vm.Details);
+        }
+
         // The section's materials from the market tree: the four made-up materials join it, then
         // the ore is taken out again.
         vm.SelectedRow = Section();
@@ -1238,6 +1352,21 @@ static partial class Use
             vm.SelectedBasis = basis;
             await Ui.Wait(vm.AppraiseAsync(), $"valuing at {basis}", 30);
         }
+        await Ui.Settle(200);
+        Check.That(vm.Headline.FirstOrDefault(f => f.Caption == AssetsText.ValHeadItems) is { Figure: "3" } items && items.Detail == string.Format(AssetsText.ValHeadUnits, $"{511:N0}"), $"the figures above the values: {Figures(vm.Headline)}");
+        vm.SelectedValue = vm.ValueRows.First(r => r.TypeId == FakeWorld.Part);
+        await Ui.Settle(200);
+        Picked(t, () => vm.Details, FakeWorld.Part, AssetsText.ValDetailEach, string.Format(AssetsText.ValDetailAll, $"{10:N0}"));
+        await Ui.Wait(vm.AppraiseAsync(), "valuing with an item picked", 30);
+        await Ui.Settle(200);
+        Check.That(vm.SelectedValue?.TypeId == FakeWorld.Part && vm.Details is not null, "valuing the list again let go of the item picked");
+        vm.Filter = "Testhull";
+        await Ui.Expect(() => vm.ValueRows.Count == 1 && vm.Details is null, "an item filtered out keeps its panel");
+        vm.Filter = "";
+        await Ui.Expect(() => vm.ValueRows.Count == 3, "clearing the filter did not bring the items back");
+        vm.SelectedValue = vm.ValueRows[0];
+        await Ui.Settle(200);
+        await PanelClosesAsync(t, () => vm.Details);
     }
 
     // ── Production calculator ────────────────────────────────────────────────
@@ -1272,6 +1401,8 @@ static partial class Use
         var said  = string.Join(" | ", details()?.Groups.Select(g => g.Title) ?? []);
         Check.That(panel.IsEffectivelyVisible && details()?.TypeId == typeId && groups.All(g => details()!.Groups.Any(d => d.Title == g)), $"the panel for the row picked: item {details()?.TypeId}, {said}");
     }
+
+    private static string Figures(IEnumerable<HeadlineFigure> figures) => string.Join(" | ", figures.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}"));
 
     private static string? DetailSays(RowDetailsViewModel? details, string label) => details?.Groups.SelectMany(g => g.Lines).FirstOrDefault(l => l.Label == label)?.Value;
 
@@ -1419,6 +1550,34 @@ static partial class Use
             await Ui.Expect(() => vm.DetailStatus == EveConsole.Localization.MapText.PullResolved,
                 $"asking ESI for the citadel ended in '{vm.DetailStatus}', not that it was resolved", 15);
         }
+        Check.That(vm.Headline.FirstOrDefault(f => f.Caption == MapText.StrHeadKnown)?.Figure is { Length: > 0 } known && known != "0", $"the figures above the structures: {Figures(vm.Headline)}");
+        var viewer = Ui.Named<Border>(t.View, "Viewer")!;
+        var list   = Ui.Named<DataGrid>(t.View, "StructuresGrid")!;
+        await Ui.Settle(200);
+        var half = list.Bounds.Height;
+        Check.That(viewer.IsEffectivelyVisible && vm.Selected?.StructureId == FakeWorld.Citadel, "the citadel picked has no viewer below the list");
+        Check.Equal(0, vm.MoreInUse, "filters in use under More filters with none set");
+        vm.AllianceText = "no such alliance";
+        await Ui.Settle(200);
+        Check.That(vm.Rows.Count == 0 && vm.MoreInUse == 1 && vm.Selected is null, $"filtered by an alliance there is not: {vm.Rows.Count} structure(s), {vm.MoreInUse} filter(s) in use");
+        Check.That(!viewer.IsVisible && list.Bounds.Height > half * 1.5, $"with none picked the list is {list.Bounds.Height:0} high, and it was {half:0} with one");
+        vm.AllianceText = "";
+        vm.Selected = vm.Rows.FirstOrDefault(r => r.StructureId == FakeWorld.Citadel);
+        await Ui.Settle(200);
+        // What is being typed about a structure stays while the list around it is filtered.
+        vm.EditNotes = "half typed";
+        vm.RegionText = " ";
+        await Ui.Settle(200);
+        Check.That(vm.EditNotes == "half typed" && list.SelectedItem is StructureRow { StructureId: FakeWorld.Citadel }, "filtering the list let go of the structure picked, or of what was typed about it");
+        vm.RegionText = "";
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the structures with one picked", 20);
+        await Ui.Settle(200);
+        Check.That(vm.Selected?.StructureId == FakeWorld.Citadel && viewer.IsEffectivelyVisible, "reading the structures again let go of the one picked");
+        vm.CloseViewer();
+        await Ui.Settle(200);
+        Check.That(!viewer.IsVisible && list.SelectedItem is null, "the viewer's ✕ leaves it open");
+        vm.Selected = vm.Rows.FirstOrDefault(r => r.StructureId == FakeWorld.Citadel);
+
         await Ui.Wait(vm.OpenAddCommand.Execute().ToTask(), "opening Add");
         foreach (var id in new[] { FakeWorld.Citadel, FakeWorld.Citadel + 1 })
         {

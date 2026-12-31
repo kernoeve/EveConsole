@@ -727,11 +727,23 @@
   <data name="TabValues" xml:space="preserve">
     <value>가치</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>부피</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>가장 높은 가치</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>아이템 / 수량</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>아이템</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0}개</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>평가 안 됨</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>개당</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>{0}개 전체</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>아이템 이름으로 필터…</value>

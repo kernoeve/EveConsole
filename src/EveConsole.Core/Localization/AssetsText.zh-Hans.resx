@@ -727,11 +727,23 @@ Warrior II 5
   <data name="TabValues" xml:space="preserve">
     <value>估值</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>体积</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>价值最高</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>物品 / 件数</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>物品</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>未估价</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>单价</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>全部 {0} 件</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>按物品名称筛选…</value>

@@ -633,6 +633,15 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
     /// <summary>As many items of a contract as the panel names.</summary>
     private const int PartsShown = 12;
 
+    /// <summary>What a sale of several things was of; null for one of a single item.</summary>
+    internal static RowDetailGroup? SoldIn(SaleRowVm r)
+    {
+        if (r.Parts.Count <= 1) return null;
+        List<RowDetailLine> parts = [.. r.Parts.Take(PartsShown).Select(p => new RowDetailLine(p.Name, $"{p.Quantity:N0}"))];
+        if (r.Parts.Count > PartsShown) parts.Add(new(Plurals.Format(SalesText.ResourceManager, nameof(SalesText.MoreItemsTailOther), r.Parts.Count - PartsShown), ""));
+        return new(SalesText.DetailWhatWasSold, parts);
+    }
+
     private List<RowDetailGroup> GroupsOf(SaleRowVm r)
     {
         var tone  = r.CostRaw is null ? FigureTone.Plain : r.ProfitRaw >= 0 ? FigureTone.Good : FigureTone.Bad;
@@ -652,22 +661,17 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         Say(SalesText.ColProfit2,   r.ProfitPct, tone);
         List<RowDetailGroup> groups = [new(SalesText.DetailThisSale, sale)];
 
-        if (r.Parts.Count > 1)
-        {
-            List<RowDetailLine> parts = [.. r.Parts.Take(PartsShown).Select(p => new RowDetailLine(p.Name, $"{p.Quantity:N0}"))];
-            if (r.Parts.Count > PartsShown) parts.Add(new(Plurals.Format(SalesText.ResourceManager, nameof(SalesText.MoreItemsTailOther), r.Parts.Count - PartsShown), ""));
-            groups.Add(new(SalesText.DetailWhatWasSold, parts));
-        }
+        if (SoldIn(r) is { } sold) groups.Add(sold);
         // A price for one item is only known where nothing else was sold with it.
         var same = r.Parts.Count == 1 ? Rows.Where(o => o.TypeId == r.TypeId && o.Parts.Count == 1 && o.Parts[0].Quantity > 0).ToList() : [];
         if (units > 0 && same.Count > 1)
         {
-            var sold    = same.Sum(o => o.Parts[0].Quantity);
-            var average = same.Sum(o => o.TotalRaw) / sold;
+            var count   = same.Sum(o => o.Parts[0].Quantity);
+            var average = same.Sum(o => o.TotalRaw) / count;
             List<RowDetailLine> all =
             [
                 new(SalesText.ColSales, $"{same.Count:N0}"),
-                new(SalesText.ColUnits, $"{sold:N0}"),
+                new(SalesText.ColUnits, $"{count:N0}"),
                 new(MarketText.DetailAveragePrice, IskText.Exact(average)),
             ];
             if (average > 0) all.Add(new(SalesText.DetailAgainstAverage, (r.TotalRaw / units / average - 1).ToString("+0.0%;-0.0%;0.0%")));

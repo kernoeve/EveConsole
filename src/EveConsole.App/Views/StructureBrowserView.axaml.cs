@@ -6,7 +6,25 @@ namespace EveConsole.Views;
 
 public partial class StructureBrowserView : UserControl
 {
-    public StructureBrowserView() => InitializeComponent();
+    public StructureBrowserView()
+    {
+        InitializeComponent();
+        GiveRoom();
+        Viewer.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) GiveRoom(); };
+    }
+
+    // The list's and the viewer's shares, for when the viewer is back.
+    private GridLength _list = new(1, GridUnitType.Star), _viewer = new(1, GridUnitType.Star);
+
+    /// <summary>A hidden viewer in a sized row would still hold its half of the tool.</summary>
+    private void GiveRoom()
+    {
+        var rows = Halves.RowDefinitions;
+        if (Viewer.IsVisible) { rows[4].Height = _list; rows[5].Height = new GridLength(4); rows[6].Height = _viewer; return; }
+        if (rows[6].Height.Value > 0) (_list, _viewer) = (rows[4].Height, rows[6].Height);
+        rows[4].Height = new GridLength(1, GridUnitType.Star);
+        rows[5].Height = rows[6].Height = new GridLength(0);
+    }
 
     /// <summary>Saves the edited fields. A plain Click handler rather than a command because the
     /// save is a single fire-and-forget on the view model with no parameters to bind.</summary>

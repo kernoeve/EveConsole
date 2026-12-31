@@ -2688,26 +2688,6 @@
     <value>{0} · {1}</value>
     <comment>Mercenary Dens: a level 0–4, then the amount out of 100: "3 · 72".</comment>
   </data>
-  <data name="DenSummaryOne" xml:space="preserve">
-    <value>{0} den</value>
-    <comment>Mercenary Dens: summary above the list; {0} dens. Singular form.</comment>
-  </data>
-  <data name="DenSummaryOther" xml:space="preserve">
-    <value>{0} dens</value>
-    <comment>Mercenary Dens: summary above the list; {0} dens.</comment>
-  </data>
-  <data name="DenSummaryHigh" xml:space="preserve">
-    <value>{0} at anarchy {1} or above</value>
-    <comment>Mercenary Dens: summary; {0} dens at anarchy level {1} or above.</comment>
-  </data>
-  <data name="DenSummaryOpsOne" xml:space="preserve">
-    <value>{0} operation open</value>
-    <comment>Mercenary Dens: summary; {0} tactical operations open. Singular form.</comment>
-  </data>
-  <data name="DenSummaryOpsOther" xml:space="preserve">
-    <value>{0} operations open</value>
-    <comment>Mercenary Dens: summary; {0} tactical operations open.</comment>
-  </data>
   <data name="DenInfomorphs" xml:space="preserve">
     <value>Infomorphs</value>
     <comment>Mercenary Dens: detail label.</comment>
@@ -2715,6 +2695,22 @@
   <data name="DenInfomorphsRate" xml:space="preserve">
     <value>{0} (+{1} an hour)</value>
     <comment>Mercenary Dens: {0} infomorphs held, {1} gained an hour between the last two readings.</comment>
+  </data>
+  <data name="DenHeadDens" xml:space="preserve">
+    <value>Dens</value>
+    <comment>Mercenary Dens: figure above the list, how many dens there are.</comment>
+  </data>
+  <data name="DenHeadHigh" xml:space="preserve">
+    <value>Anarchy {0} or above</value>
+    <comment>Mercenary Dens: figure above the list, how many dens have reached anarchy level {0}, where the alert is raised.</comment>
+  </data>
+  <data name="DenHeadOperations" xml:space="preserve">
+    <value>Open operations</value>
+    <comment>Mercenary Dens: figure above the list, tactical operations that can be run now, over all dens.</comment>
+  </data>
+  <data name="DenHeadPerHour" xml:space="preserve">
+    <value>+{0} an hour</value>
+    <comment>Mercenary Dens: beside the infomorphs figure, how many are gained an hour over all dens.</comment>
   </data>
   <data name="DenDevelopment" xml:space="preserve">
     <value>Development</value>

@@ -57,6 +57,10 @@ public class StructureRow
     public long RegionId        { get; init; }
     public long TypeId          { get; init; }
 
+    // ── Pictures ──────────────────────────────────────────────────────────────
+    public int     PictureId => (int)TypeId;
+    public string? CorpLogo  => CorpId > 0 ? $"corporations/{CorpId}/logo?size=32" : null;
+
     // ── Shown ─────────────────────────────────────────────────────────────────
     //
     // The SDE names in the interface language, for the grid and the filter suggestions. The
@@ -159,6 +163,9 @@ public class StructureJobRow
     /// <summary>The end date as a value, for filtering. EndDate above is already formatted for
     /// display and cannot be compared.</summary>
     public DateTime EndsAt   { get; init; }
+
+    /// <summary>What is left of a running job, 0 to 100; null for one that is over.</summary>
+    public double? Left      { get; init; }
 }
 
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
@@ -222,6 +229,7 @@ public class StructureBrowserViewModel : ReactiveObject
         get => _selected;
         set
         {
+            if (_filling) return;   // the grid lets go of its row while the list is filled again
             this.RaiseAndSetIfChanged(ref _selected, value);
             this.RaisePropertyChanged(nameof(HasSelection));
             this.RaisePropertyChanged(nameof(CanEditIdentity));
@@ -231,6 +239,38 @@ public class StructureBrowserViewModel : ReactiveObject
     }
 
     public bool HasSelection => _selected is not null;
+    private bool _filling;
+
+    /// <summary>Puts the viewer away: the list has the room until a structure is picked.</summary>
+    public void CloseViewer() => Selected = null;
+
+    /// <summary>How many of the filters behind More filters are set.</summary>
+    public int MoreInUse => new[] { ConstellationText, AllianceText }.Count(t => !string.IsNullOrWhiteSpace(t));
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What is known, over every structure and not the ones a filter leaves.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(IReadOnlyCollection<StructureRow> all)
+    {
+        if (all.Count == 0) return [];
+        var known   = all.Where(r => r.IsKnown).ToList();
+        var unknown = all.Count - known.Count;
+        int Different(Func<StructureRow, long> of) => known.Select(of).Where(id => id > 0).Distinct().Count();
+        List<HeadlineFigure> figures =
+        [
+            new(MapText.StrHeadKnown,  $"{known.Count:N0}"),
+            new(MapText.DetailSystems, $"{Different(r => r.SystemId):N0}"),
+            new(MapText.StrHeadOwners, $"{Different(r => r.CorpId):N0}"),
+        ];
+        if (unknown > 0) figures.Insert(1, new(MapText.StrHeadUnknown, $"{unknown:N0}", FigureTone.Warn));
+        return figures;
+    }
 
     /// <summary>
     /// Whether identity — name, system, type — may be hand-edited.
@@ -701,9 +741,9 @@ public class StructureBrowserViewModel : ReactiveObject
     }
 
     private string _detailStatus = "";
-    /// <summary>What Pull from ESI answered, and for which structure: shown in place of the counts
+    /// <summary>What Save or Pull from ESI answered, and for which structure: shown in place of the counts
     /// by the detail load of the row it reselects, never by another row's.</summary>
-    private (long Id, string Answer)? _pulledAnswer;
+    private (long Id, string Answer)? _answer;
     public string DetailStatus { get => _detailStatus; private set => this.RaiseAndSetIfChanged(ref _detailStatus, value); }
 
     private string _status = "";
@@ -885,6 +925,7 @@ public class StructureBrowserViewModel : ReactiveObject
             }).ToList();
 
             BuildFilters();
+            Headline = HeadlineOf(_all);
             // The status is the filter's: how many are shown, and how many are hidden as unknown.
             // A bare total here wrote over it, so the hidden ones went unmentioned until a filter changed.
             ApplyFilters();
@@ -1133,6 +1174,7 @@ public class StructureBrowserViewModel : ReactiveObject
                 StatusKey = j.Status,
                 EndDate  = j.EndDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),
                 EndsAt   = j.EndDate.ToLocalTime().DateTime,
+                Left     = j.Status == "active" && j.EndDate > AppClock.UtcNow && j.EndDate > j.StartDate ? Math.Clamp((j.EndDate - AppClock.UtcNow) / (j.EndDate - j.StartDate), 0, 1) * 100 : null,
             }).ToList();
 
             // Statuses actually present, so the dropdown never offers one that matches nothing.
@@ -1148,11 +1190,11 @@ public class StructureBrowserViewModel : ReactiveObject
 
             ApplyJobFilters();
 
-            DetailStatus = _pulledAnswer is { } pulled && pulled.Id == row.StructureId
+            DetailStatus = _answer is { } pulled && pulled.Id == row.StructureId
                 ? pulled.Answer
                 : string.Format(MapText.DetailCounts, Fitting.Count, Assets.Count, Cargo.Count,
                                 Fuel.Count, Fighters.Count, _allJobs.Count);
-            _pulledAnswer = null;
+            _answer = null;
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusDetailLoadFailed, ex.Message); }
     }
@@ -1632,7 +1674,11 @@ public class StructureBrowserViewModel : ReactiveObject
             DetailStatus = CanEditIdentity ? MapText.StatusSaved : MapText.StatusNotesSaved;
             Provenance   = string.Format(MapText.ProvenanceLastWritten, WriterLabel(StructureSource.User),
                                          AppClock.Now);
+            // The row reselected loads its details again, and would write its counts over this.
+            var saved = DetailStatus;
+            _answer = (row.StructureId, saved);
             await LoadAsync();
+            if (Selected is null) { _answer = null; DetailStatus = saved; }
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusSaveFailed, ex.Message); }
     }
@@ -1664,13 +1710,14 @@ public class StructureBrowserViewModel : ReactiveObject
             DetailStatus = answer;
             // ⚠️ Kept for the reselected row's detail load, which otherwise writes its counts over
             // the answer before it can be read.
-            _pulledAnswer = (id, answer);
+            _answer = (id, answer);
 
             await LoadAsync();
             // Reselect from the displayed rows, not the unfiltered list: LoadAsync rebuilds every
             // row object, so the old selection now points at an instance the grid has never seen.
-            SelectById(id);
-            if (Selected is null) { _pulledAnswer = null; DetailStatus = answer; }
+            // Not where the reload kept it: selecting it twice loads it twice, and the second writes its counts.
+            if (Selected?.StructureId != id) SelectById(id);
+            if (Selected is null) { _answer = null; DetailStatus = answer; }
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusPullFailed, ex.Message); }
         finally { Busy = false; }
@@ -1869,16 +1916,31 @@ public class StructureBrowserViewModel : ReactiveObject
             HasName(SdeNameKind.Type,          r.TypeId,          r.TypeName,      TypeText) &&
             Has(r.CorpName, CorpText) && Has(r.AllianceName, AllianceText);
 
+        _filling = true;
         Rows.Clear();
         foreach (var r in _all.Where(Match)
                               .OrderBy(r => r.RegionLabel, StringComparer.CurrentCulture)
                               .ThenBy(r => r.SystemLabel, StringComparer.CurrentCulture)
                               .ThenBy(r => r.Name))
             Rows.Add(r);
+        _filling = false;
+        KeepPicked();
+        this.RaisePropertyChanged(nameof(MoreInUse));
         int hidden = _all.Count(r => !r.IsKnown);
         Status = ShowUnknown || hidden == 0
             ? string.Format(MapText.StatusStructuresShown, Rows.Count, _all.Count)
             : string.Format(MapText.StatusStructuresUnknownHidden, Rows.Count, hidden);
+    }
+
+    /// <summary>The structure picked stays picked while it is in the list. What is being typed about it stays too, unless the list was read again.</summary>
+    private void KeepPicked()
+    {
+        if (_selected is not { } was) return;
+        var now = Rows.FirstOrDefault(r => r.StructureId == was.StructureId);
+        if (!ReferenceEquals(now, was)) { Selected = now; return; }
+        // The grid let go of it, and only hears of a change.
+        _selected = null; this.RaisePropertyChanged(nameof(Selected));
+        _selected = was;  this.RaisePropertyChanged(nameof(Selected));
     }
 
     private async Task ResolveAsync()

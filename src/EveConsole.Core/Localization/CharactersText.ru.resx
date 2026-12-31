@@ -16,6 +16,33 @@
   <data name="DoubleClickARowNote" xml:space="preserve">
     <value>Дважды щёлкните строку, чтобы открыть её на вкладке «Подробно».</value>
   </data>
+  <data name="HeadCharacters" xml:space="preserve">
+    <value>Персонажи</value>
+  </data>
+  <data name="HeadOnline" xml:space="preserve">
+    <value>{0} онлайн</value>
+  </data>
+  <data name="HeadQueues" xml:space="preserve">
+    <value>План пуст или меньше суток</value>
+  </data>
+  <data name="HeadFreeSlots" xml:space="preserve">
+    <value>Свободные слоты работ</value>
+  </data>
+  <data name="DetailNow" xml:space="preserve">
+    <value>Сейчас</value>
+  </data>
+  <data name="DetailWorth" xml:space="preserve">
+    <value>Стоимость</value>
+  </data>
+  <data name="DetailQueueEnds" xml:space="preserve">
+    <value>План закончится</value>
+  </data>
+  <data name="DetailLastSeen" xml:space="preserve">
+    <value>Был в игре</value>
+  </data>
+  <data name="OpenDetail" xml:space="preserve">
+    <value>Открыть на вкладке «Подробно»</value>
+  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>Персонаж</value>
   </data>
@@ -43,8 +70,8 @@
   <data name="ColSkillQueue" xml:space="preserve">
     <value>План навыков</value>
   </data>
-  <data name="TipEntriesInTheQueue" xml:space="preserve">
-    <value>Число навыков в плане и время до завершения последнего из них.</value>
+  <data name="TipQueueBar" xml:space="preserve">
+    <value>Число навыков в плане и время до завершения последнего из них. Полоса заполнена при 30 днях и более.</value>
   </data>
   <data name="ColTotalSp" xml:space="preserve">
     <value>Всего СП</value>

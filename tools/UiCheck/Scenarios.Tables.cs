@@ -68,7 +68,9 @@ static partial class Scenarios
                      ("contracts", MarketText.TabPublic, "contracts_public"), ("inv_levels", null, "inv_levels"),
                      ("industry", null, "industry"), ("standing_buy_orders", null, "standing_buy_orders"), ("order_tracker", null, "order_tracker"), ("assets", null, "assets"),
                      ("market_levels", null, "market_levels"), ("corp_structures", null, "corp_structures"), ("wallet", FinanceText.TabJournal, "wallet_journal"),
-                     ("wallet", FinanceText.TabMarketTransactions, "wallet_transactions"), ("planetary_industry", null, "pi_colonies") })
+                     ("wallet", FinanceText.TabMarketTransactions, "wallet_transactions"), ("planetary_industry", null, "pi_colonies"),
+                     ("characters", null, "characters"), ("mercenary_dens", null, "mercenary_dens"), ("sale_list_build", null, "sale_listing"), ("sale_posting", null, "sale_posting"),
+                     ("lp_market_values", null, "lp_values"), ("structure_browser", null, "structures") })
             await TableRemembers(tool, tab, name);
     }
 

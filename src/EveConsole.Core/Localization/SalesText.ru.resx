@@ -1292,6 +1292,36 @@
   <data name="DetailAgainstAverage" xml:space="preserve">
     <value>Эта продажа относительно неё</value>
   </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>Выставлено на</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>Предметы в наличии</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>Ниже себестоимости</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>По всем объявлениям: то, что в наличии и в производстве, по цене продажи. Предмет из нескольких объявлений учитывается в каждом.</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>В наличии</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>В производстве</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>В резерве</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · задано вручную</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>Ближайшая готовность</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>Цена продажи</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Продано за {0}, минус сборы {1} и себестоимость {2}.</value>
   </data>

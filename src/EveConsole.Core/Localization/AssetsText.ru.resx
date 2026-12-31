@@ -737,11 +737,23 @@ Warrior II 5
   <data name="TabValues" xml:space="preserve">
     <value>Стоимость</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>объём</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>Выгоднее всего</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>предметы / единицы</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>Предметы</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0} ед.</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>Не оценено</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>За штуку</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>Все {0}</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>фильтр по названию предмета…</value>

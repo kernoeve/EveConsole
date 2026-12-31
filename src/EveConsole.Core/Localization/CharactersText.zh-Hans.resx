@@ -16,6 +16,33 @@
   <data name="DoubleClickARowNote" xml:space="preserve">
     <value>双击某一行，即可在“详情”标签页中打开。</value>
   </data>
+  <data name="HeadCharacters" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="HeadOnline" xml:space="preserve">
+    <value>{0} 在线</value>
+  </data>
+  <data name="HeadQueues" xml:space="preserve">
+    <value>队列为空或不足一天</value>
+  </data>
+  <data name="HeadFreeSlots" xml:space="preserve">
+    <value>空闲任务栏位</value>
+  </data>
+  <data name="DetailNow" xml:space="preserve">
+    <value>当前</value>
+  </data>
+  <data name="DetailWorth" xml:space="preserve">
+    <value>价值</value>
+  </data>
+  <data name="DetailQueueEnds" xml:space="preserve">
+    <value>队列结束</value>
+  </data>
+  <data name="DetailLastSeen" xml:space="preserve">
+    <value>上次在线</value>
+  </data>
+  <data name="OpenDetail" xml:space="preserve">
+    <value>在“详情”标签页中打开</value>
+  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>角色</value>
   </data>
@@ -43,8 +70,8 @@
   <data name="ColSkillQueue" xml:space="preserve">
     <value>技能队列</value>
   </data>
-  <data name="TipEntriesInTheQueue" xml:space="preserve">
-    <value>队列中的条目数，以及距最后一项完成还有多长时间。</value>
+  <data name="TipQueueBar" xml:space="preserve">
+    <value>队列中的条目数，以及距最后一项完成还有多长时间。达到 30 天或以上时进度条为满。</value>
   </data>
   <data name="ColTotalSp" xml:space="preserve">
     <value>总技能点</value>

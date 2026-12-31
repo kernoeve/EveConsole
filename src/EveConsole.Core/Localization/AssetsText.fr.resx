@@ -730,11 +730,23 @@ Modifier la liste la fait réapparaître.</value>
   <data name="TabValues" xml:space="preserve">
     <value>Valeurs</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>volume</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>Vaut le plus</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>objets / unités</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>Objets</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0} unités</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>Non évalués</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>L'unité</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>Les {0}</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>filtrer par nom d'objet…</value>

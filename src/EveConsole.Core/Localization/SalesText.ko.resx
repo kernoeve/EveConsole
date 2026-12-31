@@ -1283,6 +1283,36 @@
   <data name="DetailAgainstAverage" xml:space="preserve">
     <value>평균 대비 이 판매</value>
   </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>판매 등록 총액</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>재고 있는 아이템</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>원가 미만</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>모든 게시물 기준: 재고와 제조 중인 수량을 판매 가격으로 계산합니다. 여러 게시물에 있는 아이템은 각각 계산됩니다.</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>재고</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>제조 중</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>예약됨</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · 직접 지정</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>다음 완료</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>판매 가격</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>판매가 {0}에서 수수료 {1}과 비용 {2}을 뺀 금액입니다.</value>
   </data>

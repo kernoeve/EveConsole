@@ -26,7 +26,7 @@ public sealed record FittedModule(string LocationFlag, int TypeId);
 public sealed record StoredItem(
     long ItemId, int TypeId, long Quantity, long LocationId, string LocationFlag, long OwnerId, string OwnerType);
 
-public sealed record StructureJob(int ActivityId, int? ProductTypeId, int Runs, string Status, DateTimeOffset EndDate);
+public sealed record StructureJob(int ActivityId, int? ProductTypeId, int Runs, string Status, DateTimeOffset StartDate, DateTimeOffset EndDate);
 
 /// <summary>What is fitted to a structure, stored in it and built there.</summary>
 /// <param name="Fitted">From assets, so only for structures of the user's own.</param>
@@ -163,7 +163,7 @@ public sealed class StructureStore(IDbContextFactory<AppDbContext> dbFactory, Es
         // jobs, FacilityId matched a structure 1,320 times and StationId never once.
         var jobs = (await db.EsiIndustryJobs.AsNoTracking()
                 .Where(j => j.FacilityId == structureId)
-                .Select(j => new StructureJob(j.ActivityId, j.ProductTypeId, j.Runs, j.Status, j.EndDate))
+                .Select(j => new StructureJob(j.ActivityId, j.ProductTypeId, j.Runs, j.Status, j.StartDate, j.EndDate))
                 .ToListAsync(ct).ConfigureAwait(false))
             .OrderByDescending(j => j.EndDate).Take(500).ToList();
 

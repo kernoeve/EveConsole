@@ -1286,6 +1286,36 @@ Cliquez pour ouvrir le contrat {0} dans l'outil Contrats.</value>
   <data name="DetailAgainstAverage" xml:space="preserve">
     <value>Cette vente par rapport à lui</value>
   </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>Proposé pour</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>Articles en stock</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>Sous le coût</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>Sur toutes les annonces : ce qui est en stock et en production, à son prix de vente. Un article présent dans plusieurs annonces compte dans chacune.</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>En stock</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>En production</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>Réservé</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · saisi à la main</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>Prochain prêt</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>Prix de vente</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Vendu {0}, moins {1} de frais et un coût de {2}.</value>
   </data>

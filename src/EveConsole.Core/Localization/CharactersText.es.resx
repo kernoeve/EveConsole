@@ -16,6 +16,33 @@
   <data name="DoubleClickARowNote" xml:space="preserve">
     <value>Haz doble clic en una fila para abrirla en la pestaña Detalle.</value>
   </data>
+  <data name="HeadCharacters" xml:space="preserve">
+    <value>Personajes</value>
+  </data>
+  <data name="HeadOnline" xml:space="preserve">
+    <value>{0} en línea</value>
+  </data>
+  <data name="HeadQueues" xml:space="preserve">
+    <value>Cola vacía o de menos de un día</value>
+  </data>
+  <data name="HeadFreeSlots" xml:space="preserve">
+    <value>Ranuras de trabajo libres</value>
+  </data>
+  <data name="DetailNow" xml:space="preserve">
+    <value>Ahora</value>
+  </data>
+  <data name="DetailWorth" xml:space="preserve">
+    <value>Valor</value>
+  </data>
+  <data name="DetailQueueEnds" xml:space="preserve">
+    <value>La cola termina</value>
+  </data>
+  <data name="DetailLastSeen" xml:space="preserve">
+    <value>Visto por última vez</value>
+  </data>
+  <data name="OpenDetail" xml:space="preserve">
+    <value>Abrir en la pestaña Detalle</value>
+  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>Personaje</value>
   </data>
@@ -43,8 +70,8 @@
   <data name="ColSkillQueue" xml:space="preserve">
     <value>Cola de hab.</value>
   </data>
-  <data name="TipEntriesInTheQueue" xml:space="preserve">
-    <value>Entradas de la cola y tiempo que falta para que termine la última.</value>
+  <data name="TipQueueBar" xml:space="preserve">
+    <value>Entradas de la cola y tiempo que falta para que termine la última. La barra está llena a partir de 30 días.</value>
   </data>
   <data name="ColTotalSp" xml:space="preserve">
     <value>PH totales</value>

@@ -310,6 +310,30 @@
   <data name="ColUpdated" xml:space="preserve">
     <value>更新时间</value>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>军团</value>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>最高平均值</value>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>你的 LP 最佳用途</value>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>每 LP 的 ISK</value>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>平均值</value>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>你持有的</value>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>查看历史</value>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>更新于 {0}</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>历史</value>
   </data>

@@ -20,6 +20,8 @@ namespace EveConsole.ViewModels;
 /// </summary>
 public sealed class CharacterSummaryRowVm(EveConsole.Services.CharacterSummaryRow r)
 {
+    public EveConsole.Services.CharacterSummaryRow Row => r;
+    public string Portrait    => $"characters/{r.CharacterId}/portrait?size=64";
     public long   CharacterId => r.CharacterId;
     public string Name        => r.Name;
     public string CorpName    => r.CorpName;
@@ -55,10 +57,13 @@ public sealed class CharacterSummaryRowVm(EveConsole.Services.CharacterSummaryRo
             ? $"{r.QueueLength} · {Span(end - AppClock.UtcNow)}"
             : string.Format(CharactersText.QueuePausedShort, r.QueueLength);
 
-    /// <summary>Amber once the queue is inside a day, red when it has run dry.</summary>
-    public IBrush QueueColor => r.QueueLength == 0 ? Palette.Bad
-        : r.QueueEnds is { } e && e - AppClock.UtcNow < TimeSpan.FromDays(1) ? Palette.Accent
-        : Palette.TextPrimary;
+    /// <summary>A queue that is full to the eye: how long its bar takes to empty.</summary>
+    private static readonly TimeSpan FullQueue = TimeSpan.FromDays(30);
+    /// <summary>What is left of the queue, 0 to 100; null for one that is empty or paused.</summary>
+    public double? QueueLeft => r.QueueLength > 0 && r.QueueEnds is { } e ? Math.Clamp((e - AppClock.UtcNow) / FullQueue, 0, 1) * 100 : null;
+    public bool QueueEmpty => r.QueueLength == 0;
+    /// <summary>Inside its last day.</summary>
+    public bool QueueShort => r.QueueLength > 0 && r.QueueEnds is { } e && e - AppClock.UtcNow < TimeSpan.FromDays(1);
 
     // A dash where the worklist is not allowed to use that pool. The character may well have
     // eleven slots, but none of them are available to this tool, and printing the capacity would
@@ -87,10 +92,14 @@ public sealed class CharacterSummaryRowVm(EveConsole.Services.CharacterSummaryRo
     /// free slots is comfortable for an alt with three and nearly nothing for one with eleven, and
     /// the column is scanned to find who has room.</para>
     /// </summary>
-    private static IBrush SlotColor(int free, int total) =>
-        free <= 0                ? Palette.Bad
-        : total > 0 && free * 2 > total ? Palette.Good
-        : Palette.Warn;
+    private static IBrush SlotColor(int free, int total) => SlotTone(free, total) switch
+    {
+        FigureTone.Bad  => Palette.Bad,
+        FigureTone.Good => Palette.Good,
+        _               => Palette.Warn,
+    };
+    internal static FigureTone SlotTone(int free, int total) =>
+        free <= 0 ? FigureTone.Bad : total > 0 && free * 2 > total ? FigureTone.Good : FigureTone.Warn;
 
     private static string Span(TimeSpan t) => t.TotalSeconds <= 0 ? CharactersText.SpanDone
         : t.TotalDays >= 1 ? string.Format(CharactersText.SpanDays, t.TotalDays)
@@ -266,6 +275,106 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     public ObservableCollection<CharacterSummaryRowVm> SummaryRows { get; } = [];
 
+    private CharacterSummaryRowVm? _selectedSummary;
+    public CharacterSummaryRowVm? SelectedSummary
+    {
+        get => _selectedSummary;
+        // The grid lets go of its row while the list is filled again.
+        set { if (_filling) return; this.RaiseAndSetIfChanged(ref _selectedSummary, value); ShowPicked(); }
+    }
+    private bool _filling;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the character picked, beside the summary; null with none picked.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private long _detailsOf;
+
+    private void ShowPicked()
+    {
+        if (_selectedSummary is not { } row) { _detailsOf = 0; Details = null; return; }
+        if (Details is { } shown && _detailsOf == row.CharacterId) { shown.Groups = DetailsOf(row); return; }
+        _detailsOf = row.CharacterId;
+        Details = new(0, row.Name, () => SelectedSummary = null)
+        {
+            Portrait = row.Portrait, Under = string.Join(" · ", new[] { row.CorpName, row.Alliance }.Where(s => s.Length > 0)), Groups = DetailsOf(row),
+            OpenText = CharactersText.OpenDetail, OpenOwn = () => ShowDetailFor(row.CharacterId),
+        };
+    }
+
+    private static List<RowDetailGroup> DetailsOf(CharacterSummaryRowVm c)
+    {
+        var r = c.Row;
+        List<RowDetailLine> now = [new(CharactersText.ColStatus, c.OnlineText, r.Online ? FigureTone.Good : FigureTone.Plain)];
+        if (!r.Online && r.LastSeen is { } seen) now.Add(new(CharactersText.DetailLastSeen, Services.Pi.PiFormat.When(seen)));
+        void Say(string label, string value) { if (value.Length > 0) now.Add(new(label, value)); }
+        Say(CharactersText.ColLocation,    c.Location);
+        Say(CharactersText.ColShip,        c.Ship);
+        Say(CharactersText.ColHomeStation, c.HomeStation);
+
+        List<RowDetailLine> skills =
+        [
+            new(CharactersText.ColTotalSp,    c.TotalSp),
+            new(CharactersText.ColSkillQueue, c.QueueText, c.QueueEmpty ? FigureTone.Bad : c.QueueShort ? FigureTone.Warn : FigureTone.Plain),
+        ];
+        if (r.QueueLength > 0 && r.QueueEnds is { } ends) skills.Add(new(CharactersText.DetailQueueEnds, Services.Pi.PiFormat.When(ends)));
+
+        List<RowDetailGroup> groups =
+        [
+            new(CharactersText.DetailNow, now),
+            new(CharactersText.TabSkills, skills),
+            new(CharactersText.DetailWorth,
+            [
+                new("ISK",                      IskText.Exact((double)r.Isk)),
+                new(CharactersText.ColAssets,   IskText.Exact(r.AssetValue)),
+                new(CharactersText.ColPodValue, IskText.Exact(r.PodValue)),
+            ]),
+        ];
+        // Only the kinds of job the worklist may give this character, as the columns have it.
+        List<RowDetailLine> slots = [.. SlotsOf(r).Select(s => new RowDetailLine(s.Kind, $"{s.Free} / {s.Total}", CharacterSummaryRowVm.SlotTone(s.Free, s.Total)))];
+        if (slots.Count > 0) groups.Add(new(CharactersText.HeadFreeSlots, slots));
+        return groups;
+    }
+
+    private static IEnumerable<(string Kind, int Free, int Total)> SlotsOf(EveConsole.Services.CharacterSummaryRow r)
+    {
+        if (r.UsesManufacturing) yield return (WorklistText.ActivityManufacturing, r.ManufacturingFree, r.ManufacturingTotal);
+        if (r.UsesReaction)      yield return (WorklistText.ActivityReactions,     r.ReactionFree,      r.ReactionTotal);
+        if (r.UsesScience)       yield return (WorklistText.ActivityScience,       r.ScienceFree,       r.ScienceTotal);
+    }
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What every character comes to together.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(IReadOnlyList<CharacterSummaryRowVm> rows)
+    {
+        if (rows.Count == 0) return [];
+        var online = rows.Count(r => r.Online);
+        var empty  = rows.Count(r => r.QueueEmpty);
+        var ending = empty + rows.Count(r => r.QueueShort);
+        List<HeadlineFigure> figures =
+        [
+            new(CharactersText.HeadCharacters, $"{rows.Count:N0}") { Detail = online > 0 ? string.Format(CharactersText.HeadOnline, online) : "" },
+            new("ISK", IskText.Short((double)rows.Sum(r => r.IskRaw))),
+            new(CharactersText.ColAssets, IskText.Short(rows.Sum(r => r.AssetValueRaw))),
+            new(CharactersText.ColTotalSp, IskText.Short((double)rows.Sum(r => r.TotalSpRaw))),
+            new(CharactersText.HeadQueues, $"{ending:N0}", empty > 0 ? FigureTone.Bad : ending > 0 ? FigureTone.Warn : FigureTone.Good),
+        ];
+        var slots = rows.SelectMany(r => SlotsOf(r.Row)).ToList();
+        if (slots.Sum(s => s.Total) is > 0 and var total)
+            figures.Add(new(CharactersText.HeadFreeSlots, $"{slots.Sum(s => s.Free):N0}")
+            {
+                Detail = string.Format(MarketText.HeadOfLimit, $"{total:N0}"),
+                Tip    = string.Join("\n", slots.GroupBy(s => s.Kind).Select(g => $"{g.Key}: {g.Sum(s => s.Free):N0} / {g.Sum(s => s.Total):N0}")),
+            });
+        return figures;
+    }
+
     private int _outerTabIndex;
     public int OuterTabIndex
     {
@@ -303,8 +412,13 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
             var rows = await _summary.LoadAsync(CancellationToken.None);
             await OnUi.InvokeAsync(() =>
             {
+                var picked = _selectedSummary?.CharacterId;
+                _filling = true;
                 SummaryRows.Clear();
                 foreach (var r in rows) SummaryRows.Add(new CharacterSummaryRowVm(r));
+                _filling = false;
+                Headline        = HeadlineOf(SummaryRows);
+                SelectedSummary = SummaryRows.FirstOrDefault(r => r.CharacterId == picked);
                 SummaryStatus = Plurals.Format(CharactersText.ResourceManager, nameof(CharactersText.SummaryStatusOther), rows.Count);
             });
         }

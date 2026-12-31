@@ -1286,6 +1286,36 @@ Klicken, um Vertrag {0} im Tool „Verträge“ zu öffnen.</value>
   <data name="DetailAgainstAverage" xml:space="preserve">
     <value>Dieser Verkauf dagegen</value>
   </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>Angeboten für</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>Artikel im Bestand</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>Unter den Kosten</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>Über alle Angebote: was im Bestand und im Bau ist, zum Verkaufspreis. Ein Artikel in mehreren Angeboten zählt in jedem.</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>Im Bestand</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>Im Bau</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>Reserviert</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · von Hand gesetzt</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>Nächste Fertigstellung</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>Verkaufspreis</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Verkauft für {0}, abzüglich {1} Gebühren und Kosten von {2}.</value>
   </data>

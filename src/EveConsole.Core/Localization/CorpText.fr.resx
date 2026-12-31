@@ -2023,26 +2023,23 @@
   <data name="DenLevelValue" xml:space="preserve">
     <value>{0} · {1}</value>
   </data>
-  <data name="DenSummaryOne" xml:space="preserve">
-    <value>{0} repaire</value>
-  </data>
-  <data name="DenSummaryOther" xml:space="preserve">
-    <value>{0} repaires</value>
-  </data>
-  <data name="DenSummaryHigh" xml:space="preserve">
-    <value>{0} à l'anarchie {1} ou plus</value>
-  </data>
-  <data name="DenSummaryOpsOne" xml:space="preserve">
-    <value>{0} opération ouverte</value>
-  </data>
-  <data name="DenSummaryOpsOther" xml:space="preserve">
-    <value>{0} opérations ouvertes</value>
-  </data>
   <data name="DenInfomorphs" xml:space="preserve">
     <value>Infomorphes</value>
   </data>
   <data name="DenInfomorphsRate" xml:space="preserve">
     <value>{0} (+{1} par heure)</value>
+  </data>
+  <data name="DenHeadDens" xml:space="preserve">
+    <value>Repaires</value>
+  </data>
+  <data name="DenHeadHigh" xml:space="preserve">
+    <value>Anarchie {0} ou plus</value>
+  </data>
+  <data name="DenHeadOperations" xml:space="preserve">
+    <value>Opérations ouvertes</value>
+  </data>
+  <data name="DenHeadPerHour" xml:space="preserve">
+    <value>+{0} par heure</value>
   </data>
   <data name="DenDevelopment" xml:space="preserve">
     <value>Développement</value>

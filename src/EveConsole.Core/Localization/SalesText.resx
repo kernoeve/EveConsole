@@ -1708,6 +1708,46 @@ Click to open contract {0} in the Contracts tool.</value>
   <data name="DetailAgainstAverage" xml:space="preserve">
     <value>This sale against it</value>
   </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>On offer for</value>
+    <comment>Sale Posting: figure above the table, what everything on the postings would sell for.</comment>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>Items in stock</value>
+    <comment>Sale Posting: figure above the table, how many of the items listed are in stock; followed by "of {0}".</comment>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>Priced below cost</value>
+    <comment>Sale Posting: figure above the table, how many items are offered for less than they cost.</comment>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>Over every posting: what is in stock and in build, at its sale price. An item on several postings counts on each.</value>
+    <comment>Sale Posting: tooltip on the money figures above the table.</comment>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>In stock</value>
+    <comment>Sale Posting: line in the panel beside the table.</comment>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>In build</value>
+    <comment>Sale Posting: line in the panel beside the table.</comment>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>Reserved</value>
+    <comment>Sale Posting: line in the panel beside the table.</comment>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · set by hand</value>
+    <comment>Sale Posting: a quantity in the panel beside the table that the user has written over; {0} is the quantity.</comment>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>Next ready</value>
+    <comment>Sale Posting: line in the panel beside the table, when the first job making the item finishes.</comment>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>Sale price</value>
+    <comment>Sale Posting: line in the panel beside the table.</comment>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Sold for {0}, less {1} in fees and a cost of {2}.</value>
     <comment>Tooltip of a sale's profit. {0} the price, {1} the fees, {2} the cost, each an amount of ISK.</comment>

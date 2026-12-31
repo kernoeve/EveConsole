@@ -310,6 +310,30 @@
   <data name="ColUpdated" xml:space="preserve">
     <value>Обновлено</value>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>Корпорации</value>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>Лучшее среднее</value>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>Лучшее применение ваших LP</value>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>ISK за LP</value>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>Среднее</value>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>Ваши запасы</value>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>Показать историю</value>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>Обновлено: {0}</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>История</value>
   </data>

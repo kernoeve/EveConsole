@@ -224,9 +224,14 @@ public sealed class ItemValuationViewModel : ReactiveObject
     private readonly AppraisalService _service;
     private bool _loaded;
 
-    public ItemValuationViewModel(AppraisalService service)
+    private readonly MarketDetailsService _market;
+    private readonly AppErrorLogger _errors;
+
+    public ItemValuationViewModel(AppraisalService service, MarketDetailsService market, AppErrorLogger errors)
     {
         _service = service;
+        _market  = market;
+        _errors  = errors;
     }
 
     /// <summary>Set by the view: puts text on the clipboard.</summary>
@@ -379,10 +384,84 @@ public sealed class ItemValuationViewModel : ReactiveObject
     private bool _hasOutput;
     public bool HasOutput { get => _hasOutput; private set => this.RaiseAndSetIfChanged(ref _hasOutput, value); }
 
-    private string _outputVolumeText = "—", _outputMarketText = "—", _outputCoverageText = "";
-    public string OutputVolumeText   { get => _outputVolumeText;   private set => this.RaiseAndSetIfChanged(ref _outputVolumeText, value); }
-    public string OutputMarketText   { get => _outputMarketText;   private set => this.RaiseAndSetIfChanged(ref _outputMarketText, value); }
-    public string OutputCoverageText { get => _outputCoverageText; private set => this.RaiseAndSetIfChanged(ref _outputCoverageText, value); }
+    private IReadOnlyList<HeadlineFigure> _outputHeadline = [];
+    /// <summary>What the reprocessed list comes to.</summary>
+    public IReadOnlyList<HeadlineFigure> OutputHeadline { get => _outputHeadline; private set => this.RaiseAndSetIfChanged(ref _outputHeadline, value); }
+
+    // ── The item picked, beside the tables ─────────────────────────────────
+
+    private ValueRowVm? _selectedValue, _selectedOutput;
+    private CompareRowVm? _selectedCompare;
+    /// <summary>Picked in one table, and so not in the others: there is one panel.</summary>
+    public ValueRowVm?   SelectedValue   { get => _selectedValue;   set { if (!_filling) Pick(value, null, null); } }
+    public ValueRowVm?   SelectedOutput  { get => _selectedOutput;  set { if (!_filling) Pick(null, value, null); } }
+    public CompareRowVm? SelectedCompare { get => _selectedCompare; set { if (!_filling) Pick(null, null, value); } }
+    /// <summary>The grids let go of their rows while the lists change.</summary>
+    private bool _filling;
+
+    private void Pick(ValueRowVm? value, ValueRowVm? output, CompareRowVm? compare)
+    {
+        // One grid letting go because another was picked in says nothing.
+        if (_picking) return;
+        _picking = true;
+        this.RaiseAndSetIfChanged(ref _selectedValue,   value,   nameof(SelectedValue));
+        this.RaiseAndSetIfChanged(ref _selectedOutput,  output,  nameof(SelectedOutput));
+        this.RaiseAndSetIfChanged(ref _selectedCompare, compare, nameof(SelectedCompare));
+        _picking = false;
+        ShowPicked();
+    }
+    private bool _picking;
+
+    private RowDetailsViewModel? _details;
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private (int TypeId, long Station) _detailsOf;
+
+    private void ShowPicked()
+    {
+        var value   = _selectedValue ?? _selectedOutput ?? _allValueRows.FirstOrDefault(r => _selectedCompare is { } c && r.TypeId == c.TypeId && r.Name == c.Name);
+        var station = _valuation?.Stations[0].Station;
+        if (value is null || station is null) { Details = null; return; }
+        var groups = DetailsOf(value, _allCompareRows.FirstOrDefault(r => r.TypeId == value.TypeId && r.Name == value.Name));
+        // The same item valued again: its figures may have changed, the panel and its chart stay.
+        if (Details is { } shown && value.TypeId > 0 && _detailsOf == (value.TypeId, station.LocationId)) { shown.Groups = groups; return; }
+        _detailsOf = (value.TypeId, station.LocationId);
+        Details = new(value.TypeId, value.DisplayName, () => Pick(null, null, null))
+        {
+            Under = station.DisplayName, Notes = value.Problem.Length > 0 ? value.Problem : value.HasNote ? AssetsText.TipNoOrdersAtThis : "", Groups = groups,
+        };
+        if (value.TypeId > 0) _ = ReadPricesAsync(Details, station.LocationId, value.TypeId);
+    }
+
+    private List<RowDetailGroup> DetailsOf(ValueRowVm v, CompareRowVm? stations)
+    {
+        List<(string Name, ValueCellVm Cell)> ways = [(AssetsText.GroupMarketValue, v.Market), (AssetsText.GroupBuildValue, v.Build), (AssetsText.GroupReprocessedValue, v.Reprocess)];
+        ways.RemoveAll(w => !w.Cell.Has);
+        List<RowDetailGroup> groups = [];
+        void Say(string title, Func<ValueCellVm, double> worth, double volume) => groups.Add(new(title,
+        [
+            .. ways.Select(w => new RowDetailLine(w.Name, IskText.Exact(worth(w.Cell)), w.Cell.IsBest && ways.Count > 1 ? FigureTone.Good : FigureTone.Plain)),
+            new(AssetsText.ColItemVolume, $"{volume:#,0.####} m³"),
+        ]));
+        if (v.TypeId > 0)
+        {
+            Say(AssetsText.ValDetailEach, c => c.Unit!.Value, v.TotalVolume / Math.Max(1, v.Quantity));
+            if (v.Quantity > 1) Say(string.Format(AssetsText.ValDetailAll, v.QuantityText), c => c.Total!.Value, v.TotalVolume);
+        }
+        if (stations is not null && CompareColumns.Count > 1)
+            groups.Add(new(AssetsText.TabMarketCompare, [.. CompareColumns.Zip(stations.Cells).Select(s =>
+                new RowDetailLine(s.First.DisplayName, s.Second.Has ? IskText.Exact(s.Second.Unit!.Value) : AssetsText.NoPrice, s.Second.IsBest ? FigureTone.Good : FigureTone.Plain))]));
+        return groups;
+    }
+
+    private async Task ReadPricesAsync(RowDetailsViewModel details, long station, int typeId)
+    {
+        try
+        {
+            if (await Task.Run(() => _market.PricesAtAsync(station, typeId, RowDetailsViewModel.ChartDays)) is { } prices)
+                details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors.Log(nameof(ItemValuationViewModel), nameof(ReadPricesAsync), ex); }
+    }
 
     // ── The filter: free text against the item's name, over both grids ───────
     private IReadOnlyList<ValueRowVm>   _allValueRows   = [];
@@ -399,8 +478,15 @@ public sealed class ItemValuationViewModel : ReactiveObject
     private void ApplyFilter()
     {
         var f = _filter.Trim();
+        var (value, output, compare) = (_selectedValue, _selectedOutput, _selectedCompare);
+        _filling = true;
         ValueRows   = f.Length == 0 ? _allValueRows   : _allValueRows.Where(r => SdeNames.Matches(SdeNameKind.Type, r.TypeId, r.Name, f)).ToList();
         CompareRows = f.Length == 0 ? _allCompareRows : _allCompareRows.Where(r => SdeNames.Matches(SdeNameKind.Type, r.TypeId, r.Name, f)).ToList();
+        _filling = false;
+        // Picked again among the new rows; one that is no longer there lets go.
+        Pick(value is null ? null : ValueRows.FirstOrDefault(r => r.TypeId == value.TypeId && r.Name == value.Name),
+             output is null ? null : OutputRows.FirstOrDefault(r => r.TypeId == output.TypeId && r.Name == output.Name),
+             compare is null ? null : CompareRows.FirstOrDefault(r => r.TypeId == compare.TypeId && r.Name == compare.Name));
     }
 
     /// <summary>An item's name as the grids show it: in the interface language when the SDE knows
@@ -423,9 +509,25 @@ public sealed class ItemValuationViewModel : ReactiveObject
     private string _status = AssetsText.StatusPasteList;
     public string Status { get => _status; private set => this.RaiseAndSetIfChanged(ref _status, value); }
 
-    private string _volumeText = "—", _itemsText = "—";
-    public string VolumeText { get => _volumeText; private set => this.RaiseAndSetIfChanged(ref _volumeText, value); }
-    public string ItemsText  { get => _itemsText;  private set => this.RaiseAndSetIfChanged(ref _itemsText, value); }
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the list is worth at best, and how much of it there is.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(Valuation v, double market, double build, double reprocess)
+    {
+        List<HeadlineFigure> figures = [];
+        var best = new (string Name, double Worth)[] { (AssetsText.GroupMarketValue, market), (AssetsText.GroupBuildValue, build), (AssetsText.GroupReprocessedValue, reprocess) }.MaxBy(w => w.Worth);
+        if (best.Worth > 0) figures.Add(new(AssetsText.ValHeadBest, IskText.Short(best.Worth), FigureTone.Good) { Detail = best.Name });
+        figures.Add(new(AssetsText.ColItemVolume, $"{v.TotalVolume:N0} m³"));
+        figures.Add(new(AssetsText.ValHeadItems, $"{v.Values.Count:N0}") { Detail = string.Format(AssetsText.ValHeadUnits, $"{v.TotalUnits:N0}") });
+        if (v.Unpriced > 0) figures.Add(new(AssetsText.ValHeadUnpriced, $"{v.Unpriced:N0}", FigureTone.Warn));
+        return figures;
+    }
 
     /// <summary>The three values' lines in the Values band — market, build, reprocessed — each
     /// with its total, its standing against the best of the three, and its coverage of the list.</summary>
@@ -515,15 +617,15 @@ public sealed class ItemValuationViewModel : ReactiveObject
         _allValueRows = []; _allCompareRows = [];
         OutputRows = [];
         HasOutput  = false;
-        OutputVolumeText = OutputMarketText = "—";
-        OutputCoverageText = "";
+        OutputHeadline = [];
+        Pick(null, null, null);
         ValueRows   = [];
         CompareRows = [];
         CompareTotals = [];
         CompareColumns = [];
         CompareColumnsChanged?.Invoke();   // the emptied grid does not keep the last stations' headers
         HasResult  = false;
-        VolumeText = ItemsText = "—";
+        Headline = [];
         ValueTotals = [];
         UnparsedText = "";
         this.RaisePropertyChanged(nameof(HasUnparsed));
@@ -665,26 +767,31 @@ public sealed class ItemValuationViewModel : ReactiveObject
             ValueTotal("build",       build,     buildPriced,     v.Values.Count, bestValue, "", false),
             ValueTotal("reprocessed", reprocess, reprocessPriced, v.Values.Count, bestValue, "", false),
         ];
-        VolumeText = $"{v.TotalVolume:N0} m³";
-        ItemsText  = $"{v.Values.Count:N0} / {v.TotalUnits:N0}";
+        Headline = v.Values.Count > 0 ? HeadlineOf(v, market, build, reprocess) : [];
 
         // The compare tab: every station side by side, the primary first.
         var columnsChanged = !CompareColumns.Select(s => s.LocationId).SequenceEqual(v.Stations.Select(s => s.Station.LocationId));
         CompareColumns = v.Stations.Select(s => s.Station).ToList();
         _allCompareRows = v.Values.Select(x => new CompareRowVm(x.Item, v.Stations, factor)).ToList();
-        ApplyFilter();
 
         // Largest first. "Output" beside every material says nothing here: only what is left over
         // keeps its word.
+        var pickedOutput = _selectedOutput;
+        _filling   = true;
         OutputRows = v.Output
             .Select(x => new ValueRowVm(x.Item.Section == AssetsText.SectionOutput ? x with { Item = x.Item with { Section = "" } } : x, factor))
             .OrderByDescending(r => r.MarketTotal)
             .ToList();
+        _filling   = false;
+        _selectedOutput    = pickedOutput;   // found again among the new rows by ApplyFilter
         HasOutput          = OutputRows.Count > 0;
-        OutputVolumeText   = $"{OutputRows.Sum(r => r.TotalVolume):N0} m³";
         var outputMarket   = OutputRows.Sum(r => r.Market.Total ?? 0);
-        OutputMarketText   = outputMarket > 0 ? IskText.PriceOrDash(outputMarket) : "—";
-        OutputCoverageText = string.Format(AssetsText.CoveragePriced, OutputRows.Count(r => r.Market.Has), OutputRows.Count);
+        OutputHeadline =
+        [
+            new(AssetsText.GroupMarketValue, outputMarket > 0 ? IskText.Short(outputMarket) : "—") { Detail = string.Format(AssetsText.CoveragePriced, OutputRows.Count(r => r.Market.Has), OutputRows.Count) },
+            new(AssetsText.ColItemVolume, $"{OutputRows.Sum(r => r.TotalVolume):N0} m³"),
+        ];
+        ApplyFilter();
 
         _ = LoadIconsAsync([.. _allValueRows, .. OutputRows], _allCompareRows);
         var stationTotals = v.Stations.Select(s => v.Values.Sum(x => x.Item.TypeId > 0 && s.UnitByType.TryGetValue(x.Item.TypeId, out var u) ? u * factor * x.Item.Quantity : 0)).ToList();

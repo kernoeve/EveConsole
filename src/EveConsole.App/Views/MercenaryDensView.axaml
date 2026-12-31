@@ -4,6 +4,7 @@
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:svc="using:EveConsole.Services"
+             xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.MercenaryDensView"
              x:DataType="vm:MercenaryDensViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -48,79 +49,42 @@
                                           <Setter Property="FontWeight" Value="SemiBold" /></Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,*">
+  <Grid RowDefinitions="Auto,Auto,*">
 
     <!-- ── Toolbar ──────────────────────────────────────────────────── -->
     <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" Padding="12 8"
             BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
-      <Grid ColumnDefinitions="*,Auto">
-        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Summary}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
-          <TextBlock Text="{Binding Status}"  FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" />
-        </StackPanel>
-        <Button Grid.Column="1" Command="{Binding RefreshCommand}" Content="{x:Static loc:CorpText.Refresh}"
+      <WrapPanel ItemSpacing="8" LineSpacing="6">
+        <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:CorpText.Refresh}"
                 Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
-      </Grid>
+        <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}"
+                views:TableMemory.For="{Binding #DensGrid}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
+        <TextBlock Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center" />
+      </WrapPanel>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="*,5,400">
+    <!-- What needs looking at, and what they have made -->
+    <Border Grid.Row="1" IsVisible="{Binding HasHeadline}" Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1">
+      <views:HeadlineFigures Items="{Binding Headline}" />
+    </Border>
 
-      <!-- ── The dens ─────────────────────────────────────────────── -->
-      <!-- Fixed widths: a fill column pushes the ones after it off the grid. Templated columns
-           name their clipboard text — they copy blank otherwise. -->
-      <DataGrid Grid.Column="0" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
-                IsVisible="{Binding HasRows}" AutoGenerateColumns="False" IsReadOnly="True"
-                RowHeight="26" CanUserReorderColumns="False" SelectionMode="Single"
-                Background="{DynamicResource SurfaceBaseBrush}">
-        <DataGrid.Columns>
-          <DataGridTemplateColumn x:DataType="vm:MercenaryDenRowVm" Width="30" CanUserSort="False" ClipboardContentBinding="{Binding Info.TypeName}">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate x:DataType="vm:MercenaryDenRowVm">
-                <Image Source="{Binding Icon}" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColOwner}"       Binding="{Binding Owner}"       Width="150" />
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColPlanet}"      Binding="{Binding Planet}"      Width="150" />
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsColSystem}"       Binding="{Binding Location}"    Width="110" />
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsColRegion}"       Binding="{Binding Region}"      Width="110" />
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColSkyhookOwner}" Binding="{Binding SkyhookCorp}" Width="170" />
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsColState}"        Binding="{Binding StateText}"   Width="80" />
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColInfomorphs}"  Binding="{Binding Infomorphs}"  Width="90"
-                              SortMemberPath="InfomorphsSort" CellStyleClasses="num" />
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColPerHour}"     Binding="{Binding PerHour}"     Width="80"
-                              SortMemberPath="PerHourSort" CellStyleClasses="num" />
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColDevelopment}" Binding="{Binding Development}" Width="95"
-                              SortMemberPath="DevelopmentSort" CellStyleClasses="num" />
-          <!-- Anarchy: red at or above the level the alert is raised at. -->
-          <DataGridTemplateColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColAnarchy}" Width="85"
-                                  SortMemberPath="AnarchySort" ClipboardContentBinding="{Binding Anarchy}">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate x:DataType="vm:MercenaryDenRowVm">
-                <TextBlock Text="{Binding Anarchy}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0 0 4 0"
-                           Classes.critical="{Binding AnarchyHigh}" />
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsReinforcedUntil}" Binding="{Binding Reinforced}"  Width="170" />
-          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColOperations}"  Binding="{Binding Operations}"  Width="80"
-                              CellStyleClasses="num" />
-        </DataGrid.Columns>
-      </DataGrid>
-      <TextBlock Grid.Column="0" Text="{x:Static loc:CorpText.DenNone}" IsVisible="{Binding !HasRows}"
-                 FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
-                 HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="460" />
-
-      <GridSplitter Grid.Column="1" Background="{DynamicResource BorderSubtleBrush}" ResizeDirection="Columns" />
+    <DockPanel Grid.Row="2">
 
       <!-- ── The chosen den ───────────────────────────────────────── -->
-      <ScrollViewer Grid.Column="2" Background="{DynamicResource SurfaceBaseBrush}">
-        <StackPanel Margin="12" Spacing="10" IsVisible="{Binding HasDetail}">
-          <StackPanel Spacing="3">
+      <views:SidePanel DockPanel.Dock="Right" KeptAs="mercenary_dens" Width="400" IsVisible="{Binding HasDetail}">
+      <ScrollViewer Background="{DynamicResource SurfaceBaseBrush}">
+        <StackPanel Margin="12" Spacing="10">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <views:TypeIcon TypeId="{Binding DetailTypeId}" IconSize="64" Width="40" Height="40" VerticalAlignment="Top" />
+          <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
             <SelectableTextBlock Text="{Binding DetailTitle}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextBrightBrush}" TextWrapping="Wrap" />
             <TextBlock Text="{Binding DetailSubtitle}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextSecondaryBrush}" />
           </StackPanel>
+          <Button Grid.Column="2" Content="✕" Command="{Binding CloseDetail}" Background="Transparent" BorderThickness="0" Padding="6 2" VerticalAlignment="Top"
+                  Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:ShellText.Close}" />
+          </Grid>
 
           <Border Classes="section">
             <StackPanel>
@@ -143,18 +107,16 @@
             <StackPanel>
               <Border Classes="sectionHead"><TextBlock Classes="sectionTitle" Text="{x:Static loc:CorpText.DenSectionOperations}" /></Border>
               <StackPanel Margin="10 6" Spacing="2">
-                <Grid ColumnDefinitions="90,*,110" IsVisible="{Binding HasOperations}">
-                  <TextBlock Grid.Column="0" Classes="note" Text="{x:Static loc:CorpText.CsColState}" />
-                  <TextBlock Grid.Column="1" Classes="note" Text="{x:Static loc:CorpText.DenColExpires}" />
-                  <TextBlock Grid.Column="2" Classes="note" Text="{x:Static loc:CorpText.DenColSeen}" HorizontalAlignment="Right" />
-                </Grid>
                 <ItemsControl ItemsSource="{Binding OperationRows}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:MercenaryOperationRowVm">
-                      <Grid ColumnDefinitions="90,*,110" Margin="0 2">
-                        <TextBlock Grid.Column="0" Classes="value" Text="{Binding State}" />
-                        <TextBlock Grid.Column="1" Classes="value" Text="{Binding Expires}" />
-                        <TextBlock Grid.Column="2" Classes="value" Text="{Binding Seen}" HorizontalAlignment="Right" />
+                      <Grid ColumnDefinitions="90,*" RowDefinitions="Auto,Auto" Margin="0 3">
+                        <TextBlock Classes="value" Text="{Binding State}" Grid.ColumnSpan="2" />
+                        <TextBlock Grid.Column="1" Classes="note" HorizontalAlignment="Right" VerticalAlignment="Center">
+                          <Run Text="{x:Static loc:CorpText.DenColSeen}" /><Run Text=" " /><Run Text="{Binding Seen, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Grid.Row="1" Classes="note" Text="{x:Static loc:CorpText.DenColExpires}" VerticalAlignment="Center" />
+                        <views:TimeBar Grid.Row="1" Grid.Column="1" Text="{Binding Expires}" Left="{Binding Left}" IsShort="{Binding IsShort}" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
@@ -167,6 +129,55 @@
           <TextBlock Classes="note" Text="{x:Static loc:CorpText.DenNote}" />
         </StackPanel>
       </ScrollViewer>
-    </Grid>
+      </views:SidePanel>
+
+      <Panel>
+      <!-- ── The dens ─────────────────────────────────────────────── -->
+      <!-- Fixed widths: a fill column pushes the ones after it off the grid. Templated columns
+           name their clipboard text — they copy blank otherwise. -->
+      <DataGrid x:Name="DensGrid" views:TableMemory.Name="mercenary_dens" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+                IsVisible="{Binding HasRows}" AutoGenerateColumns="False" IsReadOnly="True"
+                RowHeight="26" SelectionMode="Single"
+                Background="{DynamicResource SurfaceBaseBrush}">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn x:DataType="vm:MercenaryDenRowVm" Width="30" CanUserSort="False" Tag="picture" views:TableMemory.Title="{x:Static loc:CommonText.ColPicture}" ClipboardContentBinding="{Binding Info.TypeName}">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:MercenaryDenRowVm">
+                <Image Source="{Binding Icon}" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColOwner}"       Binding="{Binding Owner}"       Width="150" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColPlanet}"      Binding="{Binding Planet}"      Width="150" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsColSystem}"       Binding="{Binding Location}"    Width="110" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsColRegion}"       Binding="{Binding Region}"      Width="110" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColSkyhookOwner}" Binding="{Binding SkyhookCorp}" Width="170" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsColState}"        Binding="{Binding StateText}"   Width="80" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColInfomorphs}"  Binding="{Binding Infomorphs}"  Width="90"
+                              SortMemberPath="InfomorphsSort" CellStyleClasses="num" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColPerHour}"     Binding="{Binding PerHour}"     Width="80"
+                              SortMemberPath="PerHourSort" CellStyleClasses="num" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColDevelopment}" Binding="{Binding Development}" Width="95"
+                              SortMemberPath="DevelopmentSort" CellStyleClasses="num" />
+          <!-- Anarchy: red at or above the level the alert is raised at. -->
+          <DataGridTemplateColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColAnarchy}" CellStyleClasses="num" Width="85"
+                                  SortMemberPath="AnarchySort" ClipboardContentBinding="{Binding Anarchy}">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:MercenaryDenRowVm">
+                <TextBlock Text="{Binding Anarchy}" VerticalAlignment="Center"
+                           Classes.critical="{Binding AnarchyHigh}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsReinforcedUntil}" Binding="{Binding Reinforced}"  Width="170" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColOperations}"  Binding="{Binding Operations}"  Width="80"
+                              CellStyleClasses="num" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock Text="{x:Static loc:CorpText.DenNone}" IsVisible="{Binding !HasRows}"
+                 FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="460" />
+      </Panel>
+    </DockPanel>
   </Grid>
 </UserControl>

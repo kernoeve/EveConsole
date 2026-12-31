@@ -731,11 +731,23 @@ holt sie zurück.</value>
   <data name="TabValues" xml:space="preserve">
     <value>Werte</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>Volumen</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>Am meisten wert</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>Gegenstände / Einheiten</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>Gegenstände</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0} Einheiten</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>Nicht bewertet</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>Pro Stück</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>Alle {0}</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>nach Gegenstandsname filtern…</value>

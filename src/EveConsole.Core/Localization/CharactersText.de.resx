@@ -16,6 +16,33 @@
   <data name="DoubleClickARowNote" xml:space="preserve">
     <value>Doppelklicken Sie auf eine Zeile, um sie im Tab „Details“ zu öffnen.</value>
   </data>
+  <data name="HeadCharacters" xml:space="preserve">
+    <value>Charaktere</value>
+  </data>
+  <data name="HeadOnline" xml:space="preserve">
+    <value>{0} online</value>
+  </data>
+  <data name="HeadQueues" xml:space="preserve">
+    <value>Warteschlange leer oder unter einem Tag</value>
+  </data>
+  <data name="HeadFreeSlots" xml:space="preserve">
+    <value>Freie Auftragsslots</value>
+  </data>
+  <data name="DetailNow" xml:space="preserve">
+    <value>Jetzt</value>
+  </data>
+  <data name="DetailWorth" xml:space="preserve">
+    <value>Wert</value>
+  </data>
+  <data name="DetailQueueEnds" xml:space="preserve">
+    <value>Warteschlange endet</value>
+  </data>
+  <data name="DetailLastSeen" xml:space="preserve">
+    <value>Zuletzt gesehen</value>
+  </data>
+  <data name="OpenDetail" xml:space="preserve">
+    <value>Im Tab „Details“ öffnen</value>
+  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>Charakter</value>
   </data>
@@ -43,8 +70,8 @@
   <data name="ColSkillQueue" xml:space="preserve">
     <value>Warteschlange</value>
   </data>
-  <data name="TipEntriesInTheQueue" xml:space="preserve">
-    <value>Einträge in der Trainingswarteschlange und die Zeit, bis der letzte fertig ist.</value>
+  <data name="TipQueueBar" xml:space="preserve">
+    <value>Einträge in der Trainingswarteschlange und die Zeit, bis der letzte fertig ist. Der Balken ist ab 30 Tagen voll.</value>
   </data>
   <data name="ColTotalSp" xml:space="preserve">
     <value>SP gesamt</value>
