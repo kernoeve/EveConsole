@@ -210,6 +210,13 @@ public sealed record WorklistHaulStop(long StationId, string StationName, bool T
                                       IReadOnlyList<WorklistStopLine> DropOff,
                                       IReadOnlyList<WorklistStopLine> PickUp);
 
+/// <summary>What of a transfer is in the hold of the ship its pilot is flying, for the pass that
+/// takes off what a haul puts down out of it: see <see cref="TransferGenerator.WithoutCarried"/>.</summary>
+/// <param name="DetailWithout">The task's detail with no word of a hold.</param>
+/// <param name="OtherShips">Some of it is in the hold of another of the pilot's ships too.</param>
+internal sealed record TransferHold(long PilotId, IReadOnlyDictionary<int, long> Units, string ToName,
+                                    string DetailWithout, bool OtherShips);
+
 /// <summary>
 /// One suggested piece of work.
 ///
@@ -417,6 +424,17 @@ public sealed record WorklistItem
             : Kind != WorklistKind.Haul || DestinationId <= 0 ? []
             : Lines.Count > 0 ? Lines.Select(l => (DestinationId, l.TypeId, l.Quantity))
             : [(DestinationId, TypeId, Quantity)];
+
+    /// <summary>
+    /// What this haul puts down out of a pilot's hold rather than off a shelf, whoever's it is.
+    /// </summary>
+    public IEnumerable<(long PilotId, int TypeId, long Quantity)> OutOfHold() =>
+        Stops.Count > 0
+            ? Stops.SelectMany(s => s.DropOff).Where(l => l.OtherId < 0).Select(l => (-l.OtherId, l.TypeId, l.Quantity))
+            : LocationId < 0 ? Deliveries().Select(d => (-LocationId, d.TypeId, d.Quantity)) : [];
+
+    /// <summary>A transfer's part in its pilot's hold; null on anything else.</summary>
+    internal TransferHold? TransferHold { get; init; }
 
     /// <summary>An in-system loop: one errand of several stops rather than one trip.</summary>
     public bool IsLoop => Stops.Count > 0;
