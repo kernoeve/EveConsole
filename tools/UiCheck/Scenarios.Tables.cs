@@ -66,7 +66,9 @@ static partial class Scenarios
         Ui.CloseTool("trade");
         foreach (var (tool, tab, name) in new[] { ("industry_opps", IndustryText.OppsTabDetail, "industry_opps"), ("sales_tracker", SalesText.TabDetail, "sales_tracker"), ("contracts", null, "contracts"),
                      ("contracts", MarketText.TabPublic, "contracts_public"), ("inv_levels", null, "inv_levels"),
-                     ("industry", null, "industry"), ("standing_buy_orders", null, "standing_buy_orders"), ("order_tracker", null, "order_tracker"), ("assets", null, "assets") })
+                     ("industry", null, "industry"), ("standing_buy_orders", null, "standing_buy_orders"), ("order_tracker", null, "order_tracker"), ("assets", null, "assets"),
+                     ("market_levels", null, "market_levels"), ("corp_structures", null, "corp_structures"), ("wallet", FinanceText.TabJournal, "wallet_journal"),
+                     ("wallet", FinanceText.TabMarketTransactions, "wallet_transactions"), ("planetary_industry", null, "pi_colonies") })
             await TableRemembers(tool, tab, name);
     }
 

@@ -34,21 +34,28 @@ public static class PiWords
         return why.Count == 0 ? PiText.ReasonNothingDue : string.Join("\n", why);
     }
 
+    /// <summary>What a set of colonies needs between them, and what is waiting on them.</summary>
+    public readonly record struct Totals(int Colonies, int Stopped, int Hauling, int Inputs, double WaitingVolume, double WaitingValue);
+
+    public static Totals Total(IReadOnlyList<(PiColonyStatus Colony, PiColonyAttention Attention)> rows) => new(
+        rows.Count,
+        rows.Sum(r => r.Colony.Forecast.Extractors.Count(x => x.IsExpired)),
+        rows.Count(r => r.Attention.StorageFull || r.Attention.StorageFilling),
+        rows.Count(r => r.Colony.Forecast.Kind == PiColonyKind.Factory && (r.Attention.InputsOut || r.Attention.InputsLow)),
+        rows.Sum(r => r.Colony.WaitingVolume),
+        rows.Sum(r => r.Colony.WaitingValue));
+
     /// <summary>"22 colonies · 3 extractors stopped · 2 need hauling · 1 inputs low · 4,210 m³ of
     /// exports waiting, worth 1.20B ISK".</summary>
     public static string Summary(IReadOnlyList<(PiColonyStatus Colony, PiColonyAttention Attention)> rows)
     {
-        var waitingVolume = rows.Sum(r => r.Colony.WaitingVolume);
-        var waitingValue  = rows.Sum(r => r.Colony.WaitingValue);
-        var stopped = rows.Sum(r => r.Colony.Forecast.Extractors.Count(x => x.IsExpired));
-        var haul    = rows.Count(r => r.Attention.StorageFull || r.Attention.StorageFilling);
-        var inputs  = rows.Count(r => r.Colony.Forecast.Kind == PiColonyKind.Factory && (r.Attention.InputsOut || r.Attention.InputsLow));
+        var all = Total(rows);
         string C(string family, long n) => Plurals.Format(PiText.ResourceManager, family, n);
         return string.Join(PiText.SummarySeparator,
-            C(nameof(PiText.SummaryColoniesOther), rows.Count),
-            C(nameof(PiText.SummaryStoppedOther), stopped),
-            C(nameof(PiText.SummaryHaulingOther), haul),
-            C(nameof(PiText.SummaryInputsOther), inputs),
-            string.Format(PiText.SummaryWaiting, waitingVolume.ToString("N0"), MarketFmt.Isk(waitingValue)));
+            C(nameof(PiText.SummaryColoniesOther), all.Colonies),
+            C(nameof(PiText.SummaryStoppedOther), all.Stopped),
+            C(nameof(PiText.SummaryHaulingOther), all.Hauling),
+            C(nameof(PiText.SummaryInputsOther), all.Inputs),
+            string.Format(PiText.SummaryWaiting, all.WaitingVolume.ToString("N0"), MarketFmt.Isk(all.WaitingValue)));
     }
 }

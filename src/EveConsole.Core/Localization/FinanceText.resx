@@ -92,10 +92,6 @@
     <value>↻ Refresh</value>
     <comment>Button or option in WalletView.</comment>
   </data>
-  <data name="BalanceLabel" xml:space="preserve">
-    <value>Balance:</value>
-    <comment>Label in WalletView.</comment>
-  </data>
   <data name="TabOverview" xml:space="preserve">
     <value>Overview</value>
     <comment>Tab in WalletView.</comment>
@@ -163,6 +159,34 @@
   <data name="ColBalance" xml:space="preserve">
     <value>Balance</value>
     <comment>Column header in WalletView.</comment>
+  </data>
+  <data name="HeadNet" xml:space="preserve">
+    <value>Net</value>
+    <comment>Wallet: a figure above the tabs: income less expenses over the period.</comment>
+  </data>
+  <data name="DetailThisEntry" xml:space="preserve">
+    <value>This entry</value>
+    <comment>Wallet: heading in the panel about the journal entry picked.</comment>
+  </data>
+  <data name="DetailThisTransaction" xml:space="preserve">
+    <value>This transaction</value>
+    <comment>Wallet: heading in the panel about the market transaction picked.</comment>
+  </data>
+  <data name="DetailBalanceAfter" xml:space="preserve">
+    <value>Balance after it</value>
+    <comment>Wallet: line in the panel: what the wallet held after the entry.</comment>
+  </data>
+  <data name="DetailTax" xml:space="preserve">
+    <value>Tax</value>
+    <comment>Wallet: line in the panel: the tax taken from the entry.</comment>
+  </data>
+  <data name="DetailDivision" xml:space="preserve">
+    <value>Division</value>
+    <comment>Wallet: line in the panel: the corporation wallet division.</comment>
+  </data>
+  <data name="DetailReason" xml:space="preserve">
+    <value>Reason</value>
+    <comment>Wallet: line in the panel: what the sender wrote.</comment>
   </data>
   <data name="ColOwner" xml:space="preserve">
     <value>Owner</value>

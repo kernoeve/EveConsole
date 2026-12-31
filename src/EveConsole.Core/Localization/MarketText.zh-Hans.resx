@@ -373,6 +373,45 @@
   <data name="ColDiff" xml:space="preserve">
     <value>差值</value>
   </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>与目标相比</value>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>与目标相比 (%)</value>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>最低价与市场价相比</value>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>最低价与市场价相比 (%)</value>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>均价与市场价相比</value>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>均价与市场价相比 (%)</value>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>最高价与市场价相比</value>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>最高价与市场价相比 (%)</value>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>此处在售</value>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>价格</value>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>此处最低</value>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>此处平均</value>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>此处最高</value>
+  </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>市场价</value>
   </data>

@@ -373,6 +373,45 @@
   <data name="ColDiff" xml:space="preserve">
     <value>Разница</value>
   </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>Относительно цели</value>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>Относительно цели, %</value>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>Минимум относительно рынка</value>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>Минимум относительно рынка, %</value>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>Среднее относительно рынка</value>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>Среднее относительно рынка, %</value>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>Максимум относительно рынка</value>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>Максимум относительно рынка, %</value>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>Продаётся здесь</value>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>Цены</value>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>Самая низкая здесь</value>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>Средняя здесь</value>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>Самая высокая здесь</value>
+  </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>Рын. цена</value>
   </data>

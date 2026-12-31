@@ -70,9 +70,6 @@
   <data name="Refresh" xml:space="preserve">
     <value>↻ Обновить</value>
   </data>
-  <data name="BalanceLabel" xml:space="preserve">
-    <value>Баланс:</value>
-  </data>
   <data name="TabOverview" xml:space="preserve">
     <value>Обзор</value>
   </data>
@@ -123,6 +120,27 @@
   </data>
   <data name="ColBalance" xml:space="preserve">
     <value>Баланс</value>
+  </data>
+  <data name="HeadNet" xml:space="preserve">
+    <value>Итог</value>
+  </data>
+  <data name="DetailThisEntry" xml:space="preserve">
+    <value>Эта запись</value>
+  </data>
+  <data name="DetailThisTransaction" xml:space="preserve">
+    <value>Эта сделка</value>
+  </data>
+  <data name="DetailBalanceAfter" xml:space="preserve">
+    <value>Баланс после</value>
+  </data>
+  <data name="DetailTax" xml:space="preserve">
+    <value>Налог</value>
+  </data>
+  <data name="DetailDivision" xml:space="preserve">
+    <value>Счёт</value>
+  </data>
+  <data name="DetailReason" xml:space="preserve">
+    <value>Причина</value>
   </data>
   <data name="ColOwner" xml:space="preserve">
     <value>Владелец</value>

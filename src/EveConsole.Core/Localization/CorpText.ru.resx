@@ -1924,9 +1924,6 @@
   <data name="CsShowTowers" xml:space="preserve">
     <value>Старбазы</value>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>Структур: {0} · старбаз: {1} · мало топлива: {2} · без топлива: {3}</value>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>Загрузка…</value>
   </data>
@@ -1981,17 +1978,14 @@
   <data name="CsShowSkyhooks" xml:space="preserve">
     <value>Скайхуки</value>
   </data>
-  <data name="CsSummarySkyhooksOne" xml:space="preserve">
-    <value>{0} скайхук</value>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>Мало топлива</value>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>{0} скайхуков</value>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>Не по оснащению</value>
   </data>
-  <data name="CsSummarySkyhooksFew" xml:space="preserve">
-    <value>{0} скайхука</value>
-  </data>
-  <data name="CsSummarySkyhooksMany" xml:space="preserve">
-    <value>{0} скайхуков</value>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>Полоса заполнена, если топлива хватает на {0} дн. или дольше.</value>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>Скайхук</value>
@@ -2493,12 +2487,6 @@
   </data>
   <data name="CsColFit" xml:space="preserve">
     <value>Проверка оснащения</value>
-  </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>не соответствуют оснащению: {0}</value>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>топливо {0} ISK в сутки</value>
   </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>Проверка оснащения</value>

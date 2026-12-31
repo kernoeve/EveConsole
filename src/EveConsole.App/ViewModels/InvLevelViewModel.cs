@@ -1759,49 +1759,9 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
                     AddGroupWithItems(g);
         }
 
-        SyncGridRows(desired);
+        GridRows.BringTo(desired);
         ApplyRowBanding();
         PersistExpansion();
-    }
-
-    /// <summary>
-    /// Brings <see cref="GridRows"/> to <paramref name="desired"/> with the fewest possible
-    /// changes.
-    ///
-    /// <para>Clearing and refilling would be simpler, but a collection reset sends the DataGrid's
-    /// scroll position back to the top — so adding one item to a group near the bottom of a long
-    /// list threw the reader back to the first row every time. Individual inserts and removes
-    /// leave the viewport where it was.</para>
-    /// </summary>
-    private void SyncGridRows(List<object> desired)
-    {
-        var wanted = new HashSet<object>(desired, ReferenceEqualityComparer.Instance);
-        for (var i = GridRows.Count - 1; i >= 0; i--)
-            if (!wanted.Contains(GridRows[i]))
-                GridRows.RemoveAt(i);
-
-        for (var i = 0; i < desired.Count; i++)
-        {
-            if (i < GridRows.Count && ReferenceEquals(GridRows[i], desired[i])) continue;
-
-            var at = IndexOfRow(desired[i], i);
-            if (at >= 0) GridRows.Move(at, i);
-            else         GridRows.Insert(i, desired[i]);
-        }
-
-        while (GridRows.Count > desired.Count)
-            GridRows.RemoveAt(GridRows.Count - 1);
-    }
-
-    /// <summary>
-    /// Reference-identity search, because rows are view models without value equality and
-    /// <see cref="ObservableCollection{T}.IndexOf"/> would fall back to <c>Equals</c>.
-    /// </summary>
-    private int IndexOfRow(object row, int from)
-    {
-        for (var i = from; i < GridRows.Count; i++)
-            if (ReferenceEquals(GridRows[i], row)) return i;
-        return -1;
     }
 
     // ── Expansion state ───────────────────────────────────────────────────────

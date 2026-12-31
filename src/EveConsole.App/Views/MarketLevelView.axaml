@@ -34,12 +34,12 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,1,*">
+  <Grid RowDefinitions="Auto,Auto,1,*">
 
     <!-- ── Toolbar ──────────────────────────────────────────────────── -->
     <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" Padding="12 8"
             BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
 
         <Button Grid.Column="0"
                 Command="{Binding AddGroupCommand}"
@@ -64,20 +64,31 @@
                    Text="{Binding LastRefreshed}"
                    FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}"
                    VerticalAlignment="Center" />
+
+        <Button Grid.Column="4" Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}"
+                conv:TableMemory.For="{Binding #MainGrid}" FontSize="{x:Static themes:FontSizes.Body}" Margin="16 0 0 0" />
       </Grid>
     </Border>
 
-    <Rectangle Grid.Row="1" Fill="{DynamicResource BorderSubtleBrush}" />
+    <!-- What is missing over every group, and what it takes to fill it -->
+    <Border Grid.Row="1" IsVisible="{Binding HasHeadline}"
+            Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <conv:HeadlineFigures Items="{Binding Headline}" />
+    </Border>
+
+    <Rectangle Grid.Row="2" Fill="{DynamicResource BorderSubtleBrush}" />
 
     <!-- ── Data grid ─────────────────────────────────────────────────── -->
     <!-- Bound by name at run time, not checked by the build: its rows are collections, groups and items, three classes
          with the same property names and no common one to give as the row type. -->
-    <DataGrid Grid.Row="2" x:CompileBindings="False"
-              x:Name="MainGrid"
+    <DockPanel Grid.Row="3">
+    <conv:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}" />
+    <DataGrid x:CompileBindings="False"
+              x:Name="MainGrid" conv:TableMemory.Name="market_levels"
               ItemsSource="{Binding GridRows}"
               SelectedItem="{Binding SelectedRow}"
               AutoGenerateColumns="False"
-              CanUserReorderColumns="True"
               CanUserResizeColumns="True"
               CanUserSortColumns="True"
               IsReadOnly="False"
@@ -119,7 +130,6 @@
         <Style Selector="DataGridColumnHeader">
           <Setter Property="Background"                Value="{DynamicResource SurfacePanelBrush}" />
           <Setter Property="Padding"                   Value="6 6 2 6" />
-          <Setter Property="HorizontalContentAlignment" Value="Left" />
           <Setter Property="BorderBrush"               Value="{DynamicResource BorderSubtleBrush}" />
           <Setter Property="BorderThickness"           Value="0 0 1 1" />
         </Style>
@@ -129,6 +139,9 @@
           <Setter Property="ClipToBounds"    Value="False" />
           <Setter Property="MinHeight"       Value="0" />
         </Style>
+        <Style Selector="DataGridCell.num">
+          <Setter Property="Padding" Value="4 0 16 0" />
+        </Style>
         <Style Selector="DataGridRow">
           <Setter Property="MinHeight" Value="25" />
         </Style>
@@ -137,11 +150,12 @@
       <DataGrid.Columns>
 
         <!-- GROUP / ITEM -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColGroupItem}" Width="*" MinWidth="400"
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColGroupItem}" Width="560" MinWidth="300"
                                 Tag="TypeName" IsReadOnly="True" ClipboardContentBinding="{Binding CollectionName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <Canvas ClipToBounds="False" Height="25">
+              <!-- ⚠️ Clipped to the column: a long name drawn past it covered the figures. -->
+              <Canvas ClipToBounds="True" Height="25">
 
                 <!-- Collection row -->
                 <StackPanel IsVisible="{Binding IsCollection}" Orientation="Horizontal" Spacing="6"
@@ -222,10 +236,13 @@
                      own children, so the link and the plain fallback each carry their own
                      placement and only one of them is ever visible. -->
                 <Button IsVisible="{Binding ShowItemLink}" Classes="link"
-                        Click="OnOpenItem" Canvas.Left="32" Canvas.Top="5"
+                        Click="OnOpenItem" Canvas.Left="32" Canvas.Top="2"
                         ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
-                  <TextBlock Text="{Binding TypeName}" Classes="linktext"
-                             FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <conv:TypeIcon Classes="row" TypeId="{Binding TypeId}" />
+                    <TextBlock Text="{Binding TypeName}" Classes="linktext" VerticalAlignment="Center"
+                               FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </StackPanel>
                 </Button>
                 <TextBlock IsVisible="{Binding ShowItemPlain}"
                            Text="{Binding TypeName}"
@@ -237,7 +254,7 @@
         </DataGridTemplateColumn>
 
         <!-- TARGET -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColTarget}" Width="90" MinWidth="90" Tag="TargetQty" IsReadOnly="False" ClipboardContentBinding="{Binding TargetQty, Converter={StaticResource IntConv}}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColTarget}" CellStyleClasses="num" Width="90" MinWidth="90" Tag="TargetQty" IsReadOnly="False" ClipboardContentBinding="{Binding TargetQty, Converter={StaticResource IntConv}}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <NumericUpDown
@@ -248,238 +265,210 @@
                              FontSize="{x:Static themes:FontSizes.Body}"
                              Background="Transparent" BorderThickness="0"
                              Foreground="{DynamicResource TextPrimaryBrush}"
-                             HorizontalAlignment="Stretch" />
+                             HorizontalAlignment="Stretch"
+                             TextAlignment="Right"
+                             VerticalAlignment="Center" VerticalContentAlignment="Center"
+                             MinHeight="0" Padding="4 0 0 0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- TGT TOTAL (read-only: target × multiplier) -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColTgtTotal}" Width="90" MinWidth="90" Tag="TargetTotal" IsReadOnly="True" ClipboardContentBinding="{Binding TargetTotalText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColTgtTotal}" CellStyleClasses="num" Width="90" MinWidth="90" Tag="TargetTotal" IsReadOnly="True" ClipboardContentBinding="{Binding TargetTotalText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding TargetTotalText}"
-                         Foreground="{DynamicResource TextMutedBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- AVAIL -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColAvail}" Width="80" MinWidth="80" Tag="Available" IsReadOnly="True" ClipboardContentBinding="{Binding AvailableText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColAvail}" CellStyleClasses="num" Width="80" MinWidth="80" Tag="Available" IsReadOnly="True" ClipboardContentBinding="{Binding AvailableText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding AvailableText}"
-                         Foreground="{DynamicResource TextPrimaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- DIFF (vs target) -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDiff}" Width="75" MinWidth="75" Tag="Diff" IsReadOnly="True" ClipboardContentBinding="{Binding DiffText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDiff}" CellStyleClasses="num" Width="75" MinWidth="75" Tag="Diff" conv:TableMemory.Title="{x:Static loc:MarketText.MlColDiff}" IsReadOnly="True" ClipboardContentBinding="{Binding DiffText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding DiffText}"
                          Foreground="{Binding DiffColor}"
-                         FontWeight="SemiBold"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         FontWeight="SemiBold" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- % (vs target) -->
-        <DataGridTemplateColumn Header="%" Width="82" MinWidth="82" Tag="DiffPct" IsReadOnly="True" ClipboardContentBinding="{Binding DiffPctText}">
+        <DataGridTemplateColumn Header="%" CellStyleClasses="num" Width="82" MinWidth="82" Tag="DiffPct" conv:TableMemory.Title="{x:Static loc:MarketText.MlColDiffPct}" IsReadOnly="True" ClipboardContentBinding="{Binding DiffPctText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding DiffPctText}"
-                         Foreground="{Binding DiffColor}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{Binding DiffColor}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- MKT PRICE -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColMktPrice}" Width="90" MinWidth="90" Tag="MarketPrice" IsReadOnly="True" ClipboardContentBinding="{Binding MktPriceText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColMktPrice}" CellStyleClasses="num" Width="90" MinWidth="90" Tag="MarketPrice" IsReadOnly="True" ClipboardContentBinding="{Binding MktPriceText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding MktPriceText}"
-                         Foreground="{DynamicResource TextMutedBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- ST MIN -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStMin}" Width="85" MinWidth="85" Tag="StationMin" IsReadOnly="True" ClipboardContentBinding="{Binding StMinText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStMin}" CellStyleClasses="num" Width="85" MinWidth="85" Tag="StationMin" IsReadOnly="True" ClipboardContentBinding="{Binding StMinText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding StMinText}"
-                         Foreground="{DynamicResource TextPrimaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- DIFF (min vs mkt) -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDiff}" Width="82" MinWidth="82" Tag="MinDelta" IsReadOnly="True" ClipboardContentBinding="{Binding MinDeltaText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDiff}" CellStyleClasses="num" Width="82" MinWidth="82" Tag="MinDelta" conv:TableMemory.Title="{x:Static loc:MarketText.MlColMinDiff}" IsReadOnly="True" ClipboardContentBinding="{Binding MinDeltaText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding MinDeltaText}"
-                         Foreground="{Binding MinDeltaColor}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{Binding MinDeltaColor}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- % (min vs mkt) -->
-        <DataGridTemplateColumn Header="%" Width="82" MinWidth="82" Tag="MinDeltaPct" IsReadOnly="True" ClipboardContentBinding="{Binding MinDeltaPctText}">
+        <DataGridTemplateColumn Header="%" CellStyleClasses="num" Width="82" MinWidth="82" Tag="MinDeltaPct" conv:TableMemory.Title="{x:Static loc:MarketText.MlColMinDiffPct}" IsReadOnly="True" ClipboardContentBinding="{Binding MinDeltaPctText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding MinDeltaPctText}"
-                         Foreground="{Binding MinDeltaColor}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{Binding MinDeltaColor}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- ST AVG -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStAvg}" Width="85" MinWidth="85" Tag="StationAvg" IsReadOnly="True" ClipboardContentBinding="{Binding StAvgText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStAvg}" CellStyleClasses="num" Width="85" MinWidth="85" Tag="StationAvg" IsReadOnly="True" ClipboardContentBinding="{Binding StAvgText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding StAvgText}"
-                         Foreground="{DynamicResource TextPrimaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- DIFF (avg vs mkt) -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDiff}" Width="82" MinWidth="82" Tag="AvgDelta" IsReadOnly="True" ClipboardContentBinding="{Binding AvgDeltaText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDiff}" CellStyleClasses="num" Width="82" MinWidth="82" Tag="AvgDelta" conv:TableMemory.Title="{x:Static loc:MarketText.MlColAvgDiff}" IsReadOnly="True" ClipboardContentBinding="{Binding AvgDeltaText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding AvgDeltaText}"
-                         Foreground="{Binding AvgDeltaColor}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{Binding AvgDeltaColor}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- % (avg vs mkt) -->
-        <DataGridTemplateColumn Header="%" Width="82" MinWidth="82" Tag="AvgDeltaPct" IsReadOnly="True" ClipboardContentBinding="{Binding AvgDeltaPctText}">
+        <DataGridTemplateColumn Header="%" CellStyleClasses="num" Width="82" MinWidth="82" Tag="AvgDeltaPct" conv:TableMemory.Title="{x:Static loc:MarketText.MlColAvgDiffPct}" IsReadOnly="True" ClipboardContentBinding="{Binding AvgDeltaPctText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding AvgDeltaPctText}"
-                         Foreground="{Binding AvgDeltaColor}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{Binding AvgDeltaColor}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- ST MAX -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStMax}" Width="85" MinWidth="85" Tag="StationMax" IsReadOnly="True" ClipboardContentBinding="{Binding StMaxText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStMax}" CellStyleClasses="num" Width="85" MinWidth="85" Tag="StationMax" IsReadOnly="True" ClipboardContentBinding="{Binding StMaxText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding StMaxText}"
-                         Foreground="{DynamicResource TextPrimaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- DIFF (max vs mkt) -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDiff}" Width="82" MinWidth="82" Tag="MaxDelta" IsReadOnly="True" ClipboardContentBinding="{Binding MaxDeltaText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDiff}" CellStyleClasses="num" Width="82" MinWidth="82" Tag="MaxDelta" conv:TableMemory.Title="{x:Static loc:MarketText.MlColMaxDiff}" IsReadOnly="True" ClipboardContentBinding="{Binding MaxDeltaText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding MaxDeltaText}"
-                         Foreground="{Binding MaxDeltaColor}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{Binding MaxDeltaColor}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- % (max vs mkt) -->
-        <DataGridTemplateColumn Header="%" Width="82" MinWidth="82" Tag="MaxDeltaPct" IsReadOnly="True" ClipboardContentBinding="{Binding MaxDeltaPctText}">
+        <DataGridTemplateColumn Header="%" CellStyleClasses="num" Width="82" MinWidth="82" Tag="MaxDeltaPct" conv:TableMemory.Title="{x:Static loc:MarketText.MlColMaxDiffPct}" IsReadOnly="True" ClipboardContentBinding="{Binding MaxDeltaPctText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding MaxDeltaPctText}"
-                         Foreground="{Binding MaxDeltaColor}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{Binding MaxDeltaColor}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- BUILD PRICE (material cost per unit from BuildCosts cache) -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColBuildPrice}" Width="100" MinWidth="100" Tag="BuildPrice" IsReadOnly="True" ClipboardContentBinding="{Binding BuildPriceText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColBuildPrice}" CellStyleClasses="num" Width="100" MinWidth="100" Tag="BuildPrice" IsReadOnly="True" ClipboardContentBinding="{Binding BuildPriceText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding BuildPriceText}"
-                         Foreground="{DynamicResource GoodBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource GoodBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- VOLUME -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColVolumeM}" Width="90" MinWidth="90" Tag="Volume" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeText}">
+        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColVolumeM}" CellStyleClasses="num" Width="90" MinWidth="90" Tag="Volume" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          IsVisible="{Binding IsItem}"
                          Text="{Binding VolumeText}"
-                         Foreground="{DynamicResource TextMutedBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
       </DataGrid.Columns>
     </DataGrid>
+    </DockPanel>
 
   </Grid>
 </UserControl>

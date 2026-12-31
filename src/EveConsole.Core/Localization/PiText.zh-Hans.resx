@@ -571,6 +571,33 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>{0} m³ 出口产品待运出，价值 {1} ISK</value>
   </data>
+  <data name="HeadStopped" xml:space="preserve">
+    <value>已停止的采集器</value>
+  </data>
+  <data name="HeadHauling" xml:space="preserve">
+    <value>需要运走产出</value>
+  </data>
+  <data name="HeadInputs" xml:space="preserve">
+    <value>原料不足或耗尽</value>
+  </data>
+  <data name="HeadWaiting" xml:space="preserve">
+    <value>待运出的出口产品</value>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>即将到期</value>
+  </data>
+  <data name="DetailMoney" xml:space="preserve">
+    <value>收益</value>
+  </data>
+  <data name="DetailOutput" xml:space="preserve">
+    <value>产出</value>
+  </data>
+  <data name="DetailInput" xml:space="preserve">
+    <value>原料</value>
+  </data>
+  <data name="DetailCustoms" xml:space="preserve">
+    <value>进出口税</value>
+  </data>
   <data name="TabVisits" xml:space="preserve">
     <value>巡访</value>
   </data>

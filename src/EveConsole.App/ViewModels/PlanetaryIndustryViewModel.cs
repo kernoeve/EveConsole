@@ -72,9 +72,69 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     public PiColonyRowVm? Selected
     {
         get => _selected;
-        set { this.RaiseAndSetIfChanged(ref _selected, value); this.RaisePropertyChanged(nameof(HasSelection)); }
+        set
+        {
+            if (_filling) return;   // the list being filled again lets go of the colony picked
+            this.RaiseAndSetIfChanged(ref _selected, value);
+            this.RaisePropertyChanged(nameof(HasSelection));
+            Details = value is null ? null : DetailsOf(value);
+        }
     }
     public bool HasSelection => _selected is not null;
+    private bool _filling;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What the colony picked needs, moves and earns, beside the list; null with none picked.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+
+    private RowDetailsViewModel DetailsOf(PiColonyRowVm row)
+    {
+        var a = row.Attention;
+        static FigureTone Tone(bool now, bool soon) => now ? FigureTone.Bad : soon ? FigureTone.Warn : FigureTone.Plain;
+        static string Said(string left, string when) => when.Length == 0 ? left : left + PiText.SummarySeparator + when;
+        List<RowDetailLine> due = [];
+        if (row.ExtractorsText.Length > 0) due.Add(new(PiText.ColExtractorsEnd, Said(row.ExtractorsText, row.ExtractorsWhen), Tone(a.ExtractorsStopped, a.ExtractorsStopping)));
+        due.Add(new(PiText.ColStorageFull, Said(row.StorageText, row.StorageWhen), Tone(a.StorageFull, a.StorageFilling)));
+        if (row.InputsText.Length > 0) due.Add(new(PiText.ColInputsRunOut, Said(row.InputsText, row.InputsWhen), Tone(a.InputsOut, a.InputsLow)));
+        due.Add(new(PiText.ColDataAge, row.AgeText));
+        List<RowDetailGroup> groups = [new(PiText.DetailDue, due)];
+
+        if (row.Colony.Waiting.Count > 0)
+            groups.Add(new(PiText.HeadWaiting,
+            [
+                .. row.Colony.Waiting.Select(w => new RowDetailLine(PiNames.Type(w.TypeId, _typeNames.GetValueOrDefault(w.TypeId)), $"{w.Units:N0}") { Open = () => EntityNavigator.Instance.Item(w.TypeId) }),
+                new(PiText.ColVolume, $"{row.WaitingVolume:N0} m³"),
+                new(AssetsText.ColValue, $"{MarketFmt.Isk(row.WaitingValue)} ISK"),
+            ]));
+
+        void Flows(string title, IReadOnlyList<(int TypeId, string Name, double PerDay)> flows)
+        {
+            if (flows.Count > 0)
+                groups.Add(new(title, [.. flows.Select(f => new RowDetailLine(f.Name, string.Format(PiText.PerDay, f.PerDay.ToString(f.PerDay >= 100 ? "N0" : "N1"))) { Open = () => EntityNavigator.Instance.Item(f.TypeId) })]));
+        }
+        Flows(PiText.ColImports, row.Imports);
+        Flows(PiText.ColExports, row.Exports);
+
+        var e = row.Colony.Economics;
+        List<RowDetailLine> money =
+        [
+            new(PiText.DetailOutput,  string.Format(PiText.PerDay, MarketFmt.Isk(e.OutputValuePerDay))),
+            new(PiText.DetailInput,   string.Format(PiText.PerDay, MarketFmt.Isk(e.InputCostPerDay))),
+            new(PiText.DetailCustoms, string.Format(PiText.PerDay, MarketFmt.Isk(e.ExportChargesPerDay + e.ImportChargesPerDay))),
+            new(PiText.ColProfit,     row.ProfitText, e.ProfitPerDay < 0 ? FigureTone.Bad : FigureTone.Good),
+        ];
+        if (row.EfficiencyText.Length > 0) money.Add(new(PiText.ColEfficiency, row.EfficiencyText));
+        groups.Add(new(PiText.DetailMoney, money));
+
+        return new(row.Colony.PlanetTypeId, row.PlanetName, () => Selected = null)
+        {
+            Under    = string.Join(PiText.SummarySeparator, row.PlanetType, row.KindText, row.CharacterName),
+            Notes    = a.State == PiColonyState.Ok ? "" : PiWords.Reasons(a),
+            Groups   = groups,
+            OpenText = PiText.OpenColony,
+            OpenOwn  = () => Open(row),
+        };
+    }
 
     private PiColonyDetailVm? _detail;
     public PiColonyDetailVm? Detail
@@ -98,8 +158,30 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
         }
     }
 
-    private string _summary = "";
-    public string Summary { get => _summary; private set => this.RaiseAndSetIfChanged(ref _summary, value); }
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the colonies need between them, what is waiting on them and what they earn.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(List<PiColonyRowVm> rows)
+    {
+        if (rows.Count == 0) return [];
+        var all = PiWords.Total([.. rows.Select(r => (r.Colony, r.Attention))]);
+        // Bad when it has happened to one of them, a warning while it is only close.
+        static FigureTone Tone(int n, bool now) => n == 0 ? FigureTone.Good : now ? FigureTone.Bad : FigureTone.Warn;
+        List<HeadlineFigure> figures = [new(PiText.ColColonies, $"{all.Colonies:N0}")];
+        if (rows.Any(r => r.Attention.ExtractorsStopAt is not null)) figures.Add(new(PiText.HeadStopped, $"{all.Stopped:N0}", Tone(all.Stopped, true)));
+        figures.Add(new(PiText.HeadHauling, $"{all.Hauling:N0}", Tone(all.Hauling, rows.Any(r => r.Attention.StorageFull))));
+        if (rows.Any(r => r.Colony.Forecast.Kind == PiColonyKind.Factory)) figures.Add(new(PiText.HeadInputs, $"{all.Inputs:N0}", Tone(all.Inputs, rows.Any(r => r.Attention.InputsOut))));
+        figures.Add(new(PiText.HeadWaiting, MarketFmt.Isk(all.WaitingValue)) { Detail = $"{all.WaitingVolume:N0} m³" });
+        var profit = rows.Sum(r => r.ProfitPerDay);
+        figures.Add(new(PiText.ColProfit, string.Format(PiText.PerDay, MarketFmt.Isk(profit)), profit < 0 ? FigureTone.Bad : profit > 0 ? FigureTone.Good : FigureTone.Plain));
+        return figures;
+    }
 
     private string _status = CommonText.Loading;
     public string Status { get => _status; private set => this.RaiseAndSetIfChanged(ref _status, value); }
@@ -262,7 +344,9 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
             var pending = _pending;
             _pending = null;
             var keep = pending ?? (_selected is { } sel ? (sel.CharacterId, sel.PlanetId) : null);
-            Colonies.ResetTo(rows);
+            _filling = true;
+            try { Colonies.ResetTo(rows); }
+            finally { _filling = false; }
             Characters.ResetTo(characters.Select(c => new PiCharacterRowVm(c)).ToList());
 
             PiColonyRowVm? Find(long ch, int planet) => rows.FirstOrDefault(r => r.CharacterId == ch && r.PlanetId == planet);
@@ -275,7 +359,7 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
             else if (_detail is { } shown)
                 Detail = Find(shown.CharacterId, shown.PlanetId) is { } same ? BuildDetail(same) : null;
 
-            Summary = PiWords.Summary([.. rows.Select(r => (r.Colony, r.Attention))]);
+            Headline = HeadlineOf(rows);
             IsEmpty = rows.Count == 0;
             // When the poll last brought a layout in, beside when this screen read it: a colony
             // is only as current as its owner's last look at it in the game, and that is what
@@ -350,6 +434,9 @@ public sealed class PiColonyRowVm : ReactiveObject
     public string ImportsTip  { get; }
     public string ExportsText { get; }
     public string ExportsTip  { get; }
+    /// <summary>The same, one by one, most first.</summary>
+    public IReadOnlyList<(int TypeId, string Name, double PerDay)> Imports { get; }
+    public IReadOnlyList<(int TypeId, string Name, double PerDay)> Exports { get; }
 
     /// <summary>Exports in storage now, waiting to be picked up — estimated, like every storage
     /// figure.</summary>
@@ -372,18 +459,27 @@ public sealed class PiColonyRowVm : ReactiveObject
     public string ExtractorsTip  { get; }
     public IBrush ExtractorsColor { get; }
     public DateTimeOffset ExtractorsSort { get; }
+    /// <summary>How much of the wait is left, 0 to 100, for the bar; null with nothing to wait for.</summary>
+    public double? ExtractorsLeft { get; }
+    public bool ExtractorsSoon => Attention.ExtractorsStopping;
 
     public string StorageText  { get; }
     public string StorageWhen  { get; }
     public string StorageTip   { get; }
     public IBrush StorageColor { get; }
     public DateTimeOffset StorageSort { get; }
+    /// <summary>How much of the wait is left, 0 to 100, for the bar; null with nothing to wait for.</summary>
+    public double? StorageLeft { get; }
+    public bool StorageSoon => Attention.StorageFilling;
 
     public string InputsText  { get; }
     public string InputsWhen  { get; }
     public string InputsTip   { get; }
     public IBrush InputsColor { get; }
     public DateTimeOffset InputsSort { get; }
+    /// <summary>How much of the wait is left, 0 to 100, for the bar; null with nothing to wait for.</summary>
+    public double? InputsLeft { get; }
+    public bool InputsSoon => Attention.InputsLow;
 
     public string StateText    { get; }
     public string StateGlyph   { get; }
@@ -420,18 +516,17 @@ public sealed class PiColonyRowVm : ReactiveObject
         var now = a.Now;
         string Name(int typeId) => PiNames.Type(typeId, typeNames.GetValueOrDefault(typeId));
 
-        (ImportsText, ImportsTip) = Listed(f.Imports.Select(x => (x.TypeId, x.ImportedPerDay)).ToList(),
-                                           PiText.TipImports, PiText.TipNoImports);
-        (ExportsText, ExportsTip) = Listed(f.Exports.Select(x => (x.TypeId, x.ExportedPerDay)).ToList(),
-                                           PiText.TipExports, PiText.TipNoExports);
+        Imports = [.. f.Imports.OrderByDescending(x => x.ImportedPerDay).Select(x => (x.TypeId, Name(x.TypeId), x.ImportedPerDay))];
+        Exports = [.. f.Exports.OrderByDescending(x => x.ExportedPerDay).Select(x => (x.TypeId, Name(x.TypeId), x.ExportedPerDay))];
+        (ImportsText, ImportsTip) = Listed(Imports, PiText.TipImports, PiText.TipNoImports);
+        (ExportsText, ExportsTip) = Listed(Exports, PiText.TipExports, PiText.TipNoExports);
 
-        (string, string) Listed(List<(int TypeId, double PerDay)> flows, string heading, string none)
+        static (string, string) Listed(IReadOnlyList<(int TypeId, string Name, double PerDay)> flows, string heading, string none)
         {
             if (flows.Count == 0) return ("", none);
-            var byRate = flows.OrderByDescending(x => x.PerDay).ToList();
-            return (string.Join(CommonText.ListSeparator, byRate.Select(x => Name(x.TypeId))),
-                    heading + "\n" + string.Join("\n", byRate.Select(x =>
-                        string.Format(PiText.TypePerDay, Name(x.TypeId), x.PerDay >= 100 ? x.PerDay.ToString("N0") : x.PerDay.ToString("N1")))));
+            return (string.Join(CommonText.ListSeparator, flows.Select(x => x.Name)),
+                    heading + "\n" + string.Join("\n", flows.Select(x =>
+                        string.Format(PiText.TypePerDay, x.Name, x.PerDay >= 100 ? x.PerDay.ToString("N0") : x.PerDay.ToString("N1")))));
         }
 
         var visited = PiFormat.When(f.SnapshotAt);
@@ -465,6 +560,10 @@ public sealed class PiColonyRowVm : ReactiveObject
             : string.Format(PiText.TipCcAtMax, level);
         CcLevelColor = level < c.MaxUpgradeLevel ? Palette.Info : Palette.TextSecondary;
 
+        // An extractor's wait begins when its program was set, the others' when the colony was last opened: what they are worked out from.
+        double? LeftOf(DateTimeOffset? from, DateTimeOffset end)
+            => end <= now || from is not { } start || end <= start ? null : Math.Clamp((end - now) / (end - start) * 100, 0, 100);
+
         // Extractors: exact.
         if (a.ExtractorsStopAt is { } stop)
         {
@@ -475,6 +574,7 @@ public sealed class PiColonyRowVm : ReactiveObject
                 : string.Format(PiText.TipExtractorsStop, PiFormat.When(stop));
             ExtractorsColor = a.ExtractorsStopped ? Palette.Bad : a.ExtractorsStopping ? Palette.Warn : Palette.TextPrimary;
             ExtractorsSort  = stop;
+            ExtractorsLeft  = LeftOf(f.Extractors.Where(x => x.ExpiryTime == stop).Min(x => x.InstallTime), stop);
         }
         else
         {
@@ -492,6 +592,7 @@ public sealed class PiColonyRowVm : ReactiveObject
                 : string.Format(PiText.TipStorageFills, PiFormat.When(full));
             StorageColor = a.StorageFull ? Palette.Bad : a.StorageFilling ? Palette.Warn : Palette.TextPrimary;
             StorageSort  = full;
+            StorageLeft  = LeftOf(f.SnapshotAt, full);
         }
         else
         {
@@ -509,6 +610,7 @@ public sealed class PiColonyRowVm : ReactiveObject
                 : string.Format(PiText.TipInputsRunOut, PiFormat.When(empty));
             InputsColor = a.InputsOut ? Palette.Bad : a.InputsLow ? Palette.Warn : Palette.TextPrimary;
             InputsSort  = empty;
+            InputsLeft  = LeftOf(f.SnapshotAt, empty);
         }
         else
         {

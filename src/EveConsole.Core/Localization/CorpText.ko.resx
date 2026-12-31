@@ -1888,9 +1888,6 @@
   <data name="CsShowTowers" xml:space="preserve">
     <value>스타베이스</value>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>구조물 {0} · 스타베이스 {1} · 연료 부족 {2} · 연료 소진 {3}</value>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>불러오는 중…</value>
   </data>
@@ -1945,8 +1942,14 @@
   <data name="CsShowSkyhooks" xml:space="preserve">
     <value>스카이훅</value>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>스카이훅 {0}개</value>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>연료 부족</value>
+  </data>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>피팅과 불일치</value>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>연료가 {0}일 이상 남으면 막대가 가득 찹니다.</value>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>스카이훅</value>
@@ -2430,12 +2433,6 @@
   </data>
   <data name="CsColFit" xml:space="preserve">
     <value>피팅 확인</value>
-  </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0}개 피팅 불일치</value>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>연료 하루 {0} ISK</value>
   </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>피팅 확인</value>

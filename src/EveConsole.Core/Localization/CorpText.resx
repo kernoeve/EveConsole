@@ -2524,10 +2524,6 @@
     <value>Starbases</value>
     <comment>Corp Structures: tick box, show starbases (POS control towers).</comment>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>{0} structures · {1} starbases · {2} low on fuel · {3} out</value>
-    <comment>Corp Structures: summary above the list. {0} Upwell structures, {1} starbases, {2} running low, {3} out of fuel.</comment>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>Loading…</value>
     <comment>Corp Structures: status while reading.</comment>
@@ -2600,13 +2596,17 @@
     <value>Skyhooks</value>
     <comment>Corp Structures: filter tick box, show skyhooks.</comment>
   </data>
-  <data name="CsSummarySkyhooksOne" xml:space="preserve">
-    <value>{0} skyhook</value>
-    <comment>Corp Structures: added to the summary above the list; {0} skyhooks. Singular form.</comment>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>Low on fuel</value>
+    <comment>Corp Structures: a figure above the list: how many structures and starbases run out of fuel soon.</comment>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>{0} skyhooks</value>
-    <comment>Corp Structures: added to the summary above the list; {0} skyhooks.</comment>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>Off their fit</value>
+    <comment>Corp Structures: a figure above the list: how many structures do not carry the fit set for their type.</comment>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>The bar is full when the fuel lasts {0} days or more.</value>
+    <comment>Corp Structures: tooltip on the fuel left, which has a bar under it. {0} is 30.</comment>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>Skyhook</value>
@@ -3259,14 +3259,6 @@
   <data name="CsColFit" xml:space="preserve">
     <value>Fit check</value>
     <comment>Corp Structures: list column, the structure against its type's fit.</comment>
-  </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0} not matching their fit</value>
-    <comment>Corp Structures: added to the summary above the list; {0} structures that do not carry their fit.</comment>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>fuel {0} ISK a day</value>
-    <comment>Corp Structures: added to the summary above the list; {0} ISK all the listed structures' fuel costs a day. Keep ISK.</comment>
   </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>Fit check</value>

@@ -1900,9 +1900,6 @@
   <data name="CsShowTowers" xml:space="preserve">
     <value>Bases estelares</value>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>{0} estructuras · {1} bases estelares · {2} con poco combustible · {3} sin combustible</value>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>Cargando…</value>
   </data>
@@ -1957,11 +1954,14 @@
   <data name="CsShowSkyhooks" xml:space="preserve">
     <value>Skyhooks</value>
   </data>
-  <data name="CsSummarySkyhooksOne" xml:space="preserve">
-    <value>{0} skyhook</value>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>Con poco combustible</value>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>{0} skyhooks</value>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>No coinciden con el equipamiento</value>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>La barra está llena cuando el combustible dura {0} días o más.</value>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>Skyhook</value>
@@ -2451,12 +2451,6 @@
   </data>
   <data name="CsColFit" xml:space="preserve">
     <value>Comprobación</value>
-  </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0} no coinciden con su equipamiento</value>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>combustible: {0} ISK al día</value>
   </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>Comprobación del equipamiento</value>

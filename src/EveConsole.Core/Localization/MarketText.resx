@@ -496,6 +496,58 @@
     <value>DIFF</value>
     <comment>Column header in MarketLevelView.</comment>
   </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>Against target</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>Against target, %</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>Lowest against market price</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>Lowest against market price, %</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>Average against market price</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>Average against market price, %</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>Highest against market price</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>Highest against market price, %</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>On sale here</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>Prices</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>Lowest here</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>Average here</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>Highest here</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
+  </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>MKT PRICE</value>
     <comment>Column header in MarketLevelView.</comment>

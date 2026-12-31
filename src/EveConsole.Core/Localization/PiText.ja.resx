@@ -571,6 +571,33 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>搬出待ちの輸出品 {0} m³（{1} ISK 相当）</value>
   </data>
+  <data name="HeadStopped" xml:space="preserve">
+    <value>停止したエクストラクター</value>
+  </data>
+  <data name="HeadHauling" xml:space="preserve">
+    <value>要運搬</value>
+  </data>
+  <data name="HeadInputs" xml:space="preserve">
+    <value>投入資源の不足・切れ</value>
+  </data>
+  <data name="HeadWaiting" xml:space="preserve">
+    <value>搬出待ちの輸出品</value>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>期限</value>
+  </data>
+  <data name="DetailMoney" xml:space="preserve">
+    <value>収支</value>
+  </data>
+  <data name="DetailOutput" xml:space="preserve">
+    <value>産出物</value>
+  </data>
+  <data name="DetailInput" xml:space="preserve">
+    <value>投入資源</value>
+  </data>
+  <data name="DetailCustoms" xml:space="preserve">
+    <value>輸出入税</value>
+  </data>
   <data name="TabVisits" xml:space="preserve">
     <value>訪問</value>
   </data>

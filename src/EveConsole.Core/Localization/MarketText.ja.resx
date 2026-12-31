@@ -373,6 +373,45 @@
   <data name="ColDiff" xml:space="preserve">
     <value>差分</value>
   </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>目標との差</value>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>目標との差 (%)</value>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>最安値と市場価格の差</value>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>最安値と市場価格の差 (%)</value>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>平均と市場価格の差</value>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>平均と市場価格の差 (%)</value>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>最高値と市場価格の差</value>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>最高値と市場価格の差 (%)</value>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>ここで販売中</value>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>価格</value>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>ここの最安値</value>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>ここの平均</value>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>ここの最高値</value>
+  </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>マーケット価格</value>
   </data>

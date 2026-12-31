@@ -1900,9 +1900,6 @@
   <data name="CsShowTowers" xml:space="preserve">
     <value>Sternenbasen</value>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>{0} Strukturen · {1} Sternenbasen · {2} knapp an Treibstoff · {3} leer</value>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>Wird geladen…</value>
   </data>
@@ -1957,11 +1954,14 @@
   <data name="CsShowSkyhooks" xml:space="preserve">
     <value>Skyhooks</value>
   </data>
-  <data name="CsSummarySkyhooksOne" xml:space="preserve">
-    <value>{0} Skyhook</value>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>Wenig Treibstoff</value>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>{0} Skyhooks</value>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>Weichen von der Ausrüstung ab</value>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>Der Balken ist voll, wenn der Treibstoff {0} Tage oder länger reicht.</value>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>Skyhook</value>
@@ -2451,12 +2451,6 @@
   </data>
   <data name="CsColFit" xml:space="preserve">
     <value>Ausrüstungsprüfung</value>
-  </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0} ohne passende Ausrüstung</value>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>Treibstoff {0} ISK pro Tag</value>
   </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>Ausrüstungsprüfung</value>

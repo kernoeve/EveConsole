@@ -1888,9 +1888,6 @@
   <data name="CsShowTowers" xml:space="preserve">
     <value>スターベース</value>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>ストラクチャ {0} · スターベース {1} · 燃料不足 {2} · 燃料切れ {3}</value>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>読み込み中…</value>
   </data>
@@ -1945,8 +1942,14 @@
   <data name="CsShowSkyhooks" xml:space="preserve">
     <value>スカイフック</value>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>スカイフック {0} 基</value>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>燃料わずか</value>
+  </data>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>装備と不一致</value>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>燃料が{0}日以上もつとき、バーは満杯になります。</value>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>スカイフック</value>
@@ -2430,12 +2433,6 @@
   </data>
   <data name="CsColFit" xml:space="preserve">
     <value>装備チェック</value>
-  </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0} 件が装備と不一致</value>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>燃料 1日 {0} ISK</value>
   </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>装備チェック</value>

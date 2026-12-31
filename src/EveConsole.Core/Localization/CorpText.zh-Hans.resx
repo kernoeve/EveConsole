@@ -1888,9 +1888,6 @@
   <data name="CsShowTowers" xml:space="preserve">
     <value>星堡</value>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>{0} 座建筑 · {1} 座星堡 · {2} 座燃料不足 · {3} 座已耗尽</value>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>正在加载…</value>
   </data>
@@ -1945,8 +1942,14 @@
   <data name="CsShowSkyhooks" xml:space="preserve">
     <value>天钩</value>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>{0} 个天钩</value>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>燃料不足</value>
+  </data>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>与装配不一致</value>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>燃料可维持 {0} 天或更久时，进度条为满。</value>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>天钩</value>
@@ -2430,12 +2433,6 @@
   </data>
   <data name="CsColFit" xml:space="preserve">
     <value>装配检查</value>
-  </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0} 座与装配不符</value>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>燃料每天 {0} ISK</value>
   </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>装配检查</value>

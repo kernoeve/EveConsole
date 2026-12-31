@@ -373,6 +373,45 @@
   <data name="ColDiff" xml:space="preserve">
     <value>Dif.</value>
   </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>Frente al objetivo</value>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>Frente al objetivo, %</value>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>Mínimo frente al precio de mercado</value>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>Mínimo frente al precio de mercado, %</value>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>Media frente al precio de mercado</value>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>Media frente al precio de mercado, %</value>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>Máximo frente al precio de mercado</value>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>Máximo frente al precio de mercado, %</value>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>A la venta aquí</value>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>Precios</value>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>El más bajo aquí</value>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>Media aquí</value>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>El más alto aquí</value>
+  </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>Precio merc.</value>
   </data>

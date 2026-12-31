@@ -49,7 +49,7 @@
       <StackPanel Margin="14 12 16 16" Spacing="14">
 
         <Grid ColumnDefinitions="Auto,*,Auto">
-          <views:TypeIcon TypeId="{Binding TypeId}" IconSize="64" Width="40" Height="40" Margin="0 0 10 0" VerticalAlignment="Top" />
+          <views:TypeIcon TypeId="{Binding TypeId}" IconSize="64" Width="40" Height="40" Margin="0 0 10 0" VerticalAlignment="Top" IsVisible="{Binding HasPicture}" />
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
             <TextBlock Text="{Binding Name}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" TextWrapping="Wrap" />
             <TextBlock Classes="label" Text="{Binding Under}" IsVisible="{Binding HasUnder}" />
@@ -57,6 +57,8 @@
           <Button Grid.Column="2" Content="✕" Command="{Binding Close}" Background="Transparent" BorderThickness="0" Padding="6 2" VerticalAlignment="Top"
                   Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:ShellText.Close}" />
         </Grid>
+
+        <SelectableTextBlock Text="{Binding Text}" IsVisible="{Binding HasText}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
 
         <Border IsVisible="{Binding HasNotes}" BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1" CornerRadius="4" Padding="10 8">
           <TextBlock Text="{Binding Notes}" Foreground="{DynamicResource WarnBrush}" FontSize="{x:Static themes:FontSizes.Body}" TextWrapping="Wrap" />
@@ -93,7 +95,7 @@
                               LegendPosition="Hidden" TooltipPosition="Top" EasingFunction="{x:Null}" Background="Transparent" />
         </StackPanel>
 
-        <Button Content="{x:Static loc:MarketText.MenuOpenInItemBrowser}" Command="{Binding OpenItem}" FontSize="{x:Static themes:FontSizes.Body}" Padding="12 4" />
+        <Button Content="{Binding OpenText}" Command="{Binding Open}" IsVisible="{Binding CanOpen}" FontSize="{x:Static themes:FontSizes.Body}" Padding="12 4" />
       </StackPanel>
     </ScrollViewer>
   </Grid>

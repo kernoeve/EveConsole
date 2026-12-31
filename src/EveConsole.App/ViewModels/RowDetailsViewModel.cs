@@ -40,6 +40,10 @@ public sealed class RowDetailsViewModel(int typeId, string name, Action close) :
     public string Under    { get; init; } = "";
     public bool   HasUnder => Under.Length > 0;
 
+    /// <summary>What the row says in words, where that is a sentence of its own.</summary>
+    public string Text    { get; init; } = "";
+    public bool   HasText => Text.Length > 0;
+
     /// <summary>Why its figures should be looked at before they are relied on.</summary>
     public string Notes    { get; init; } = "";
     public bool   HasNotes => Notes.Length > 0;
@@ -48,7 +52,19 @@ public sealed class RowDetailsViewModel(int typeId, string name, Action close) :
     public IReadOnlyList<RowDetailGroup> Groups { get => _groups; set => this.RaiseAndSetIfChanged(ref _groups, value); }
 
     public void Close()    => close();
-    public void OpenItem() => EntityNavigator.Instance.Item(TypeId);
+
+    /// <summary>The button at the end: the item in the Item Browser, unless the tool has somewhere of its own to go.</summary>
+    public string  OpenText { get; init; } = MarketText.MenuOpenInItemBrowser;
+    public Action? OpenOwn  { get; init; }
+    public bool    CanOpen  => OpenOwn is not null || TypeId > 0;
+    public void Open()
+    {
+        if (OpenOwn is not null) OpenOwn();
+        else EntityNavigator.Instance.Item(TypeId);
+    }
+
+    /// <summary>A row that is about no item has no picture.</summary>
+    public bool HasPicture => TypeId > 0;
 
     // ── What it traded at ─────────────────────────────────────────────────────
 

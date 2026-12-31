@@ -70,9 +70,6 @@
   <data name="Refresh" xml:space="preserve">
     <value>↻ 새로고침</value>
   </data>
-  <data name="BalanceLabel" xml:space="preserve">
-    <value>잔고:</value>
-  </data>
   <data name="TabOverview" xml:space="preserve">
     <value>개요</value>
   </data>
@@ -123,6 +120,27 @@
   </data>
   <data name="ColBalance" xml:space="preserve">
     <value>잔고</value>
+  </data>
+  <data name="HeadNet" xml:space="preserve">
+    <value>순액</value>
+  </data>
+  <data name="DetailThisEntry" xml:space="preserve">
+    <value>이 항목</value>
+  </data>
+  <data name="DetailThisTransaction" xml:space="preserve">
+    <value>이 거래</value>
+  </data>
+  <data name="DetailBalanceAfter" xml:space="preserve">
+    <value>이후 잔액</value>
+  </data>
+  <data name="DetailTax" xml:space="preserve">
+    <value>세금</value>
+  </data>
+  <data name="DetailDivision" xml:space="preserve">
+    <value>계좌</value>
+  </data>
+  <data name="DetailReason" xml:space="preserve">
+    <value>사유</value>
   </data>
   <data name="ColOwner" xml:space="preserve">
     <value>소유자</value>

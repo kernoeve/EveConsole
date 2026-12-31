@@ -70,9 +70,6 @@
   <data name="Refresh" xml:space="preserve">
     <value>↻ Actualizar</value>
   </data>
-  <data name="BalanceLabel" xml:space="preserve">
-    <value>Saldo:</value>
-  </data>
   <data name="TabOverview" xml:space="preserve">
     <value>Resumen</value>
   </data>
@@ -123,6 +120,27 @@
   </data>
   <data name="ColBalance" xml:space="preserve">
     <value>Saldo</value>
+  </data>
+  <data name="HeadNet" xml:space="preserve">
+    <value>Neto</value>
+  </data>
+  <data name="DetailThisEntry" xml:space="preserve">
+    <value>Este apunte</value>
+  </data>
+  <data name="DetailThisTransaction" xml:space="preserve">
+    <value>Esta transacción</value>
+  </data>
+  <data name="DetailBalanceAfter" xml:space="preserve">
+    <value>Saldo después</value>
+  </data>
+  <data name="DetailTax" xml:space="preserve">
+    <value>Impuesto</value>
+  </data>
+  <data name="DetailDivision" xml:space="preserve">
+    <value>División</value>
+  </data>
+  <data name="DetailReason" xml:space="preserve">
+    <value>Motivo</value>
   </data>
   <data name="ColOwner" xml:space="preserve">
     <value>Propietario</value>

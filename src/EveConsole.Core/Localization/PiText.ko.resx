@@ -571,6 +571,33 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>반출 대기 수출품 {0} m³, 가치 {1} ISK</value>
   </data>
+  <data name="HeadStopped" xml:space="preserve">
+    <value>정지된 추출기</value>
+  </data>
+  <data name="HeadHauling" xml:space="preserve">
+    <value>운반 필요</value>
+  </data>
+  <data name="HeadInputs" xml:space="preserve">
+    <value>투입 자원 부족·고갈</value>
+  </data>
+  <data name="HeadWaiting" xml:space="preserve">
+    <value>반출 대기 수출품</value>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>예정</value>
+  </data>
+  <data name="DetailMoney" xml:space="preserve">
+    <value>수익</value>
+  </data>
+  <data name="DetailOutput" xml:space="preserve">
+    <value>생산품</value>
+  </data>
+  <data name="DetailInput" xml:space="preserve">
+    <value>투입 자원</value>
+  </data>
+  <data name="DetailCustoms" xml:space="preserve">
+    <value>수입·수출 관세</value>
+  </data>
   <data name="TabVisits" xml:space="preserve">
     <value>방문</value>
   </data>

@@ -1900,9 +1900,6 @@
   <data name="CsShowTowers" xml:space="preserve">
     <value>Bases stellaires</value>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>{0} structures · {1} bases stellaires · {2} à court de carburant · {3} à sec</value>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>Chargement…</value>
   </data>
@@ -1957,11 +1954,14 @@
   <data name="CsShowSkyhooks" xml:space="preserve">
     <value>Skyhooks</value>
   </data>
-  <data name="CsSummarySkyhooksOne" xml:space="preserve">
-    <value>{0} skyhook</value>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>Bientôt à court de carburant</value>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>{0} skyhooks</value>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>Non conformes à l'équipement</value>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>La barre est pleine quand le carburant dure {0} jours ou plus.</value>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>Skyhook</value>
@@ -2451,12 +2451,6 @@
   </data>
   <data name="CsColFit" xml:space="preserve">
     <value>Vérification</value>
-  </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0} non conformes à leur équipement</value>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>carburant : {0} ISK par jour</value>
   </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>Vérification de l'équipement</value>

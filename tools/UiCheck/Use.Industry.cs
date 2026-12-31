@@ -509,8 +509,17 @@ static partial class Use
         var row = vm.Colonies.First();
         Check.Equal("Pilot Alpha", row.CharacterName, "whose colony it is");
         Check.Equal(FakeWorld.Planet, row.PlanetId, "the colony's planet");
-        Check.That(vm.Summary.Length > 0, "the colonies' summary is empty");
+        string Figure(string caption) => vm.Headline.FirstOrDefault(f => f.Caption == caption)?.Figure ?? "none";
+        Check.That(Figure(PiText.ColColonies) == $"{colonies:N0}" && Figure(PiText.HeadStopped) != "none", $"the figures above the colonies: {string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure}"))}");
 
+        vm.Selected = row;
+        await Ui.Settle(200);
+        Picked(t, () => vm.Details, row.Colony.PlanetTypeId, PiText.DetailDue, PiText.DetailMoney);
+        Check.That(vm.Details!.OpenText == PiText.OpenColony && (row.ExtractorsLeft is > 0 and <= 100) == !row.Attention.ExtractorsStopped, $"the colony picked: its button says '{vm.Details.OpenText}', {row.ExtractorsLeft} % of its extractors' time left");
+        await Ui.Wait(vm.RefreshAsync(), "reading the colonies again", 20);
+        Check.That(vm.Selected is { } again && again.PlanetId == row.PlanetId && vm.Details is not null, "reading the colonies again let go of the one picked");
+        await PanelClosesAsync(t, () => vm.Details);
+        row = vm.Colonies.First();
         vm.Selected = row;
         vm.OpenSelected();
         var detail = vm.Detail;

@@ -4,6 +4,7 @@
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Avalonia;assembly=LiveChartsCore.SkiaSharpView.Avalonia"
+             xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.WalletView"
              x:DataType="vm:WalletViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -31,6 +32,21 @@
     </Style>
     <Style Selector="Button.link:pointerover TextBlock.linktext">
       <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+
+    <Style Selector="TextBlock.flabel">
+      <Setter Property="FontSize"          Value="{x:Static themes:FontSizes.Body}" />
+      <Setter Property="Foreground"        Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.fbox">
+      <Setter Property="FontSize"          Value="{x:Static themes:FontSizes.Body}" />
+      <Setter Property="Height"            Value="24" />
+      <Setter Property="Padding"           Value="5 2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background"        Value="{DynamicResource SurfacePanelBrush}" />
+      <Setter Property="Foreground"        Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="BorderBrush"       Value="{DynamicResource BorderDefaultBrush}" />
     </Style>
   </UserControl.Styles>
 
@@ -67,18 +83,10 @@
       </Grid>
     </Border>
 
-    <!-- ── Balance bar ────────────────────────────────────────────────────── -->
-    <Border Grid.Row="1" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1"
-            Padding="14 6">
-      <Grid ColumnDefinitions="Auto,*,Auto">
-        <TextBlock Grid.Column="0" Text="{x:Static loc:FinanceText.BalanceLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
-                   VerticalAlignment="Center" />
-        <TextBlock Grid.Column="2"
-                   Text="{Binding BalanceText}"
-                   FontSize="{x:Static themes:FontSizes.Heading}" FontWeight="SemiBold"
-                   Foreground="{DynamicResource AccentBrush}"
-                   VerticalAlignment="Center" />
-      </Grid>
+    <!-- ── What it comes to ───────────────────────────────────────────────── -->
+    <Border Grid.Row="1" IsVisible="{Binding HasHeadline}" Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <views:HeadlineFigures Items="{Binding Headline}" />
     </Border>
 
     <!-- ── Status overlay + tabs ─────────────────────────────────────────── -->
@@ -154,63 +162,68 @@
         <TabItem Header="{x:Static loc:FinanceText.TabJournal}">
           <Grid RowDefinitions="Auto,*,Auto">
             <!-- Filter bar -->
-            <Border Grid.Row="0" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1"
-                    Padding="8 5">
-              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock Text="{x:Static loc:FinanceText.TypeLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <TextBox Text="{Binding JournalTypeFilter, Mode=TwoWay}"
-                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="{x:Static themes:FontSizes.Body}" Width="130" Height="22"
-                         Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
-                <TextBlock Text="{x:Static loc:FinanceText.OwnerLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <TextBox Text="{Binding JournalOwnerFilter, Mode=TwoWay}"
-                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="{x:Static themes:FontSizes.Body}" Width="120" Height="22"
-                         Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
-                <TextBlock Text="{x:Static loc:FinanceText.DivLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <TextBox Text="{Binding JournalDivFilter, Mode=TwoWay}"
-                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="{x:Static themes:FontSizes.Body}" Width="90" Height="22"
-                         Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
-                <TextBlock Text="{x:Static loc:FinanceText.FromLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <CalendarDatePicker SelectedDate="{Binding JournalFromDate, Mode=TwoWay}"
-                                    FontSize="{x:Static themes:FontSizes.Body}" Width="120" Height="22" />
-                <TextBlock Text="{x:Static loc:FinanceText.ThruLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <CalendarDatePicker SelectedDate="{Binding JournalThruDate, Mode=TwoWay}"
-                                    FontSize="{x:Static themes:FontSizes.Body}" Width="120" Height="22" />
-                <Button Content="{x:Static loc:FinanceText.Clear}" Command="{Binding ClearJournalFiltersCommand}"
-                        FontSize="{x:Static themes:FontSizes.Small}" Padding="8 2" Height="22"
-                        Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
-                        BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
-                        VerticalAlignment="Center" />
-                <TextBlock Text="{x:Static loc:FinanceText.SortLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <ComboBox ItemsSource="{Binding JournalSortOptions}" SelectedItem="{Binding SelectedJournalSort}"
-                          FontSize="{x:Static themes:FontSizes.Body}" MinWidth="150" Height="22" VerticalAlignment="Center" />
+            <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1"
+                    Padding="12 8">
+              <StackPanel Spacing="8">
+              <WrapPanel ItemSpacing="14" LineSpacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.TypeLabel}" />
+                  <TextBox Classes="fbox" Text="{Binding JournalTypeFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:FinanceText.HintFilter}" Width="160" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.SortLabel}" />
+                  <ComboBox ItemsSource="{Binding JournalSortOptions}" SelectedItem="{Binding SelectedJournalSort}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="150" VerticalAlignment="Center" />
+                </StackPanel>
+                <views:MoreFilters x:Name="JournalMore" KeptAs="wallet_journal" InUse="{Binding JournalMoreInUse}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+                <Button Content="{x:Static loc:FinanceText.Clear}" Command="{Binding ClearJournalFiltersCommand}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+                <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #JournalGrid}"
+                        FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+              </WrapPanel>
+              <WrapPanel ItemSpacing="14" LineSpacing="6" IsVisible="{Binding #JournalMore.IsChecked}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.OwnerLabel}" />
+                  <TextBox Classes="fbox" Text="{Binding JournalOwnerFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:FinanceText.HintFilter}" Width="140" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.DivLabel}" />
+                  <TextBox Classes="fbox" Text="{Binding JournalDivFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:FinanceText.HintFilter}" Width="110" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.FromLabel}" />
+                  <CalendarDatePicker SelectedDate="{Binding JournalFromDate, Mode=TwoWay}" FontSize="{x:Static themes:FontSizes.Body}" Width="130" Height="24" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.ThruLabel}" />
+                  <CalendarDatePicker SelectedDate="{Binding JournalThruDate, Mode=TwoWay}" FontSize="{x:Static themes:FontSizes.Body}" Width="130" Height="24" VerticalAlignment="Center" />
+                </StackPanel>
+              </WrapPanel>
               </StackPanel>
             </Border>
-            <DataGrid Grid.Row="1"
-                      x:Name="JournalGrid"
+            <DockPanel Grid.Row="1">
+            <views:RowDetails DockPanel.Dock="Right" DataContext="{Binding JournalDetails}" />
+            <DataGrid x:Name="JournalGrid" views:TableMemory.Name="wallet_journal"
                       ItemsSource="{Binding JournalRows}"
+                      SelectedItem="{Binding SelectedJournal}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       RowHeight="24"
-                      CanUserReorderColumns="False"
                       CanUserResizeColumns="True"
                       CanUserSortColumns="False">
               <DataGrid.Columns>
-                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDate}"        Binding="{Binding DateText}"    Width="130" />
-                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColType}"        Binding="{Binding RefTypeText}" Width="206" />
-                <DataGridTemplateColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColAmount}"  Width="110" SortMemberPath="AmountRaw" ClipboardContentBinding="{Binding AmountText}">
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDate}"        Binding="{Binding DateText}"    Width="130" MinWidth="120" />
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColType}"        Binding="{Binding RefTypeText}" Width="206" MinWidth="150" />
+                <DataGridTemplateColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColAmount}"  CellStyleClasses="num" Width="110" MinWidth="90" SortMemberPath="AmountRaw" ClipboardContentBinding="{Binding AmountText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletJournalRowVm">
                       <TextBlock Text="{Binding AmountText}"
                                  Foreground="{Binding AmountColor}"
-                                 HorizontalAlignment="Right"
-                                 Margin="8 0"
                                  VerticalAlignment="Center"
                                  FontSize="{x:Static themes:FontSizes.Body}" />
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColBalance}"     Binding="{Binding BalanceText}" SortMemberPath="BalanceRaw" Width="110" />
-                <DataGridTemplateColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColOwner}" Width="140" SortMemberPath="OwnerText" ClipboardContentBinding="{Binding OwnerText}">
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColBalance}"     Binding="{Binding BalanceText}" SortMemberPath="BalanceRaw" CellStyleClasses="num" Width="110" MinWidth="90" />
+                <DataGridTemplateColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColOwner}" Width="140" MinWidth="100" SortMemberPath="OwnerText" ClipboardContentBinding="{Binding OwnerText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletJournalRowVm">
                       <Panel>
@@ -225,10 +238,11 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDiv}"         Binding="{Binding DivisionText}" Width="100" />
-                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDescription}" Binding="{Binding Description}" Width="*" />
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDiv}"         Binding="{Binding DivisionText}" Width="100" MinWidth="80" />
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDescription}" Binding="{Binding Description}" Width="*" MinWidth="200" />
               </DataGrid.Columns>
             </DataGrid>
+            </DockPanel>
             <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0" Padding="8 5">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <Button Command="{Binding JournalPager.FirstPageCommand}" IsEnabled="{Binding JournalPager.CanPrev}" Content="{x:Static loc:FinanceText.First}" FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />
@@ -245,74 +259,80 @@
         <TabItem Header="{x:Static loc:FinanceText.TabMarketTransactions}">
           <Grid RowDefinitions="Auto,*,Auto">
             <!-- Filter bar -->
-            <Border Grid.Row="0" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1"
-                    Padding="8 5">
-              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock Text="{x:Static loc:FinanceText.ItemLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <TextBox Text="{Binding TxnItemFilter, Mode=TwoWay}"
-                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="{x:Static themes:FontSizes.Body}" Width="160" Height="22"
-                         Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
-                <TextBlock Text="{x:Static loc:FinanceText.BuySellLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <ComboBox ItemsSource="{Binding DirectionOptions}"
-                          SelectedItem="{Binding TxnDirectionFilter, Mode=TwoWay}"
-                          FontSize="{x:Static themes:FontSizes.Body}" Width="70" Height="22" />
-                <TextBlock Text="{x:Static loc:FinanceText.LocationLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <TextBox Text="{Binding TxnLocationFilter, Mode=TwoWay}"
-                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="{x:Static themes:FontSizes.Body}" Width="150" Height="22"
-                         Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
-                <TextBlock Text="{x:Static loc:FinanceText.OwnerLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <TextBox Text="{Binding TxnOwnerFilter, Mode=TwoWay}"
-                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="{x:Static themes:FontSizes.Body}" Width="120" Height="22"
-                         Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
-                <TextBlock Text="{x:Static loc:FinanceText.DivLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <TextBox Text="{Binding TxnDivFilter, Mode=TwoWay}"
-                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="{x:Static themes:FontSizes.Body}" Width="90" Height="22"
-                         Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
-                <Button Content="{x:Static loc:FinanceText.Clear}" Command="{Binding ClearTxnFiltersCommand}"
-                        FontSize="{x:Static themes:FontSizes.Small}" Padding="8 2" Height="22"
-                        Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
-                        BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
-                        VerticalAlignment="Center" />
-                <TextBlock Text="{x:Static loc:FinanceText.SortLabel}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                <ComboBox ItemsSource="{Binding TxnSortOptions}" SelectedItem="{Binding SelectedTxnSort}"
-                          FontSize="{x:Static themes:FontSizes.Body}" MinWidth="150" Height="22" VerticalAlignment="Center" />
+            <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1"
+                    Padding="12 8">
+              <StackPanel Spacing="8">
+              <WrapPanel ItemSpacing="14" LineSpacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.ItemLabel}" />
+                  <TextBox Classes="fbox" Text="{Binding TxnItemFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:FinanceText.HintFilter}" Width="160" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.BuySellLabel}" />
+                  <ComboBox ItemsSource="{Binding DirectionOptions}" SelectedItem="{Binding TxnDirectionFilter}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="80" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.SortLabel}" />
+                  <ComboBox ItemsSource="{Binding TxnSortOptions}" SelectedItem="{Binding SelectedTxnSort}" FontSize="{x:Static themes:FontSizes.Body}" MinWidth="150" VerticalAlignment="Center" />
+                </StackPanel>
+                <views:MoreFilters x:Name="TxnMore" KeptAs="wallet_transactions" InUse="{Binding TxnMoreInUse}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+                <Button Content="{x:Static loc:FinanceText.Clear}" Command="{Binding ClearTxnFiltersCommand}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+                <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #TxnGrid}"
+                        FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
+              </WrapPanel>
+              <WrapPanel ItemSpacing="14" LineSpacing="6" IsVisible="{Binding #TxnMore.IsChecked}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.LocationLabel}" />
+                  <TextBox Classes="fbox" Text="{Binding TxnLocationFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:FinanceText.HintFilter}" Width="170" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.OwnerLabel}" />
+                  <TextBox Classes="fbox" Text="{Binding TxnOwnerFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:FinanceText.HintFilter}" Width="140" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:FinanceText.DivLabel}" />
+                  <TextBox Classes="fbox" Text="{Binding TxnDivFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:FinanceText.HintFilter}" Width="110" />
+                </StackPanel>
+              </WrapPanel>
               </StackPanel>
             </Border>
-            <DataGrid Grid.Row="1"
-                      x:Name="TxnGrid"
+            <DockPanel Grid.Row="1">
+            <views:RowDetails DockPanel.Dock="Right" DataContext="{Binding TxnDetails}" />
+            <DataGrid x:Name="TxnGrid" views:TableMemory.Name="wallet_transactions"
                       ItemsSource="{Binding TransactionRows}"
+                      SelectedItem="{Binding SelectedTxn}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       RowHeight="24"
-                      CanUserReorderColumns="False"
                       CanUserResizeColumns="True"
                       CanUserSortColumns="False">
               <DataGrid.Columns>
                 <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColDate}"       Binding="{Binding DateText}"  Width="130" />
-                <DataGridTemplateColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColItem}" Width="220" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
+                <DataGridTemplateColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColItem}" Width="260" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletTransactionRowVm">
-                      <Panel>
-                        <Button Classes="link" Click="OnOpenTxItem" IsVisible="{Binding HasItemLink}"
-                                ToolTip.Tip="{x:Static loc:FinanceText.TipOpenInTheItemBrowser}">
-                          <TextBlock Text="{Binding TypeName}" Classes="linktext"
-                                     TextTrimming="CharacterEllipsis" />
-                        </Button>
-                        <TextBlock Text="{Binding TypeName}" IsVisible="{Binding !HasItemLink}"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                      </Panel>
+                      <Grid ColumnDefinitions="24,*">
+                        <views:TypeIcon Classes="row" TypeId="{Binding TypeId}" />
+                        <Panel Grid.Column="1">
+                          <Button Classes="link" Click="OnOpenTxItem" IsVisible="{Binding HasItemLink}"
+                                  ToolTip.Tip="{x:Static loc:FinanceText.TipOpenInTheItemBrowser}">
+                            <TextBlock Text="{Binding TypeName}" Classes="linktext"
+                                       TextTrimming="CharacterEllipsis" />
+                          </Button>
+                          <TextBlock Text="{Binding TypeName}" IsVisible="{Binding !HasItemLink}"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Panel>
+                      </Grid>
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColQty}"        Binding="{Binding Quantity}"  SortMemberPath="QuantityRaw"  Width="80" />
-                <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColUnitPrice}" Binding="{Binding UnitPrice}" SortMemberPath="UnitPriceRaw" Width="110" />
-                <DataGridTemplateColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColTotal}"  Width="120" SortMemberPath="TotalRaw" ClipboardContentBinding="{Binding Total}">
+                <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColQty}"        Binding="{Binding Quantity}"  SortMemberPath="QuantityRaw" CellStyleClasses="num" Width="80" />
+                <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColUnitPrice}" Binding="{Binding UnitPrice}" SortMemberPath="UnitPriceRaw" CellStyleClasses="num" Width="110" />
+                <DataGridTemplateColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColTotal}"  CellStyleClasses="num" Width="120" SortMemberPath="TotalRaw" ClipboardContentBinding="{Binding Total}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletTransactionRowVm">
                       <TextBlock Text="{Binding Total}"
                                  Foreground="{Binding TotalColor}"
-                                 HorizontalAlignment="Right"
-                                 Margin="8 0"
                                  VerticalAlignment="Center"
                                  FontSize="{x:Static themes:FontSizes.Body}" />
                     </DataTemplate>
@@ -352,6 +372,7 @@
                 <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColDiv}"        Binding="{Binding DivisionText}" Width="100" />
               </DataGrid.Columns>
             </DataGrid>
+            </DockPanel>
             <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0" Padding="8 5">
               <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
                 <Button Command="{Binding TxnPager.FirstPageCommand}" IsEnabled="{Binding TxnPager.CanPrev}" Content="{x:Static loc:FinanceText.First}" FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2" />

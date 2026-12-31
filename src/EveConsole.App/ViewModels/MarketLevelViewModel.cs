@@ -11,6 +11,7 @@ using EveConsole.Models;
 using EveConsole.Services;
 using ReactiveUI.Reactive;
 using EveConsole.Localization;
+using EveConsole.Themes;
 
 namespace EveConsole.ViewModels;
 
@@ -145,12 +146,16 @@ public class MarketGroupRow : ReactiveObject
             this.RaiseAndSetIfChanged(ref _multiplier, v);
             foreach (var item in AllItems)
                 item.GroupMultiplier = v;
+            WantedChanged?.Invoke();
             if (_saveMultiplier != null)
                 _ = _saveMultiplier(v);
         }
     }
 
     public List<MarketItemRow> AllItems { get; } = [];
+
+    /// <summary>What is wanted was changed here.</summary>
+    public Action? WantedChanged { get; set; }
 
     public ReactiveCommand<Unit, Unit> ToggleCommand    { get; }
     public ReactiveCommand<Unit, Unit> EditCommand      { get; }
@@ -180,9 +185,6 @@ public class MarketGroupRow : ReactiveObject
 
 public class MarketItemRow : ReactiveObject
 {
-    private static readonly SolidColorBrush Green   = new(Color.Parse("#4a9a4a"));
-    private static readonly SolidColorBrush Red     = new(Color.Parse("#9a4a4a"));
-
     private readonly MarketLevelService _svc;
 
     public bool IsCollection => false;
@@ -220,10 +222,14 @@ public class MarketItemRow : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref _targetQty, value);
             RaiseDiffDependents();
+            WantedChanged?.Invoke();
             _ = _svc.SaveItemAsync(new MarketLevelItem
                 { Id = ItemId, GroupId = GroupId, TypeId = TypeId, TargetQuantity = value });
         }
     }
+
+    /// <summary>What is wanted was changed here.</summary>
+    public Action? WantedChanged { get; set; }
 
     // Data (updatable on each refresh)
     private int     _available;
@@ -273,10 +279,10 @@ public class MarketItemRow : ReactiveObject
     public string MaxDeltaPctText=> MaxDeltaPct.HasValue ? $"{MaxDeltaPct.Value:+0.0;-0.0}%" : "—";
 
     // Colors
-    public IBrush DiffColor     => Diff >= 0             ? Green : Red;
-    public IBrush MinDeltaColor => (MinDelta ?? 0) >= 0  ? Green : Red;
-    public IBrush AvgDeltaColor => (AvgDelta ?? 0) >= 0  ? Green : Red;
-    public IBrush MaxDeltaColor => (MaxDelta ?? 0) >= 0  ? Green : Red;
+    public IBrush DiffColor     => Diff >= 0             ? Palette.Good : Palette.Bad;
+    public IBrush MinDeltaColor => (MinDelta ?? 0) >= 0  ? Palette.Good : Palette.Bad;
+    public IBrush AvgDeltaColor => (AvgDelta ?? 0) >= 0  ? Palette.Good : Palette.Bad;
+    public IBrush MaxDeltaColor => (MaxDelta ?? 0) >= 0  ? Palette.Good : Palette.Bad;
 
     public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
 
@@ -387,9 +393,138 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
         {
             this.RaiseAndSetIfChanged(ref _selectedRow, value);
             this.RaisePropertyChanged(nameof(IsItemRowSelected));
+            ShowPicked();
         }
     }
     public bool IsItemRowSelected => _selectedRow is MarketItemRow;
+
+    // ── The item picked ───────────────────────────────────────────────────────
+
+    private readonly MarketDetailsService _market;
+    private readonly AppErrorLogger       _errors;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the item picked, beside the levels; null with none picked, or a group or collection.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private MarketItemRow?  _detailsOf;
+    private RowDetailGroup? _sells;
+
+    /// <summary>As many of the station's orders as the panel names.</summary>
+    private const int SellsShown = 5;
+
+    /// <summary>The panel for the item picked. Called again as its figures change, and keeps the panel then.</summary>
+    private void ShowPicked()
+    {
+        var item  = _selectedRow as MarketItemRow;
+        var group = item is null ? null : _allGroups.FirstOrDefault(g => g.GroupId == item.GroupId);
+        if (item is null || group is null) { _detailsOf = null; _sells = null; Details = null; return; }
+        if (Details is { } shown && ReferenceEquals(_detailsOf, item)) shown.Groups = DetailsOf(item);
+        else
+        {
+            _detailsOf = item;
+            _sells     = null;
+            Details    = new(item.TypeId, item.TypeName, () => SelectedRow = null) { Under = $"{group.GroupName} · {group.StationName}", Groups = DetailsOf(item) };
+            _ = ReadDetailsAsync(Details, item, group);
+        }
+    }
+
+    private List<RowDetailGroup> DetailsOf(MarketItemRow i)
+    {
+        List<RowDetailLine> prices = [new(MarketText.ColMarketValue, i.MarketPrice is { } m ? IskText.Exact(m) : "—")];
+        void Price(string label, double? price, double? against)
+        {
+            if (price is { } p) prices.Add(new(label, against is { } pct ? $"{IskText.Exact(p)} ({pct:+0.0;-0.0}%)" : IskText.Exact(p)));
+        }
+        Price(MarketText.MlDetailLowest,  i.StationMin, i.MinDeltaPct);
+        Price(MarketText.MlDetailAverage, i.StationAvg, i.AvgDeltaPct);
+        Price(MarketText.MlDetailHighest, i.StationMax, i.MaxDeltaPct);
+        Price(MarketText.ColBuildValue,   i.BuildPrice, null);
+
+        List<RowDetailGroup> groups =
+        [
+            new(AssetsText.InvDetailLevel,
+            [
+                new(AssetsText.InvDetailWanted,   $"{i.TargetTotal:N0}"),
+                new(MarketText.MlDetailOnSale,    $"{i.Available:N0}"),
+                new(i.Diff < 0 ? AssetsText.InvDetailMissing : AssetsText.InvDetailOver, $"{Math.Abs(i.Diff):N0}", i.Diff < 0 ? FigureTone.Bad : FigureTone.Good),
+            ]),
+            new(MarketText.MlDetailPrices, prices),
+        ];
+        if (_sells is not null) groups.Add(_sells);
+
+        List<RowDetailLine> gap = [];
+        if (i.Diff < 0)
+        {
+            if (i.MarketPrice is { } buy)   gap.Add(new(AssetsText.InvHeadBuy,    IskText.Exact(-i.Diff * buy)));
+            if (i.BuildPrice  is { } build) gap.Add(new(AssetsText.InvHeadBuild,  IskText.Exact(-i.Diff * build)));
+            if (i.Volume > 0)               gap.Add(new(AssetsText.ColItemVolume, $"{InvItemRow.FormatVolume(-i.Diff * i.Volume)} m³"));
+        }
+        if (gap.Count > 0) groups.Add(new(AssetsText.InvDetailFill, gap));
+        return groups;
+    }
+
+    private async Task ReadDetailsAsync(RowDetailsViewModel details, MarketItemRow item, MarketGroupRow group)
+    {
+        if (group.StationId == 0) return;
+        try
+        {
+            // Off the UI thread, as the levels are read: SQLite answers on whatever thread asks.
+            var best = await Task.Run(() => _market.BestAtAsync(group.StationId, item.TypeId, buying: false, SellsShown));
+            if (!ReferenceEquals(Details, details)) return;
+            if (best.Count > 0)
+            {
+                _sells = new(MarketText.DetailBestSells,
+                    [.. best.Select(o => o.IsOurs ? new RowDetailLine(string.Format(MarketText.DetailYours, $"{o.Price:N2}"), $"{o.Units:N0}", FigureTone.Good) : new RowDetailLine($"{o.Price:N2}", $"{o.Units:N0}"))]);
+                details.Groups = DetailsOf(item);
+            }
+            if (await Task.Run(() => _market.PricesAtAsync(group.StationId, item.TypeId, RowDetailsViewModel.ChartDays)) is { } prices)
+                details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors.Log(nameof(MarketLevelViewModel), nameof(ReadDetailsAsync), ex); }
+    }
+
+    // ── What the levels come to ───────────────────────────────────────────────
+
+    /// <summary>Every group's orders have been read once: until then everything looks short.</summary>
+    private bool _counted;
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What is missing over every group, and what it takes to fill it.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private void ShowFigures()
+    {
+        if (_counted) Headline = HeadlineOf([.. _allGroups.SelectMany(g => g.AllItems)]);
+        ShowPicked();
+    }
+
+    private static List<HeadlineFigure> HeadlineOf(List<MarketItemRow> items)
+    {
+        if (items.Count == 0) return [];
+        var missing = items.Where(i => i.Diff < 0).ToList();
+        List<HeadlineFigure> figures =
+        [
+            new(AssetsText.InvHeadShort, $"{missing.Count:N0}", missing.Count == 0 ? FigureTone.Good : missing.Any(i => i.Available == 0) ? FigureTone.Bad : FigureTone.Warn)
+                { Detail = string.Format(MarketText.HeadOfLimit, $"{items.Count:N0}") },
+        ];
+        void Cost(string caption, Func<MarketItemRow, double?> price)
+        {
+            var priced = missing.Where(i => price(i) is not null).ToList();
+            if (priced.Count == 0) return;
+            figures.Add(new(caption, IskText.Short(priced.Sum(i => -(double)i.Diff * price(i)!.Value)))
+                { Tip = priced.Count < missing.Count ? string.Format(AssetsText.TipInvHeadNoPrice, missing.Count - priced.Count) : null });
+        }
+        Cost(AssetsText.InvHeadBuy,   i => i.MarketPrice);
+        Cost(AssetsText.InvHeadBuild, i => i.BuildPrice);
+        if (missing.Sum(i => -(double)i.Diff * i.Volume) is > 0 and var volume)
+            figures.Add(new(AssetsText.ColItemVolume, $"{InvItemRow.FormatVolume(volume)} m³"));
+        return figures;
+    }
 
     private bool _hasAnyGroup;
     public bool HasAnyGroup
@@ -443,6 +578,8 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
         MarketLevelService              svc,
         GameData                       gameData,
         MarketSources                  sources,
+        MarketDetailsService           market,
+        AppErrorLogger                 errors,
         FittingsService?                fittings      = null,
         ObservableCollection<Character>?   characters   = null,
         BatchAddService?                batchSvc      = null,
@@ -451,6 +588,8 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
         _svc          = svc;
         _gameData     = gameData;
         _sources      = sources;
+        _market       = market;
+        _errors       = errors;
         _fittings     = fittings;
         _characters   = characters;
         _batchSvc     = batchSvc;
@@ -574,7 +713,7 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
         foreach (var ir in groupRow.AllItems)
             if (dataMap.TryGetValue(ir.TypeId, out var d)) ir.UpdateData(d);
 
-        if (groupRow.IsExpanded) RebuildGridRows();
+        RebuildGridRows();
 
         var skipped = items.Count - newItems.Count;
         StatusText = skipped > 0
@@ -721,7 +860,7 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
         foreach (var ir in groupRow.AllItems)
             if (dataMap.TryGetValue(ir.TypeId, out var d)) ir.UpdateData(d);
 
-        if (groupRow.IsExpanded) RebuildGridRows();
+        RebuildGridRows();
 
         StatusText = alreadyIn > 0
             ? string.Format(MarketText.StatusAddedItemsSkipped, added, label, alreadyIn)
@@ -851,19 +990,19 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
 
     private void RebuildGridRows()
     {
-        GridRows.Clear();
+        List<object> desired = [];
 
         void AddGroupWithItems(MarketGroupRow g)
         {
-            GridRows.Add(g);
+            desired.Add(g);
             if (g.IsExpanded)
                 foreach (var item in g.AllItems)
-                    GridRows.Add(item);
+                    desired.Add(item);
         }
 
         foreach (var col in _allCollections)
         {
-            GridRows.Add(col);
+            desired.Add(col);
             if (col.IsExpanded)
                 foreach (var g in _allGroups.Where(g => g.CollectionId == col.CollectionId))
                     AddGroupWithItems(g);
@@ -871,11 +1010,19 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
 
         if (_defaultCollRow != null)
         {
-            GridRows.Add(_defaultCollRow);
+            desired.Add(_defaultCollRow);
             if (_defaultCollRow.IsExpanded)
                 foreach (var g in _allGroups.Where(g => g.CollectionId == null))
                     AddGroupWithItems(g);
         }
+
+        foreach (var g in _allGroups)
+        {
+            g.WantedChanged = ShowFigures;
+            foreach (var item in g.AllItems) item.WantedChanged = ShowFigures;
+        }
+        GridRows.BringTo(desired);
+        ShowFigures();
     }
 
     // ── Data loading from cache ───────────────────────────────────────────────
@@ -912,6 +1059,9 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
             if (result.DataFetchedAt.HasValue && (latestFetch == null || result.DataFetchedAt > latestFetch))
                 latestFetch = result.DataFetchedAt;
         }
+
+        _counted = true;
+        ShowFigures();
 
         int groupCount = _allGroups.Count;
         // The button is named through its own entry, so the message cannot drift from its label.
@@ -1037,6 +1187,7 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
             if (dataMap.TryGetValue(itemRow.TypeId, out var d))
                 itemRow.UpdateData(d);
         }
+        RebuildGridRows();
     }
 
     private async Task DeleteGroupAsync(MarketGroupRow groupRow)
@@ -1090,7 +1241,7 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
             if (dataMap.TryGetValue(ir.TypeId, out var d)) ir.UpdateData(d);
         }
 
-        if (groupRow.IsExpanded) RebuildGridRows();
+        RebuildGridRows();
     }
 
     private async Task DeleteItemRowAsync(MarketItemRow itemRow)

@@ -652,6 +652,33 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>{0} m³ экспорта ждёт вывоза, на {1} ISK</value>
   </data>
+  <data name="HeadStopped" xml:space="preserve">
+    <value>Экстракторов стоит</value>
+  </data>
+  <data name="HeadHauling" xml:space="preserve">
+    <value>Ждут вывоза</value>
+  </data>
+  <data name="HeadInputs" xml:space="preserve">
+    <value>Материалы на исходе</value>
+  </data>
+  <data name="HeadWaiting" xml:space="preserve">
+    <value>Экспорт ждёт вывоза</value>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>Сроки</value>
+  </data>
+  <data name="DetailMoney" xml:space="preserve">
+    <value>Деньги</value>
+  </data>
+  <data name="DetailOutput" xml:space="preserve">
+    <value>Продукция</value>
+  </data>
+  <data name="DetailInput" xml:space="preserve">
+    <value>Материалы</value>
+  </data>
+  <data name="DetailCustoms" xml:space="preserve">
+    <value>Налоги на импорт и экспорт</value>
+  </data>
   <data name="TabVisits" xml:space="preserve">
     <value>Визиты</value>
   </data>

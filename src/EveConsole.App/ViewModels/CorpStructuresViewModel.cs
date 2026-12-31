@@ -143,6 +143,7 @@ public sealed class CorpStructureRowVm : ReactiveObject
             PickupValue      = IskText.Short(PickupValueSort);
             PickupVolume     = PickupVolumeSort.ToString("N0", CultureInfo.CurrentCulture);
         }
+        if (!Sheet.FuelUnknown && info.RunsOut is { } dry && dry > now) FuelLeftPct = Math.Min(100, (dry - now).TotalDays / FullBarDays * 100);
         FitTip       = Sheet.FitTip;
         (FitText, FitUrgency) = CorpStructureWords.FitSummary(info.FitCheck);
         Location     = info.Security is { } sec
@@ -166,7 +167,11 @@ public sealed class CorpStructureRowVm : ReactiveObject
     public double FuelSort     => Sheet.FuelSort;
     /// <summary>The list was not read lately and the expiry it held has passed: see the constructor.</summary>
     public bool   FuelUnknown  => Sheet.FuelUnknown;
-    public string? FuelTip     => Sheet.FuelTip;
+    public string? FuelTip     => Sheet.FuelTip ?? (FuelLeftPct is null ? null : string.Format(CorpText.CsFuelBarTip, FullBarDays));
+    /// <summary>The fuel left against <see cref="FullBarDays"/>, 0 to 100; null for no fuel, or none that can be told.</summary>
+    public double? FuelLeftPct { get; }
+    /// <summary>How long the fuel has to last for a full bar: a structure is commonly filled for a month.</summary>
+    private const int FullBarDays = 30;
     /// <summary>The list's last read, when it is no longer being read; null while it is current.</summary>
     public CorpListRead? StaleRead => Sheet.StaleRead;
     /// <summary>When the state the structure is in ends — "Jan 3, 2027 01:08 (in 2d 4h)" — or empty.</summary>
@@ -268,7 +273,15 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
     public CorpStructureRowVm? Selected
     {
         get => _selected;
-        set { this.RaiseAndSetIfChanged(ref _selected, value); BuildDetail(); }
+        set { this.RaiseAndSetIfChanged(ref _selected, value); if (value is not null) _closed = false; BuildDetail(); }
+    }
+
+    private bool _closed;
+    /// <summary>Closes the panel, which then stays closed until a structure is picked.</summary>
+    public void CloseDetail()
+    {
+        _closed  = true;
+        Selected = null;
     }
 
     private string _search = "";
@@ -313,12 +326,39 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         private set => this.RaiseAndSetIfChanged(ref _isLoading, value);
     }
 
-    private string _summary = "";
-    /// <summary>"212 structures · 3 low on fuel · 1 out" — above the list.</summary>
-    public string Summary
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>How many there are, what they need and what they burn, whatever the list is narrowed to.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
     {
-        get => _summary;
-        private set => this.RaiseAndSetIfChanged(ref _summary, value);
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(List<CorpStructureRowVm> all)
+    {
+        if (all.Count == 0) return [];
+        List<HeadlineFigure> figures = [];
+        void Count(string caption, int n) { if (n > 0) figures.Add(new(caption, $"{n:N0}")); }
+        Count(CorpText.CsShowUpwell,   all.Count(r => r.Info.Kind == CorpStructureKind.Upwell));
+        Count(CorpText.CsShowTowers,   all.Count(r => r.IsTower));
+        Count(CorpText.CsShowSkyhooks, all.Count(r => r.IsSkyhook));
+
+        if (all.Any(r => !r.IsSkyhook))
+        {
+            var low = all.Where(r => r.Urgency is FuelUrgency.Soon or FuelUrgency.Critical).ToList();
+            figures.Add(new(CorpText.CsHeadLow, $"{low.Count:N0}", low.Count == 0 ? FigureTone.Good : low.Any(r => r.IsCritical) ? FigureTone.Bad : FigureTone.Warn));
+        }
+        if (all.Count(r => r.Urgency == FuelUrgency.Out) is > 0 and var dry) figures.Add(new(CorpText.CsOutOfFuel, $"{dry:N0}", FigureTone.Bad));
+        if (all.Count(r => r.Info.FitCheck is { Known: true }) is > 0 and var known)
+        {
+            var off = all.Count(r => r.Info.FitCheck is { Known: true, HasProblems: true });
+            figures.Add(new(CorpText.CsHeadOffFit, $"{off:N0}", off == 0 ? FigureTone.Good : FigureTone.Warn) { Detail = string.Format(MarketText.HeadOfLimit, $"{known:N0}") });
+        }
+        if (all.Sum(r => r.Info.FuelIskPerDay ?? 0) is > 0 and var burn) figures.Add(new(CorpText.CsFuelIskPerDay, string.Format(CorpText.CsFuelIskValue, IskText.Short(burn))));
+        if (all.Sum(r => Math.Max(0, r.PickupValueSort)) is > 0 and var worth)
+            figures.Add(new(CorpText.CsColPickupValue, IskText.Short(worth)) { Detail = $"{all.Sum(r => Math.Max(0, r.PickupVolumeSort)):N0} m³" });
+        return figures;
     }
 
     private bool _hasRows;
@@ -519,23 +559,13 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
                     CorpStructureWords.StaleText(towersRead,     infos.Any(i => i.Kind == CorpStructureKind.Tower),  CorpText.CsStaleTowers),
                 }.Where(s => s.Length > 0));
 
-            var upwell = _all.Count(r => r.Info.Kind == CorpStructureKind.Upwell);
-            var towers = _all.Count(r => r.IsTower);
-            var hooks  = _all.Count(r => r.IsSkyhook);
-            var low    = _all.Count(r => r.Urgency is FuelUrgency.Soon or FuelUrgency.Critical);
-            var outs   = _all.Count(r => r.Urgency == FuelUrgency.Out);
-            var unfit  = _all.Count(r => r.Info.FitCheck is { Known: true, HasProblems: true });
-            var iskDay = _all.Sum(r => r.Info.FuelIskPerDay ?? 0);
-            Summary = string.Format(CorpText.CsSummary, upwell, towers, low, outs)
-                    + (hooks > 0 ? " · " + Plurals.Format(CorpText.ResourceManager, nameof(CorpText.CsSummarySkyhooksOther), hooks) : "")
-                    + (unfit > 0 ? " · " + string.Format(CorpText.CsSummaryFit, unfit) : "")
-                    + (iskDay > 0 ? " · " + string.Format(CorpText.CsSummaryIskPerDay, IskText.Short(iskDay)) : "");
-            Status  = string.Format(CorpText.CsLoadedAt, AppClock.LocalDateTime.ToString("t", CultureInfo.CurrentCulture));
+            Headline = HeadlineOf(_all);
+            Status = string.Format(CorpText.CsLoadedAt, AppClock.LocalDateTime.ToString("t", CultureInfo.CurrentCulture));
 
             var keep = _showStructure ?? Selected?.Info.Id;
             _showStructure = null;
             ApplyFilter();
-            Selected = Rows.FirstOrDefault(r => r.Info.Id == keep) ?? Rows.FirstOrDefault();
+            Selected = Rows.FirstOrDefault(r => r.Info.Id == keep) ?? (_closed ? null : Rows.FirstOrDefault());
 
             await LoadConfigAsync(corp.Id, infos, seq);
         }
