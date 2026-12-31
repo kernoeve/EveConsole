@@ -445,9 +445,12 @@ public class SalePostingItemRow : ReactiveObject
 
     // ── Computed quantities (base, pre-override) ──
     private long _inStock, _inBuild, _reserved;
-    public string InStockText  => SalePostFmt.Qty(_inStock);
-    public string InBuildText  => SalePostFmt.Qty(_inBuild);
-    public string ReservedText => SalePostFmt.Qty(_reserved);
+    /// <summary>In place of a figure still being worked out, which is not the same as none.</summary>
+    private const string Waiting = "…";
+    private bool _counted;
+    public string InStockText  => _counted ? SalePostFmt.Qty(_inStock) : Waiting;
+    public string InBuildText  => _counted ? SalePostFmt.Qty(_inBuild) : Waiting;
+    public string ReservedText => _counted ? SalePostFmt.Qty(_reserved) : Waiting;
 
     // ── Prices ──
     private double? _buildCost, _marketValue, _contractValue, _salePrice;
@@ -476,8 +479,10 @@ public class SalePostingItemRow : ReactiveObject
         _inStockOverride, _inBuildOverride, _reservedOverride,
         _salePrice, _earliestJobEnd, DisplayName);
 
-    public void ApplyCalc(SalePostingCalc c, string basis, bool showCompletion)
+    /// <param name="counted">False with the stored values alone: what is in stock, in build and reserved is still being counted.</param>
+    public void ApplyCalc(SalePostingCalc c, string basis, bool showCompletion, bool counted = true)
     {
+        _counted        = counted;
         TypeName        = c.Name; this.RaisePropertyChanged(nameof(TypeName)); this.RaisePropertyChanged(nameof(DisplayName));
         _inStock        = c.InStock;
         _inBuild        = c.InBuild;
@@ -512,15 +517,25 @@ public class SalePostingItemRow : ReactiveObject
     // ── Need: on a posting a store buys into "only what's needed" ──
     private ItemNeed? _need;
     /// <summary>What is still needed, or blank where the posting tracks no need.</summary>
-    public string NeededText => _need is { } n ? SalePostFmt.Qty(n.Needed) : "";
+    public string NeededText => _need is { } n ? SalePostFmt.Qty(n.Needed) : _needWaits ? Waiting : "";
+    private bool _needWaits;
     /// <summary>How the need is made up, as the store works it out.</summary>
     public string NeedTip => _need is { } n
         ? string.Format(SalesText.NeedBreakdown, n.Wanted, n.OnHand, n.InBuild, n.OnOrder, n.Needed)
         : "";
 
+    /// <summary>The need is on its way: it waits for the whole production plan.</summary>
+    public void AwaitNeed()
+    {
+        if (_need is not null || _needWaits) return;
+        _needWaits = true;
+        this.RaisePropertyChanged(nameof(NeededText));
+    }
+
     public void ApplyNeed(ItemNeed? need)
     {
         _need = need;
+        _needWaits = false;
         this.RaisePropertyChanged(nameof(NeededText));
         this.RaisePropertyChanged(nameof(NeedTip));
     }
@@ -528,11 +543,11 @@ public class SalePostingItemRow : ReactiveObject
     /// <summary>For the panel beside the table.</summary>
     internal List<RowDetailGroup> Details()
     {
-        static string Count(long worked, int? byHand) => byHand is { } own ? string.Format(SalesText.PostDetailByHand, $"{own:N0}") : $"{worked:N0}";
+        string Count(long worked, int? byHand) => byHand is { } own ? string.Format(SalesText.PostDetailByHand, $"{own:N0}") : _counted ? $"{worked:N0}" : Waiting;
         var tone = _profit is not { } p ? FigureTone.Plain : p >= 0 ? FigureTone.Good : FigureTone.Bad;
         List<RowDetailLine> stock =
         [
-            new(SalesText.PostDetailInStock,  Count(_inStock,  _inStockOverride), EffectiveInStock > 0 ? FigureTone.Plain : FigureTone.Warn),
+            new(SalesText.PostDetailInStock,  Count(_inStock,  _inStockOverride), EffectiveInStock > 0 || !_counted ? FigureTone.Plain : FigureTone.Warn),
             new(SalesText.PostDetailInBuild,  Count(_inBuild,  _inBuildOverride)),
             new(SalesText.PostDetailReserved, Count(_reserved, _reservedOverride)),
         ];
@@ -870,18 +885,20 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
                 pr.Locations = places.Where(l => l.PostingId == pr.PostingId)
                     .Select(l => MakeLocationRow(pr, l)).ToList();
                 foreach (var sr in pr.Sections)
-                    sr.AllItems = items[sr.SectionId].Select(i => new SalePostingItemRow(i.Item, i.Name, _svc) { Counted = OnCounted }).ToList();
-                SortPostingItems(pr);
+                    sr.AllItems = items[sr.SectionId].Select(i => new SalePostingItemRow(i, string.Format(SalesText.TypeNumbered, i.TypeId), _svc) { Counted = OnCounted }).ToList();
             }
+
+            // The postings first with their names and stored values, a few quick reads; then what is in stock
+            // and in build; and last what is still needed: that is the whole production plan, and the table
+            // stood empty while it was worked out.
+            await PriceAsync(rows, counted: false);
+            foreach (var pr in rows) SortPostingItems(pr);
             _priced      = rows.Count == 0;
             _allPostings = rows;
-
-            // The postings first, then what they hold and sell for, and last what is still needed:
-            // that is the whole production plan, and the table stood empty while it was worked out.
             RebuildGridRows();
             SyncPostings();
             await PriceAllAsync();
-            foreach (var pr in _allPostings) await ReadNeedAsync(pr);
+            await ReadNeedsAsync();
             StatusText = _allPostings.Count == 0 ? SalesText.NoPostingsYet : "";
         }
         catch (Exception ex)
@@ -901,7 +918,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
         try
         {
             await PriceAllAsync();
-            foreach (var pr in _allPostings) await ReadNeedAsync(pr);
+            await ReadNeedsAsync();
             StatusText = "";
         }
         catch (Exception ex)
@@ -915,7 +932,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
 
     private async Task PriceAllAsync()
     {
-        foreach (var pr in _allPostings) await PricePostingAsync(pr);
+        await PriceAsync(_allPostings);
         if (_priced) { ShowFigures(); return; }
         _priced = true;
         ShowFigures();
@@ -924,20 +941,34 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
 
     private async Task ComputePostingAsync(SalePostingRow pr)
     {
-        await PricePostingAsync(pr);
+        await PriceAsync([pr]);
         await ReadNeedAsync(pr);
     }
 
-    private async Task PricePostingAsync(SalePostingRow pr)
+    private async Task PriceAsync(IReadOnlyList<SalePostingRow> postings, bool counted = true)
     {
         // Each section resolves its own effective scope + pricing (its overrides, else the posting's).
-        var calcs = await _svc.ComputeSectionsAsync(pr.Model, [.. pr.Sections.Select(s => (s.Model, (IReadOnlyList<int>)[.. s.AllItems.Select(i => i.TypeId).Distinct()]))]);
-        foreach (var s in pr.Sections)
-            if (calcs.TryGetValue(s.SectionId, out var calc))
-                foreach (var it in s.AllItems)
-                    if (calc.TryGetValue(it.TypeId, out var c))
-                        it.ApplyCalc(c, _selectedProfitBasis, pr.Model.IncludeCompletionDate);
-        pr.RecomputeTotals();
+        List<(SalePosting, SalePostingSection, IReadOnlyList<int>)> asked =
+            [.. postings.SelectMany(pr => pr.Sections.Select(s => (pr.Model, s.Model, (IReadOnlyList<int>)[.. s.AllItems.Select(i => i.TypeId).Distinct()])))];
+        // ⚠️ Off the UI thread: there, every answer waited its turn behind whatever was being drawn.
+        var calcs = await Task.Run(() => _svc.ComputeSectionsAsync(asked, counted));
+        foreach (var pr in postings)
+        {
+            foreach (var s in pr.Sections)
+                if (calcs.TryGetValue(s.SectionId, out var calc))
+                    foreach (var it in s.AllItems)
+                        if (calc.TryGetValue(it.TypeId, out var c))
+                            it.ApplyCalc(c, _selectedProfitBasis, pr.Model.IncludeCompletionDate, counted);
+            pr.RecomputeTotals();
+        }
+    }
+
+    private async Task ReadNeedsAsync()
+    {
+        if (_needs is null) return;
+        var tracked = await _needs.TrackedPostingsAsync();
+        foreach (var it in _allPostings.Where(p => tracked.Contains(p.PostingId)).SelectMany(p => p.Sections).SelectMany(s => s.AllItems)) it.AwaitNeed();
+        foreach (var pr in _allPostings) await ReadNeedAsync(pr);
     }
 
     /// <summary>
@@ -948,7 +979,8 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
     {
         if (_needs is null) return;
         Dictionary<int, ItemNeed>? needs = null;
-        try { needs = await _needs.ForPostingAsync(pr.PostingId, [.. pr.Sections.SelectMany(s => s.AllItems).Select(i => i.TypeId).Distinct()]); }
+        List<int> ids = [.. pr.Sections.SelectMany(s => s.AllItems).Select(i => i.TypeId).Distinct()];
+        try { needs = await Task.Run(() => _needs.ForPostingAsync(pr.PostingId, ids)); }
         catch (Exception ex) { StatusText = ex.Message; }   // the figures stay blank; prices still show
         foreach (var it in pr.Sections.SelectMany(s => s.AllItems)) it.ApplyNeed(needs?.GetValueOrDefault(it.TypeId));
         ShowPicked();

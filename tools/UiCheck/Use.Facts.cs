@@ -1228,7 +1228,7 @@ static partial class Use
             read = (Task)typeof(SalePostingViewModel).GetMethod("InitAsync", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(vm, null)!;
             await Ui.Expect(() => Hull("Harness parts")?.SalePriceValue is > 0 && vm.HasHeadline && vm.Postings.Any(p => p.PostingId == posting.PostingId),
                 "the postings wait for the production plan", 20);
-            Check.That(!read.IsCompleted && Hull("Harness parts")?.NeededText == "", "the production plan was not held up: this shows nothing");
+            await Ui.Expect(() => !read.IsCompleted && Hull("Harness parts")?.NeededText == "…", "the production plan was not held up: this shows nothing");
             Check.That(Hull("Harness parts")?.SalePriceValue is { } at110 && Hull("Harness more")?.SalePriceValue is { } at200 && Math.Abs(at200 / at110 - 200.0 / 110) < 1e-6,
                 $"the hull at 110 % and at 200 % of the market: {Hull("Harness parts")?.SalePriceValue}, {Hull("Harness more")?.SalePriceValue}");
         }
@@ -1236,6 +1236,15 @@ static partial class Use
         await Ui.Wait(read, "working out what is still needed", 60);
         Check.That(Hull("Harness parts")?.NeededText.Length > 0, "what is still needed did not follow");
         Check.That(vm.StatusText == "", $"after reading the postings: {vm.StatusText}");
+        Check.That(Hull("Harness parts")?.NeededText != "…", "what is still needed is still said to be on its way");
+
+        // Everything is asked once for all the sections: more of them ask no more.
+        Task Again() => (Task)typeof(SalePostingViewModel).GetMethod("PriceAllAsync", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(vm, null)!;
+        var two = await Asked.CountAsync(Again);
+        vm.GridRows.OfType<SalePostingRow>().First(p => p.PostingId == posting.PostingId).Sections = [.. vm.GridRows.OfType<SalePostingRow>().First(p => p.PostingId == posting.PostingId).Sections.Where(s => s.SectionName != "Harness more")];
+        var one = await Asked.CountAsync(Again);
+        Check.That(one > 0 && two <= one, $"a second section makes it {two} questions to the database, not {one}");
+        await Ui.Wait((Task)typeof(SalePostingViewModel).GetMethod("InitAsync", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(vm, null)!, "reading the postings again", 60);
         db.StorePostings.Remove(buys);
         await db.SaveChangesAsync();
         vm.ConfirmDelete = _ => Task.FromResult(true);
