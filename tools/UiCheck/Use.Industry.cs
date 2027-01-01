@@ -400,11 +400,17 @@ static partial class Use
             Check.Equal(Isk(Out("project_payouts")), row.ProjectPayoutsText, $"{month.Key}: project payouts");
         }
 
-        // This month's top ten, from the same lines: ratting by the pilot paid the bounty,
+        // A month's top ten, from the same lines: ratting by the pilot paid the bounty,
         // donations by the pilot giving.
-        var start = new DateTime(W.Now.Year, W.Now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        // ⚠️ The month the kill and the last bounty fell in, four hours ago, not the one it is now: in
+        // the first hours of a month those are last month's, and this month's lists are rightly empty.
+        var lately = W.Now.AddHours(-4);
+        var start  = new DateTime(lately.Year, lately.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var end    = start.AddMonths(1);
+        vm.SelectedTop10Year  = start.Year;
+        vm.SelectedTop10Month = vm.Top10Months[start.Month - 1];
         List<string> Ranked(string refType, Func<JournalEntry, long?> who) => [.. journal
-            .Where(j => j.RefType == refType && j.Date >= start && j.Amount > 0)
+            .Where(j => j.RefType == refType && j.Date >= start && j.Date < end && j.Amount > 0)
             .GroupBy(who).OrderByDescending(g => g.Sum(j => j.Amount!.Value))
             .Select(g => g.Key == FakeWorld.AlphaId ? "Pilot Alpha" : g.Key == FakeWorld.BravoId ? "Pilot Bravo" : $"{g.Key}")];
         await Ui.Expect(() => !vm.IsTop10Loading && vm.TopRatters.Count > 0, "the top ten did not load", 30);
