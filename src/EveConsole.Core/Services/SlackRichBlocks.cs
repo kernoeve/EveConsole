@@ -336,10 +336,6 @@ public static partial class SlackRichBlocks
     /// refuses an empty section, and this draws as nothing.</summary>
     private const string NothingToShow = "\u00A0";
 
-    /// <summary>A context block holds 10 elements: the rank, four names and their icons, and the
-    /// numbers. Ties past that are counted rather than named.</summary>
-    private const int TiedNamesShown = 4;
-
     private static Dictionary<string, object> Mrkdwn(string text, bool verbatim = true)
     {
         var block = new Dictionary<string, object> { ["type"] = "mrkdwn", ["text"] = text };
@@ -503,19 +499,15 @@ public static partial class SlackRichBlocks
     }
 
     /// <summary>
-    /// Every row after number 1.
+    /// The rows after number 1, to number 10.
     ///
-    /// <para>⚠️ Ties at the foot of a Top 10 have no ceiling, least of all on a list of small
-    /// counts like solo kills, and a container holds nine rows. Past that, the rest are all tied
-    /// with the tenth, so they share its row rather than being lost.</para>
+    /// <para>⚠️ Ten and no more, which is also all a container holds. The list goes past ten where
+    /// others are tied with the tenth: the text table prints them, and a box leaves them out.</para>
     /// </summary>
     private static List<object> ListRows(IReadOnlyList<SlackRichRow> rows)
     {
-        var body = rows.Skip(1).ToList();
+        var body = rows.Skip(1).Take(RowsPerList).ToList();
         if (body.Count == 0) return [];
-
-        var tied  = body.Count > RowsPerList;
-        var plain = tied ? body.Take(RowsPerList - 1).ToList() : body;
 
         var withValue = body.Any(r => r.Value is not null);
         var valueWidth = withValue ? body.Max(r => SlackColumns.Width(r.Value ?? "")) : 0;
@@ -523,8 +515,8 @@ public static partial class SlackRichBlocks
 
         var numbers   = (withValue ? valueWidth + NumberGap : 0) + shareWidth;
         var nameLimit = ListRowLimit - NameGap - numbers;
-        var names     = plain.Select(r => SlackColumns.Cut(r.Name, nameLimit)).ToList();
-        var nameWidth = names.Count > 0 ? names.Max(SlackColumns.Width) : 0;
+        var names     = body.Select(r => SlackColumns.Cut(r.Name, nameLimit)).ToList();
+        var nameWidth = names.Max(SlackColumns.Width);
 
         int[] starts = withValue
             ? [0, nameWidth + NameGap, nameWidth + NameGap + valueWidth + NumberGap]
@@ -534,42 +526,19 @@ public static partial class SlackRichBlocks
 
         var blocks = new List<object>();
 
-        for (var i = 0; i < plain.Count; i++)
+        for (var i = 0; i < body.Count; i++)
         {
             string[] cells = withValue
-                ? [names[i], plain[i].Value ?? "", plain[i].Share]
-                : [names[i], plain[i].Share];
+                ? [names[i], body[i].Value ?? "", body[i].Share]
+                : [names[i], body[i].Share];
 
             blocks.Add(Context(
                 Mrkdwn(RankText(i + 2)),
-                Image(plain[i].Icon, plain[i].Name),
+                Image(body[i].Icon, body[i].Name),
                 Mrkdwn(SlackColumns.Place(cells, starts, widths, right))));
         }
 
-        if (tied) blocks.Add(TiedRow(body.Skip(plain.Count).ToList(), plain.Count + 2));
-
         return blocks;
-    }
-
-    private static Dictionary<string, object> TiedRow(List<SlackRichRow> rows, int rank)
-    {
-        var elements = new List<object> { Mrkdwn(RankText(rank)) };
-
-        foreach (var row in rows.Take(TiedNamesShown))
-        {
-            elements.Add(Image(row.Icon, row.Name));
-            elements.Add(Mrkdwn(SlackColumns.Escape(row.Name)));
-        }
-
-        var first = rows[0];
-        var said  = first.Value is null ? first.Share : $"{first.Value}  {first.Share}";
-        var more  = rows.Count - TiedNamesShown;
-
-        // The count goes with the numbers, in the one element left.
-        var last = (Dictionary<string, object>)elements[^1];
-        last["text"] = $"{last["text"]}   {SlackColumns.Escape(said)}{(more > 0 ? $"  (+{more})" : "")}";
-
-        return Context([.. elements]);
     }
 
     /// <summary>Bold, and with a digit's width in front of a single digit, so "9." and "10." end

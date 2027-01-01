@@ -1035,7 +1035,7 @@ public class CorpActivityService
                 IskPayout = g.Sum(c => (decimal)c.Contributed
                               * (decimal)completedProjects.GetValueOrDefault(c.ProjectId, 0.0))
             })
-            .OrderByDescending(x => x.IskPayout)
+            .OrderByDescending(x => x.IskPayout).ThenBy(x => x.CharacterId)   // as in ApplyTop10WithTies
             .ToList();
 
         var filtered = byChar
@@ -1264,8 +1264,11 @@ public class CorpActivityService
     private static List<RankedPlayerRow> ApplyTop10WithTies(
         List<PlayerRaw> rawRows, IReadOnlySet<long>? excludeIds)
     {
+        // ⚠️ The query leaves ties in any order, and a Slack box stops at ten people: without an
+        // order of their own, two posts of one month could name different people.
         var filtered = rawRows
             .Where(r => excludeIds?.Contains(r.CharacterId) != true)
+            .OrderByDescending(r => r.Amount).ThenBy(r => r.CharacterId)
             .ToList();
 
         // % of total is measured against the whole (post-exclude) population, not just the top 10.

@@ -208,16 +208,14 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
     var alone = Boxes(new SlackRichList("A", Rows(1))).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks");
     Check("box: a list of one is only number 1", alone.GetArrayLength() == 1 && alone[0].GetProperty("type").GetString() == "section");
 
-    // Ties have no ceiling, and a container holds ten blocks.
-    var tiedKids = Boxes(new SlackRichList("A", Rows(16))).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks");
-    Check("ties: still ten blocks", tiedKids.GetArrayLength() == 10, tiedKids.GetArrayLength().ToString());
-    var tied = tiedKids[9].GetProperty("elements");
-    Check("ties: a context's ten elements at most", tied.GetArrayLength() <= 10, tied.GetArrayLength().ToString());
-    Check("ties: at rank 10", tied[0].GetProperty("text").GetString() == "*10.*");
-    Check("ties: the rest are counted, not lost", tied[tied.GetArrayLength() - 1].GetProperty("text").GetString()!.Contains("(+3)"),
-        tied[tied.GetArrayLength() - 1].GetProperty("text").GetString() ?? "");
-    var justOver = Boxes(new SlackRichList("A", Rows(11))).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks")[9].GetProperty("elements");
-    Check("ties: two at rank 10 are both named", justOver.GetArrayLength() == 5 && !justOver[4].GetProperty("text").GetString()!.Contains("(+"));
+    // Others tied with the tenth make the list longer than ten; the box stops at ten, one to a row.
+    foreach (var count in new[] { 10, 11, 16 })
+    {
+        var tenKids = Boxes(new SlackRichList("A", Rows(count))).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks");
+        Check($"ties: {count} in the list, ten in the box", tenKids.GetArrayLength() == 10, tenKids.GetArrayLength().ToString());
+        var tenth = tenKids[9].GetProperty("elements");
+        Check($"ties: {count} in the list, one person at rank 10", tenth.GetArrayLength() == 3 && tenth[0].GetProperty("text").GetString() == "*10.*", tenth.ToString());
+    }
 
     // The amount hidden: a share and nothing else.
     var hidden = Boxes(new SlackRichList("A", [.. Enumerable.Range(1, 5).Select(i => Row(i, value: null))]))
@@ -1194,6 +1192,8 @@ try
         (await corp.GetTopKillersAsync(Corp, from, to)).First(r => r.CharacterId == 90_000_001).Amount == 5);
     Check("solo: exclusions are honoured", (await corp.GetTopSoloKillersAsync(Corp, from, to, new HashSet<long> { 90_000_001 })).All(r => r.CharacterId != 90_000_001));
     Check("solo: ties at the foot are kept", solo.Count > 10, solo.Count.ToString());
+    Check("solo: tied pilots come in one fixed order",
+        solo.SequenceEqual(solo.OrderByDescending(r => r.Amount).ThenBy(r => r.CharacterId)), string.Join(",", solo.Select(r => r.CharacterId)));
 
     var kinds = await corp.GetEntityKindsAsync([90_000_001, 1_500_000_000, 98_000_555, 99_000_555, 1_000_125]);
     Check("kinds: from what ESI said", kinds[90_000_001] == "character" && kinds[1_500_000_000] == "corporation");
