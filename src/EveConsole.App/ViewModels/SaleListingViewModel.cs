@@ -281,7 +281,7 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
 
         _selectedOwner = OwnerOptions[1];
         _selectedType  = SaleTypeOptions[0];
-        _dateFrom      = AppClock.UtcDateTime.AddDays(-90).ToString("yyyy-MM-dd");
+        _dateFrom      = AppClock.UtcDateTime.AddDays(-90).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         _life.Keep(Observable.Interval(TimeSpan.FromMinutes(5))
             .ObserveOnUi("SaleListing.AutoRefresh")
@@ -298,7 +298,7 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
     public void SetPeriodDays(int days)
     {
         _dateThru = "";
-        _dateFrom = AppClock.UtcDateTime.AddDays(-days).ToString("yyyy-MM-dd");
+        _dateFrom = AppClock.UtcDateTime.AddDays(-days).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         this.RaisePropertyChanged(nameof(DateFrom));
         this.RaisePropertyChanged(nameof(DateThru));
         ApplyFilters();

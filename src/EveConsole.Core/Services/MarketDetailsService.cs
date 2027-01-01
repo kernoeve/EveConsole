@@ -38,7 +38,7 @@ public sealed class MarketDetailsService(IDbContextFactory<AppDbContext> dbFacto
     public async Task<RegionPrices> PricesInAsync(int regionId, int typeId, int days, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
-        var from = AppClock.UtcDateTime.AddDays(-days).ToString("yyyy-MM-dd");
+        var from = AppClock.UtcDateTime.AddDays(-days).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var rows = await db.MarketTypeHistories.AsNoTracking()
             .Where(h => h.RegionId == regionId && h.TypeId == typeId && string.Compare(h.Date, from) >= 0)
