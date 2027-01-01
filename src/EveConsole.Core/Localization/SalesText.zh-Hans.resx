@@ -1268,6 +1268,51 @@
   <data name="ColAcquired" xml:space="preserve">
     <value>购入</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>此笔销售</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>单价</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>售出的物品</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>此列表中该物品的所有销售</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>此笔相对均价</value>
+  </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>挂售总额</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>有现货的物品</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>低于成本</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>所有出售列表合计：现货与制造中的数量按售价计算。同一物品出现在多个列表时分别计入。</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>现货</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>制造中</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>预留</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · 手动设置</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>下一批完成</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>售价</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>售价 {0}，减去费用 {1} 和成本 {2}。</value>
   </data>
@@ -2472,5 +2517,29 @@
   </data>
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare 拒绝了 {0}：{1}</value>
+  </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>未完成订单</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>缺货订单</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>买家应付</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>我方应付</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>不含 {0} 个没有制造成本的订单</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>进展</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>价格与利润</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>此订单</value>
   </data>
 </root>

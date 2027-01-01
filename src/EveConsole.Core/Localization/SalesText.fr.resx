@@ -1271,6 +1271,51 @@ Cliquez pour ouvrir le contrat {0} dans l'outil Contrats.</value>
   <data name="ColAcquired" xml:space="preserve">
     <value>Acquisition</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>Cette vente</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>Prix unitaire</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>Ce qui a été vendu</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>Toutes ses ventes dans cette liste</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Cette vente par rapport à lui</value>
+  </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>Proposé pour</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>Articles en stock</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>Sous le coût</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>Sur toutes les annonces : ce qui est en stock et en production, à son prix de vente. Un article présent dans plusieurs annonces compte dans chacune.</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>En stock</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>En production</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>Réservé</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · saisi à la main</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>Prochain prêt</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>Prix de vente</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Vendu {0}, moins {1} de frais et un coût de {2}.</value>
   </data>
@@ -2520,5 +2565,29 @@ Rien n'est détruit : ses commandes restent dans le suivi des commandes, et ses
   </data>
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare a refusé {0} : {1}</value>
+  </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>Commandes ouvertes</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>Unités manquantes</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>Les acheteurs paieront</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>Nous paierons</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>Sans {0} dont le coût de fabrication est inconnu</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>Avancement</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>Prix et bénéfice</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>Cette commande</value>
   </data>
 </root>

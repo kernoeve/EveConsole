@@ -6,8 +6,10 @@ using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
+using EveConsole.Themes;
 using EveConsole.Tools.FakeEsi;
 using EveConsole.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using EveConsole.Views;
 using Microsoft.EntityFrameworkCore;
 
@@ -398,11 +400,17 @@ static partial class Use
             Check.Equal(Isk(Out("project_payouts")), row.ProjectPayoutsText, $"{month.Key}: project payouts");
         }
 
-        // This month's top ten, from the same lines: ratting by the pilot paid the bounty,
+        // A month's top ten, from the same lines: ratting by the pilot paid the bounty,
         // donations by the pilot giving.
-        var start = new DateTime(W.Now.Year, W.Now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        // ⚠️ The month the kill and the last bounty fell in, four hours ago, not the one it is now: in
+        // the first hours of a month those are last month's, and this month's lists are rightly empty.
+        var lately = W.Now.AddHours(-4);
+        var start  = new DateTime(lately.Year, lately.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        var end    = start.AddMonths(1);
+        vm.SelectedTop10Year  = start.Year;
+        vm.SelectedTop10Month = vm.Top10Months[start.Month - 1];
         List<string> Ranked(string refType, Func<JournalEntry, long?> who) => [.. journal
-            .Where(j => j.RefType == refType && j.Date >= start && j.Amount > 0)
+            .Where(j => j.RefType == refType && j.Date >= start && j.Date < end && j.Amount > 0)
             .GroupBy(who).OrderByDescending(g => g.Sum(j => j.Amount!.Value))
             .Select(g => g.Key == FakeWorld.AlphaId ? "Pilot Alpha" : g.Key == FakeWorld.BravoId ? "Pilot Bravo" : $"{g.Key}")];
         await Ui.Expect(() => !vm.IsTop10Loading && vm.TopRatters.Count > 0, "the top ten did not load", 30);
@@ -427,6 +435,22 @@ static partial class Use
             var summary = vm.BuildMonthlySummaryExport(format.Value);
             Check.That(summary.Length > 0, $"the month's summary as {format.Label} is empty");
         }
+        // In boxes: every line of the post is in one, under the section's own name, and the reader's name for it is only in the post.
+        var titles = Ui.Services.GetRequiredService<CorpReportTitles>();
+        await titles.SetOverrideAsync(CorpReportTitles.SummaryGroup, "income", ":moneybag: Coming in");
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the summary with another heading", 30);
+        await Ui.Expect(() => vm.SummaryLines.Any(l => l.Label == ":moneybag: Coming in"), "the summary has not got its new heading", 20);
+        var boxes = vm.SummaryPairs.SelectMany(s => new[] { s.Left, s.Right }).OfType<MonthSummaryBoxVm>().ToList();
+        Check.Equal(vm.SummaryLines.Count, boxes.Sum(b => 1 + b.Rows.Count + (b.HasMain ? 1 : 0)), "the lines in the summary's boxes");
+        Check.Equal(string.Join(", ", CorpReportTitles.SummarySections.Select(s => s.Title).Order()), string.Join(", ", boxes.Select(b => b.Title).Order()), "the summary's boxes");
+        Check.That(boxes[0].MainLabel == CorpText.SummaryRowTotalIncome && boxes[0].Rows.Count == 6, $"the first box is not the income: {boxes[0].MainLabel}, {boxes[0].Rows.Count} row(s)");
+        string[] lessIsBetter = [.. vm.SummaryLines.Where(l => l.LessIsBetter).Select(l => l.Label)];
+        Check.Equal(string.Join(", ", [.. boxes[1].Rows.Select(l => l.Label), CorpText.SummaryRowTotalExpenses, CorpText.SummaryRowLosses, CorpText.SummaryRowIskLost]), string.Join(", ", lessIsBetter), "the lines where a fall is good");
+        Check.That(new MonthSummaryLineVm { Change = "-1", LessIsBetter = true }.ChangeBrush == Palette.Good && new MonthSummaryLineVm { Change = "+1", LessIsBetter = true }.ChangeBrush == Palette.Bad
+                && new MonthSummaryLineVm { Change = "-1" }.ChangeBrush == Palette.Bad && new MonthSummaryLineVm { Change = "+1" }.ChangeBrush == Palette.Good, "a change is not colored by whether it is good");
+        Check.That(vm.BuildMonthlySummaryExport("Slack").Contains(":moneybag: Coming in", StringComparison.Ordinal), "the post lost the reader's heading");
+        await titles.SetOverrideAsync(CorpReportTitles.SummaryGroup, "income", null);
+
         Check.That(vm.BuildTop10Export().Contains("Pilot Alpha", StringComparison.Ordinal) && vm.BuildTop10ExportNoIsk().Contains("Pilot Alpha", StringComparison.Ordinal),
             "the top-ten post does not name Pilot Alpha");
 
@@ -439,6 +463,7 @@ static partial class Use
                 $"the ledger has no {line.Quantity} ore for {who}: {string.Join(" | ", vm.MiningLedgerRows.Select(r => $"{r.CharacterName} {r.TypeId} {r.Quantity}"))}");
         }
 
+        await CorpShownAsync(t.View, vm);
         await ProjectConfigurationsAsync(vm);
 
         // ── Standing projects ──
@@ -500,6 +525,93 @@ static partial class Use
         vm.ShowStandingProjectDialog = null;
         vm.AddToStandingBuyOrders = null;
         vm.SelectedOuterTabIndex = 0;
+    }
+
+    // What the tool shows of all that: the one period over Wallet, Mining and Killmails, the Wallet
+    // tab's five choices, the figures above each list, and what is beside a pilot or a project picked.
+    private static async Task CorpShownAsync(Control view, CorpActivityViewModel vm)
+    {
+        const int Wallet = 2, Mining = 3, Kills = 4, Projects = 5;
+        string Of(IReadOnlyList<HeadlineFigure> head) => string.Join(" | ", head.Select(f => $"{f.Caption} {f.Figure} {f.Detail}"));
+        DataGrid? Grid(string name) => Ui.All<DataGrid>(view).FirstOrDefault(g => TableMemory.GetName(g) == name && g.IsEffectivelyVisible);
+
+        vm.SelectedOuterTabIndex = 0;
+        await Ui.Settle();
+        Check.That(!vm.ShowsPeriod && vm.ActivityHead.Count == 5, $"the last day's figures: {Of(vm.ActivityHead)}");
+
+        // The whole year, so that every line of the made-up journal is in it.
+        vm.SelectedOuterTabIndex = Wallet;
+        vm.SelectedPeriod = vm.TaxPeriods[^1];
+        await Ui.Expect(() => vm.WalletHead.Count == 5 && vm.WalletHead[0].Figure == IskText.ShortOrDash(vm.IncomeTypeRows.Sum(r => r.AmountRaw)),
+            $"income above the wallet is not the {vm.IncomeTypeRows.Sum(r => r.AmountRaw):N0} of the list below: {Of(vm.WalletHead)}", 30);
+        Check.That(vm.ShowsPeriod, "the period is not shown on the Wallet tab");
+        Check.Equal(IskText.ShortOrDash(vm.ExpenseTypeRows.Sum(r => Math.Abs(r.AmountRaw))), vm.WalletHead[1].Figure, "expenses above the wallet");
+        var payers = vm.RattingTaxRows.Concat(vm.IndustryTaxRows).Concat(vm.DonationRows).GroupBy(r => r.EntityId).ToList();
+        Check.Equal(payers.Count.ToString("N0"), vm.WalletHead[3].Figure, "how many paid in");
+        Check.Equal(payers.MaxBy(g => g.Sum(r => r.AmountRaw))!.First().Name, vm.WalletHead[4].Figure, "who paid in most");
+
+        for (var i = 0; i < vm.WalletChoices.Count; i++)
+        {
+            vm.WalletChoice = i;
+            await Ui.Settle();
+            var grid = Grid(vm.ShowWalletTypes ? "corp_wallet_types" : "corp_wallet_payers");
+            Check.That(grid is not null && Grid(vm.ShowWalletTypes ? "corp_wallet_payers" : "corp_wallet_types") is null, $"{vm.WalletChoices[i]}: not its own list alone");
+            object own = i switch { 0 => vm.IncomeTypeRows, 1 => vm.ExpenseTypeRows, 2 => vm.RattingTaxRows, 3 => vm.IndustryTaxRows, _ => vm.DonationRows };
+            Check.That(ReferenceEquals(grid?.ItemsSource, own), $"{vm.WalletChoices[i]}: another choice's rows");
+            Check.That(vm.WalletChartTitle.Length > 0 && vm.WalletSeries.Any(), $"{vm.WalletChoices[i]}: no chart");
+        }
+
+        // A pilot picked: what they did in the period, beside the list, and still there after a refresh.
+        vm.WalletChoice = 2;
+        await Ui.Settle();
+        var ratters = Grid("corp_wallet_payers");
+        var alpha   = vm.RattingTaxRows.FirstOrDefault(r => r.EntityId == FakeWorld.AlphaId);
+        if (Check.That(ratters is not null && alpha is not null, "Pilot Alpha has no ratting tax to pick"))
+        {
+            ratters!.SelectedItem = alpha;
+            await Ui.Expect(() => vm.Details is { HasChart: true, Groups.Count: 4 }, "nothing beside the pilot picked", 20);
+            string Line(string label) => vm.Details?.Groups.SelectMany(g => g.Lines).FirstOrDefault(l => l.Label == label)?.Value ?? "";
+            Check.Equal("Pilot Alpha", vm.Details?.Name ?? "", "who is beside the list");
+            Check.Equal(IskText.ShortOrDash(alpha!.AmountRaw), Line(CorpText.SummaryRowRattingTax), "their ratting tax");
+            Check.Equal(IskText.ShortOrDash(vm.IndustryTaxRows.Where(r => r.EntityId == FakeWorld.AlphaId).Sum(r => r.AmountRaw)), Line(CorpText.SummaryRowIndustryTax), "their industry tax");
+            Check.Equal("1", Line(CorpText.SummaryRowKills), "their kills");
+            Check.Equal(IskText.ShortOrDash((decimal)vm.MiningLedgerRows.Where(r => r.CharacterId == FakeWorld.AlphaId).Sum(r => r.ReprocessedValue)), Line(CorpText.SummaryRowMinedValue), "what they mined");
+            Check.That(Ui.All<RowDetails>(view).Any(d => d.IsEffectivelyVisible && d.Bounds.Width > 100), "the panel is not drawn");
+            Check.That(vm.Details?.Portrait is not null && !vm.IsProjectShown, "the panel has no portrait, or a project's progress");
+
+            await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "refreshing with a pilot picked", 60);
+            await Ui.Expect(() => (ratters.SelectedItem as TaxPayerRowVm)?.EntityId == FakeWorld.AlphaId && vm.Details?.Name == "Pilot Alpha", "the refresh dropped the pilot picked", 10);
+        }
+
+        // Mining: a pilot's ore of one kind once, the days under Detail; leaving the Wallet closed the panel.
+        vm.SelectedOuterTabIndex = Mining;
+        await Ui.Settle();
+        Check.That(vm.Details is null, "another tab still shows the pilot");
+        Check.Equal(IskText.ShortOrDash((decimal)vm.MiningDetailRows.Sum(r => r.ReprocessedValue)), vm.MiningHead.FirstOrDefault()?.Figure ?? "", "the mined value above the ledger");
+        Check.That(vm.MiningLedgerRows.GroupBy(r => (r.CharacterId, r.TypeId)).All(g => g.Count() == 1) && vm.MiningLedgerRows.Sum(r => r.Quantity) == vm.MiningDetailRows.Sum(r => r.Quantity),
+            "the ledger's summary is not one line for each pilot and ore");
+
+        vm.SelectedOuterTabIndex = Kills;
+        await Ui.Settle();
+        Check.That(vm.KillsHead.Count == 5 && vm.KillsHead[0].Figure == vm.KillDetailRows.Count(k => !k.IsLoss).ToString("N0"), $"the figures above the kills: {Of(vm.KillsHead)}");
+        var worth = vm.KillDetailRows.Where(k => !k.IsLoss).Sum(k => k.IskValue);
+        Check.That(vm.KillCharRows.FirstOrDefault(k => k.CharacterId == FakeWorld.AlphaId)?.DestroyedRaw == worth, "what Pilot Alpha destroyed is not what the kill was worth");
+
+        // A project: its progress and who worked on it, in the same place.
+        vm.SelectedOuterTabIndex = Projects;
+        vm.ProjectsInnerTabIndex = 0;
+        await Ui.Settle();
+        Check.Equal(vm.ActiveProjects.Count.ToString("N0"), vm.ProjectsHead.FirstOrDefault()?.Figure ?? "", "active projects, above the list");
+        if (vm.ActiveProjects.FirstOrDefault() is { } first)
+        {
+            vm.SelectedActiveProject = first;
+            await Ui.Expect(() => vm.IsProjectShown && vm.Details?.Name == first.Name && vm.Details.Groups.Count > 0, "nothing beside the project picked", 20);
+            Check.That(Ui.All<ProgressBar>(view).Any(b => b.IsEffectivelyVisible && Math.Abs(b.Value - first.Percent) < 0.01), "no bar for how far the project is");
+        }
+        vm.SelectedOuterTabIndex = 0;
+        await Ui.Settle();
+        Check.That(vm.Details is null && vm.SelectedProject is null, "another tab still shows the project");
+        vm.SelectedPeriod = vm.TaxPeriods[1];
     }
 
     // A project's configuration, as the detail panel words each kind ESI has: what to deliver and
@@ -592,8 +704,17 @@ static partial class Use
         var row = vm.Colonies.First();
         Check.Equal("Pilot Alpha", row.CharacterName, "whose colony it is");
         Check.Equal(FakeWorld.Planet, row.PlanetId, "the colony's planet");
-        Check.That(vm.Summary.Length > 0, "the colonies' summary is empty");
+        string Figure(string caption) => vm.Headline.FirstOrDefault(f => f.Caption == caption)?.Figure ?? "none";
+        Check.That(Figure(PiText.ColColonies) == $"{colonies:N0}" && Figure(PiText.HeadStopped) != "none", $"the figures above the colonies: {string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure}"))}");
 
+        vm.Selected = row;
+        await Ui.Settle(200);
+        Picked(t, () => vm.Details, row.Colony.PlanetTypeId, PiText.DetailDue, PiText.DetailMoney);
+        Check.That(vm.Details!.OpenText == PiText.OpenColony && (row.ExtractorsLeft is > 0 and <= 100) == !row.Attention.ExtractorsStopped, $"the colony picked: its button says '{vm.Details.OpenText}', {row.ExtractorsLeft} % of its extractors' time left");
+        await Ui.Wait(vm.RefreshAsync(), "reading the colonies again", 20);
+        Check.That(vm.Selected is { } again && again.PlanetId == row.PlanetId && vm.Details is not null, "reading the colonies again let go of the one picked");
+        await PanelClosesAsync(t, () => vm.Details);
+        row = vm.Colonies.First();
         vm.Selected = row;
         vm.OpenSelected();
         var detail = vm.Detail;
@@ -796,6 +917,18 @@ static partial class Use
         Check.Equal($"{bid.VolumeRemain:N0} / {bid.VolumeTotal:N0}", Row(FakeWorld.MinA)?.Remaining ?? "", "Mineral Alpha's standing order: what is left");
         Check.That(Row(FakeWorld.MinA)?.Status != EveConsole.Localization.MarketText.OrderStateMissing, "Mineral Alpha's standing order is not matched to Pilot Alpha's bid");
         Check.Equal(EveConsole.Localization.MarketText.OrderStateMissing, Row(FakeWorld.Part)?.Status ?? "", "the component's standing order, which nobody bids for");
+
+        string? Above(string caption) => vm.Headline.FirstOrDefault(f => f.Caption == caption)?.Figure;
+        Check.Equal($"{vm.Rows.Count(r => r.Status == EveConsole.Localization.MarketText.OrderStateMissing):N0}", Above(EveConsole.Localization.MarketText.OrderStateMissing), "missing orders above the list");
+        Check.Equal(IskText.Short(bid.Escrow ?? 0), Above(EveConsole.Localization.MarketText.OrdersIskEscrow), "ISK in escrow above the list");
+        vm.Selected = Row(FakeWorld.MinA);
+        await Ui.Settle(300);
+        Picked(t, () => vm.Details, FakeWorld.MinA, EveConsole.Localization.MarketText.DetailThisOrder, EveConsole.Localization.MarketText.StandDetailWorth);
+        await Ui.Expect(() => vm.Details?.Groups.Any(g => g.Title == EveConsole.Localization.MarketText.DetailBestBuys) == true, "no bids at the station beside the order picked");
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "refreshing with an order picked", 30);
+        Check.That(vm.Selected?.TypeId == FakeWorld.MinA && vm.Details?.TypeId == FakeWorld.MinA, "a refresh lets go of the order picked");
+        await PanelClosesAsync(t, () => vm.Details);
+        Check.That(vm.Selected is null, "the order is still picked once its panel is closed");
 
         var added = await vm.AddItemsAsync([FakeWorld.MinB], o => Task.FromResult<StandingBuyOrder?>(o));
         Check.That(added is not null, "sending Mineral Bravo over added nothing");

@@ -1277,6 +1277,51 @@
   <data name="ColAcquired" xml:space="preserve">
     <value>Приобретение</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>Эта продажа</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>Цена за штуку</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>Что продано</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>Все его продажи в этом списке</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Эта продажа относительно неё</value>
+  </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>Выставлено на</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>Предметы в наличии</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>Ниже себестоимости</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>По всем объявлениям: то, что в наличии и в производстве, по цене продажи. Предмет из нескольких объявлений учитывается в каждом.</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>В наличии</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>В производстве</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>В резерве</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · задано вручную</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>Ближайшая готовность</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>Цена продажи</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Продано за {0}, минус сборы {1} и себестоимость {2}.</value>
   </data>
@@ -2610,5 +2655,29 @@
   </data>
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare отклонил {0}: {1}</value>
+  </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>Открытые заказы</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>Не хватает</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>Заплатят покупатели</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>Заплатим мы</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>Без учёта {0} без стоимости постройки</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>Как продвигается</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>Цена и прибыль</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>Этот заказ</value>
   </data>
 </root>

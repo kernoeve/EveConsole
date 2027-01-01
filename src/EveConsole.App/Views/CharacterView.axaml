@@ -682,13 +682,13 @@
           <!-- ════ Sale Listing (Build) ═════════════════════════════════ -->
           <Border x:Name="SectionSaleListingBuild" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
                   BorderThickness="1" CornerRadius="4" ClipToBounds="True">
-            <views:SaleListingView DataContext="{Binding SaleListingBuild}" />
+            <views:SaleListingView IsSection="True" DataContext="{Binding SaleListingBuild}" />
           </Border>
 
           <!-- ════ Sale Listing (Market) ════════════════════════════════ -->
           <Border x:Name="SectionSaleListingMarket" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
                   BorderThickness="1" CornerRadius="4" ClipToBounds="True">
-            <views:SaleListingView DataContext="{Binding SaleListingMarket}" />
+            <views:SaleListingView IsSection="True" DataContext="{Binding SaleListingMarket}" />
           </Border>
 
           <!-- ════ Income (Pie) ═════════════════════════════════════════ -->

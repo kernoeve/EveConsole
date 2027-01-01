@@ -22,6 +22,11 @@ public static class ColumnHeaders
     public static readonly AttachedProperty<bool> FitProperty =
         AvaloniaProperty.RegisterAttached<DataGridColumnHeader, bool>("Fit", typeof(ColumnHeaders));
 
+    /// <summary>On a column: the least its header needs, once it has been drawn. A width that is only this was nobody's choice.</summary>
+    public static readonly AttachedProperty<double> NeededProperty = AvaloniaProperty.RegisterAttached<DataGridColumn, double>("Needed", typeof(ColumnHeaders));
+    public static double GetNeeded(DataGridColumn column) => column.GetValue(NeededProperty);
+    public static void SetNeeded(DataGridColumn column, double value) => column.SetValue(NeededProperty, value);
+
     /// <summary>The most a header may widen its column by. One longer than this is cut, with its words still in a language's file to shorten.</summary>
     private const double MostWider = 90;
 
@@ -69,6 +74,7 @@ public static class ColumnHeaders
         foreach (var column in mine)
         {
             if (column.Width.IsAuto || needed - (column.Width.IsAbsolute ? column.Width.Value : column.ActualWidth) > MostWider) continue;
+            SetNeeded(column, needed);
             if (column.Width.IsAbsolute && column.Width.Value < needed) column.Width = new DataGridLength(needed);
             if (shares && column.MinWidth < needed && needed <= column.MaxWidth) column.MinWidth = needed;
         }

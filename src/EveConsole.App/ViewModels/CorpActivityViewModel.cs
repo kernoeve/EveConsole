@@ -65,16 +65,19 @@ public sealed class CorpWalletMonthRowVm
     }
 }
 
-public sealed class CorpTopPlayerRowVm
+public sealed class CorpTopPlayerRowVm : ICorpMemberRow
 {
+    public string? Portrait => ICorpMemberRow.PathOf(CharacterId);
+    long   ICorpMemberRow.MemberId   => CharacterId;
+    string ICorpMemberRow.MemberName => CharacterName;
+    object ICorpMemberRow.RowKey     => CharacterId;
+
     public int    Rank          { get; }
     public string CharacterName { get; }
     public string AmountText    { get; }
     public string PercentText   { get; }   // share of the category total
 
     public long CharacterId { get; }
-    public bool HasCharacterLink => CharacterId > 0 && CharacterName.Length > 0;
-    public void OpenCharacter() => EntityNavigator.Instance.Entity(EntityKind.Pilot, CharacterId);
 
     public CorpTopPlayerRowVm(int rank, string name, decimal amount, bool isCount = false,
                               double percent = 0, long characterId = 0)
@@ -91,20 +94,30 @@ public sealed class CorpTopPlayerRowVm
     }
 }
 
-public sealed class CorpKillCharRowVm
+public sealed class CorpKillCharRowVm : ICorpMemberRow
 {
+    long   ICorpMemberRow.MemberId   => CharacterId;
+    string ICorpMemberRow.MemberName => CharacterName;
+    object ICorpMemberRow.RowKey     => CharacterId;
+
     public string CharacterName { get; }
     public string KillsText     { get; }
     public string LossesText    { get; }
     public int    KillsRaw      { get; }
     public int    LossesRaw     { get; }
 
-    public long CharacterId { get; }
-    public bool HasCharacterLink => CharacterId > 0 && CharacterName.Length > 0;
-    public void OpenCharacter() => EntityNavigator.Instance.Entity(EntityKind.Pilot, CharacterId);
+    /// <summary>What the kills they were on were worth, each counted whole, and what they lost.</summary>
+    public decimal DestroyedRaw  { get; }
+    public decimal LostRaw       { get; }
+    public string  DestroyedText => IskText.ShortOrDash(DestroyedRaw);
+    public string  LostText      => IskText.ShortOrDash(LostRaw);
 
-    public CorpKillCharRowVm(KillCharRow r, string name)
+    public long CharacterId { get; }
+
+    public CorpKillCharRowVm(KillCharRow r, string name, decimal destroyed, decimal lost)
     {
+        DestroyedRaw  = destroyed;
+        LostRaw       = lost;
         CharacterId   = r.CharacterId;
         CharacterName = name;
         KillsRaw      = r.Kills;
@@ -176,8 +189,13 @@ public sealed class MonthlyActivityRowVm
 
 public record ProjectFieldVm(string Label, string Value);
 
-public sealed class ProjectContributorVm
+public sealed class ProjectContributorVm : ICorpMemberRow
 {
+    public string? Portrait => ICorpMemberRow.PathOf(CharacterId);
+    long   ICorpMemberRow.MemberId   => CharacterId;
+    string ICorpMemberRow.MemberName => CharacterName;
+    object ICorpMemberRow.RowKey     => CharacterId;
+
     public int    Rank          { get; }
     public string CharacterName { get; }
     public string Contributed   { get; }
@@ -185,7 +203,6 @@ public sealed class ProjectContributorVm
     public string PayoutText    { get; }
 
     public long CharacterId { get; }
-    public bool HasCharacterLink => CharacterId > 0 && CharacterName.Length > 0;
     public void OpenCharacter() => EntityNavigator.Instance.Entity(EntityKind.Pilot, CharacterId);
 
     public ProjectContributorVm(int rank, string name, string contributed, string percent,
@@ -208,6 +225,10 @@ public sealed class CorpProjectRowVm
     public string ConfigType     { get; }
     public string Career         { get; }
     public string ProgressText   { get; }
+    /// <summary>How far along it is, for the bar and the sort.</summary>
+    public double Percent        { get; }
+    public string PercentText    => $"{Percent:F0}%";
+    public double RemainingRewardRaw => Source.RewardRemaining;
     public string RemainingRewardText { get; }
     public string CreatorText    { get; }
     public string CreatedText    { get; }
@@ -216,6 +237,7 @@ public sealed class CorpProjectRowVm
     /// <summary>Who set the project up, in the entity browser. Nullable on the entity, and a
     /// project imported before the id was captured has a name without one.</summary>
     public long CreatorId { get; }
+    public string? CreatorPicture => ICorpMemberRow.PathOf(CreatorId);
     public bool HasCreatorLink => CreatorId > 0 && CreatorText.Length > 0;
     public void OpenCreator() => EntityNavigator.Instance.Entity(EntityKind.Pilot, CreatorId);
 
@@ -251,6 +273,7 @@ public sealed class CorpProjectRowVm
         double pct = p.ProgressDesired > 0
             ? (double)p.ProgressCurrent / p.ProgressDesired * 100.0
             : 0;
+        Percent      = pct;
         ProgressText = $"{p.ProgressCurrent:N0} / {p.ProgressDesired:N0} ({pct:F0}%)";
 
         RemainingRewardText = p.RewardRemaining >= 1_000_000_000 ? $"{p.RewardRemaining / 1_000_000_000d:F2}B"
@@ -429,8 +452,12 @@ public record Top10MonthOption(int Number, string Name)
     public override string ToString() => Name;
 }
 
-public sealed class MiningLedgerRowVm
+public sealed class MiningLedgerRowVm : ICorpMemberRow
 {
+    long   ICorpMemberRow.MemberId   => CharacterId;
+    string ICorpMemberRow.MemberName => CharacterName;
+    object ICorpMemberRow.RowKey     => (Date, CharacterId, TypeId);
+
     public string Date                 { get; }
     public string CharacterName        { get; }
     public string TypeName             { get; }
@@ -443,9 +470,7 @@ public sealed class MiningLedgerRowVm
     // Item Browser. See EntityLinks for why these are plain methods rather than commands.
     public long CharacterId { get; }
     public int  TypeId      { get; }
-    public bool HasCharacterLink => CharacterId > 0 && CharacterName.Length > 0;
     public bool HasTypeLink      => TypeId      > 0 && TypeName.Length      > 0;
-    public void OpenCharacter() => EntityNavigator.Instance.Entity(EntityKind.Pilot, CharacterId);
     public void OpenType()      => EntityNavigator.Instance.Item(TypeId);
 
     public MiningLedgerRowVm(MiningLedgerRow r)
@@ -510,14 +535,18 @@ public sealed class MonthSummaryLineVm
         _          => Palette.TextPrimary,
     };
 
-    public bool   IsValue    => !IsHeader;
-    public string ChangeColor => Change.StartsWith('+') ? "#70ad47"
-                              : Change.StartsWith('-')  ? "#cc6666"
-                              : "#666677";
+    public bool   LessIsBetter { get; init; }
+
+    /// <summary>Whether the movement is good for the corporation, which for what it spent or lost is a fall.</summary>
+    public IBrush ChangeBrush => Change is not ['+' or '-', ..] ? Palette.TextMuted : Change[0] == '-' == LessIsBetter ? Palette.Good : Palette.Bad;
 }
 
-public sealed class TaxPayerRowVm
+public sealed class TaxPayerRowVm : ICorpMemberRow
 {
+    long   ICorpMemberRow.MemberId   => EntityId;
+    string ICorpMemberRow.MemberName => Name;
+    object ICorpMemberRow.RowKey     => EntityId;
+
     public int    Rank   { get; }
     public string Name   { get; }
     public string Amount { get; }
@@ -528,8 +557,6 @@ public sealed class TaxPayerRowVm
     /// <summary>Who paid. A tax payer is normally a pilot, but the id decides — a corporation can
     /// appear here too.</summary>
     public long EntityId { get; }
-    public bool HasEntityLink => EntityId > 0 && Name.Length > 0;
-    public void OpenEntity() => EntityNavigator.Instance.Entity(EntityLinks.KindOf(EntityId), EntityId);
 
     public TaxPayerRowVm(TaxPayerRow r)
     {
@@ -549,8 +576,12 @@ public sealed record RefTypeChoice(string? RefType, string Label)
     public override string ToString() => Label;
 }
 
-public sealed class WalletDetailRowVm
+public sealed class WalletDetailRowVm : ICorpMemberRow
 {
+    long   ICorpMemberRow.MemberId   => PartyId;
+    string ICorpMemberRow.MemberName => Name;
+    object ICorpMemberRow.RowKey     => (When, PartyId, AmountRaw);
+
     /// <summary>
     /// ⚠️ The sort key, and why the column binds text but sorts on this. Date and time used to
     /// be two columns of formatted text; sorting on the time string ordered 23:59 above 00:01
@@ -569,8 +600,6 @@ public sealed class WalletDetailRowVm
     /// donation from a corp wallet is as common as one from a pilot — so the kind is inferred
     /// from the id range rather than assumed.</summary>
     public long PartyId { get; }
-    public bool HasPartyLink => PartyId > 0 && Name.Length > 0;
-    public void OpenParty() => EntityNavigator.Instance.Entity(EntityLinks.KindOf(PartyId), PartyId);
 
     /// <summary>The other party as the name cache holds it, in English. <see cref="Name"/> is
     /// what the grid shows — an NPC's in the interface language — and the name filter looks at
@@ -612,16 +641,18 @@ public sealed class WalletTypeRowVm
     }
 }
 
-public sealed class Activity24hPlayerRowVm
+public sealed class Activity24hPlayerRowVm : ICorpMemberRow
 {
+    long   ICorpMemberRow.MemberId   => CharacterId;
+    string ICorpMemberRow.MemberName => Name;
+    object ICorpMemberRow.RowKey     => CharacterId;
+
     public string Name      { get; }
     public string ValueText { get; }
     /// <summary>Sort key for the Value column — see TaxPayerRowVm.AmountRaw.</summary>
     public decimal ValueRaw { get; }
 
     public long CharacterId { get; }
-    public bool HasCharacterLink => CharacterId > 0 && Name.Length > 0;
-    public void OpenCharacter() => EntityNavigator.Instance.Entity(EntityKind.Pilot, CharacterId);
 
     public Activity24hPlayerRowVm(Activity24hPlayerRow r)
     {
@@ -689,6 +720,7 @@ public sealed class Activity24hKillRowVm : ReactiveObject
 
     public int            KillMailId        { get; }
     public bool           IsLoss            { get; }
+    public decimal        IskValue          { get; }
     public string         DateText          { get; }
     public string         TimeText          { get; }
     public string         ShipName          { get; }
@@ -726,6 +758,7 @@ public sealed class Activity24hKillRowVm : ReactiveObject
     {
         KillMailId        = r.KillMailId;
         IsLoss            = r.IsLoss;
+        IskValue          = r.IskValue;
         DateText          = r.Time.UtcDateTime.ToString("yyyy-MM-dd");
         TimeText          = r.Time.UtcDateTime.ToString("HH:mm");
 
@@ -784,7 +817,7 @@ public sealed class Activity24hKillRowVm : ReactiveObject
 
 // ── Main ViewModel ────────────────────────────────────────────────────────────
 
-public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
+public partial class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
 {
     /// <summary>Set the first time this tool is opened; until then its refresh timer is a
     /// no-op. See IPeriodicRefresh.</summary>
@@ -936,12 +969,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     ];
 
     // Ratting
-    private ChartPeriodOption _selectedRattingPeriod = null!;
-    public ChartPeriodOption SelectedRattingPeriod
-    {
-        get => _selectedRattingPeriod;
-        set => this.RaiseAndSetIfChanged(ref _selectedRattingPeriod, value);
-    }
 
     public BulkObservableCollection<TaxPayerRowVm>      RattingTaxRows   { get; } = [];
     public BulkObservableCollection<WalletDetailRowVm>  RattingDetailRows { get; } = [];
@@ -954,12 +981,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     public Axis[] RattingDailyYAxes    { get => _rattingDailyYAxes;  private set => this.RaiseAndSetIfChanged(ref _rattingDailyYAxes,  value); }
 
     // Donations
-    private ChartPeriodOption _selectedDonationPeriod = null!;
-    public ChartPeriodOption SelectedDonationPeriod
-    {
-        get => _selectedDonationPeriod;
-        set => this.RaiseAndSetIfChanged(ref _selectedDonationPeriod, value);
-    }
 
     public BulkObservableCollection<TaxPayerRowVm>      DonationRows       { get; } = [];
     public BulkObservableCollection<WalletDetailRowVm>  DonationDetailRows  { get; } = [];
@@ -972,12 +993,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     public Axis[] DonationDailyYAxes    { get => _donationDailyYAxes;  private set => this.RaiseAndSetIfChanged(ref _donationDailyYAxes,  value); }
 
     // Industry
-    private ChartPeriodOption _selectedIndustryPeriod = null!;
-    public ChartPeriodOption SelectedIndustryPeriod
-    {
-        get => _selectedIndustryPeriod;
-        set => this.RaiseAndSetIfChanged(ref _selectedIndustryPeriod, value);
-    }
 
     public BulkObservableCollection<TaxPayerRowVm>      IndustryTaxRows    { get; } = [];
     public BulkObservableCollection<WalletDetailRowVm>  IndustryDetailRows  { get; } = [];
@@ -993,12 +1008,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     public ObservableCollection<CorpKillCharRowVm>     KillCharRows   { get; } = [];
     public BulkObservableCollection<Activity24hKillRowVm>  KillDetailRows { get; } = [];
 
-    private ChartPeriodOption _selectedKillGridPeriod = null!;
-    public ChartPeriodOption SelectedKillGridPeriod
-    {
-        get => _selectedKillGridPeriod;
-        set => this.RaiseAndSetIfChanged(ref _selectedKillGridPeriod, value);
-    }
 
     private IEnumerable<ISeries> _killDailySeries = [];
     public IEnumerable<ISeries> KillDailySeries { get => _killDailySeries; private set => this.RaiseAndSetIfChanged(ref _killDailySeries, value); }
@@ -1006,13 +1015,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     public Axis[] KillDailyXAxes   { get => _killDailyXAxes;  private set => this.RaiseAndSetIfChanged(ref _killDailyXAxes,  value); }
     private Axis[] _killDailyYAxes = [];
     public Axis[] KillDailyYAxes   { get => _killDailyYAxes;  private set => this.RaiseAndSetIfChanged(ref _killDailyYAxes,  value); }
-
-    private bool _hasKillData;
-    public bool HasKillData
-    {
-        get => _hasKillData;
-        private set => this.RaiseAndSetIfChanged(ref _hasKillData, value);
-    }
 
     // ── Monthly Activity section ──────────────────────────────────────────────
     public ObservableCollection<MonthlyActivityRowVm> MonthlyActivityRows { get; } = [];
@@ -1063,12 +1065,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     public ObservableCollection<MiningLedgerRowVm>  MiningDetailRows  { get; } = [];
 
-    private ChartPeriodOption _selectedMiningPeriod = null!;
-    public ChartPeriodOption SelectedMiningPeriod
-    {
-        get => _selectedMiningPeriod;
-        set => this.RaiseAndSetIfChanged(ref _selectedMiningPeriod, value);
-    }
 
     private bool _hasMiningData;
     public bool HasMiningData
@@ -1122,20 +1118,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         set { this.RaiseAndSetIfChanged(ref _expenseNameFilter, value); ReloadExpenseDetail(); }
     }
 
-    private int _incomeDetailCount;
-    public int IncomeDetailCount
-    {
-        get => _incomeDetailCount;
-        private set => this.RaiseAndSetIfChanged(ref _incomeDetailCount, value);
-    }
-
-    private int _expenseDetailCount;
-    public int ExpenseDetailCount
-    {
-        get => _expenseDetailCount;
-        private set => this.RaiseAndSetIfChanged(ref _expenseDetailCount, value);
-    }
-
     /// <summary>
     /// Reloads one detail grid after a filter changes.
     ///
@@ -1166,19 +1148,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         }
     }
 
-    private ChartPeriodOption _selectedIncomePeriod = null!;
-    public ChartPeriodOption SelectedIncomePeriod
-    {
-        get => _selectedIncomePeriod;
-        set => this.RaiseAndSetIfChanged(ref _selectedIncomePeriod, value);
-    }
 
-    private ChartPeriodOption _selectedExpensePeriod = null!;
-    public ChartPeriodOption SelectedExpensePeriod
-    {
-        get => _selectedExpensePeriod;
-        set => this.RaiseAndSetIfChanged(ref _selectedExpensePeriod, value);
-    }
 
     private IEnumerable<ISeries> _incomeSeries = [];
     public IEnumerable<ISeries> IncomeSeries { get => _incomeSeries; private set => this.RaiseAndSetIfChanged(ref _incomeSeries, value); }
@@ -1200,45 +1170,11 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     public ObservableCollection<Activity24hPlayerRowVm> Activity24hMiners   { get; } = [];
     public BulkObservableCollection<Activity24hKillRowVm>   Activity24hKills    { get; } = [];
 
-    private string _activity24hPlayerCountText = "—";
-    public string Activity24hPlayerCountText
-    {
-        get => _activity24hPlayerCountText;
-        private set => this.RaiseAndSetIfChanged(ref _activity24hPlayerCountText, value);
-    }
-
-    private string _activity24hIncomeText = "—";
-    public string Activity24hIncomeText
-    {
-        get => _activity24hIncomeText;
-        private set => this.RaiseAndSetIfChanged(ref _activity24hIncomeText, value);
-    }
-
-    private string _activity24hExpenseText = "—";
-    public string Activity24hExpenseText
-    {
-        get => _activity24hExpenseText;
-        private set => this.RaiseAndSetIfChanged(ref _activity24hExpenseText, value);
-    }
-
     public Action<int>? RequestOpenKillmail { get; set; }
 
     // ── Projects section ──────────────────────────────────────────────────────
     public ObservableCollection<CorpProjectRowVm> ActiveProjects  { get; } = [];
     public ObservableCollection<CorpProjectRowVm> HistoryProjects { get; } = [];
-
-    private string _activeTotalRewardText  = "";
-    private string _activeRemainingRewardText = "";
-    public string ActiveTotalRewardText
-    {
-        get => _activeTotalRewardText;
-        private set => this.RaiseAndSetIfChanged(ref _activeTotalRewardText, value);
-    }
-    public string ActiveRemainingRewardText
-    {
-        get => _activeRemainingRewardText;
-        private set => this.RaiseAndSetIfChanged(ref _activeRemainingRewardText, value);
-    }
 
     private bool _hasProjectData;
     public bool HasProjectData
@@ -1267,13 +1203,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     {
         get => _selectedProject;
         private set => this.RaiseAndSetIfChanged(ref _selectedProject, value);
-    }
-
-    private bool _hasSelectedProject;
-    public bool HasSelectedProject
-    {
-        get => _hasSelectedProject;
-        private set => this.RaiseAndSetIfChanged(ref _hasSelectedProject, value);
     }
 
     public ObservableCollection<ProjectFieldVm>       ProjectInfoFields   { get; } = [];
@@ -1307,13 +1236,20 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     // Index of the outer TabControl's "PROJECTS" tab — used to jump straight there from
     // an Overview alert (e.g. inactive standing projects).
-    public const int ProjectsOuterTabIndex = 9;
+    public const int ProjectsOuterTabIndex = 5;
 
     private int _selectedOuterTabIndex;
     public int SelectedOuterTabIndex
     {
         get => _selectedOuterTabIndex;
-        set => this.RaiseAndSetIfChanged(ref _selectedOuterTabIndex, value);
+        set
+        {
+            if (value < 0 || value == _selectedOuterTabIndex) return;
+            // What is beside the row is about a row of the tab left.
+            CloseDetails();
+            this.RaiseAndSetIfChanged(ref _selectedOuterTabIndex, value);
+            RaiseTabShown();
+        }
     }
 
     public void ShowStandingProjectsTab()
@@ -1321,8 +1257,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         SelectedOuterTabIndex = ProjectsOuterTabIndex;
         ProjectsInnerTabIndex = 2;
     }
-
-    public bool ShowProjectDetailPanel => _projectsInnerTabIndex != 2;
 
     public Func<CorpStandingProject?, Task<CorpStandingProject?>>? ShowStandingProjectDialog { get; set; }
     public Func<Task<bool>>? ConfirmDelete { get; set; }
@@ -1439,9 +1373,11 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                                  ExportFormatSettings? exportFormat = null,
                                  AppErrorLogger? errorLogger = null,
                                  DiscordService? discord = null,
-                                 ReprocessingYields? yields = null)
+                                 ReprocessingYields? yields = null,
+                                 ScheduledBlockRenderer? posts = null)
     {
         _yields       = yields;
+        _posts        = posts;
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
@@ -1464,13 +1400,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         if (exportFormat is not null) _selectedExportFormat = exportFormat.Format;
 
         _selectedChartPeriod    = ChartPeriods[2];  // default 90 days
-        _selectedRattingPeriod  = TaxPeriods[1];    // default 30 days
-        _selectedDonationPeriod = TaxPeriods[1];    // default 30 days
-        _selectedIndustryPeriod = TaxPeriods[1];    // default 30 days
-        _selectedMiningPeriod   = TaxPeriods[1];    // default 30 days
-        _selectedKillGridPeriod = TaxPeriods[1];    // default 30 days
-        _selectedIncomePeriod   = TaxPeriods[1];    // default 30 days
-        _selectedExpensePeriod  = TaxPeriods[1];    // default 30 days
+        _selectedPeriod         = TaxPeriods[1];    // default 30 days
 
         var now     = AppClock.UtcNow;
         Top10Years  = Enumerable.Range(now.Year - 2, 3).OrderByDescending(y => y).ToList();
@@ -1524,54 +1454,25 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         RefreshMaintainCommand.ThrownExceptions.Subscribe(_ => { });
 
         this.WhenAnyValue(x => x.ProjectsInnerTabIndex)
-            .Subscribe(_ => this.RaisePropertyChanged(nameof(ShowProjectDetailPanel)));
+            .Skip(1).Subscribe(_ => CloseDetails());
 
         StandingProjectRows.CollectionChanged += (_, _)
             => this.RaisePropertyChanged(nameof(HasNoStandingProjects));
 
         this.WhenAnyValue(x => x.SelectedCorp)
             .Where(c => c is not null)
-            .Subscribe(c => { _ = LoadAsync(CancellationToken.None); });
+            .Subscribe(c => { CloseDetails(); _ = LoadAsync(CancellationToken.None); });
 
         this.WhenAnyValue(x => x.SelectedChartPeriod)
             .Skip(1)
             .Where(p => p is not null && SelectedCorp is not null && !IsLoading)
             .Subscribe(p => { _ = LoadDailyChartAsync((long)SelectedCorp!.Id, CancellationToken.None); });
 
-        this.WhenAnyValue(x => x.SelectedMiningPeriod)
+        // The period all of Wallet, Mining and Killmails are of.
+        this.WhenAnyValue(x => x.SelectedPeriod)
             .Skip(1)
-            .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => _ = ReloadTabSafeAsync("mining", CorpText.StepMining, () => LoadMiningLedgerAsync((long)SelectedCorp!.Id, CancellationToken.None)));
-
-        this.WhenAnyValue(x => x.SelectedRattingPeriod)
-            .Skip(1)
-            .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => { _ = ReloadTabSafeAsync("ratting", CorpText.StepRatting, () => LoadRattingTabAsync((long)SelectedCorp!.Id, CancellationToken.None)); });
-
-        this.WhenAnyValue(x => x.SelectedIndustryPeriod)
-            .Skip(1)
-            .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => { _ = ReloadTabSafeAsync("industry", CorpText.StepIndustry, () => LoadIndustryTabAsync((long)SelectedCorp!.Id, CancellationToken.None)); });
-
-        this.WhenAnyValue(x => x.SelectedDonationPeriod)
-            .Skip(1)
-            .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => { _ = ReloadTabSafeAsync("donations", CorpText.StepDonations, () => LoadDonationTabAsync((long)SelectedCorp!.Id, CancellationToken.None)); });
-
-        this.WhenAnyValue(x => x.SelectedKillGridPeriod)
-            .Skip(1)
-            .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => _ = ReloadTabSafeAsync("kills", CorpText.StepKills, () => LoadKillsTabAsync((long)SelectedCorp!.Id, CancellationToken.None)));
-
-        this.WhenAnyValue(x => x.SelectedIncomePeriod)
-            .Skip(1)
-            .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => _ = ReloadTabSafeAsync("income", CorpText.StepIncome, () => LoadIncomeByTypeAsync((long)SelectedCorp!.Id, CancellationToken.None)));
-
-        this.WhenAnyValue(x => x.SelectedExpensePeriod)
-            .Skip(1)
-            .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => _ = ReloadTabSafeAsync("expense", CorpText.StepExpense, () => LoadExpenseByTypeAsync((long)SelectedCorp!.Id, CancellationToken.None)));
+            .Where(_ => SelectedCorp is not null)
+            .Subscribe(p => { _ = ReloadPeriodAsync(); });
 
         // Project selection — either grid drives the unified detail panel
         this.WhenAnyValue(x => x.SelectedActiveProject)
@@ -1595,7 +1496,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         this.WhenAnyValue(x => x.SelectedProject)
             .Subscribe(p =>
             {
-                HasSelectedProject = p is not null;
+                ShowProject(p);
                 if (p is not null && SelectedCorp is not null)
                     _ = LoadProjectDetailAsync((long)SelectedCorp.Id, p, CancellationToken.None);
                 else
@@ -1680,6 +1581,9 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             await RunStep("expense by type", CorpText.StepExpenseByType,  () => LoadExpenseByTypeAsync(corpId, ct));
             await RunStep("24h activity",    CorpText.Step24hActivity,    () => Load24hActivityAsync(corpId, ct));
 
+            await RunStep("figures", CorpText.StepWallet, () => LoadWalletHeadAsync(corpId, ct));
+            await FreshenDetailsAsync();
+
             Status = LoadedStatus(SelectedCorp.Name);
         }
         finally
@@ -1708,6 +1612,9 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             await RunStep("top 10",       CorpText.StepTop10,       () => LoadAllTop10Async(corpId, excludeIds, since, until, ct));
             await RunStep("mining",       CorpText.StepMining,      () => LoadMiningLedgerAsync(corpId, ct));
             await RunStep("24h activity", CorpText.Step24hActivity, () => Load24hActivityAsync(corpId, ct));
+
+            await RunStep("figures", CorpText.StepWallet, () => LoadWalletHeadAsync(corpId, ct));
+            await FreshenDetailsAsync();
 
             Status = LoadedStatus(SelectedCorp.Name);
         }
@@ -1911,35 +1818,57 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     /// <summary>Asked before re-posting within the cooldown; return true to post anyway.</summary>
     public Func<string, Task<bool>>? ConfirmSlackRepost { get; set; }
 
-    /// <summary>Posts the Top 10 export to the configured channel, as the capsuleer.</summary>
-    public async Task PostTop10ToSlackAsync(bool includeIsk)
+    private readonly ScheduledBlockRenderer? _posts;
+
+    /// <summary>Posts the Top 10 lists to their configured channel, as the capsuleer.</summary>
+    public Task PostTop10ToSlackAsync(bool includeIsk) =>
+        PostToSlackAsync(SlackService.AreaCorpTop10, CorpText.Top10AlreadyPosted, SelectedTop10Year, SelectedTop10Month?.Number,
+            new() { Type = MessageBlock.TypeTop10, Categories = [.. CorpReportTitles.Top10Categories.Select(c => c.Key)], HideIsk = !includeIsk },
+            () => BuildTop10Export("Slack", includeIsk));
+
+    /// <summary>
+    /// Posts a month to an area's channel in boxes with pictures.
+    ///
+    /// <para>⚠️ Built by what renders a scheduled post, so that the button and the schedule cannot come to
+    /// say it differently. Where Slack refuses the format it goes as text, as a scheduled one does.</para>
+    /// </summary>
+    private async Task PostToSlackAsync(string area, string alreadyPosted, int year, int? month, MessageBlock block, Func<string> asText)
     {
         if (_slack is null) return;
-        var channel = _slack.ChannelId(SlackService.AreaCorpTop10);
-        var viaHook = _slack.UsesWebhook(SlackService.AreaCorpTop10);
-        if (string.IsNullOrEmpty(channel) && !viaHook) { SlackStatus = CorpText.SlackNoDestination; return; }
+        if (string.IsNullOrEmpty(_slack.ChannelId(area)) && !_slack.UsesWebhook(area)) { SlackStatus = CorpText.SlackNoDestination; return; }
 
         // Guard against accidental double-posting.
-        if (_slack.LastPostAt(SlackService.AreaCorpTop10) is { } last
+        if (_slack.LastPostAt(area) is { } last
             && AppClock.UtcNow - last < SlackRepostWindow
             && ConfirmSlackRepost is not null)
         {
             var confirmed = await ConfirmSlackRepost(
-                string.Format(CorpText.Top10AlreadyPosted, NotificationSummary.Age(last)) + "\n\n" +
+                string.Format(alreadyPosted, NotificationSummary.Age(last)) + "\n\n" +
                 CorpText.PostItAgain);
             if (!confirmed) { SlackStatus = CorpText.SlackPostCancelled; return; }
         }
 
         SlackStatus = CorpText.SlackPosting;
-        // Plain Text is wrapped in a code block so the padded columns line up in Slack's
-        // proportional font; a markup format is posted raw, since a code block would show
-        // its bold markers literally instead of rendering them.
-        var plain = _selectedExportFormat == "Plain Text";
-        var body  = BuildTop10Export(includeIsk);
-        var sent  = await SlackMessageSplitter.PostAsync(plain ? $"```\n{body}\n```" : body,
-            (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpTop10, part, ct: ct), CancellationToken.None);
-        if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpTop10, AppClock.UtcNow);
-        SlackStatus = SlackPostStatus(sent, SlackDestination(SlackService.AreaCorpTop10));
+
+        IReadOnlyList<SlackRichMessage> boxes = [];
+        if (_posts is not null && SelectedCorp is { } corp)
+            try
+            {
+                block.CorpId     = corp.Id;
+                block.SlackRich  = true;
+                block.MonthsBack = 0;
+                var shown = new DateTime(year, month ?? AppClock.UtcNow.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+                boxes = (await _posts.RenderSlackRichAsync([block], shown)).Messages;
+            }
+            catch (Exception ex) { _errorLogger?.Log("CorpActivityViewModel", "Slack post in boxes", ex); }
+
+        var sent = await SchedulerService.PostRichAsync(boxes,
+            (m, ct) => _slack.PostAreaAsync(area, m.Fallback, blocks: m.Blocks, ct: ct), CancellationToken.None);
+        if (boxes.Count == 0 || (sent.Posted == 0 && SlackRichBlocks.RefusedForFormat(sent.Error)))
+            sent = await SlackMessageSplitter.PostAsync(asText(), (part, ct) => _slack.PostAreaAsync(area, part, ct: ct), CancellationToken.None);
+
+        if (sent.Posted > 0) await _slack.SetLastPostAsync(area, AppClock.UtcNow);
+        SlackStatus = SlackPostStatus(sent, SlackDestination(area));
     }
 
     /// <summary>
@@ -1959,38 +1888,10 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             ? string.Format(CorpText.SlackPostFailed, sent.Error)
             : string.Format(CorpText.SlackPostedPartly, sent.Posted, sent.Total, where, sent.Error);
 
-    /// <summary>
-    /// Posts the monthly summary to its own configured channel.
-    ///
-    /// Plain Text goes inside a code block so the padded columns survive Slack's
-    /// proportional font. Any other format is posted as-is: its whole point is markup, and
-    /// a code block would show the bold markers literally instead of rendering them.
-    /// </summary>
-    public async Task PostMonthlySummaryToSlackAsync()
-    {
-        if (_slack is null) return;
-        var channel = _slack.ChannelId(SlackService.AreaCorpMonthly);
-        var viaHook = _slack.UsesWebhook(SlackService.AreaCorpMonthly);
-        if (string.IsNullOrEmpty(channel) && !viaHook) { SlackStatus = CorpText.SlackNoDestination; return; }
-
-        if (_slack.LastPostAt(SlackService.AreaCorpMonthly) is { } last
-            && AppClock.UtcNow - last < SlackRepostWindow
-            && ConfirmSlackRepost is not null)
-        {
-            var confirmed = await ConfirmSlackRepost(
-                string.Format(CorpText.SummaryAlreadyPosted, NotificationSummary.Age(last)) + "\n\n" +
-                CorpText.PostItAgain);
-            if (!confirmed) { SlackStatus = CorpText.SlackPostCancelled; return; }
-        }
-
-        SlackStatus = CorpText.SlackPosting;
-        var plain = _selectedExportFormat == "Plain Text";
-        var body  = BuildMonthlySummaryExport();
-        var sent  = await SlackMessageSplitter.PostAsync(plain ? $"```\n{body}\n```" : body,
-            (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpMonthly, part, ct: ct), CancellationToken.None);
-        if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpMonthly, AppClock.UtcNow);
-        SlackStatus = SlackPostStatus(sent, SlackDestination(SlackService.AreaCorpMonthly));
-    }
+    /// <summary>Posts the monthly summary to its own configured channel.</summary>
+    public Task PostMonthlySummaryToSlackAsync() =>
+        PostToSlackAsync(SlackService.AreaCorpMonthly, CorpText.SummaryAlreadyPosted, SelectedSummaryYear, SelectedSummaryMonth?.Number,
+            new() { Type = MessageBlock.TypeMonthly }, () => BuildMonthlySummaryExport("Slack"));
 
     // ── Discord ──────────────────────────────────────────────────────────────
     // A button of its own beside Slack's, shown only once a Discord webhook is set for the area:
@@ -2085,6 +1986,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         {
             _errorLogger?.Log("CorpActivityViewModel", "Monthly summary", ex);
             SummaryLines.Clear();
+            SummaryPairs = [];
         }
         finally { IsSummaryLoading = false; }
     }
@@ -2109,7 +2011,9 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                 IsHeader   = l.IsHeader,
                 IsTotal    = l.IsTotal,
                 ValueColor = l.ValueColor,
+                LessIsBetter = l.LessIsBetter,
             });
+        SummaryPairs = MonthSummaryPairVm.Of(SummaryLines);
     }
 
     /// <summary>Month-over-month movement as a percentage. Blank when the previous month
@@ -2324,67 +2228,75 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     private async Task LoadMiningLedgerAsync(long corpId, CancellationToken ct = default)
     {
-        var since = AppClock.UtcNow.AddDays(-SelectedMiningPeriod.Days);
+        var since = AppClock.UtcNow.AddDays(-SelectedPeriod.Days);
         var rows  = await _service.GetMiningLedgerAsync(corpId, since, ct);
         if (_yields is not null) YieldsText = YieldText.InUse(await _yields.LoadAsync(ct));
         MiningLedgerRows.Clear();
-        foreach (var r in rows.OrderByDescending(r => r.ReprocessedValue))
+        // A pilot's ore of one kind on one line, whatever days it was mined on; the days are under Detail.
+        foreach (var r in rows.GroupBy(r => (r.CharacterId, r.TypeId))
+                              .Select(g => g.First() with { Date = "", Quantity = g.Sum(r => r.Quantity), ReprocessedValue = g.Sum(r => r.ReprocessedValue) })
+                              .OrderByDescending(r => r.ReprocessedValue))
             MiningLedgerRows.Add(new MiningLedgerRowVm(r));
         HasMiningData = MiningLedgerRows.Count > 0;
 
         MiningDetailRows.Clear();
         foreach (var r in rows.OrderByDescending(r => r.Date))
             MiningDetailRows.Add(new MiningLedgerRowVm(r));
+
+        ShowMiningHead(rows, await _service.GetMinedValueBeforeAsync(corpId, SelectedPeriod.Days, ct));
     }
 
     private async Task LoadRattingTabAsync(long corpId, CancellationToken ct = default)
     {
-        var since    = AppClock.UtcNow.AddDays(-SelectedRattingPeriod.Days);
+        var since    = AppClock.UtcNow.AddDays(-SelectedPeriod.Days);
         var gridRows = await _service.GetRattingTaxPayersAsync(corpId, since, AppClock.UtcNow, ct);
         RattingTaxRows.Clear();
         foreach (var r in gridRows) RattingTaxRows.Add(new TaxPayerRowVm(r));
 
-        var chartRows = await _service.GetDailyRattingTaxAsync(corpId, SelectedRattingPeriod.Days, ct);
+        var chartRows = await _service.GetDailyRattingTaxAsync(corpId, SelectedPeriod.Days, ct);
         (RattingDailySeries, RattingDailyXAxes, RattingDailyYAxes) =
             BuildTaxChart(chartRows, new SKColor(110, 190, 100));
 
         var detailRows = await _service.GetRattingJournalAsync(corpId, since, ct);
         RattingDetailRows.ResetTo(detailRows.Select(r => new WalletDetailRowVm(r)));
+        RaiseWalletShown();
     }
 
     private async Task LoadDonationTabAsync(long corpId, CancellationToken ct = default)
     {
-        var since    = AppClock.UtcNow.AddDays(-SelectedDonationPeriod.Days);
+        var since    = AppClock.UtcNow.AddDays(-SelectedPeriod.Days);
         var gridRows = await _service.GetDonationPayersAsync(corpId, since, AppClock.UtcNow, ct);
         DonationRows.Clear();
         foreach (var r in gridRows) DonationRows.Add(new TaxPayerRowVm(r));
 
-        var chartRows = await _service.GetDailyDonationsAsync(corpId, SelectedDonationPeriod.Days, ct);
+        var chartRows = await _service.GetDailyDonationsAsync(corpId, SelectedPeriod.Days, ct);
         (DonationDailySeries, DonationDailyXAxes, DonationDailyYAxes) =
             BuildTaxChart(chartRows, new SKColor(100, 160, 210));
 
         var detailRows = await _service.GetDonationJournalAsync(corpId, since, ct);
         DonationDetailRows.ResetTo(detailRows.Select(r => new WalletDetailRowVm(r)));
+        RaiseWalletShown();
     }
 
     private async Task LoadIndustryTabAsync(long corpId, CancellationToken ct = default)
     {
-        var since    = AppClock.UtcNow.AddDays(-SelectedIndustryPeriod.Days);
+        var since    = AppClock.UtcNow.AddDays(-SelectedPeriod.Days);
         var gridRows = await _service.GetIndustryTaxPayersAsync(corpId, since, AppClock.UtcNow, ct);
         IndustryTaxRows.Clear();
         foreach (var r in gridRows) IndustryTaxRows.Add(new TaxPayerRowVm(r));
 
-        var chartRows = await _service.GetDailyIndustryTaxAsync(corpId, SelectedIndustryPeriod.Days, ct);
+        var chartRows = await _service.GetDailyIndustryTaxAsync(corpId, SelectedPeriod.Days, ct);
         (IndustryDailySeries, IndustryDailyXAxes, IndustryDailyYAxes) =
             BuildTaxChart(chartRows, new SKColor(200, 140, 60));
 
         var detailRows = await _service.GetIndustryJournalAsync(corpId, since, ct);
         IndustryDetailRows.ResetTo(detailRows.Select(r => new WalletDetailRowVm(r)));
+        RaiseWalletShown();
     }
 
     private async Task LoadIncomeByTypeAsync(long corpId, CancellationToken ct = default)
     {
-        var rows = await _service.GetIncomeByTypeAsync(corpId, SelectedIncomePeriod.Days, ct);
+        var rows = await _service.GetIncomeByTypeAsync(corpId, SelectedPeriod.Days, ct);
         IncomeTypeRows.Clear();
         foreach (var r in rows) IncomeTypeRows.Add(new WalletTypeRowVm(r));
         SyncTypeChoices(IncomeTypeChoices, rows, ref _selectedIncomeType, nameof(SelectedIncomeType));
@@ -2399,7 +2311,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     private async Task LoadExpenseByTypeAsync(long corpId, CancellationToken ct = default)
     {
-        var rows = await _service.GetExpenseByTypeAsync(corpId, SelectedExpensePeriod.Days, ct);
+        var rows = await _service.GetExpenseByTypeAsync(corpId, SelectedPeriod.Days, ct);
         ExpenseTypeRows.Clear();
         foreach (var r in rows) ExpenseTypeRows.Add(new WalletTypeRowVm(r));
         SyncTypeChoices(ExpenseTypeChoices, rows, ref _selectedExpenseType, nameof(SelectedExpenseType));
@@ -2421,21 +2333,21 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     private async Task LoadIncomeDetailAsync(long corpId, CancellationToken ct = default)
     {
         var rows = await _service.GetIncomeJournalAsync(
-            corpId, SelectedIncomePeriod.Days, SelectedIncomeType?.RefType, ct);
+            corpId, SelectedPeriod.Days, SelectedIncomeType?.RefType, ct);
 
         var vms = await Task.Run(() => Filter(rows, IncomeNameFilter), ct);
         IncomeDetailRows.ResetTo(vms);
-        IncomeDetailCount = vms.Count;
+        RaiseWalletShown();
     }
 
     private async Task LoadExpenseDetailAsync(long corpId, CancellationToken ct = default)
     {
         var rows = await _service.GetExpenseJournalAsync(
-            corpId, SelectedExpensePeriod.Days, SelectedExpenseType?.RefType, ct);
+            corpId, SelectedPeriod.Days, SelectedExpenseType?.RefType, ct);
 
         var vms = await Task.Run(() => Filter(rows, ExpenseNameFilter), ct);
         ExpenseDetailRows.ResetTo(vms);
-        ExpenseDetailCount = vms.Count;
+        RaiseWalletShown();
     }
 
     /// <summary>
@@ -2549,9 +2461,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         try { kills    = await _service.Get24hKillsAsync(corpId, ct); }
         catch (Exception ex) { StepFailed("24h kills", CorpText.Step24hKills, ex); }
 
-        Activity24hPlayerCountText = summary.PlayerCount.ToString("N0");
-        Activity24hIncomeText      = IskText.Short(summary.TotalIncome);
-        Activity24hExpenseText     = IskText.Short(summary.TotalExpense);
+        ShowActivityHead(summary, kills);
 
         Activity24hRatters.Clear();
         foreach (var r in ratters)  Activity24hRatters.Add(new Activity24hPlayerRowVm(r));
@@ -2603,25 +2513,30 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     private async Task LoadKillsTabAsync(long corpId, CancellationToken ct)
     {
-        var days     = _selectedKillGridPeriod?.Days ?? 30;
+        var days     = SelectedPeriod.Days;
         var charRows = await _service.GetKillCharactersAsync(corpId, days, ct);
         var allIds   = charRows.Select(r => r.CharacterId).ToList();
         var names    = allIds.Count > 0
             ? await _service.ResolveNamesAsync(allIds, ct)
             : new Dictionary<long, string>();
 
+        var killDetail = await _service.GetKillsForPeriodAsync(corpId, days, ct);
+        var worth      = killDetail.DistinctBy(k => k.KillMailId).ToDictionary(k => k.KillMailId, k => k.IskValue);
+        var destroyed  = (await _service.GetKillMembersAsync(corpId, days, ct))
+            .GroupBy(m => m.CharacterId).ToDictionary(g => g.Key, g => g.Sum(m => worth.GetValueOrDefault(m.KillMailId)));
+        var lost       = killDetail.Where(k => k.IsLoss).GroupBy(k => k.VictimCharId).ToDictionary(g => g.Key, g => g.Sum(k => k.IskValue));
+        ShowKillsHead(killDetail, await _service.GetKillsBeforeAsync(corpId, days, ct));
+
         KillCharRows.Clear();
         foreach (var r in charRows)
         {
             var name = names.TryGetValue(r.CharacterId, out var n) ? n : string.Format(CorpText.FallbackCharacterName, r.CharacterId);
-            KillCharRows.Add(new CorpKillCharRowVm(r, name));
+            KillCharRows.Add(new CorpKillCharRowVm(r, name, destroyed.GetValueOrDefault(r.CharacterId), lost.GetValueOrDefault(r.CharacterId)));
         }
-        HasKillData = KillCharRows.Count > 0;
 
         var dailyRows = await _service.GetKillDailyAsync(corpId, days, ct);
         BuildKillChart(dailyRows);
 
-        var killDetail = await _service.GetKillsForPeriodAsync(corpId, days, ct);
         KillDetailRows.Clear();
         foreach (var r in killDetail)
         {
@@ -2683,6 +2598,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         foreach (var r in rows) MonthlyActivityRows.Add(new MonthlyActivityRowVm(r));
         HasMonthlyData = MonthlyActivityRows.Count > 0;
         BuildMonthlyCharts(rows);
+        ShowMonthlyHead(rows);
     }
 
     /// <summary>
@@ -2750,6 +2666,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         var active  = await _service.GetProjectsActiveAsync(corpId, ct);
         var history = await _service.GetProjectsHistoryAsync(corpId, ct);
 
+        // The lists drop their pick as they are emptied; it is picked again in what replaces them.
+        var picked = SelectedProject?.Source.ProjectId;
         ActiveProjects.Clear();
         foreach (var p in active)  ActiveProjects.Add(new CorpProjectRowVm(p));
         HistoryProjects.Clear();
@@ -2757,10 +2675,12 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
         HasProjectData = ActiveProjects.Count > 0 || HistoryProjects.Count > 0;
 
-        var sumTotal     = (decimal)active.Sum(p => p.RewardInitial);
-        var sumRemaining = (decimal)active.Sum(p => p.RewardRemaining);
-        ActiveTotalRewardText     = active.Count > 0 ? IskText.Short(sumTotal)     + " ISK" : "";
-        ActiveRemainingRewardText = active.Count > 0 ? IskText.Short(sumRemaining) + " ISK" : "";
+        ShowProjectsHead(active);
+        if (picked is not null)
+        {
+            if (ActiveProjects.FirstOrDefault(p => p.Source.ProjectId == picked) is { } still) SelectedActiveProject = still;
+            else if (HistoryProjects.FirstOrDefault(p => p.Source.ProjectId == picked) is { } done) SelectedHistoryProject = done;
+        }
 
         _ = LoadStandingProjectsAsync(corpId, ct);
     }
@@ -2798,6 +2718,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             foreach (var f in configFields) ProjectConfigFields.Add(f);
             HasProjectConfig = ProjectConfigFields.Count > 0;
         }
+        FillProject(p);
 
         // Contributors with % of target and payout
         var contributors = await _service.GetProjectContributorsAsync(corpId, p.ProjectId, ct);

@@ -12,6 +12,8 @@ namespace EveConsole.ViewModels;
 public class AssetBrowserViewModel : ReactiveObject
 {
     private readonly AssetList _assets;
+    private readonly MarketDetailsService _market;
+    private readonly AppErrorLogger _errors;
     private CancellationTokenSource _cts = new();
     private const int PageSize = 5000;
     private int _offset;
@@ -287,9 +289,11 @@ public class AssetBrowserViewModel : ReactiveObject
 
     // ── Constructor ───────────────────────────────────────────────────────────
 
-    public AssetBrowserViewModel(AssetList assets, SavedFilterStore savedFilters, AppErrorLogger errorLogger)
+    public AssetBrowserViewModel(AssetList assets, SavedFilterStore savedFilters, AppErrorLogger errorLogger, MarketDetailsService market)
     {
         _assets = assets;
+        _market = market;
+        _errors = errorLogger;
         Saved   = new SavedFiltersViewModel(savedFilters, errorLogger, "assets", FilterableColumns, EsiExplorerViewModel.Operators);
         var remembered = UiState.Get(UiState.AssetScope);
         _scope = AllScopes.FirstOrDefault(s => s.Key == remembered) ?? AllScopes[1];
@@ -380,6 +384,7 @@ public class AssetBrowserViewModel : ReactiveObject
         await OnUi.InvokeAsync(() =>
         {
             Rows.Clear();
+            _leaves     = [];
             _groups     = [];
             DisplayRows = Rows;
             Columns    = [];
@@ -399,6 +404,7 @@ public class AssetBrowserViewModel : ReactiveObject
             if (IsGrouped) await LoadGroupedAsync(_groupBy.Value, ct);
             else           await AppendPageAsync(ct);
             await LoadTotalsAsync(ct);
+            await OnUi.InvokeAsync(() => { if (!ct.IsCancellationRequested) { ShowHeadline(); PickAgain(); } });
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -480,6 +486,8 @@ public class AssetBrowserViewModel : ReactiveObject
 
         await OnUi.InvokeAsync(() =>
         {
+            _stacks     = leaves.Count;
+            _leaves     = [.. leaves.Select(l => l.Row)];
             _groups     = groups;
             Columns     = columns;
             DisplayRows = shown;
@@ -524,6 +532,7 @@ public class AssetBrowserViewModel : ReactiveObject
 
         await OnUi.InvokeAsync(() =>
         {
+            _stacks = total;
             foreach (var r in newRows)
                 Rows.Add(r);
 
@@ -537,6 +546,144 @@ public class AssetBrowserViewModel : ReactiveObject
             StatusText = asOf.Length == 0 ? shown : $"{shown}  ·  {asOf}";
         });
     }
+
+    // ── What the list comes to ────────────────────────────────────────────────
+
+    private long _stacks;
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What everything the scope and the filters let through is worth, and the room it takes.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private void ShowHeadline()
+    {
+        if (_stacks == 0) { Headline = []; return; }
+        // Added up from the regions' totals: read once, for that tab.
+        double Sum(string column) => RegionRows.Sum(r => NumberText.TryParse(r[column], out double v) ? v : 0);
+        Headline =
+        [
+            new(AssetsText.AssetColTotalValue,  IskText.Short(Sum("Total Value"))),
+            new(AssetsText.AssetColTotalVolume, $"{InvItemRow.FormatVolume(Sum("Total Volume"))} m³"),
+            new(AssetsText.AssetsHeadStacks,    $"{_stacks:N0}"),
+            new(AssetsText.AssetsHeadPlaces,    $"{LocationRows.Count:N0}"),
+        ];
+    }
+
+    // ── The stack picked, beside the table ────────────────────────────────────
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the stack picked, and where else the item is; null for none.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private GridRow? _picked;
+    private RowDetailGroup? _where;
+    private List<GridRow> _leaves = [];   // every stack, when they are under groups
+
+    private static bool Same(GridRow a, GridRow b) => a["Item Id"] == b["Item Id"] && a["Owner Id"] == b["Owner Id"] && a["Flag"] == b["Flag"];
+
+    /// <summary>Shows the stack beside the table; null closes the panel.</summary>
+    public void Pick(GridRow? row)
+    {
+        if (row is null || !int.TryParse(row["Type Id"], NumberStyles.Any, CultureInfo.CurrentCulture, out var typeId) || typeId <= 0) { _picked = null; Details = null; return; }
+        if (_picked is { } before && Details is not null && Same(before, row)) return;
+        _picked = row;
+        _where  = null;
+        Details = new(typeId, row["Type Name"], () => Pick(null)) { Under = string.Join(" · ", new[] { row["Group"], row["Category"] }.Where(s => s.Length > 0)), Groups = GroupsOf(row) };
+        _ = ReadDetailsAsync(Details, typeId);
+    }
+
+    /// <summary>The list has been read again: the same stack's new figures, or no panel once it is gone.</summary>
+    private void PickAgain()
+    {
+        if (_picked is not { } was || Details is not { } details) return;
+        // Not among the rows read so far is not gone, while there are more to read.
+        var now = (IsGrouped ? _leaves : (IEnumerable<GridRow>)Rows).FirstOrDefault(r => Same(r, was));
+        if (now is null) { if (!HasMore) Pick(null); return; }
+        _picked = now;
+        details.Groups = GroupsOf(now);
+        _ = ReadDetailsAsync(details, details.TypeId);
+    }
+
+    private List<RowDetailGroup> GroupsOf(GridRow r)
+    {
+        List<RowDetailLine> lines = [];
+        void Line(string column, string unit = "") { if (r[column] is { Length: > 0 } value) lines.Add(new(ColumnLabel(column), value + unit)); }
+        Line("Quantity");
+        Line("ME"); Line("TE"); Line("Runs");
+        Line("Value Per Unit");
+        if (r["Build Cost"] is { Length: > 0 } cost) lines.Add(new(AssetsText.AssetsDetailBuildEach, cost));   // the column is of one, too
+        Line("Value");
+        Line("Total Volume", " m³");
+        lines.Add(new(ColumnLabel("Owner Name"), r["Owner Name"]) { Open = () => OpenOwner(r) });
+        lines.Add(new(ColumnLabel("Location Name"), r["Location Name"]) { Open = () => OpenLocation(r) });
+        Line("Container");
+        if (r["Solar System"].Length > 0) lines.Add(new(ColumnLabel("Solar System"), r["Solar System"]) { Open = () => OpenSystem(r) });
+        List<RowDetailGroup> groups = [new(AssetsText.AssetsDetailStack, lines)];
+        if (_where is not null) groups.Add(_where);
+        return groups;
+    }
+
+    /// <summary>As many places as the panel names.</summary>
+    private const int PlacesShown = 8;
+
+    private async Task ReadDetailsAsync(RowDetailsViewModel details, int typeId)
+    {
+        try
+        {
+            var personal = _scope.Key == "personal";
+            var (stacks, prices) = await Task.Run(async () => (_assets.OfType(typeId, personal), await _market.PricesInScopeAsync("Everywhere", null, typeId, RowDetailsViewModel.ChartDays)));
+            if (!ReferenceEquals(Details, details) || _picked is not { } row) return;
+
+            var places = stacks.GroupBy(s => s.LocationId)
+                .Select(g => (Name: AssetText.LocationLabel(SdeNames.Location(g.Key, g.First().Location)), Units: g.Sum(s => s.Quantity), Value: g.Sum(s => s.Value)))
+                .OrderByDescending(p => p.Units).ToList();
+            List<RowDetailLine> lines = [new(AssetsText.AssetsDetailInAll, $"{places.Sum(p => p.Units):N0}"), .. places.Take(PlacesShown).Select(p => new RowDetailLine(p.Name, $"{p.Units:N0}"))];
+            if (places.Count > PlacesShown) lines.Add(new(string.Format(AssetsText.AssetsDetailMorePlaces, places.Count - PlacesShown), $"{places.Skip(PlacesShown).Sum(p => p.Units):N0}"));
+            _where = new(AssetsText.InvDetailWhere, lines);
+            details.Groups = GroupsOf(row);
+            if (prices is not null) details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors.Log(nameof(AssetBrowserViewModel), nameof(ReadDetailsAsync), ex); }
+    }
+
+    // ── Row links ─────────────────────────────────────────────────────────────
+    //
+    // A GridRow is a string dictionary, so ids arrive as text. Every hidden id column is
+    // COALESCEd to 0 rather than left null, so a missing one parses to zero and EntityNavigator
+    // ignores it. ⚠️ A column absent from this grid also reads as "" — the aggregate tabs have no
+    // Type Name or Owner Name — which parses to zero for the same reason and does nothing.
+    private static long Id(GridRow row, string col) =>
+        long.TryParse(row[col], out var v) ? v : 0;
+
+    public static void OpenType(GridRow row)
+        => EntityNavigator.Instance.Item((int)Id(row, "Type Id"));
+
+    /// <summary>Owner is a character or a corporation, and the row says which.</summary>
+    public static void OpenOwner(GridRow row)
+        => EntityNavigator.Instance.Entity(
+            row["Owner Type"] == "corporation" ? EntityKind.PlayerCorp : EntityKind.Pilot,
+            Id(row, "Owner Id"));
+
+    /// <summary>NPC station to the entity browser, player structure to its own tool. The query
+    /// reports which from RootLocationType rather than this guessing at the id.</summary>
+    public static void OpenLocation(GridRow row)
+    {
+        // The detail grid names the column "Location Id"; the By Location tab aliases
+        // "Root Location Id" to the same name, so one lookup serves both.
+        var id = Id(row, "Location Id");
+        if (row["Is Station"] == "1") EntityNavigator.Instance.Entity(EntityKind.Station, id);
+        else                          EntityNavigator.Instance.Structure(id);
+    }
+
+    public static void OpenSystem(GridRow row)
+        => EntityNavigator.Instance.System((int)Id(row, "Solar System Id"));
+
+    public static void OpenRegion(GridRow row)
+        => EntityNavigator.Instance.Region((int)Id(row, "Region Id"));
 
     private string _asOfText = "";
 

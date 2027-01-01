@@ -368,7 +368,7 @@
     <value>Nombre del objeto:</value>
   </data>
   <data name="ItemNameFilterHint" xml:space="preserve">
-    <value>Todo o parte de un nombre</value>
+    <value>Buscar un objeto en la lista</value>
   </data>
   <data name="CountSelected" xml:space="preserve">
     <value>{0} seleccionados</value>
@@ -597,5 +597,26 @@
   </data>
   <data name="AlarmActionPhone" xml:space="preserve">
     <value>Avisar a mi móvil</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>Más filtros</value>
+  </data>
+  <data name="MoreFiltersInUse" xml:space="preserve">
+    <value>Más filtros · {0} en uso</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Columnas</value>
+  </data>
+  <data name="TipColumns" xml:space="preserve">
+    <value>Elija qué columnas mostrar. Arrastre un encabezado para mover la columna, o su borde para cambiar el ancho: la tabla se queda como la deje.</value>
+  </data>
+  <data name="ColumnsReset" xml:space="preserve">
+    <value>Restablecer columnas</value>
+  </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>Imagen</value>
+  </data>
+  <data name="ColRowMark" xml:space="preserve">
+    <value>Fila entera</value>
   </data>
 </root>

@@ -258,6 +258,13 @@ public class SalePostingService(
         return await db.SalePostingItems.Where(i => i.SectionId == sectionId).ToListAsync(ct);
     }
 
+    /// <summary>Every posting's items by section, in one read.</summary>
+    public async Task<ILookup<int, SalePostingItem>> LoadAllItemsAsync(CancellationToken ct = default)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        return (await db.SalePostingItems.ToListAsync(ct)).ToLookup(i => i.SectionId);
+    }
+
     public async Task<SalePostingItem?> AddItemAsync(int sectionId, int typeId, CancellationToken ct = default)
     {
         await using var db = dbFactory.CreateDbContext();
@@ -755,26 +762,61 @@ public class SalePostingService(
             .ToList();
     }
 
+    /// <summary>
+    /// The figures for many sections, of one posting or several, by section id. Everything is read once for
+    /// all of them: a section at a time, each asked the same twenty questions, two hundred for a handful of postings.
+    /// </summary>
+    /// <param name="counted">False leaves out what is in stock, in build and reserved: names and stored values are a few quick reads.</param>
+    public async Task<Dictionary<int, Dictionary<int, SalePostingCalc>>> ComputeSectionsAsync(
+        IReadOnlyList<(SalePosting Posting, SalePostingSection Section, IReadOnlyList<int> TypeIds)> sections, bool counted = true, CancellationToken ct = default) =>
+        await ComputeAsync([.. sections.Select(s => (s.Section.Id, EffectiveFor(s.Posting, s.Section), s.TypeIds))], counted, ct);
+
     public async Task<Dictionary<int, SalePostingCalc>> ComputeAsync(
-        SalePosting posting, IReadOnlyList<int> typeIds, CancellationToken ct = default)
+        SalePosting posting, IReadOnlyList<int> typeIds, CancellationToken ct = default) =>
+        (await ComputeAsync([(0, posting, typeIds)], true, ct)).GetValueOrDefault(0) ?? [];
+
+    private async Task<Dictionary<int, Dictionary<int, SalePostingCalc>>> ComputeAsync(
+        IReadOnlyList<(int Key, SalePosting Posting, IReadOnlyList<int> TypeIds)> asked, bool counted, CancellationToken ct)
     {
-        var ids = typeIds.Distinct().ToList();
+        asked = [.. asked.Where(a => a.TypeIds.Count > 0)];
+        var ids = asked.SelectMany(a => a.TypeIds).Distinct().ToList();
         if (ids.Count == 0) return [];
 
-        // Assets (In Stock) + industry jobs (In Build), scoped like an InvLevel group.
-        var scopeGroup = new InvLevelGroup
+        // Assets (In Stock) + industry jobs (In Build), scoped like an InvLevel group: one group for each scope asked about.
+        Dictionary<(string, long?, bool), InvLevelGroup> scopes = [];
+        Dictionary<int, HashSet<int>> typesOf = [];
+        InvLevelGroup ScopeOf(SalePosting p)
         {
-            Scope                  = posting.Scope,
-            LocationId             = posting.LocationId,
-            IncludeAssets          = true,
-            IncludeIndustryJobs    = true,
-            IncludeMarketBuyOrders = false,
-        };
-        var avail    = await inv.LoadAvailableAsync(scopeGroup, ids, ct, packagedOnly: posting.OnlyPackaged);
-        var meta     = await inv.GetTypeMetaAsync(ids, ct);
-        var earliest = posting.IncludeCompletionDate
-            ? await inv.LoadEarliestJobEndAsync(scopeGroup, ids, ct)
+            var key = (p.Scope, p.LocationId, p.OnlyPackaged);
+            if (!scopes.TryGetValue(key, out var group))
+                scopes[key] = group = new InvLevelGroup
+                {
+                    Id                     = scopes.Count + 1,
+                    Scope                  = p.Scope,
+                    LocationId             = p.LocationId,
+                    PackagedOnly           = p.OnlyPackaged,
+                    IncludeAssets          = true,
+                    IncludeIndustryJobs    = true,
+                    IncludeMarketBuyOrders = false,
+                };
+            return group;
+        }
+        HashSet<int> dated = [];
+        foreach (var a in asked)
+        {
+            var id = ScopeOf(a.Posting).Id;
+            if (!typesOf.TryGetValue(id, out var types)) typesOf[id] = types = [];
+            types.UnionWith(a.TypeIds);
+            if (a.Posting.IncludeCompletionDate) dated.Add(id);
+        }
+        var avail = counted
+            ? await inv.LoadAvailableAsync([.. scopes.Values.Select(g => (g, (IReadOnlyList<int>)[.. typesOf[g.Id]]))], ct)
             : [];
+        Dictionary<int, Dictionary<int, DateTimeOffset>> earliest = [];
+        if (counted)
+            foreach (var g in scopes.Values.Where(g => dated.Contains(g.Id)))
+                earliest[g.Id] = await inv.LoadEarliestJobEndAsync(g, [.. typesOf[g.Id]], ct);
+        var meta = await inv.GetTypeMetaAsync(ids, ct);
 
         await using var db = dbFactory.CreateDbContext();
 
@@ -782,7 +824,7 @@ public class SalePostingService(
         // ⚠️ Only those still to come from stock or a build. A unit delivered, or made out on a
         // contract, has already left the hangar, and reserving it again counted it twice.
         // ⚠️ Sell orders only: a buy order's units are coming in, not going out.
-        var reserved = (await db.TrackedOrders
+        var reserved = !counted ? [] : (await db.TrackedOrders
                 .Where(o => o.Status == "pending" && o.Side != StorePosting.Buy && ids.Contains(o.TypeId))
                 .ToListAsync(ct))
             .GroupBy(o => o.TypeId)
@@ -797,55 +839,59 @@ public class SalePostingService(
 
         // Current price for the Market basis: best sell / best buy / midpoint at the chosen
         // station, from the polled order book (MarketRawOrders), per the posting's price type.
-        var stationPrice = new Dictionary<int, double>();
-        if (posting.PricingBasis == "Market" && posting.MarketStationId is long stationId)
-        {
-            var orders = await db.MarketRawOrders
-                .Where(o => o.LocationId == stationId && ids.Contains(o.TypeId))
-                .Select(o => new { o.TypeId, o.IsBuyOrder, o.Price })
-                .ToListAsync(ct);
+        var stations = asked.Where(a => a.Posting.PricingBasis == "Market" && a.Posting.MarketStationId is not null).Select(a => a.Posting.MarketStationId!.Value).Distinct().ToList();
+        var orders   = stations.Count == 0 ? [] : (await db.MarketRawOrders
+                .Where(o => stations.Contains(o.LocationId) && ids.Contains(o.TypeId))
+                .Select(o => new { o.LocationId, o.TypeId, o.IsBuyOrder, o.Price })
+                .ToListAsync(ct))
+            .GroupBy(o => (o.LocationId, o.TypeId))
+            .ToDictionary(g => g.Key, g => (
+                Sell: g.Where(o => !o.IsBuyOrder).Select(o => (double?)o.Price).Min(),
+                Buy:  g.Where(o =>  o.IsBuyOrder).Select(o => (double?)o.Price).Max()));
 
-            foreach (var g in orders.GroupBy(o => o.TypeId))
+        double? AtStation(SalePosting posting, int typeId)
+        {
+            if (posting.MarketStationId is not long station || !orders.TryGetValue((station, typeId), out var best)) return null;
+            return posting.MarketPriceType switch
             {
-                var sells = g.Where(o => !o.IsBuyOrder).Select(o => o.Price).ToList();
-                var buys  = g.Where(o =>  o.IsBuyOrder).Select(o => o.Price).ToList();
-                double? bestSell = sells.Count > 0 ? sells.Min() : null;
-                double? bestBuy  = buys.Count  > 0 ? buys.Max()  : null;
-                double? v = posting.MarketPriceType switch
-                {
-                    "Buy"      => bestBuy,
-                    "Midpoint" => bestBuy.HasValue && bestSell.HasValue ? (bestBuy.Value + bestSell.Value) / 2 : bestSell ?? bestBuy,
-                    _          => bestSell,
-                };
-                if (v.HasValue) stationPrice[g.Key] = v.Value;
-            }
+                "Buy"      => best.Buy,
+                "Midpoint" => best is { Buy: { } buy, Sell: { } sell } ? (buy + sell) / 2 : best.Sell ?? best.Buy,
+                _          => best.Sell,
+            };
         }
 
-        double pct = posting.PricePercent / 100.0;
-
-        return ids.ToDictionary(id => id, id =>
+        Dictionary<int, Dictionary<int, SalePostingCalc>> found = [];
+        foreach (var (key, posting, typeIds) in asked)
         {
-            meta.TryGetValue(id, out var m);
-            double? build    = m?.BuildPrice;
-            double? market   = m?.MarketPrice;
-            double? contractV = contract.TryGetValue(id, out var cv) && cv.HasValue ? (double)cv.Value : null;
-
-            double? basisVal = posting.PricingBasis switch
+            var scope = ScopeOf(posting).Id;
+            var held  = avail.GetValueOrDefault(scope) ?? [];
+            var ends  = posting.IncludeCompletionDate ? earliest.GetValueOrDefault(scope) ?? [] : [];
+            double pct = posting.PricePercent / 100.0;
+            found[key] = typeIds.Distinct().ToDictionary(id => id, id =>
             {
-                "Contract" => contractV,
-                "Market"   => stationPrice.TryGetValue(id, out var sp) ? sp : null,
-                _          => build,
-            };
-            double? sale = basisVal.HasValue ? basisVal.Value * pct : null;
+                meta.TryGetValue(id, out var m);
+                double? build     = m?.BuildPrice;
+                double? market    = m?.MarketPrice;
+                double? contractV = contract.TryGetValue(id, out var cv) && cv.HasValue ? (double)cv.Value : null;
 
-            avail.TryGetValue(id, out var a);
-            DateTimeOffset? ej = earliest.TryGetValue(id, out var e) ? e : null;
-            return new SalePostingCalc(
-                m?.Name ?? string.Format(WorklistText.TypeWithId, id),
-                a?.Assets ?? 0,
-                a?.IndustryJobs ?? 0,
-                reserved.GetValueOrDefault(id),
-                build, market, contractV, sale, ej);
-        });
+                double? basisVal = posting.PricingBasis switch
+                {
+                    "Contract" => contractV,
+                    "Market"   => AtStation(posting, id),
+                    _          => build,
+                };
+                double? sale = basisVal.HasValue ? basisVal.Value * pct : null;
+
+                held.TryGetValue(id, out var a);
+                DateTimeOffset? ej = ends.TryGetValue(id, out var e) ? e : null;
+                return new SalePostingCalc(
+                    m?.Name ?? string.Format(WorklistText.TypeWithId, id),
+                    a?.Assets ?? 0,
+                    a?.IndustryJobs ?? 0,
+                    reserved.GetValueOrDefault(id),
+                    build, market, contractV, sale, ej);
+            });
+        }
+        return found;
     }
 }

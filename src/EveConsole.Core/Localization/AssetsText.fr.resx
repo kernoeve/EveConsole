@@ -730,11 +730,23 @@ Modifier la liste la fait réapparaître.</value>
   <data name="TabValues" xml:space="preserve">
     <value>Valeurs</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>volume</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>Vaut le plus</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>objets / unités</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>Objets</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0} unités</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>Non évalués</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>L'unité</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>Les {0}</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>filtrer par nom d'objet…</value>
@@ -1671,5 +1683,62 @@ Modifier la liste la fait réapparaître.</value>
   </data>
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>Ce fichier ne contient aucun groupe.</value>
+  </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>Sous la cible</value>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>Acheter ce qui manque</value>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>Le construire</value>
+  </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>Le niveau</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>Voulu</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>Présent ou en route</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>Manquant</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>En trop</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>Ce qui est compté</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>Où sont les biens</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>Pour combler le manque</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>Lieu {0}</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>Objets manquants sans prix, non comptés : {0:N0}</value>
+  </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>Piles</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>Lieux</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>Cette pile</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>En tout</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>Autres lieux ({0})</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>Coût de fabrication par unité</value>
   </data>
 </root>

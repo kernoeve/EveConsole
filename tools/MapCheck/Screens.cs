@@ -162,9 +162,13 @@ internal static class ScreenChecks
         Check("corp structures: the choice remembered", UiState.GetLong(UiState.CorpStructuresCorp, 0) == Corp);
         vm.AutoRefreshEnabled = true;
         Check("corp structures: the citadel, two refineries, the tower and the skyhook", await Until(() => vm.Rows.Count == 5 && !vm.IsLoading && vm.ConfigRows.Count > 0), $"{vm.Rows.Count} {vm.Status}");
-        Check("corp structures: the summary — three Upwell, a tower, two low, one out, a fit wrong",
-            vm.Summary.StartsWith(string.Format(CorpText.CsSummary, 3, 1, 2, 1), StringComparison.Ordinal) && vm.Summary.Contains(string.Format(CorpText.CsSummaryFit, 1), StringComparison.Ordinal),
-            vm.Summary);
+        string Figure(string caption) => vm.Headline.FirstOrDefault(f => f.Caption == caption)?.Figure ?? "none";
+        Check("corp structures: the figures — three Upwell, a tower, two low, one out, a fit wrong",
+            Figure(CorpText.CsShowUpwell) == "3" && Figure(CorpText.CsShowTowers) == "1" && Figure(CorpText.CsShowSkyhooks) == "1"
+            && Figure(CorpText.CsHeadLow) == "2" && Figure(CorpText.CsOutOfFuel) == "1" && Figure(CorpText.CsHeadOffFit) == "1",
+            string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure}")));
+        Check("corp structures: a bar for fuel that is burning, none for a structure out of it",
+            vm.Rows.Single(r => r.Info.Id == U1).FuelLeftPct is > 5 and < 8 && vm.Rows.Single(r => r.Info.Id == U2).FuelLeftPct is null, $"{vm.Rows.Single(r => r.Info.Id == U1).FuelLeftPct}");
         Check("corp structures: the first row chosen, its panel filled", vm.Selected == vm.Rows[0] && vm.HasDetail && vm.DetailTitle == vm.Rows[0].Name);
         Check("corp structures: no stale banner for lists read just now", !vm.HasStaleNote, vm.StaleNote);
 
@@ -269,6 +273,11 @@ internal static class ScreenChecks
         Check("show: the same corporation read again, the citadel chosen", await Until(() => vm.Selected?.Info.Id == U1 && !vm.IsLoading));
         await vm.RefreshCommand.Execute().ToTask();
         Check("refresh: the choice kept", vm.Selected?.Info.Id == U1 && vm.Status.Length > 0);
+        vm.CloseDetail();
+        await vm.RefreshCommand.Execute().ToTask();
+        Check("refresh: a panel closed stays closed", vm.Selected is null && !vm.HasDetail && vm.Rows.Count == 5);
+        vm.Selected = vm.Rows[1];
+        Check("a structure picked opens it again", vm.HasDetail);
 
         // The words the list and panel use.
         Check("labels: states", CorpStructureWords.StateLabel("hull_reinforce") == CorpText.CsStateHullReinforce && CorpStructureWords.StateLabel("unanchoring") == CorpText.CsStateUnanchoring

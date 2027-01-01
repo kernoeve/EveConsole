@@ -13,18 +13,6 @@
   <data name="TabActivity24h" xml:space="preserve">
     <value>Aktivität (24 Std.)</value>
   </data>
-  <data name="PlayersActiveLabel" xml:space="preserve">
-    <value>Aktive Spieler:</value>
-  </data>
-  <data name="IncomeLabel" xml:space="preserve">
-    <value>Einnahmen:</value>
-  </data>
-  <data name="ExpensesLabel" xml:space="preserve">
-    <value>Ausgaben:</value>
-  </data>
-  <data name="RattingLabel" xml:space="preserve">
-    <value>Ratting</value>
-  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>Charakter</value>
   </data>
@@ -33,12 +21,6 @@
   </data>
   <data name="ColValue" xml:space="preserve">
     <value>Wert</value>
-  </data>
-  <data name="IndustryLabel" xml:space="preserve">
-    <value>Industrie</value>
-  </data>
-  <data name="MiningLabel" xml:space="preserve">
-    <value>Bergbau</value>
   </data>
   <data name="RecentKillsLossesLabel" xml:space="preserve">
     <value>Letzte Abschüsse &amp; Verluste</value>
@@ -133,9 +115,6 @@
   <data name="MiningReprocessedValue" xml:space="preserve">
     <value>Bergbau (Aufbereitungswert)</value>
   </data>
-  <data name="TabIncome" xml:space="preserve">
-    <value>Einnahmen</value>
-  </data>
   <data name="IncomeByTypeLabel" xml:space="preserve">
     <value>Einnahmen nach Typ</value>
   </data>
@@ -175,14 +154,8 @@
   <data name="ColReason" xml:space="preserve">
     <value>Grund</value>
   </data>
-  <data name="TabExpense" xml:space="preserve">
-    <value>Ausgaben</value>
-  </data>
   <data name="ExpensesByTypeLabel" xml:space="preserve">
     <value>Ausgaben nach Typ</value>
-  </data>
-  <data name="TabRattingTaxes" xml:space="preserve">
-    <value>Ratting-Steuern</value>
   </data>
   <data name="RattingTaxLabel" xml:space="preserve">
     <value>Ratting-Steuer</value>
@@ -190,35 +163,17 @@
   <data name="DailyRattingTaxLabel" xml:space="preserve">
     <value>Tägliche Ratting-Steuer</value>
   </data>
-  <data name="TabIndustryTaxes" xml:space="preserve">
-    <value>Industriesteuern</value>
-  </data>
   <data name="IndustryTaxLabel" xml:space="preserve">
     <value>Industriesteuer</value>
   </data>
   <data name="DailyIndustryTaxLabel" xml:space="preserve">
     <value>Tägliche Industriesteuer</value>
   </data>
-  <data name="TabDonations" xml:space="preserve">
-    <value>Spenden</value>
-  </data>
-  <data name="DonationsLabel" xml:space="preserve">
-    <value>Spenden</value>
-  </data>
-  <data name="ColDonated" xml:space="preserve">
-    <value>Gespendet</value>
-  </data>
   <data name="DailyDonationsLabel" xml:space="preserve">
     <value>Tägliche Spenden</value>
   </data>
-  <data name="ColDonor" xml:space="preserve">
-    <value>Spender</value>
-  </data>
   <data name="TabMining" xml:space="preserve">
     <value>Bergbau</value>
-  </data>
-  <data name="MiningLedgerLabel" xml:space="preserve">
-    <value>Bergbau-Bestandsbuch</value>
   </data>
   <data name="NoMiningDataForNote" xml:space="preserve">
     <value>Keine Bergbaudaten für diesen Zeitraum. Falls ein Schritt fehlgeschlagen ist, steht das in der Statuszeile oben.</value>
@@ -241,9 +196,6 @@
   <data name="TabKillmails" xml:space="preserve">
     <value>Abschussberichte</value>
   </data>
-  <data name="KillmailsLabel" xml:space="preserve">
-    <value>Abschussberichte</value>
-  </data>
   <data name="DailyKillsLossesLabel" xml:space="preserve">
     <value>Tägliche Abschüsse / Verluste</value>
   </data>
@@ -252,12 +204,6 @@
   </data>
   <data name="TabActive" xml:space="preserve">
     <value>Aktiv</value>
-  </data>
-  <data name="TotalRewardLabel" xml:space="preserve">
-    <value>Gesamtbelohnung:</value>
-  </data>
-  <data name="RemainingLabel" xml:space="preserve">
-    <value>Verbleibend:</value>
   </data>
   <data name="NoActiveCorpProjects" xml:space="preserve">
     <value>Keine aktiven Corp-Projekte.</value>
@@ -334,24 +280,6 @@
   <data name="NoStandingProjectsDefinedNote" xml:space="preserve">
     <value>Keine Dauerprojekte festgelegt. Klicken Sie auf „+ Projekt hinzufügen“, um eines anzulegen.</value>
   </data>
-  <data name="SelectAProjectAboveNote" xml:space="preserve">
-    <value>Wählen Sie oben ein Projekt aus, um seine Details zu sehen.</value>
-  </data>
-  <data name="TabDetails" xml:space="preserve">
-    <value>Details</value>
-  </data>
-  <data name="ConfigurationLabel" xml:space="preserve">
-    <value>Konfiguration</value>
-  </data>
-  <data name="TabContributors" xml:space="preserve">
-    <value>Beitragende</value>
-  </data>
-  <data name="ColContributed" xml:space="preserve">
-    <value>Beigetragen</value>
-  </data>
-  <data name="ColOfTarget" xml:space="preserve">
-    <value>% des Ziels</value>
-  </data>
   <data name="TabTop10Lists" xml:space="preserve">
     <value>Top-10-Listen</value>
   </data>
@@ -393,9 +321,6 @@
   </data>
   <data name="MonthlySummaryLabel" xml:space="preserve">
     <value>Monatszusammenfassung</value>
-  </data>
-  <data name="ThisMonth" xml:space="preserve">
-    <value>Dieser Monat</value>
   </data>
   <data name="Change" xml:space="preserve">
     <value>Veränderung</value>
@@ -1477,9 +1402,6 @@
   <data name="SummaryRowTotalExpenses" xml:space="preserve">
     <value>Ausgaben gesamt</value>
   </data>
-  <data name="SummaryRowNetPosition" xml:space="preserve">
-    <value>Nettosaldo</value>
-  </data>
   <data name="SummaryRowKills" xml:space="preserve">
     <value>Abschüsse</value>
   </data>
@@ -1900,9 +1822,6 @@
   <data name="CsShowTowers" xml:space="preserve">
     <value>Sternenbasen</value>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>{0} Strukturen · {1} Sternenbasen · {2} knapp an Treibstoff · {3} leer</value>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>Wird geladen…</value>
   </data>
@@ -1957,11 +1876,14 @@
   <data name="CsShowSkyhooks" xml:space="preserve">
     <value>Skyhooks</value>
   </data>
-  <data name="CsSummarySkyhooksOne" xml:space="preserve">
-    <value>{0} Skyhook</value>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>Wenig Treibstoff</value>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>{0} Skyhooks</value>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>Weichen von der Ausrüstung ab</value>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>Der Balken ist voll, wenn der Treibstoff {0} Tage oder länger reicht.</value>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>Skyhook</value>
@@ -2023,26 +1945,23 @@
   <data name="DenLevelValue" xml:space="preserve">
     <value>{0} · {1}</value>
   </data>
-  <data name="DenSummaryOne" xml:space="preserve">
-    <value>{0} Unterschlupf</value>
-  </data>
-  <data name="DenSummaryOther" xml:space="preserve">
-    <value>{0} Unterschlüpfe</value>
-  </data>
-  <data name="DenSummaryHigh" xml:space="preserve">
-    <value>{0} mit Anarchie ab {1}</value>
-  </data>
-  <data name="DenSummaryOpsOne" xml:space="preserve">
-    <value>{0} offene Operation</value>
-  </data>
-  <data name="DenSummaryOpsOther" xml:space="preserve">
-    <value>{0} offene Operationen</value>
-  </data>
   <data name="DenInfomorphs" xml:space="preserve">
     <value>Infomorphe</value>
   </data>
   <data name="DenInfomorphsRate" xml:space="preserve">
     <value>{0} (+{1} pro Stunde)</value>
+  </data>
+  <data name="DenHeadDens" xml:space="preserve">
+    <value>Unterschlüpfe</value>
+  </data>
+  <data name="DenHeadHigh" xml:space="preserve">
+    <value>Anarchie ab {0}</value>
+  </data>
+  <data name="DenHeadOperations" xml:space="preserve">
+    <value>Offene Operationen</value>
+  </data>
+  <data name="DenHeadPerHour" xml:space="preserve">
+    <value>+{0} pro Stunde</value>
   </data>
   <data name="DenDevelopment" xml:space="preserve">
     <value>Entwicklung</value>
@@ -2452,12 +2371,6 @@
   <data name="CsColFit" xml:space="preserve">
     <value>Ausrüstungsprüfung</value>
   </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0} ohne passende Ausrüstung</value>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>Treibstoff {0} ISK pro Tag</value>
-  </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>Ausrüstungsprüfung</value>
   </data>
@@ -2640,5 +2553,83 @@
   </data>
   <data name="CareerSoldierOfFortune" xml:space="preserve">
     <value>Glücksritter</value>
+  </data>
+  <data name="TabWallet" xml:space="preserve">
+    <value>Wallet</value>
+  </data>
+  <data name="WalletShow" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="WalletAllIncome" xml:space="preserve">
+    <value>Alle Einnahmen</value>
+  </data>
+  <data name="WalletAllExpenses" xml:space="preserve">
+    <value>Alle Ausgaben</value>
+  </data>
+  <data name="TipPeriodShared" xml:space="preserve">
+    <value>Ein Zeitraum für Wallet, Bergbau und Killmails</value>
+  </data>
+  <data name="HeadAgainstBefore" xml:space="preserve">
+    <value>{0} zum Zeitraum davor</value>
+  </data>
+  <data name="HeadInMonth" xml:space="preserve">
+    <value>{0} im Monat {1}</value>
+  </data>
+  <data name="HeadMonth" xml:space="preserve">
+    <value>Monat</value>
+  </data>
+  <data name="HeadLast24Hours" xml:space="preserve">
+    <value>Letzte 24 Stunden</value>
+  </data>
+  <data name="HeadPaidIn" xml:space="preserve">
+    <value>Einzahler</value>
+  </data>
+  <data name="HeadPaidInTip" xml:space="preserve">
+    <value>Alle, die in diesem Zeitraum Ratting- oder Industriesteuer gezahlt oder gespendet haben</value>
+  </data>
+  <data name="HeadTopPayer" xml:space="preserve">
+    <value>Größter Einzahler</value>
+  </data>
+  <data name="HeadMiners" xml:space="preserve">
+    <value>Spieler im Bergbau</value>
+  </data>
+  <data name="HeadTopMiner" xml:space="preserve">
+    <value>Bester Schürfer</value>
+  </data>
+  <data name="HeadMostMined" xml:space="preserve">
+    <value>Wertvollstes Erz</value>
+  </data>
+  <data name="HeadActiveProjects" xml:space="preserve">
+    <value>Aktive Projekte</value>
+  </data>
+  <data name="HeadNearestDone" xml:space="preserve">
+    <value>Am weitesten</value>
+  </data>
+  <data name="HeadPaidToCorp" xml:space="preserve">
+    <value>An die Corporation gezahlt</value>
+  </data>
+  <data name="HeadPaidOutToThem" xml:space="preserve">
+    <value>An sie ausgezahlt</value>
+  </data>
+  <data name="HeadPaidByMonth" xml:space="preserve">
+    <value>Eingezahlt, letzte 12 Monate</value>
+  </data>
+  <data name="HeadProject" xml:space="preserve">
+    <value>Projekt</value>
+  </data>
+  <data name="HeadProjectAsks" xml:space="preserve">
+    <value>Was es verlangt</value>
+  </data>
+  <data name="HeadProgress" xml:space="preserve">
+    <value>Fortschritt</value>
+  </data>
+  <data name="HeadContributors" xml:space="preserve">
+    <value>Beitragende</value>
+  </data>
+  <data name="ColDestroyed" xml:space="preserve">
+    <value>Zerstört</value>
+  </data>
+  <data name="ColLost" xml:space="preserve">
+    <value>Verloren</value>
   </data>
 </root>

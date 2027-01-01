@@ -3,6 +3,7 @@
              xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
              xmlns:controls="using:EveConsole.Controls"
              x:Class="EveConsole.Views.SalesTrackerView"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Avalonia;assembly=LiveChartsCore.SkiaSharpView.Avalonia"
@@ -88,7 +89,7 @@
           <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                      VerticalAlignment="Center" />
         </Grid>
-        <StackPanel Orientation="Horizontal" Spacing="8">
+        <StackPanel Spacing="8">
           <StackPanel.Styles>
             <Style Selector="TextBlock.fl">
               <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
@@ -103,23 +104,38 @@
               <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" /><Setter Property="FontSize" Value="{x:Static themes:FontSizes.Body}" />
             </Style>
           </StackPanel.Styles>
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.From}" />
-          <TextBox Text="{Binding DateFrom}" PlaceholderText="{x:Static loc:CommonText.HintDate}" Width="105" />
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Thru}" />
-          <TextBox Text="{Binding DateThru}" PlaceholderText="{x:Static loc:CommonText.HintDate}" Width="105" />
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Owner}" Margin="8 0 0 0" />
-          <ComboBox ItemsSource="{Binding OwnerOptions}" SelectedItem="{Binding SelectedOwner}" MinWidth="140" />
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.SaleType}" Margin="8 0 0 0" />
-          <ComboBox ItemsSource="{Binding SaleTypeOptions}" SelectedItem="{Binding SelectedType}" MinWidth="110" />
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.ProfitBasedOn}" Margin="8 0 0 0" />
-          <ComboBox ItemsSource="{Binding ProfitBasisOptions}" SelectedItem="{Binding SelectedProfitBasis}" MinWidth="90"
-                    ToolTip.Tip="{x:Static loc:SalesText.TipProfitBasis}" />
+          <!-- ⚠️ Wraps: each label stays with its box, and nothing runs off a narrow window. -->
+          <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.From}" />
+            <TextBox Text="{Binding DateFrom}" PlaceholderText="{x:Static loc:CommonText.HintDate}" Width="105" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Thru}" />
+            <TextBox Text="{Binding DateThru}" PlaceholderText="{x:Static loc:CommonText.HintDate}" Width="105" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Owner}" />
+            <ComboBox ItemsSource="{Binding OwnerOptions}" SelectedItem="{Binding SelectedOwner}" MinWidth="140" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.ProfitBasedOn}" />
+            <ComboBox ItemsSource="{Binding ProfitBasisOptions}" SelectedItem="{Binding SelectedProfitBasis}" MinWidth="90"
+                      ToolTip.Tip="{x:Static loc:SalesText.TipProfitBasis}" />
+          </StackPanel>
+          <views:MoreFilters x:Name="More" KeptAs="sales_tracker" InUse="{Binding MoreInUse}" FontSize="{x:Static themes:FontSizes.Body}" />
+          </WrapPanel>
+          <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="6" IsVisible="{Binding #More.IsChecked}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Classes="fl" Text="{x:Static loc:SalesText.SaleType}" />
+            <ComboBox ItemsSource="{Binding SaleTypeOptions}" SelectedItem="{Binding SelectedType}" MinWidth="110" />
+          </StackPanel>
           <CheckBox IsChecked="{Binding ShowNotForProfit}" Content="{x:Static loc:SalesText.ShowNotForProfit}"
-                    FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" Margin="12 0 0 0" VerticalAlignment="Center"
+                    FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
                     ToolTip.Tip="{x:Static loc:SalesText.TipIncludeSalesMarkedAs}" />
-
+          <StackPanel Orientation="Horizontal" Spacing="8">
           <!-- Item groups: market groups the whole tracker is narrowed to, each a chip to remove. -->
-          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.ItemGroups}" Margin="12 0 0 0"
+          <TextBlock Classes="fl" Text="{x:Static loc:SalesText.ItemGroups}"
                      ToolTip.Tip="{x:Static loc:SalesText.TipItemGroups}" />
           <ItemsControl ItemsSource="{Binding ItemGroups}" VerticalAlignment="Center">
             <ItemsControl.ItemsPanel>
@@ -141,6 +157,8 @@
           </ItemsControl>
           <Button Content="{x:Static loc:SalesText.AddItemGroup}" Click="OnAddItemGroup" FontSize="{x:Static themes:FontSizes.Body}" Padding="8 2"
                   VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:SalesText.TipItemGroups}" />
+          </StackPanel>
+          </WrapPanel>
         </StackPanel>
       </StackPanel>
     </Border>
@@ -150,6 +168,12 @@
     <TabControl Grid.Row="1" Padding="0" Background="Transparent">
 
     <TabItem Header="{x:Static loc:SalesText.TabSummary}" FontSize="{x:Static themes:FontSizes.Body}">
+      <DockPanel>
+      <Border DockPanel.Dock="Top" IsVisible="{Binding HasHeadline}"
+              Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+              BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+        <views:HeadlineFigures Items="{Binding Headline}" />
+      </Border>
       <Grid RowDefinitions="190,Auto,Auto,*">
 
     <!-- Rollups: profit by buyer / by market group / by item, grouped over the filtered sales
@@ -322,6 +346,7 @@
           </Border>
         </Grid>
       </Grid>
+      </DockPanel>
     </TabItem>
 
     <!-- By period: totals per period, split one way, with for profit and not for profit side by
@@ -432,10 +457,21 @@
     </TabItem>
 
     <TabItem Header="{x:Static loc:SalesText.TabDetail}" FontSize="{x:Static themes:FontSizes.Body}">
-    <DataGrid x:Name="SalesGrid" ItemsSource="{Binding Rows}"
+    <DockPanel>
+    <Border DockPanel.Dock="Top" IsVisible="{Binding HasHeadline}"
+            Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #SalesGrid}"
+                Margin="16 0 0 0" VerticalAlignment="Center" FontSize="{x:Static themes:FontSizes.Body}" />
+        <views:HeadlineFigures Items="{Binding Headline}" />
+      </DockPanel>
+    </Border>
+    <views:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}" />
+    <DataGrid x:Name="SalesGrid" views:TableMemory.Name="sales_tracker" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
               AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
               SelectionMode="Extended"
-              CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
+              CanUserResizeColumns="True" CanUserSortColumns="True"
               DoubleTapped="OnRowDoubleTapped"
               Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.ContextMenu>
@@ -450,14 +486,14 @@
         </ContextMenu>
       </DataGrid.ContextMenu>
       <DataGrid.Columns>
-        <DataGridTemplateColumn Header="" Width="26" IsReadOnly="True" CanUserSort="False" CanUserResize="False">
+        <DataGridTemplateColumn Header="" Tag="Picture" views:TableMemory.Title="{x:Static loc:CommonText.ColPicture}" Width="26" IsReadOnly="True" CanUserSort="False" CanUserResize="False">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <Image Source="{Binding Icon}" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="" Binding="{Binding NotForProfitMark}" Width="24"
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="" views:TableMemory.Title="{x:Static loc:SalesText.GroupNotForProfit}" Binding="{Binding NotForProfitMark}" Width="24"
                             CanUserSort="False" />
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColDateTime}"  Binding="{Binding WhenText}" SortMemberPath="WhenSort" Width="130" />
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColType}"         Binding="{Binding KindText}"     Width="80" />
@@ -529,26 +565,24 @@
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColBuildPrice}"  Binding="{Binding Build}"    SortMemberPath="BuildRaw"     Width="110" CellStyleClasses="num" />
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColMarketPrice}" Binding="{Binding Market}"   SortMemberPath="MarketRaw"    Width="110" CellStyleClasses="num" />
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColAcquired}"    Binding="{Binding Acquired}" SortMemberPath="AcquiredRaw"  Width="110" CellStyleClasses="num" />
-        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit}" SortMemberPath="ProfitRaw" Width="110" ClipboardContentBinding="{Binding Profit}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit}" SortMemberPath="ProfitRaw" CellStyleClasses="num" Width="110" ClipboardContentBinding="{Binding Profit}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
-              <TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{Binding ProfitTip}"
-                         HorizontalAlignment="Right" Margin="0 0 8 0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{Binding ProfitTip}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit2}" SortMemberPath="ProfitPctRaw" Width="96" ClipboardContentBinding="{Binding ProfitPct}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit2}" SortMemberPath="ProfitPctRaw" CellStyleClasses="num" Width="96" ClipboardContentBinding="{Binding ProfitPct}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
-              <TextBlock Text="{Binding ProfitPct}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{Binding ProfitTip}"
-                         HorizontalAlignment="Right" Margin="0 0 8 0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ProfitPct}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{Binding ProfitTip}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- Read-only chips, same colours as the Order Tracker: one tag looks the same wherever
              it appears. Added and removed by right-click. -->
-        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColLabels}" Width="180" ClipboardContentBinding="{Binding Labels}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColLabels}" Tag="Labels" Width="180" ClipboardContentBinding="{Binding Labels}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <ItemsControl ItemsSource="{Binding LabelChips}" Margin="0 2" VerticalAlignment="Center">
@@ -588,6 +622,7 @@
         </DataGridTemplateColumn>
       </DataGrid.Columns>
     </DataGrid>
+    </DockPanel>
     </TabItem>
 
     </TabControl>

@@ -56,6 +56,18 @@ public class StandingBuyOrderRowVm(StandingBuyOrderRow r)
     public string RemainingPct { get; } = r.RemainingPercentText;
     public string Expiry       { get; } = r.ExpiryText;
 
+    // What the texts above are sorted by.
+    public decimal PriceSort        { get; } = r.OurBestPrice ?? -1;
+    public decimal StationBidSort   { get; } = r.CompetingBestBid ?? -1;
+    public long    RemainingSort    { get; } = r.MatchStatus == "matched" ? r.VolumeRemain : -1;
+    public double  RemainingPctSort { get; } = r.RemainingPercentValue;
+    public DateTimeOffset ExpiresAt { get; } = r.ExpiresAt ?? DateTimeOffset.MaxValue;
+
+    /// <summary>How much of its time an order has left, 0 to 100; null for one that isn't there.</summary>
+    public double? TimeLeft { get; } = r.TimeRemainingPercentValue >= 0 ? r.TimeRemainingPercentValue : null;
+    public long    LocationId { get; } = r.LocationId;
+    public decimal Escrow     { get; } = r.Escrow;
+
     /// <summary>Highest competing bid at the same station, or "—" when the station
     /// isn't a tracked market source.</summary>
     public string StationBid { get; } = r.CompetingBidText;
@@ -133,7 +145,7 @@ public class StandingBuyOrderRowVm(StandingBuyOrderRow r)
     };
 
     /// <summary>Expiry gets its own colour so a healthy-volume order that is about to
-    /// lapse is visible in the column that explains why.</summary>
+    /// lapse is visible in the column that explains why. The Overview's panel shows it.</summary>
     public IBrush ExpiryColor { get; } = r.IsExpiringSoon ? Palette.Warn : Palette.TextMuted;
 
     /// <summary>Sort key tracking the status colour — red, then orange, then healthy.
@@ -173,8 +185,10 @@ public class StandingBuyOrdersViewModel : ReactiveObject
 
     public ObservableCollection<StandingBuyOrderRowVm> Rows { get; } = [];
 
-    public StandingBuyOrdersViewModel(StandingBuyOrderService service, CorpActivityService searchService)
+    public StandingBuyOrdersViewModel(StandingBuyOrderService service, CorpActivityService searchService, MarketDetailsService market, AppErrorLogger errors)
     {
+        _market       = market;
+        _errors       = errors;
         _service      = service;
         SearchService = searchService;
         AlertFilter   = new AlertFilterVm(Show);
@@ -199,7 +213,112 @@ public class StandingBuyOrdersViewModel : ReactiveObject
     public StandingBuyOrderRowVm? Selected
     {
         get => _selected;
-        set => this.RaiseAndSetIfChanged(ref _selected, value);
+        set
+        {
+            if (_filling || value == _selected) return;   // emptied to be filled again, the list lets go of its row
+            this.RaiseAndSetIfChanged(ref _selected, value);
+            ShowPicked();
+        }
+    }
+    private bool _filling;
+
+    // ── The order picked, beside the table ────────────────────────────────────
+
+    private readonly MarketDetailsService _market;
+    private readonly AppErrorLogger       _errors;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the order picked, beside the table; null for none.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private RowDetailGroup? _bids;
+
+    /// <summary>How many of the bids at a station the panel lists.</summary>
+    private const int BidsShown = 6;
+
+    /// <summary>Called again when the list has been read again, and keeps the panel then.</summary>
+    private void ShowPicked()
+    {
+        if (_selected is not { } r) { _bids = null; Details = null; return; }
+        if (Details is { } shown && _detailsOf == r.DbId && shown.TypeId == r.TypeId && shown.Notes == r.Note) shown.Groups = GroupsOf(r);
+        else
+        {
+            _bids   = null;
+            Details = new(r.TypeId, r.TypeName, () => Selected = null) { Under = r.LocationName, Notes = r.Note, Groups = GroupsOf(r) };
+        }
+        _detailsOf = r.DbId;
+        _ = ReadMarketAsync(Details, r);
+    }
+    private long _detailsOf;
+
+    private List<RowDetailGroup> GroupsOf(StandingBuyOrderRowVm r)
+    {
+        List<RowDetailLine> order =
+        [
+            new(MarketText.ColStatus, r.Status, r.SeverityRank switch { 0 => FigureTone.Bad, 1 => FigureTone.Warn, _ => FigureTone.Good }),
+        ];
+        void Line(string label, string value, FigureTone tone = FigureTone.Plain) { if (value.Length > 0) order.Add(new(label, value, tone)); }
+        Line(MarketText.ColOurBid,         r.Price,      r.IsOutbid ? FigureTone.Warn : FigureTone.Plain);
+        Line(MarketText.ColStationBestBid, r.StationBid);
+        Line(MarketText.ColPriceToSet,     r.PriceToSetText);
+        Line(MarketText.ColRemaining,      r.RemainingPct.Length > 0 ? $"{r.Remaining} ({r.RemainingPct})" : r.Remaining, r.IsLow ? FigureTone.Warn : FigureTone.Plain);
+        if (r.Escrow > 0) Line(MarketText.OrdersIskEscrow, IskText.Short(r.Escrow));
+        Line(MarketText.ColExpires,        r.Expiry,     r.IsExpiringSoon ? FigureTone.Warn : FigureTone.Plain);
+        if (r.Owner.Length > 0) order.Add(new(MarketText.ColHeldBy, r.Owner) { Open = r.HasOwnerLink ? r.OpenOwner : null });
+        if (r.HasLocationLink)  order.Add(new(MarketText.ColLocation, r.LocationName) { Open = r.OpenLocation });
+
+        List<RowDetailGroup> groups =
+        [
+            new(MarketText.DetailThisOrder, order),
+            new(MarketText.StandDetailWorth,
+            [
+                new(MarketText.ColMarketValue,   r.MarketValueText),
+                new(IndustryText.ColBuildCost,   r.BuildCostText),
+                new(MarketText.ColBidVsValue,    r.BidVsValueText.Length > 0 ? r.BidVsValueText : "—", r.BidVsValue > 1 ? FigureTone.Warn : FigureTone.Plain),
+            ]),
+        ];
+        if (_bids is not null) groups.Add(_bids);
+        return groups;
+    }
+
+    private async Task ReadMarketAsync(RowDetailsViewModel details, StandingBuyOrderRowVm r)
+    {
+        try
+        {
+            var (best, prices) = await Task.Run(async () =>
+                (await _market.BestAtAsync(r.LocationId, r.TypeId, buying: true, BidsShown), await _market.PricesAtAsync(r.LocationId, r.TypeId, RowDetailsViewModel.ChartDays)));
+            if (!ReferenceEquals(Details, details) || _selected is not { } now) return;
+            _bids = best.Count == 0 ? null : new(MarketText.DetailBestBuys,
+                [.. best.Select(o => o.IsOurs ? new RowDetailLine(string.Format(MarketText.DetailYours, $"{o.Price:N2}"), $"{o.Units:N0}", FigureTone.Good) : new RowDetailLine($"{o.Price:N2}", $"{o.Units:N0}"))]);
+            details.Groups = GroupsOf(now);
+            if (prices is not null) details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors.Log(nameof(StandingBuyOrdersViewModel), nameof(ReadMarketAsync), ex); }
+    }
+
+    // ── What the list comes to ────────────────────────────────────────────────
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>Of every order defined, whatever the list is narrowed to.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(List<StandingBuyOrderRow> rows)
+    {
+        if (rows.Count == 0) return [];
+        var missing = rows.Count(r => r.MatchStatus != "matched");
+        var outbid  = rows.Count(r => r.IsOutbid);
+        var ending  = rows.Count(r => r.IsLow || r.IsExpiringSoon);
+        return
+        [
+            new(MarketText.OrderStateMissing, $"{missing:N0}", missing > 0 ? FigureTone.Bad : FigureTone.Good) { Detail = string.Format(MarketText.HeadOfLimit, $"{rows.Count:N0}") },
+            new(MarketText.OrderStateOutbid,  $"{outbid:N0}",  outbid  > 0 ? FigureTone.Warn : FigureTone.Good),
+            new(MarketText.StandHeadEnding,   $"{ending:N0}",  ending  > 0 ? FigureTone.Warn : FigureTone.Good) { Tip = MarketText.TipStandHeadEnding },
+            new(MarketText.OrdersIskEscrow,   IskText.Short(rows.Sum(r => r.Escrow))),
+        ];
     }
 
     private string _statusText = "";
@@ -226,13 +345,16 @@ public class StandingBuyOrdersViewModel : ReactiveObject
         // The rule itself, on the orders just read: the same one the Overview counts by.
         if (AlertFilter.IsOn) AlertFilter.Found(AlertRows.StandingBuyOrders(_read));
         var keep = Selected?.DbId;
+        _filling = true;
         Rows.Clear();
         foreach (var r in _read)
             if (AlertFilter.Ids?.Contains(r.DbId) ?? true) Rows.Add(new StandingBuyOrderRowVm(r));
 
+        _filling = false;
         // Keep the selection across a refresh so editing then refreshing doesn't
         // dump the user back at the top of the grid.
         if (keep is { } id) Selected = Rows.FirstOrDefault(r => r.DbId == id);
+        Headline = HeadlineOf(_read);
     }
 
     private async Task LoadAsync()

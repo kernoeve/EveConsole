@@ -368,7 +368,7 @@
     <value>物品名称：</value>
   </data>
   <data name="ItemNameFilterHint" xml:space="preserve">
-    <value>名称的全部或一部分</value>
+    <value>在列表中查找物品</value>
   </data>
   <data name="CountSelected" xml:space="preserve">
     <value>已选 {0} 项</value>
@@ -597,5 +597,26 @@
   </data>
   <data name="AlarmActionPhone" xml:space="preserve">
     <value>通知我的手机</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>更多筛选</value>
+  </data>
+  <data name="MoreFiltersInUse" xml:space="preserve">
+    <value>更多筛选 · 已启用 {0} 项</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>列</value>
+  </data>
+  <data name="TipColumns" xml:space="preserve">
+    <value>选择要显示的列。拖动标题可移动列，拖动边缘可调整宽度：表格会保持您离开时的样子。</value>
+  </data>
+  <data name="ColumnsReset" xml:space="preserve">
+    <value>重置列</value>
+  </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>图片</value>
+  </data>
+  <data name="ColRowMark" xml:space="preserve">
+    <value>整行</value>
   </data>
 </root>

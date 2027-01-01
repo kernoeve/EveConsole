@@ -727,11 +727,23 @@
   <data name="TabValues" xml:space="preserve">
     <value>가치</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>부피</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>가장 높은 가치</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>아이템 / 수량</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>아이템</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0}개</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>평가 안 됨</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>개당</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>{0}개 전체</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>아이템 이름으로 필터…</value>
@@ -1599,5 +1611,62 @@
   </data>
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>해당 파일에 그룹이 없습니다.</value>
+  </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>목표 미달</value>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>부족분 구매 비용</value>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>부족분 제작 비용</value>
+  </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>수준</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>목표</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>보유 또는 입고 예정</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>부족</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>여유</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>집계 내역</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>자산 위치</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>부족분을 채우려면</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>장소 {0}</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>가격이 없어 계산에서 빠진 부족 아이템: {0:N0}</value>
+  </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>묶음</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>장소</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>이 묶음</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>전체</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>다른 장소({0})</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>개당 제작 비용</value>
   </data>
 </root>

@@ -2014,6 +2014,9 @@
   <data name="RichShareOfTotal" xml:space="preserve">
     <value>{0} от общего</value>
   </data>
+  <data name="RichSummaryCompared" xml:space="preserve">
+    <value>Изменения — по сравнению с прошлым месяцем.</value>
+  </data>
   <data name="RunPostedRich" xml:space="preserve">
     <value>Опубликовано сообщений с изображениями: {0}.</value>
   </data>

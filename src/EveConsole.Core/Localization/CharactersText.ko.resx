@@ -16,6 +16,33 @@
   <data name="DoubleClickARowNote" xml:space="preserve">
     <value>행을 두 번 클릭하면 상세 탭에서 열립니다.</value>
   </data>
+  <data name="HeadCharacters" xml:space="preserve">
+    <value>캐릭터</value>
+  </data>
+  <data name="HeadOnline" xml:space="preserve">
+    <value>{0} 온라인</value>
+  </data>
+  <data name="HeadQueues" xml:space="preserve">
+    <value>대기열이 비었거나 하루 미만</value>
+  </data>
+  <data name="HeadFreeSlots" xml:space="preserve">
+    <value>비어 있는 작업 슬롯</value>
+  </data>
+  <data name="DetailNow" xml:space="preserve">
+    <value>현재</value>
+  </data>
+  <data name="DetailWorth" xml:space="preserve">
+    <value>가치</value>
+  </data>
+  <data name="DetailQueueEnds" xml:space="preserve">
+    <value>대기열 종료</value>
+  </data>
+  <data name="DetailLastSeen" xml:space="preserve">
+    <value>마지막 접속</value>
+  </data>
+  <data name="OpenDetail" xml:space="preserve">
+    <value>상세 탭에서 열기</value>
+  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>캐릭터</value>
   </data>
@@ -43,8 +70,8 @@
   <data name="ColSkillQueue" xml:space="preserve">
     <value>스킬 대기열</value>
   </data>
-  <data name="TipEntriesInTheQueue" xml:space="preserve">
-    <value>대기열의 항목 수, 그리고 마지막 항목이 끝날 때까지 남은 시간입니다.</value>
+  <data name="TipQueueBar" xml:space="preserve">
+    <value>대기열의 항목 수, 그리고 마지막 항목이 끝날 때까지 남은 시간입니다. 30일 이상이면 막대가 가득 찹니다.</value>
   </data>
   <data name="ColTotalSp" xml:space="preserve">
     <value>총 SP</value>

@@ -34,12 +34,12 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,1,*">
+  <Grid RowDefinitions="Auto,Auto,1,*">
 
     <!-- ── Toolbar ──────────────────────────────────────────────────── -->
     <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" Padding="12 8"
             BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
-      <Grid ColumnDefinitions="Auto,Auto,Auto,*">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
 
         <Button Grid.Column="0"
                 Command="{Binding AddGroupCommand}"
@@ -73,20 +73,31 @@
                    Text="{Binding StatusText}"
                    FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                    VerticalAlignment="Center" Margin="16 0 0 0" />
+
+        <Button Grid.Column="4" Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}"
+                conv:TableMemory.For="{Binding #MainGrid}" FontSize="{x:Static themes:FontSizes.Body}" Margin="16 0 0 0" />
       </Grid>
     </Border>
 
-    <Rectangle Grid.Row="1" Fill="{DynamicResource BorderSubtleBrush}" />
+    <!-- What is missing over every group, and what it takes to fill it -->
+    <Border Grid.Row="1" IsVisible="{Binding HasHeadline}"
+            Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <conv:HeadlineFigures Items="{Binding Headline}" />
+    </Border>
+
+    <Rectangle Grid.Row="2" Fill="{DynamicResource BorderSubtleBrush}" />
 
     <!-- ── Data grid ─────────────────────────────────────────────────── -->
     <!-- Bound by name at run time, not checked by the build: its rows are collections, groups and items, three classes
          with the same property names and no common one to give as the row type. -->
-    <DataGrid Grid.Row="2" x:CompileBindings="False"
-              x:Name="MainGrid"
+    <DockPanel Grid.Row="3">
+    <conv:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}" />
+    <DataGrid x:CompileBindings="False"
+              x:Name="MainGrid" conv:TableMemory.Name="inv_levels"
               ItemsSource="{Binding GridRows}"
               SelectedItem="{Binding SelectedRow}"
               AutoGenerateColumns="False"
-              CanUserReorderColumns="True"
               CanUserResizeColumns="True"
               CanUserSortColumns="True"
               Sorting="OnGridSorting"
@@ -137,7 +148,6 @@
         <Style Selector="DataGridColumnHeader">
           <Setter Property="Background"                Value="{DynamicResource SurfacePanelBrush}" />
           <Setter Property="Padding"                   Value="6 6 2 6" />
-          <Setter Property="HorizontalContentAlignment" Value="Left" />
           <Setter Property="BorderBrush"               Value="{DynamicResource BorderSubtleBrush}" />
           <Setter Property="BorderThickness"           Value="0 0 1 1" />
         </Style>
@@ -146,6 +156,14 @@
           <Setter Property="BorderThickness" Value="0" />
           <Setter Property="ClipToBounds"    Value="False" />
           <Setter Property="MinHeight"       Value="0" />
+        </Style>
+        <Style Selector="DataGridCell.num">
+          <Setter Property="Padding" Value="4 0 16 0" />
+        </Style>
+        <!-- The bar takes the whole cell; its number keeps the place of the others. -->
+        <Style Selector="DataGridCell.num.bar">
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
         <Style Selector="DataGridRow">
           <Setter Property="MinHeight" Value="25" />
@@ -198,7 +216,7 @@
       <DataGrid.Columns>
 
         <!-- GROUP / ITEM / COLLECTION -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColGroupItem}" Width="*" MinWidth="630" Tag="TypeName"
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColGroupItem}" Width="630" MinWidth="300" Tag="TypeName"
                                 IsReadOnly="True" ClipboardContentBinding="{Binding CollectionName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
@@ -337,7 +355,7 @@
         </DataGridTemplateColumn>
 
         <!-- TARGET -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColTarget}" Width="90" MinWidth="90" Tag="TargetQty" IsReadOnly="False" ClipboardContentBinding="{Binding TargetQty, Converter={StaticResource IntConv}}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColTarget}" CellStyleClasses="num" Width="100" MinWidth="90" Tag="TargetQty" IsReadOnly="False" ClipboardContentBinding="{Binding TargetQty, Converter={StaticResource IntConv}}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <NumericUpDown
@@ -351,47 +369,41 @@
                              HorizontalAlignment="Stretch"
                              TextAlignment="Right"
                              VerticalAlignment="Center" VerticalContentAlignment="Center"
-                             MinHeight="0" Padding="4 0" />
+                             MinHeight="0" Padding="4 0 0 0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- TGT TOTAL (target × multiplier) -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColTgtTotal}" Width="95" MinWidth="95" Tag="TargetTotal" IsReadOnly="True" ClipboardContentBinding="{Binding TargetTotalText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColTgtTotal}" CellStyleClasses="num" Width="100" MinWidth="95" Tag="TargetTotal" IsReadOnly="True" ClipboardContentBinding="{Binding TargetTotalText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding TargetTotalText}"
-                         Foreground="{DynamicResource TextMutedBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- AVAIL -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColAvail}" Width="85" MinWidth="85" Tag="Available" IsReadOnly="True" ClipboardContentBinding="{Binding AvailableText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColAvail}" CellStyleClasses="num" Width="100" MinWidth="95" Tag="Available" IsReadOnly="True" ClipboardContentBinding="{Binding AvailableText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding AvailableText}"
-                         Foreground="{DynamicResource TextPrimaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- DIFF -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColDiff}" Width="80" MinWidth="80" Tag="Diff" IsReadOnly="True" ClipboardContentBinding="{Binding DiffText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColDiff}" CellStyleClasses="num" Width="100" MinWidth="95" Tag="Diff" IsReadOnly="True" ClipboardContentBinding="{Binding DiffText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding DiffText}"
                          Foreground="{Binding DiffColor}"
-                         FontWeight="SemiBold"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         FontWeight="SemiBold" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
@@ -400,7 +412,7 @@
         <!-- The bar: filled to how much of the target is on hand, coloured by how short. An item
              shows its own; a group or collection header shows its items' average and how many
              are short — expanded or folded, it is the header that says whether to look inside. -->
-        <DataGridTemplateColumn Header="%" Width="95" MinWidth="90" Tag="DiffPct" IsReadOnly="True" ClipboardContentBinding="{Binding DiffPctText}">
+        <DataGridTemplateColumn Header="%" CellStyleClasses="num bar" Width="115" MinWidth="115" Tag="DiffPct" IsReadOnly="True" ClipboardContentBinding="{Binding DiffPctText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <Grid>
@@ -412,13 +424,13 @@
                            Text="{Binding DiffPctText}"
                            Foreground="{Binding DiffColor}"
                            HorizontalAlignment="Right" VerticalAlignment="Center"
-                           Padding="7 0" />
+                           Padding="0 0 16 0" />
                 <TextBlock IsVisible="{Binding !IsItem}"
                            Text="{Binding ShortText}"
                            Foreground="{Binding ShortBrush}"
                            FontWeight="SemiBold"
                            HorizontalAlignment="Right" VerticalAlignment="Center"
-                           Padding="7 0" />
+                           Padding="0 0 16 0" />
                 <!-- On a header with items short: which, on hover, worst first — each with its
                      picture, its name and its own bar. ⚠️ The bar's look is set here, not by the
                      grid's ProgressBar.cover style: a tooltip is outside the grid. -->
@@ -478,175 +490,150 @@
         </DataGridTemplateColumn>
 
         <!-- ASSETS -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColAssets}" Width="85" MinWidth="85" Tag="AssetsQty" IsReadOnly="True" ClipboardContentBinding="{Binding AssetsText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColAssets}" CellStyleClasses="num" Width="100" MinWidth="95" Tag="AssetsQty" IsReadOnly="True" ClipboardContentBinding="{Binding AssetsText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding AssetsText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- IND JOBS -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColIndJobs}" Width="85" MinWidth="85" Tag="IndustryJobs" IsReadOnly="True" ClipboardContentBinding="{Binding IndustryJobsText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColIndJobs}" CellStyleClasses="num" Width="100" MinWidth="95" Tag="IndustryJobs" IsReadOnly="True" ClipboardContentBinding="{Binding IndustryJobsText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding IndustryJobsText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- BUY ORDERS -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColBuyOrders}" Width="90" MinWidth="90" Tag="BuyOrders" IsReadOnly="True" ClipboardContentBinding="{Binding BuyOrdersText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColBuyOrders}" CellStyleClasses="num" Width="100" MinWidth="95" Tag="BuyOrders" IsReadOnly="True" ClipboardContentBinding="{Binding BuyOrdersText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding BuyOrdersText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- CONTRACTS -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColContracts}" Width="90" MinWidth="90" Tag="Contracts" IsReadOnly="True" ClipboardContentBinding="{Binding ContractsText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColContracts}" CellStyleClasses="num" Width="100" MinWidth="95" Tag="Contracts" IsReadOnly="True" ClipboardContentBinding="{Binding ContractsText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding ContractsText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- SELL ORDERS -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColSellOrders}" Width="90" MinWidth="90" Tag="SellOrders" IsReadOnly="True" ClipboardContentBinding="{Binding SellOrdersText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColSellOrders}" CellStyleClasses="num" Width="100" MinWidth="95" Tag="SellOrders" IsReadOnly="True" ClipboardContentBinding="{Binding SellOrdersText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding SellOrdersText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- CONTRACTS SELLING -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColContractsSelling}" Width="90" MinWidth="90" Tag="ContractsSelling" IsReadOnly="True" ClipboardContentBinding="{Binding ContractsSellingText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColContractsSelling}" CellStyleClasses="num" Width="100" MinWidth="95" Tag="ContractsSelling" IsReadOnly="True" ClipboardContentBinding="{Binding ContractsSellingText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding ContractsSellingText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- MKT PRICE (TARGET / AVAIL / DIFF): the market price times each, in ISK -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColMktTarget}" Width="170" MinWidth="170" Tag="MarketTarget" IsReadOnly="True" ClipboardContentBinding="{Binding MarketTargetText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColMktTarget}" CellStyleClasses="num" Width="170" MinWidth="170" Tag="MarketTarget" IsReadOnly="True" ClipboardContentBinding="{Binding MarketTargetText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding MarketTargetText}"
-                         Foreground="{DynamicResource TextMutedBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColMktAvail}" Width="170" MinWidth="170" Tag="MarketAvailable" IsReadOnly="True" ClipboardContentBinding="{Binding MarketAvailableText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColMktAvail}" CellStyleClasses="num" Width="170" MinWidth="170" Tag="MarketAvailable" IsReadOnly="True" ClipboardContentBinding="{Binding MarketAvailableText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding MarketAvailableText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColMktDiff}" Width="170" MinWidth="170" Tag="MarketDiff" IsReadOnly="True" ClipboardContentBinding="{Binding MarketDiffText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColMktDiff}" CellStyleClasses="num" Width="170" MinWidth="170" Tag="MarketDiff" IsReadOnly="True" ClipboardContentBinding="{Binding MarketDiffText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding MarketDiffText}"
                          Foreground="{Binding DiffColor}"
-                         FontWeight="SemiBold"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         FontWeight="SemiBold" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- BUILD PRICE (DIFF): the build price times Diff — what the gap costs to build -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColBuildDiff}" Width="170" MinWidth="170" Tag="BuildDiff" IsReadOnly="True" ClipboardContentBinding="{Binding BuildDiffText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColBuildDiff}" CellStyleClasses="num" Width="170" MinWidth="170" Tag="BuildDiff" IsReadOnly="True" ClipboardContentBinding="{Binding BuildDiffText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding BuildDiffText}"
                          Foreground="{Binding DiffColor}"
-                         FontWeight="SemiBold"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         FontWeight="SemiBold" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- VOLUME - TARGET / AVAIL / DIFF: the unit volume times each, in m³ -->
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColVolTarget}" Width="145" MinWidth="125" Tag="VolumeTarget" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeTargetText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColVolTarget}" CellStyleClasses="num" Width="145" MinWidth="125" Tag="VolumeTarget" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeTargetText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding VolumeTargetText}"
-                         Foreground="{DynamicResource TextMutedBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColVolAvail}" Width="145" MinWidth="125" Tag="VolumeAvailable" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeAvailableText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColVolAvail}" CellStyleClasses="num" Width="145" MinWidth="125" Tag="VolumeAvailable" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeAvailableText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding VolumeAvailableText}"
-                         Foreground="{DynamicResource TextPrimaryBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColVolDiff}" Width="145" MinWidth="125" Tag="VolumeDiff" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeDiffText}">
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColVolDiff}" CellStyleClasses="num" Width="145" MinWidth="125" Tag="VolumeDiff" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeDiffText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock
                          Text="{Binding VolumeDiffText}"
                          Foreground="{Binding DiffColor}"
-                         FontWeight="SemiBold"
-                         HorizontalAlignment="Right" VerticalAlignment="Center"
-                         Padding="4 0" />
+                         FontWeight="SemiBold" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
       </DataGrid.Columns>
     </DataGrid>
+    </DockPanel>
 
   </Grid>
 </UserControl>

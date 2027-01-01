@@ -64,7 +64,7 @@ public sealed class TradeOpportunitiesService(SellingCosts selling, MarketHistor
             return new TradeLine(c, steps.Sum(s => s.Units), steps.Sum(s => s.Units * s.Buy), sales, sales * c.Kept,
                 steps[0].Buy, steps[^1].Buy, atDest[c.TypeId], why[c.TypeId]);
         });
-        return new TradePlan([.. lines], hidden, sourceRead, destRead);
+        return new TradePlan([.. lines], hidden, sourceRead, destRead, destRegion);
     }
 
     private async Task<Dictionary<int, RecentSales>> SalesInAsync(int? region, List<int> ids, int days, CancellationToken ct) =>

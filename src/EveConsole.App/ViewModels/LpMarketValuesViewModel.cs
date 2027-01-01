@@ -32,6 +32,8 @@ public record LpCorpValueVm(
     public void OpenCorporation()
         => EntityNavigator.Instance.Entity(EntityKind.NpcCorp, CorporationId);
 
+    public string Logo => $"corporations/{CorporationId}/logo?size=64";
+
     public string IskPerLpText => LpValueService.Shown(IskPerLp);
     public string MedianText   => LpValueService.Shown(MedianIskPerLp);
     public string BestText     => LpValueService.Shown(BestIskPerLp);
@@ -40,8 +42,8 @@ public record LpCorpValueVm(
     /// offers, so a wide gap is not a discrepancy — it says the store's average is being
     /// carried by a few unusually good offers rather than by the catalogue at large.</summary>
     public IBrush MedianColor =>
-        Math.Abs(IskPerLp - MedianIskPerLp) > Math.Max(50, Math.Abs(MedianIskPerLp))
-            ? Palette.Warn : Palette.TextMuted;
+        MedianIsFar ? Palette.Warn : Palette.TextMuted;
+    public bool MedianIsFar => Math.Abs(IskPerLp - MedianIskPerLp) > Math.Max(50, Math.Abs(MedianIskPerLp));
 
     public string CoverageText => TotalOffers == 0
         ? "—"
@@ -50,7 +52,8 @@ public record LpCorpValueVm(
     /// <summary>An average resting on a small slice of the catalogue is worth less trust,
     /// so the coverage is dimmed when most offers could not be priced.</summary>
     public IBrush CoverageColor =>
-        TotalOffers > 0 && ValuedOffers * 2 < TotalOffers ? Palette.Warn : Palette.TextMuted;
+        CoverageIsThin ? Palette.Warn : Palette.TextMuted;
+    public bool CoverageIsThin => TotalOffers > 0 && ValuedOffers * 2 < TotalOffers;
 
     public string HeldText  => LpHeld > 0 ? $"{LpHeld:N0}" : "—";
     public IBrush HeldColor => LpHeld > 0 ? Palette.Good : Palette.TextFaint;
@@ -166,6 +169,64 @@ public class LpMarketValuesViewModel : ReactiveObject
 
     public bool HasCorps => Corps.Count > 0;
 
+    private LpCorpValueVm? _selectedCorp;
+    public LpCorpValueVm? SelectedCorp
+    {
+        get => _selectedCorp;
+        // The grid lets go of its row while the list is filled again.
+        set { if (_filling) return; this.RaiseAndSetIfChanged(ref _selectedCorp, value); ShowPicked(); }
+    }
+    private bool _filling;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the corporation picked, beside the list; null with none picked.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+
+    private void ShowPicked() => Details = _selectedCorp is not { } c ? null : new(0, c.CorporationName, () => SelectedCorp = null)
+    {
+        Portrait = c.Logo, Under = string.Format(MarketText.LpDetailUpdated, c.UpdatedText), Groups = DetailsOf(c),
+        OpenText = MarketText.LpDetailHistory, OpenOwn = () => ShowHistoryFor(c.CorporationId),
+    };
+
+    private static List<RowDetailGroup> DetailsOf(LpCorpValueVm c)
+    {
+        List<RowDetailLine> rates =
+        [
+            new(MarketText.LpDetailMean, c.IskPerLpText),
+            new(MarketText.ColMedian,    c.MedianText, c.MedianIsFar ? FigureTone.Warn : FigureTone.Plain),
+            new(MarketText.ColBestOffer, c.BestText, FigureTone.Good),
+        ];
+        if (c.BestTypeId > 0 && c.BestOfferName.Length > 0)
+            rates.Add(new(MarketText.ColBestItem, c.BestOfferName) { Open = () => EntityNavigator.Instance.Item(c.BestTypeId) });
+        rates.Add(new(MarketText.ColCounted, c.CoverageText, c.CoverageIsThin ? FigureTone.Warn : FigureTone.Plain));
+        List<RowDetailGroup> groups = [new(MarketText.LpDetailRates, rates)];
+        if (c.LpHeld > 0) groups.Add(new(MarketText.LpDetailHolding, [new(MarketText.ColYourLp, c.HeldText), new(MarketText.ColHoldingWorth, c.HoldingValueText, FigureTone.Good)]));
+        return groups;
+    }
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the stores pay, and what the LP held is worth.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(List<LpCorpValueVm> rows)
+    {
+        if (rows.Count == 0) return [];
+        List<HeadlineFigure> figures = [new(MarketText.LpHeadCorps, $"{rows.Count:N0}")];
+        if (rows.MaxBy(r => r.IskPerLp) is { IskPerLp: > 0 } top) figures.Add(new(MarketText.LpHeadBestRate, top.IskPerLpText) { Detail = top.CorporationName });
+        var held = rows.Where(r => r.LpHeld > 0).ToList();
+        if (held.Count == 0) return figures;
+        figures.Add(new(MarketText.ColYourLp, IskText.Short((double)held.Sum(r => (long)r.LpHeld))));
+        figures.Add(new(MarketText.ColHoldingWorth, IskText.Short(held.Where(r => r.HoldingValue > 0).Sum(r => r.HoldingValue)), FigureTone.Good));
+        if (held.MaxBy(r => r.BestIskPerLp) is { BestIskPerLp: > 0, BestTypeId: > 0 } best)
+            figures.Add(new(MarketText.LpHeadBestUse, best.BestOfferName) { TypeId = best.BestTypeId, Gain = $"{best.BestText} {MarketText.ColIskLp}", Tip = best.CorporationName });
+        return figures;
+    }
+
     // ── Current values ────────────────────────────────────────────────────────
 
     public async Task LoadAsync()
@@ -178,6 +239,7 @@ public class LpMarketValuesViewModel : ReactiveObject
                 await OnUi.InvokeAsync(() =>
                 {
                     Corps.Clear();
+                    Headline = [];
                     this.RaisePropertyChanged(nameof(HasCorps));
                     Status = MarketText.StatusNoLpValues;
                 });
@@ -206,13 +268,19 @@ public class LpMarketValuesViewModel : ReactiveObject
 
             await OnUi.InvokeAsync(() =>
             {
+                int? picked = _selectedCorp?.CorporationId, shown = _selectedHistoryCorp?.CorporationId;
+                _filling = true;
                 Corps.Clear();
                 foreach (var r in rows) Corps.Add(r);
+                _filling = false;
                 this.RaisePropertyChanged(nameof(HasCorps));
+                Headline     = HeadlineOf(rows);
+                SelectedCorp = rows.FirstOrDefault(r => r.CorporationId == picked);
 
+                // The History tab stays on its corporation: the box lets go of it as its list empties.
                 HistoryCorps.Clear();
                 foreach (var r in rows.OrderBy(r => r.CorporationName, StringComparer.CurrentCulture)) HistoryCorps.Add(r);
-                SelectedHistoryCorp ??= HistoryCorps.FirstOrDefault();
+                SelectedHistoryCorp = HistoryCorps.FirstOrDefault(r => r.CorporationId == shown) ?? HistoryCorps.FirstOrDefault();
 
                 Status = string.Format(MarketText.StatusCorpsValued, rows.Count, rows.Max(r => r.ComputedAt).ToLocalTime());
             });

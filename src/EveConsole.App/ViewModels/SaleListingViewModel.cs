@@ -34,6 +34,8 @@ public class SaleListingRowVm : ReactiveObject
     public long   OwnerId   { get; }
     public bool   OwnerIsPersonal { get; }
     public string Kind      { get; }
+    /// <summary>Unique only together with <see cref="Kind"/>.</summary>
+    public long   SaleId    { get; }
 
     // ── Where each name goes when clicked ─────────────────────────────────────
     //
@@ -72,13 +74,15 @@ public class SaleListingRowVm : ReactiveObject
     public string Profit    { get; } public double ProfitRaw    { get; }
     public string ProfitPct { get; } public double ProfitPctRaw { get; }
     public IBrush ProfitBrush { get; }
+    public bool   HasCost { get; }
+    public double CostRaw { get; }
 
     public SaleListingRowVm(SaleRowVm s, SaleCostBasis basis)
     {
         When = s.When; WhenSort = s.WhenSort; WhenText = s.WhenText;
         Buyer = s.Buyer; Item = s.Items;
         Owner = s.Owner; Location = s.Location;
-        OwnerType = s.OwnerType; OwnerId = s.OwnerId; OwnerIsPersonal = s.OwnerIsPersonal; Kind = s.Kind;
+        OwnerType = s.OwnerType; OwnerId = s.OwnerId; OwnerIsPersonal = s.OwnerIsPersonal; Kind = s.Kind; SaleId = s.SaleId;
         LocationId = s.LocationId; LocationIsStation = s.LocationIsStation;
         BuyerId = s.BuyerId; BuyerKind = s.BuyerKind; TypeId = s.TypeId;
 
@@ -93,6 +97,7 @@ public class SaleListingRowVm : ReactiveObject
         if (s.CostOn(basis) is double c)
         {
             var profit = s.KeptRaw - c;
+            HasCost = true; CostRaw = c;
             ProfitRaw = profit; Profit = MarketFmt.Isk(profit);
             var pct = c != 0 ? profit / c * 100 : (double?)null;
             ProfitPctRaw = pct ?? double.MinValue;
@@ -122,6 +127,7 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
     private readonly SalesHistory   _sales;
     private readonly AppErrorLogger _errorLogger;
     private readonly SaleCostBasis  _basis;
+    private readonly MarketDetailsService _market;
 
     private readonly List<SaleRowVm> _all = new();
     public ObservableCollection<SaleListingRowVm> Rows { get; } = new();
@@ -173,22 +179,109 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
     private string _dateThru = "";
     public string DateThru { get => _dateThru; set { this.RaiseAndSetIfChanged(ref _dateThru, value); ApplyFilters(); } }
 
+    private SaleListingRowVm? _selectedRow;
+    public SaleListingRowVm? SelectedRow
+    {
+        get => _selectedRow;
+        // The grid lets go of its row while the list is filled again.
+        set { if (_filling) return; this.RaiseAndSetIfChanged(ref _selectedRow, value); ShowPicked(); }
+    }
+    private bool _filling;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the sale picked, beside the list; null with none picked.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private (string Kind, long SaleId)? _detailsOf;
+
+    private void ShowPicked()
+    {
+        var sale = _selectedRow is { } row ? _all.FirstOrDefault(s => s.Kind == row.Kind && s.SaleId == row.SaleId) : null;
+        if (sale is null || _selectedRow is not { } r) { _detailsOf = null; Details = null; return; }
+        // The same sale read again: its figures may have changed, the panel and its chart stay.
+        if (Details is { } shown && _detailsOf == (r.Kind, r.SaleId)) { shown.Groups = DetailsOf(r, sale); return; }
+        _detailsOf = (r.Kind, r.SaleId);
+        Details = new(r.TypeId, r.Item, () => SelectedRow = null) { Under = $"{sale.KindText} · {r.WhenText}", Groups = DetailsOf(r, sale) };
+        _ = ReadPricesAsync(Details, r);
+    }
+
+    private List<RowDetailGroup> DetailsOf(SaleListingRowVm r, SaleRowVm s)
+    {
+        var cost  = s.CostOn(_basis);
+        var tone  = cost is null ? FigureTone.Plain : r.ProfitRaw >= 0 ? FigureTone.Good : FigureTone.Bad;
+        var units = s.Parts.Count == 1 ? s.Parts[0].Quantity : 0;
+        List<RowDetailLine> sale = [];
+        void Say(string label, string value, FigureTone of = FigureTone.Plain) { if (value.Length > 0) sale.Add(new(label, value, of)); }
+        Say(SalesText.ColOwner,    r.Owner);
+        Say(SalesText.ColBuyer,    r.Buyer);
+        Say(SalesText.ColLocation, r.Location);
+        Say(SalesText.ColUnits,    units > 0 ? s.Units : "");
+        Say(SalesText.DetailEach,  units > 1 ? IskText.Exact(s.TotalRaw / units) : "");
+        Say(SalesText.ColAmount,   IskText.Exact(s.TotalRaw));
+        Say(SalesText.ColFees,     IskText.Exact(s.FeesRaw));
+        Say(_basis == SaleCostBasis.BuildCost ? SalesText.ColBuildCost : MarketText.ColMarketValue, cost is { } c ? IskText.Exact(c) : "—");
+        Say(SalesText.ColProfit,   cost is null ? "—" : IskText.Exact(r.ProfitRaw), tone);
+        Say(SalesText.ColProfit2,  r.ProfitPct, tone);
+        List<RowDetailGroup> groups = [new(SalesText.DetailThisSale, sale)];
+        if (SalesTrackerViewModel.SoldIn(s) is { } sold) groups.Add(sold);
+        return groups;
+    }
+
+    private async Task ReadPricesAsync(RowDetailsViewModel details, SaleListingRowVm r)
+    {
+        if (r.LocationId <= 0 || r.TypeId <= 0) return;
+        try
+        {
+            if (await Task.Run(() => _market.PricesAtAsync(r.LocationId, r.TypeId, RowDetailsViewModel.ChartDays)) is { } prices)
+                details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errorLogger.Log(nameof(SaleListingViewModel), nameof(ReadPricesAsync), ex); }
+    }
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the sales listed come to.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    /// <summary>Profit is of the sales whose cost is known, and its share is of that cost, as in the columns.</summary>
+    private static List<HeadlineFigure> HeadlineOf(List<SaleListingRowVm> rows)
+    {
+        if (rows.Count == 0) return [];
+        List<HeadlineFigure> figures = [new(SalesText.ColSales, IskText.Short(rows.Sum(r => r.AmountRaw)))];
+        var costed = rows.Where(r => r.HasCost).ToList();
+        if (costed.Count == 0) return figures;
+
+        var profit = costed.Sum(r => r.ProfitRaw);
+        var cost   = costed.Sum(r => r.CostRaw);
+        var tone   = profit < 0 ? FigureTone.Bad : FigureTone.Good;
+        var tip    = costed.Count < rows.Count ? string.Format(SalesText.UncostedNote, rows.Count - costed.Count) : null;
+        figures.Add(new(SalesText.ColProfit, IskText.Short(profit), tone) { Tip = tip });
+        if (cost > 0) figures.Add(new(SalesText.ColProfit2, $"{profit / cost * 100:N1}%", tone) { Tip = tip });
+        if (costed.Where(r => r.TypeId > 0).GroupBy(r => r.TypeId).Select(g => (g.First().ItemName, g.Key, Profit: g.Sum(r => r.ProfitRaw))).OrderByDescending(g => g.Profit).FirstOrDefault() is { Profit: > 0 } best)
+            figures.Add(new(MarketText.HeadBestItem, best.ItemName) { TypeId = best.Key, Gain = IskText.Short(best.Profit) });
+        return figures;
+    }
+
     private bool _isLoading;
     public bool IsLoading { get => _isLoading; private set => this.RaiseAndSetIfChanged(ref _isLoading, value); }
 
     private string _statusText = "";
     public string StatusText { get => _statusText; private set => this.RaiseAndSetIfChanged(ref _statusText, value); }
 
-    public SaleListingViewModel(SalesHistory sales, AppErrorLogger errorLogger, SaleCostBasis basis)
+    public SaleListingViewModel(SalesHistory sales, AppErrorLogger errorLogger, MarketDetailsService market, SaleCostBasis basis)
     {
         _sales       = sales;
         _errorLogger = errorLogger;
         _basis       = basis;
+        _market      = market;
         Title = basis == SaleCostBasis.BuildCost ? SalesText.TitleSaleListingBuild : SalesText.TitleSaleListingMarket;
 
         _selectedOwner = OwnerOptions[1];
         _selectedType  = SaleTypeOptions[0];
-        _dateFrom      = AppClock.UtcDateTime.AddDays(-90).ToString("yyyy-MM-dd");
+        _dateFrom      = AppClock.UtcDateTime.AddDays(-90).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         _life.Keep(Observable.Interval(TimeSpan.FromMinutes(5))
             .ObserveOnUi("SaleListing.AutoRefresh")
@@ -205,7 +298,7 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
     public void SetPeriodDays(int days)
     {
         _dateThru = "";
-        _dateFrom = AppClock.UtcDateTime.AddDays(-days).ToString("yyyy-MM-dd");
+        _dateFrom = AppClock.UtcDateTime.AddDays(-days).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         this.RaisePropertyChanged(nameof(DateFrom));
         this.RaisePropertyChanged(nameof(DateThru));
         ApplyFilters();
@@ -253,8 +346,13 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
         if (TryDate(_dateThru, out var thru)) q = q.Where(r => r.When.UtcDateTime.Date <= thru);
 
         var list = q.Select(r => new SaleListingRowVm(r, _basis)).ToList();
+        var picked = _selectedRow is { } p ? (p.Kind, p.SaleId) : default;
+        _filling = true;
         Rows.Clear();
         foreach (var r in list) Rows.Add(r);
+        _filling    = false;
+        Headline    = HeadlineOf(list);
+        SelectedRow = list.FirstOrDefault(r => (r.Kind, r.SaleId) == picked);
         _ = Task.WhenAll(list.Select(r => r.LoadIconAsync()));   // one batch, off the cache after the first time
         StatusText = list.Count == 0 ? SalesText.NoSalesMatch : Plurals.Format(SalesText.ResourceManager, nameof(SalesText.SalesCountOther), list.Count);
     }

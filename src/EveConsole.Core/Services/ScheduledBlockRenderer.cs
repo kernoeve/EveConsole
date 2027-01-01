@@ -102,7 +102,7 @@ public sealed class MessageBlock
     [JsonIgnore]
     public bool UsesSlackRich => Type switch
     {
-        TypeTop10 or TypeProjects or TypeIndustryOpps => SlackRich,
+        TypeTop10 or TypeMonthly or TypeProjects or TypeIndustryOpps => SlackRich,
 
         // Text says so by having a box at all.
         TypeText => SlackBoxWidth.IsBox(BoxWidth),
@@ -917,6 +917,15 @@ public class ScheduledBlockRenderer(
                     said.AddRange(lists.Select(l => l.Title));
                 }
             }
+            else if (b.UsesSlackRich && b.Type == MessageBlock.TypeMonthly)
+            {
+                if (await MonthlySummaryAsync(b, nowUtc, ct) is { } month)
+                {
+                    items.AddRange(SlackRichBlocks.SummaryBoxes(month.Header, AlarmsText.RichSummaryCompared,
+                        SlackRichBlocks.EntityImage(b.CorpId, "corporation", 128), MonthlySummaryReport.SlackSections(month.Lines)));
+                    said.Add(month.Header);
+                }
+            }
             else if (b.UsesSlackRich && b.Type == MessageBlock.TypeProjects)
             {
                 var boxes = await StandingProjectsBoxesAsync(b, ct);
@@ -1215,9 +1224,15 @@ public class ScheduledBlockRenderer(
     /// <para>⚠️ The same report the screen shows, not a second set of numbers. MonthlySummaryReport
     /// holds what that summary says; both the export button and this ask it.</para>
     /// </summary>
-    private async Task<string> MonthlyAsync(MessageBlock b, DateTime nowUtc, string formatName, CancellationToken ct)
+    private async Task<string> MonthlyAsync(MessageBlock b, DateTime nowUtc, string formatName, CancellationToken ct) =>
+        await MonthlySummaryAsync(b, nowUtc, ct) is { } month
+            ? MonthlySummaryReport.Export(month.Lines, month.Header, formatName)
+            : "";
+
+    private async Task<(List<MonthlySummaryReport.SummaryLine> Lines, string Header)?> MonthlySummaryAsync(
+        MessageBlock b, DateTime nowUtc, CancellationToken ct)
     {
-        if (b.CorpId <= 0) return "";
+        if (b.CorpId <= 0) return null;
 
         var (year, month, _) = Month(b.MonthsBack, nowUtc);
 
@@ -1232,7 +1247,7 @@ public class ScheduledBlockRenderer(
             year,
             titles.HeaderPrefix);
 
-        return MonthlySummaryReport.Export(lines, header, formatName);
+        return (lines, header);
     }
 
     /// <summary>
@@ -1274,7 +1289,7 @@ public class ScheduledBlockRenderer(
         var heading = b.SectionTitle.Trim();
 
         return StandingProjectReport.Export(
-            [.. wanted], heading, b.ProjectType, b.ShowHeaders, b.ShowIskLeft, b.ShowLastCompleted, formatName, b.IntroText);
+            [.. wanted], heading, b.ProjectType, b.ShowHeaders, b.ShowIskLeft, b.ShowLastCompleted, formatName, b.IntroText, b.ProjectFilter);
     }
 
     /// <summary>The same rows, columns and order as the text table, in a box.</summary>
@@ -1283,7 +1298,7 @@ public class ScheduledBlockRenderer(
         var wanted = await StandingProjectRowsAsync(b, ct);
         if (wanted.Count == 0) return [];
 
-        var cols = StandingProjectReport.Columns(b.ProjectType, b.ShowIskLeft, b.ShowLastCompleted, bareIsk: true);
+        var cols = StandingProjectReport.Columns(b.ProjectType, b.ShowIskLeft, b.ShowLastCompleted, bareIsk: true, b.ProjectFilter);
 
         return SlackRichBlocks.ListBoxes(new SlackListBox(
             StandingProjectReport.BoxTitle(b.SectionTitle, b.ProjectType, b.ProjectFilter),

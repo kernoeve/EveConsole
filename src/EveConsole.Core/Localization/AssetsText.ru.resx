@@ -737,11 +737,23 @@ Warrior II 5
   <data name="TabValues" xml:space="preserve">
     <value>Стоимость</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>объём</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>Выгоднее всего</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>предметы / единицы</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>Предметы</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0} ед.</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>Не оценено</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>За штуку</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>Все {0}</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>фильтр по названию предмета…</value>
@@ -1816,5 +1828,62 @@ Warrior II 5
   </data>
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>В этом файле нет групп.</value>
+  </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>Ниже цели</value>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>Купить недостающее</value>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>Построить недостающее</value>
+  </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>Уровень</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>Нужно</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>Есть или в пути</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>Не хватает</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>Лишнее</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>Что учитывается</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>Где находится имущество</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>Чтобы восполнить нехватку</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>Место {0}</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>Недостающие предметы без цены, не учтены: {0:N0}</value>
+  </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>Стопки</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>Места</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>Эта стопка</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>Всего</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>Другие места ({0})</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>Стоимость постройки за штуку</value>
   </data>
 </root>

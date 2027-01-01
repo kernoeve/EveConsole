@@ -245,6 +245,7 @@ public partial class ItemValuationView : UserControl
             columns[0].CellStyleClasses.Add("gs");   // the line where one station's wash ends and the next begins
             foreach (var column in columns)
             {
+                column.CellStyleClasses.Add("num");
                 column.CellStyleClasses.Add(CellClasses[index % 3]);
                 CompareGrid.Columns.Add(column);
             }

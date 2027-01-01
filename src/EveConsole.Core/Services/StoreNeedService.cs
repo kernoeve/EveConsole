@@ -63,6 +63,13 @@ public sealed class StoreNeedService(
         return result;
     }
 
+    /// <summary>The postings a store buys into "only what's needed": those <see cref="ForPostingAsync"/> has an answer for.</summary>
+    public async Task<HashSet<int>> TrackedPostingsAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return [.. await db.StorePostings.AsNoTracking().Where(p => p.Side == StorePosting.Buy && p.TrackNeed).Select(p => p.PostingId).Distinct().ToListAsync(ct).ConfigureAwait(false)];
+    }
+
     /// <summary>
     /// For the Sale Postings screen: the need for a posting's items, with the open offers of every
     /// store that buys into it "only what's needed" — usually one. Null when no store does, and

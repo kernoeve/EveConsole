@@ -54,6 +54,11 @@ public class WalletJournalRowVm
     private readonly long   _ownerId;
     private readonly string _ownerType;
 
+    /// <summary>Which entry it is: the same one can be in two wallets of the user's.</summary>
+    public (long, long, int?) Key { get; }
+    public string   Reason { get; }
+    public decimal? Tax    { get; }
+
     public bool HasOwnerLink => _ownerId > 0 && OwnerText.Length > 0;
     public void OpenOwner() => EntityNavigator.Instance.Entity(
         _ownerType == "corporation" ? EntityKind.PlayerCorp : EntityKind.Pilot, _ownerId);
@@ -62,6 +67,9 @@ public class WalletJournalRowVm
         IReadOnlyDictionary<long, string>        ownerNames,
         IReadOnlyDictionary<(long, int), string> divisionNames)
     {
+        Key          = (e.EsiId, e.OwnerId, e.Division);
+        Reason       = e.Description is null ? "" : e.Reason ?? "";   // without a description the reason is shown as one
+        Tax          = e.Tax;
         DateRaw      = e.Date;
         DateText     = e.Date.ToLocalTime().ToString(CommonText.DateMonthDayTime);
         RefTypeText  = FormatRefType(e.RefType);
@@ -115,6 +123,10 @@ public class WalletTransactionRowVm
     private readonly long   _ownerId;
     private readonly string _ownerType;
 
+    public int  TypeId     => _typeId;
+    public long LocationId => _locationId;
+    public (long, long) Key { get; }
+
     public bool HasItemLink     => _typeId     > 0 && TypeName.Length     > 0;
     public bool HasLocationLink => _locationId > 0 && LocationName.Length > 0;
     public bool HasOwnerLink    => _ownerId    > 0 && OwnerText.Length    > 0;
@@ -141,6 +153,7 @@ public class WalletTransactionRowVm
         IReadOnlyDictionary<long, string>        locationNames,
         IReadOnlyDictionary<(long, int), string> divisionNames)
     {
+        Key          = (t.TransactionId, t.OwnerId);
         DateText     = t.Date.ToLocalTime().ToString(CommonText.DateMonthDayTime);
         // In the interface language: the grid is all that reads it, and the filter matches both.
         TypeName     = typeNames.TryGetValue(t.TypeId, out var n) ? SdeNames.Type(t.TypeId, n) : string.Format(CommonText.TypeNumbered, t.TypeId);
@@ -195,6 +208,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
 
     private readonly WalletLedger   _ledger;
     private readonly OwnerDirectory _owners;
+    private readonly MarketDetailsService _market;
     private readonly AppErrorLogger _errorLogger;
     private bool _initialized;
 
@@ -218,13 +232,27 @@ public class WalletViewModel : ReactiveObject, IDisposable
 
     public bool ShowDivisions => _selectedOwner?.IsCorp == true;
 
-    // ── Balance ───────────────────────────────────────────────────────────────
+    // ── What it comes to ──────────────────────────────────────────────────────
 
-    private string _balanceText = "—";
-    public string BalanceText
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the owner has, and what came in and went out over the period.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
     {
-        get => _balanceText;
-        private set => this.RaiseAndSetIfChanged(ref _balanceText, value);
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(decimal balance, decimal income, decimal expenses, string period)
+    {
+        var net = income - expenses;
+        return
+        [
+            new(FinanceText.ColBalance, IskText.Short(balance)),
+            new(FinanceText.Income,     IskText.Short(income)) { Tip = period },
+            new(FinanceText.Expenses,   IskText.Short(expenses)) { Tip = period },
+            new(FinanceText.HeadNet,    IskText.Short(net), net > 0 ? FigureTone.Good : net < 0 ? FigureTone.Bad : FigureTone.Plain) { Tip = period },
+        ];
     }
 
     // ── Period ────────────────────────────────────────────────────────────────
@@ -326,6 +354,91 @@ public class WalletViewModel : ReactiveObject, IDisposable
         set { this.RaiseAndSetIfChanged(ref _selectedTxnSort, value ?? TxnSortOptions[0]); ReloadTxn(); }
     }
 
+    // ── The row picked ────────────────────────────────────────────────────────
+
+    private bool _filling;   // a page being put in lets go of the row picked
+
+    private WalletJournalRowVm? _selectedJournal;
+    public WalletJournalRowVm? SelectedJournal
+    {
+        get => _selectedJournal;
+        set
+        {
+            if (_filling) return;
+            var same = value is not null && _selectedJournal?.Key == value.Key;
+            this.RaiseAndSetIfChanged(ref _selectedJournal, value);
+            if (!same || JournalDetails is null) JournalDetails = value is null ? null : DetailsOf(value);
+        }
+    }
+
+    private RowDetailsViewModel? _journalDetails;
+    /// <summary>The whole of the entry picked, beside the journal; null with none picked.</summary>
+    public RowDetailsViewModel? JournalDetails { get => _journalDetails; private set => this.RaiseAndSetIfChanged(ref _journalDetails, value); }
+
+    private RowDetailsViewModel DetailsOf(WalletJournalRowVm r)
+    {
+        List<RowDetailLine> lines =
+        [
+            new(FinanceText.ColAmount,          $"{r.AmountRaw:+#,0.00;-#,0.00;0} ISK", r.AmountRaw < 0 ? FigureTone.Bad : FigureTone.Good),
+            new(FinanceText.DetailBalanceAfter, $"{r.BalanceRaw:N2} ISK"),
+        ];
+        if (r.Tax is { } tax and not 0)  lines.Add(new(FinanceText.DetailTax,    $"{tax:N2} ISK"));
+        if (r.OwnerText.Length > 0)      lines.Add(new(FinanceText.ColOwner,     r.OwnerText) { Open = r.HasOwnerLink ? r.OpenOwner : null });
+        if (r.DivisionText.Length > 0)   lines.Add(new(FinanceText.DetailDivision, r.DivisionText));
+        if (r.Reason.Length > 0)         lines.Add(new(FinanceText.DetailReason, r.Reason));
+        return new(0, r.RefTypeText, () => SelectedJournal = null) { Under = r.DateText, Text = r.Description, Groups = [new(FinanceText.DetailThisEntry, lines)] };
+    }
+
+    private WalletTransactionRowVm? _selectedTxn;
+    public WalletTransactionRowVm? SelectedTxn
+    {
+        get => _selectedTxn;
+        set
+        {
+            if (_filling) return;
+            var same = value is not null && _selectedTxn?.Key == value.Key;
+            this.RaiseAndSetIfChanged(ref _selectedTxn, value);
+            if (same && TxnDetails is not null) return;
+            TxnDetails = value is null ? null : DetailsOf(value);
+            if (value is not null) _ = ReadPricesAsync(TxnDetails!, value);
+        }
+    }
+
+    private RowDetailsViewModel? _txnDetails;
+    /// <summary>What is known about the transaction picked and its item; null with none picked.</summary>
+    public RowDetailsViewModel? TxnDetails { get => _txnDetails; private set => this.RaiseAndSetIfChanged(ref _txnDetails, value); }
+
+    private RowDetailsViewModel DetailsOf(WalletTransactionRowVm r)
+    {
+        var bought = r.TotalRaw < 0;
+        List<RowDetailLine> lines =
+        [
+            new(bought ? MarketText.HeadBought : MarketText.HeadSold, r.Quantity),
+            new(FinanceText.ColUnitPrice, $"{r.UnitPriceRaw:N2} ISK"),
+            new(FinanceText.ColTotal,     $"{Math.Abs(r.TotalRaw):N2} ISK", bought ? FigureTone.Bad : FigureTone.Good),
+        ];
+        if (r.LocationName.Length > 0) lines.Add(new(FinanceText.ColLocation, r.LocationName) { Open = r.HasLocationLink ? r.OpenLocation : null });
+        if (r.OwnerText.Length > 0)    lines.Add(new(FinanceText.ColOwner,    r.OwnerText)    { Open = r.HasOwnerLink ? r.OpenOwner : null });
+        if (r.DivisionText.Length > 0) lines.Add(new(FinanceText.DetailDivision, r.DivisionText));
+        return new(r.TypeId, r.TypeName, () => SelectedTxn = null) { Under = r.DateText, Groups = [new(FinanceText.DetailThisTransaction, lines)] };
+    }
+
+    private async Task ReadPricesAsync(RowDetailsViewModel details, WalletTransactionRowVm r)
+    {
+        try
+        {
+            // Off the UI thread: SQLite answers on whatever thread asks.
+            if (await Task.Run(() => _market.PricesAtAsync(r.LocationId, r.TypeId, RowDetailsViewModel.ChartDays)) is { } prices)
+                details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errorLogger.Log(nameof(WalletViewModel), nameof(ReadPricesAsync), ex); }
+    }
+
+    /// <summary>How many of the filters under More filters are doing something.</summary>
+    public int JournalMoreInUse => Set(_journalOwnerFilter) + Set(_journalDivFilter) + (_journalFromDate is null ? 0 : 1) + (_journalThruDate is null ? 0 : 1);
+    public int TxnMoreInUse     => Set(_txnLocationFilter) + Set(_txnOwnerFilter) + Set(_txnDivFilter);
+    private static int Set(string filter) => string.IsNullOrWhiteSpace(filter) ? 0 : 1;
+
     // ── Journal filters ───────────────────────────────────────────────────────
 
     private string _journalTypeFilter  = "";
@@ -342,22 +455,22 @@ public class WalletViewModel : ReactiveObject, IDisposable
     public string JournalOwnerFilter
     {
         get => _journalOwnerFilter;
-        set { this.RaiseAndSetIfChanged(ref _journalOwnerFilter, value); _ = DebounceJournalAsync(); }
+        set { this.RaiseAndSetIfChanged(ref _journalOwnerFilter, value); this.RaisePropertyChanged(nameof(JournalMoreInUse)); _ = DebounceJournalAsync(); }
     }
     public string JournalDivFilter
     {
         get => _journalDivFilter;
-        set { this.RaiseAndSetIfChanged(ref _journalDivFilter, value); _ = DebounceJournalAsync(); }
+        set { this.RaiseAndSetIfChanged(ref _journalDivFilter, value); this.RaisePropertyChanged(nameof(JournalMoreInUse)); _ = DebounceJournalAsync(); }
     }
     public DateTime? JournalFromDate
     {
         get => _journalFromDate;
-        set { this.RaiseAndSetIfChanged(ref _journalFromDate, value); ReloadJournal(); }
+        set { this.RaiseAndSetIfChanged(ref _journalFromDate, value); this.RaisePropertyChanged(nameof(JournalMoreInUse)); ReloadJournal(); }
     }
     public DateTime? JournalThruDate
     {
         get => _journalThruDate;
-        set { this.RaiseAndSetIfChanged(ref _journalThruDate, value); ReloadJournal(); }
+        set { this.RaiseAndSetIfChanged(ref _journalThruDate, value); this.RaisePropertyChanged(nameof(JournalMoreInUse)); ReloadJournal(); }
     }
 
     public ReactiveCommand<Unit, Unit> ClearJournalFiltersCommand { get; }
@@ -396,17 +509,17 @@ public class WalletViewModel : ReactiveObject, IDisposable
     public string TxnLocationFilter
     {
         get => _txnLocationFilter;
-        set { this.RaiseAndSetIfChanged(ref _txnLocationFilter, value); _ = DebounceTxnAsync(); }
+        set { this.RaiseAndSetIfChanged(ref _txnLocationFilter, value); this.RaisePropertyChanged(nameof(TxnMoreInUse)); _ = DebounceTxnAsync(); }
     }
     public string TxnOwnerFilter
     {
         get => _txnOwnerFilter;
-        set { this.RaiseAndSetIfChanged(ref _txnOwnerFilter, value); _ = DebounceTxnAsync(); }
+        set { this.RaiseAndSetIfChanged(ref _txnOwnerFilter, value); this.RaisePropertyChanged(nameof(TxnMoreInUse)); _ = DebounceTxnAsync(); }
     }
     public string TxnDivFilter
     {
         get => _txnDivFilter;
-        set { this.RaiseAndSetIfChanged(ref _txnDivFilter, value); _ = DebounceTxnAsync(); }
+        set { this.RaiseAndSetIfChanged(ref _txnDivFilter, value); this.RaisePropertyChanged(nameof(TxnMoreInUse)); _ = DebounceTxnAsync(); }
     }
 
     public ReactiveCommand<Unit, Unit> ClearTxnFiltersCommand { get; }
@@ -453,10 +566,11 @@ public class WalletViewModel : ReactiveObject, IDisposable
 
     // ── Constructor ───────────────────────────────────────────────────────────
 
-    public WalletViewModel(WalletLedger ledger, OwnerDirectory owners, AppErrorLogger errorLogger)
+    public WalletViewModel(WalletLedger ledger, OwnerDirectory owners, MarketDetailsService market, AppErrorLogger errorLogger)
     {
         _ledger      = ledger;
         _owners      = owners;
+        _market      = market;
         _errorLogger = errorLogger;
 
         Periods =
@@ -481,6 +595,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
             _journalDivFilter   = ""; this.RaisePropertyChanged(nameof(JournalDivFilter));
             _journalFromDate    = null; this.RaisePropertyChanged(nameof(JournalFromDate));
             _journalThruDate    = null; this.RaisePropertyChanged(nameof(JournalThruDate));
+            this.RaisePropertyChanged(nameof(JournalMoreInUse));
             ReloadJournal();
         });
         ClearTxnFiltersCommand = ReactiveCommand.Create(() =>
@@ -490,6 +605,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
             _txnLocationFilter  = ""; this.RaisePropertyChanged(nameof(TxnLocationFilter));
             _txnOwnerFilter     = ""; this.RaisePropertyChanged(nameof(TxnOwnerFilter));
             _txnDivFilter       = ""; this.RaisePropertyChanged(nameof(TxnDivFilter));
+            this.RaisePropertyChanged(nameof(TxnMoreInUse));
             ReloadTxn();
         });
         _ = InitAsync();
@@ -550,10 +666,12 @@ public class WalletViewModel : ReactiveObject, IDisposable
             var cutoff = AppClock.UtcNow.AddHours(-_selectedPeriod.Hours);
 
             StatusText = FinanceText.LoadingBalances;
-            BalanceText = IskText.Short((decimal)await _ledger.BalanceAsync(KeyOf(owner))) + " ISK";
+            var balance = (decimal)await _ledger.BalanceAsync(KeyOf(owner));
 
             StatusText = FinanceText.BuildingCharts;
-            await BuildChartsAsync(owner, cutoff);
+            var period = _selectedPeriod.ToString();
+            var (income, expenses) = await BuildChartsAsync(owner, cutoff);
+            Headline = HeadlineOf(balance, income, expenses, period);
 
             if (owner?.IsCorp == true)
             {
@@ -600,8 +718,15 @@ public class WalletViewModel : ReactiveObject, IDisposable
                 _selectedJournalSort.Sql, JournalPager.CurrentPage, GridPager.PageSize);
             JournalPager.TotalCount = page.Total;
             JournalPager.ClampToRange();
-            JournalRows.Clear();
-            foreach (var r in page.Entries) JournalRows.Add(new WalletJournalRowVm(r, page.OwnerNames, page.Divisions));
+            var picked = _selectedJournal?.Key;
+            _filling = true;
+            try
+            {
+                JournalRows.Clear();
+                foreach (var r in page.Entries) JournalRows.Add(new WalletJournalRowVm(r, page.OwnerNames, page.Divisions));
+            }
+            finally { _filling = false; }
+            SelectedJournal = picked is null ? null : JournalRows.FirstOrDefault(r => r.Key == picked);
         }
         catch (Exception ex)
         {
@@ -635,9 +760,16 @@ public class WalletViewModel : ReactiveObject, IDisposable
             // and otherwise a wait for the one background load, the first time.
             await SdeNames.EnsureLoadedAsync();
 
-            TransactionRows.Clear();
-            foreach (var r in page.Entries)
-                TransactionRows.Add(new WalletTransactionRowVm(r, page.TypeNames, page.OwnerNames, page.PlaceNames, page.Divisions));
+            var picked = _selectedTxn?.Key;
+            _filling = true;
+            try
+            {
+                TransactionRows.Clear();
+                foreach (var r in page.Entries)
+                    TransactionRows.Add(new WalletTransactionRowVm(r, page.TypeNames, page.OwnerNames, page.PlaceNames, page.Divisions));
+            }
+            finally { _filling = false; }
+            SelectedTxn = picked is null ? null : TransactionRows.FirstOrDefault(r => r.Key == picked);
         }
         catch (Exception ex)
         {
@@ -646,7 +778,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private async Task BuildChartsAsync(WalletOwnerOption? owner, DateTimeOffset cutoff)
+    private async Task<(decimal Income, decimal Expenses)> BuildChartsAsync(WalletOwnerOption? owner, DateTimeOffset cutoff)
     {
         var byType = await _ledger.TotalsByTypeAsync(KeyOf(owner), cutoff);
 
@@ -665,11 +797,11 @@ public class WalletViewModel : ReactiveObject, IDisposable
         var indyTax      = Of(FinanceText.SliceIndustryTax,       false);
         var otherExpense = Of(FinanceText.SliceOtherExpenses,     false);
 
-        BuildPieCharts(mktSell, npcBounty, contractInc, otherIncome,
-                       mktBuy, brokerFees, txnTax, indyTax, otherExpense, contractExp);
+        return BuildPieCharts(mktSell, npcBounty, contractInc, otherIncome,
+                              mktBuy, brokerFees, txnTax, indyTax, otherExpense, contractExp);
     }
 
-    private void BuildPieCharts(
+    private (decimal Income, decimal Expenses) BuildPieCharts(
         decimal mktSell,   decimal npcBounty,  decimal contractInc, decimal otherIncome,
         decimal mktBuy,    decimal brokerFee,  decimal txnTax,      decimal indyTax,
         decimal otherExpense, decimal contractExp)
@@ -712,6 +844,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
         var expTotal = mktBuy + contractExp + brokerFee + txnTax + indyTax + otherExpense;
         IncomeTotalText  = incTotal  > 0 ? IskText.Short(incTotal)  + " ISK" : "";
         ExpenseTotalText = expTotal  > 0 ? IskText.Short(expTotal)  + " ISK" : "";
+        return (incTotal, expTotal);
     }
 
     /// <summary>Whose wallet a choice is: null for everybody's.</summary>

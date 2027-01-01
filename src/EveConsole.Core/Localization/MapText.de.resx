@@ -145,9 +145,6 @@
   <data name="ColStatus" xml:space="preserve">
     <value>Status</value>
   </data>
-  <data name="SelectAStructureAboveNote" xml:space="preserve">
-    <value>Wählen Sie oben eine Struktur aus, um sie anzusehen und zu bearbeiten.</value>
-  </data>
   <data name="LocationId" xml:space="preserve">
     <value>Standort-ID</value>
   </data>
@@ -996,6 +993,15 @@
   </data>
   <data name="StatusStructuresUnknownHidden" xml:space="preserve">
     <value>{0} angezeigt · {1} unbekannte ausgeblendet.</value>
+  </data>
+  <data name="StrHeadKnown" xml:space="preserve">
+    <value>Strukturen</value>
+  </data>
+  <data name="StrHeadUnknown" xml:space="preserve">
+    <value>Unbekannt</value>
+  </data>
+  <data name="StrHeadOwners" xml:space="preserve">
+    <value>Besitzende Corporations</value>
   </data>
   <data name="StatusResolving" xml:space="preserve">
     <value>Strukturen werden über ESI aufgelöst…</value>

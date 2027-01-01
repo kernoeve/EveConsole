@@ -1268,6 +1268,51 @@
   <data name="ColAcquired" xml:space="preserve">
     <value>취득</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>이 판매</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>개당 가격</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>판매한 물품</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>이 목록에 있는 이 물품의 모든 판매</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>평균 대비 이 판매</value>
+  </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>판매 등록 총액</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>재고 있는 아이템</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>원가 미만</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>모든 게시물 기준: 재고와 제조 중인 수량을 판매 가격으로 계산합니다. 여러 게시물에 있는 아이템은 각각 계산됩니다.</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>재고</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>제조 중</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>예약됨</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · 직접 지정</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>다음 완료</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>판매 가격</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>판매가 {0}에서 수수료 {1}과 비용 {2}을 뺀 금액입니다.</value>
   </data>
@@ -2472,5 +2517,29 @@
   </data>
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare가 {0}을(를) 거부했습니다: {1}</value>
+  </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>진행 중인 주문</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>수량 부족</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>구매자 지불액</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>지불할 금액</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>제작 비용이 없는 {0}건 제외</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>진행 상황</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>가격과 이익</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>이 주문</value>
   </data>
 </root>

@@ -70,9 +70,6 @@
   <data name="Refresh" xml:space="preserve">
     <value>↻ 更新</value>
   </data>
-  <data name="BalanceLabel" xml:space="preserve">
-    <value>残高：</value>
-  </data>
   <data name="TabOverview" xml:space="preserve">
     <value>概要</value>
   </data>
@@ -123,6 +120,27 @@
   </data>
   <data name="ColBalance" xml:space="preserve">
     <value>残高</value>
+  </data>
+  <data name="HeadNet" xml:space="preserve">
+    <value>差引</value>
+  </data>
+  <data name="DetailThisEntry" xml:space="preserve">
+    <value>この記録</value>
+  </data>
+  <data name="DetailThisTransaction" xml:space="preserve">
+    <value>この取引</value>
+  </data>
+  <data name="DetailBalanceAfter" xml:space="preserve">
+    <value>取引後の残高</value>
+  </data>
+  <data name="DetailTax" xml:space="preserve">
+    <value>税</value>
+  </data>
+  <data name="DetailDivision" xml:space="preserve">
+    <value>部門</value>
+  </data>
+  <data name="DetailReason" xml:space="preserve">
+    <value>理由</value>
   </data>
   <data name="ColOwner" xml:space="preserve">
     <value>所有者</value>

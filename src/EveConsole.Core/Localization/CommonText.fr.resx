@@ -368,7 +368,7 @@
     <value>Nom de l'objet :</value>
   </data>
   <data name="ItemNameFilterHint" xml:space="preserve">
-    <value>Tout ou partie d'un nom</value>
+    <value>Trouver un objet dans la liste</value>
   </data>
   <data name="CountSelected" xml:space="preserve">
     <value>{0} sélectionnés</value>
@@ -597,5 +597,26 @@
   </data>
   <data name="AlarmActionPhone" xml:space="preserve">
     <value>Notifier mon téléphone</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>Plus de filtres</value>
+  </data>
+  <data name="MoreFiltersInUse" xml:space="preserve">
+    <value>Plus de filtres · {0} actifs</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Colonnes</value>
+  </data>
+  <data name="TipColumns" xml:space="preserve">
+    <value>Choisissez les colonnes à afficher. Faites glisser un en-tête pour déplacer une colonne, ou son bord pour la redimensionner : le tableau reste tel que vous le laissez.</value>
+  </data>
+  <data name="ColumnsReset" xml:space="preserve">
+    <value>Réinitialiser les colonnes</value>
+  </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="ColRowMark" xml:space="preserve">
+    <value>Ligne entière</value>
   </data>
 </root>

@@ -145,9 +145,6 @@
   <data name="ColStatus" xml:space="preserve">
     <value>상태</value>
   </data>
-  <data name="SelectAStructureAboveNote" xml:space="preserve">
-    <value>보고 편집하려면 위에서 구조물을 선택하십시오.</value>
-  </data>
   <data name="LocationId" xml:space="preserve">
     <value>위치 ID</value>
   </data>
@@ -990,6 +987,15 @@
   </data>
   <data name="StatusStructuresUnknownHidden" xml:space="preserve">
     <value>{0}개 표시 · 알 수 없는 구조물 {1}개 숨김.</value>
+  </data>
+  <data name="StrHeadKnown" xml:space="preserve">
+    <value>구조물</value>
+  </data>
+  <data name="StrHeadUnknown" xml:space="preserve">
+    <value>알 수 없음</value>
+  </data>
+  <data name="StrHeadOwners" xml:space="preserve">
+    <value>소유 코퍼레이션</value>
   </data>
   <data name="StatusResolving" xml:space="preserve">
     <value>ESI로 구조물을 확인하는 중…</value>

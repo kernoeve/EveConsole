@@ -13,18 +13,6 @@
   <data name="TabActivity24h" xml:space="preserve">
     <value>活動（24時間）</value>
   </data>
-  <data name="PlayersActiveLabel" xml:space="preserve">
-    <value>アクティブなプレイヤー：</value>
-  </data>
-  <data name="IncomeLabel" xml:space="preserve">
-    <value>収入：</value>
-  </data>
-  <data name="ExpensesLabel" xml:space="preserve">
-    <value>支出：</value>
-  </data>
-  <data name="RattingLabel" xml:space="preserve">
-    <value>ラッティング</value>
-  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>キャラクター</value>
   </data>
@@ -33,12 +21,6 @@
   </data>
   <data name="ColValue" xml:space="preserve">
     <value>金額</value>
-  </data>
-  <data name="IndustryLabel" xml:space="preserve">
-    <value>インダストリー</value>
-  </data>
-  <data name="MiningLabel" xml:space="preserve">
-    <value>採掘</value>
   </data>
   <data name="RecentKillsLossesLabel" xml:space="preserve">
     <value>最近のキルとロス</value>
@@ -133,9 +115,6 @@
   <data name="MiningReprocessedValue" xml:space="preserve">
     <value>採掘（再処理価値）</value>
   </data>
-  <data name="TabIncome" xml:space="preserve">
-    <value>収入</value>
-  </data>
   <data name="IncomeByTypeLabel" xml:space="preserve">
     <value>タイプ別の収入</value>
   </data>
@@ -175,14 +154,8 @@
   <data name="ColReason" xml:space="preserve">
     <value>理由</value>
   </data>
-  <data name="TabExpense" xml:space="preserve">
-    <value>支出</value>
-  </data>
   <data name="ExpensesByTypeLabel" xml:space="preserve">
     <value>タイプ別の支出</value>
-  </data>
-  <data name="TabRattingTaxes" xml:space="preserve">
-    <value>ラッティング税</value>
   </data>
   <data name="RattingTaxLabel" xml:space="preserve">
     <value>ラッティング税</value>
@@ -190,35 +163,17 @@
   <data name="DailyRattingTaxLabel" xml:space="preserve">
     <value>日別のラッティング税</value>
   </data>
-  <data name="TabIndustryTaxes" xml:space="preserve">
-    <value>インダストリータックス</value>
-  </data>
   <data name="IndustryTaxLabel" xml:space="preserve">
     <value>インダストリータックス</value>
   </data>
   <data name="DailyIndustryTaxLabel" xml:space="preserve">
     <value>日別のインダストリータックス</value>
   </data>
-  <data name="TabDonations" xml:space="preserve">
-    <value>寄付</value>
-  </data>
-  <data name="DonationsLabel" xml:space="preserve">
-    <value>寄付</value>
-  </data>
-  <data name="ColDonated" xml:space="preserve">
-    <value>寄付額</value>
-  </data>
   <data name="DailyDonationsLabel" xml:space="preserve">
     <value>日別の寄付</value>
   </data>
-  <data name="ColDonor" xml:space="preserve">
-    <value>寄付者</value>
-  </data>
   <data name="TabMining" xml:space="preserve">
     <value>採掘</value>
-  </data>
-  <data name="MiningLedgerLabel" xml:space="preserve">
-    <value>採掘台帳</value>
   </data>
   <data name="NoMiningDataForNote" xml:space="preserve">
     <value>この期間の採掘データはありません。失敗した手順があれば、上のステータス行に表示されます。</value>
@@ -241,9 +196,6 @@
   <data name="TabKillmails" xml:space="preserve">
     <value>キルレポート</value>
   </data>
-  <data name="KillmailsLabel" xml:space="preserve">
-    <value>キルレポート</value>
-  </data>
   <data name="DailyKillsLossesLabel" xml:space="preserve">
     <value>日別のキル・ロス</value>
   </data>
@@ -252,12 +204,6 @@
   </data>
   <data name="TabActive" xml:space="preserve">
     <value>有効</value>
-  </data>
-  <data name="TotalRewardLabel" xml:space="preserve">
-    <value>報酬総額：</value>
-  </data>
-  <data name="RemainingLabel" xml:space="preserve">
-    <value>残り：</value>
   </data>
   <data name="NoActiveCorpProjects" xml:space="preserve">
     <value>有効なコーポレーションプロジェクトはありません。</value>
@@ -334,24 +280,6 @@
   <data name="NoStandingProjectsDefinedNote" xml:space="preserve">
     <value>常設プロジェクトが定義されていません。「+ プロジェクトを追加」をクリックして作成してください。</value>
   </data>
-  <data name="SelectAProjectAboveNote" xml:space="preserve">
-    <value>上でプロジェクトを選択すると、詳細が表示されます。</value>
-  </data>
-  <data name="TabDetails" xml:space="preserve">
-    <value>詳細</value>
-  </data>
-  <data name="ConfigurationLabel" xml:space="preserve">
-    <value>設定</value>
-  </data>
-  <data name="TabContributors" xml:space="preserve">
-    <value>貢献者</value>
-  </data>
-  <data name="ColContributed" xml:space="preserve">
-    <value>貢献量</value>
-  </data>
-  <data name="ColOfTarget" xml:space="preserve">
-    <value>目標に対する%</value>
-  </data>
   <data name="TabTop10Lists" xml:space="preserve">
     <value>トップ10リスト</value>
   </data>
@@ -393,9 +321,6 @@
   </data>
   <data name="MonthlySummaryLabel" xml:space="preserve">
     <value>月次概要</value>
-  </data>
-  <data name="ThisMonth" xml:space="preserve">
-    <value>今月</value>
   </data>
   <data name="Change" xml:space="preserve">
     <value>変化</value>
@@ -1465,9 +1390,6 @@
   <data name="SummaryRowTotalExpenses" xml:space="preserve">
     <value>総支出</value>
   </data>
-  <data name="SummaryRowNetPosition" xml:space="preserve">
-    <value>純収支</value>
-  </data>
   <data name="SummaryRowKills" xml:space="preserve">
     <value>キル</value>
   </data>
@@ -1888,9 +1810,6 @@
   <data name="CsShowTowers" xml:space="preserve">
     <value>スターベース</value>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>ストラクチャ {0} · スターベース {1} · 燃料不足 {2} · 燃料切れ {3}</value>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>読み込み中…</value>
   </data>
@@ -1945,8 +1864,14 @@
   <data name="CsShowSkyhooks" xml:space="preserve">
     <value>スカイフック</value>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>スカイフック {0} 基</value>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>燃料わずか</value>
+  </data>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>装備と不一致</value>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>燃料が{0}日以上もつとき、バーは満杯になります。</value>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>スカイフック</value>
@@ -2008,20 +1933,23 @@
   <data name="DenLevelValue" xml:space="preserve">
     <value>{0} · {1}</value>
   </data>
-  <data name="DenSummaryOther" xml:space="preserve">
-    <value>隠れ家 {0} 件</value>
-  </data>
-  <data name="DenSummaryHigh" xml:space="preserve">
-    <value>アナーキー {1} 以上: {0}</value>
-  </data>
-  <data name="DenSummaryOpsOther" xml:space="preserve">
-    <value>作戦 {0} 件</value>
-  </data>
   <data name="DenInfomorphs" xml:space="preserve">
     <value>インフォモーフ</value>
   </data>
   <data name="DenInfomorphsRate" xml:space="preserve">
     <value>{0}（1時間 +{1}）</value>
+  </data>
+  <data name="DenHeadDens" xml:space="preserve">
+    <value>隠れ家</value>
+  </data>
+  <data name="DenHeadHigh" xml:space="preserve">
+    <value>アナーキー {0} 以上</value>
+  </data>
+  <data name="DenHeadOperations" xml:space="preserve">
+    <value>実行可能な作戦</value>
+  </data>
+  <data name="DenHeadPerHour" xml:space="preserve">
+    <value>1時間 +{0}</value>
   </data>
   <data name="DenDevelopment" xml:space="preserve">
     <value>発展</value>
@@ -2431,12 +2359,6 @@
   <data name="CsColFit" xml:space="preserve">
     <value>装備チェック</value>
   </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0} 件が装備と不一致</value>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>燃料 1日 {0} ISK</value>
-  </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>装備チェック</value>
   </data>
@@ -2619,5 +2541,83 @@
   </data>
   <data name="CareerSoldierOfFortune" xml:space="preserve">
     <value>傭兵</value>
+  </data>
+  <data name="TabWallet" xml:space="preserve">
+    <value>ウォレット</value>
+  </data>
+  <data name="WalletShow" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="WalletAllIncome" xml:space="preserve">
+    <value>すべての収入</value>
+  </data>
+  <data name="WalletAllExpenses" xml:space="preserve">
+    <value>すべての支出</value>
+  </data>
+  <data name="TipPeriodShared" xml:space="preserve">
+    <value>ウォレット、採掘、キルメールに共通の期間</value>
+  </data>
+  <data name="HeadAgainstBefore" xml:space="preserve">
+    <value>{0}（前の期間比）</value>
+  </data>
+  <data name="HeadInMonth" xml:space="preserve">
+    <value>{1}は{0}</value>
+  </data>
+  <data name="HeadMonth" xml:space="preserve">
+    <value>月</value>
+  </data>
+  <data name="HeadLast24Hours" xml:space="preserve">
+    <value>過去24時間</value>
+  </data>
+  <data name="HeadPaidIn" xml:space="preserve">
+    <value>納入者数</value>
+  </data>
+  <data name="HeadPaidInTip" xml:space="preserve">
+    <value>この期間にラッティング税や産業税を納めた、または寄付したすべての人</value>
+  </data>
+  <data name="HeadTopPayer" xml:space="preserve">
+    <value>最多納入者</value>
+  </data>
+  <data name="HeadMiners" xml:space="preserve">
+    <value>採掘したプレイヤー</value>
+  </data>
+  <data name="HeadTopMiner" xml:space="preserve">
+    <value>トップ採掘者</value>
+  </data>
+  <data name="HeadMostMined" xml:space="preserve">
+    <value>最も価値を生んだ鉱石</value>
+  </data>
+  <data name="HeadActiveProjects" xml:space="preserve">
+    <value>進行中のプロジェクト</value>
+  </data>
+  <data name="HeadNearestDone" xml:space="preserve">
+    <value>完了に最も近い</value>
+  </data>
+  <data name="HeadPaidToCorp" xml:space="preserve">
+    <value>コーポレーションへの支払い</value>
+  </data>
+  <data name="HeadPaidOutToThem" xml:space="preserve">
+    <value>本人への支払い</value>
+  </data>
+  <data name="HeadPaidByMonth" xml:space="preserve">
+    <value>納入額（過去12か月）</value>
+  </data>
+  <data name="HeadProject" xml:space="preserve">
+    <value>プロジェクト</value>
+  </data>
+  <data name="HeadProjectAsks" xml:space="preserve">
+    <value>依頼内容</value>
+  </data>
+  <data name="HeadProgress" xml:space="preserve">
+    <value>進捗</value>
+  </data>
+  <data name="HeadContributors" xml:space="preserve">
+    <value>貢献者</value>
+  </data>
+  <data name="ColDestroyed" xml:space="preserve">
+    <value>破壊額</value>
+  </data>
+  <data name="ColLost" xml:space="preserve">
+    <value>損失額</value>
   </data>
 </root>

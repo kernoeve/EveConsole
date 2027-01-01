@@ -1933,4 +1933,61 @@
   <data name="TipOwnedIncludeInvented" xml:space="preserve">
     <value>'보유한 블루프린트만'과 함께: 보유한 블루프린트(원본이든 사본이든)에서 발명되는 아이템도 표시합니다. 즉 T1 BPO나 BPC가 있으면 그 T2 아이템이 나옵니다. 해당 수치에는 발명 비용이 포함됩니다. 다음 계산부터 적용됩니다.</value>
   </data>
+  <data name="OppsHeadWorth" xml:space="preserve">
+    <value>제작할 만함</value>
+  </data>
+  <data name="OppsHeadMargin" xml:space="preserve">
+    <value>일반적인 이익률</value>
+  </data>
+  <data name="TipOppsHeadMargin" xml:space="preserve">
+    <value>목록의 아이템 절반은 이보다 이익률이 높고, 절반은 낮습니다.</value>
+  </data>
+  <data name="OppsHeadSlotDay" xml:space="preserve">
+    <value>슬롯 일당 최고</value>
+  </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>1개 제조</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>그중 재료비</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>그중 작업 비용</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>그 가격의 마진</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>전량 판매 이익</value>
+  </data>
+  <data name="TipOppsHeadSlotDay" xml:space="preserve">
+    <value>작업 슬롯을 하루 사용할 때마다 이익이 가장 큰 아이템입니다.</value>
+  </data>
+  <data name="OppsHeadMonth" xml:space="preserve">
+    <value>30일 최대 이익</value>
+  </data>
+  <data name="TipOppsHeadMonth" xml:space="preserve">
+    <value>지난 30일 동안 이 지역에서 구매된 수량을 모두 제작했다면 이익이 가장 컸을 아이템입니다.</value>
+  </data>
+  <data name="JobsHeadRunning" xml:space="preserve">
+    <value>진행 중</value>
+  </data>
+  <data name="JobsHeadReady" xml:space="preserve">
+    <value>수령 가능</value>
+  </data>
+  <data name="JobsHeadNext" xml:space="preserve">
+    <value>다음 완료</value>
+  </data>
+  <data name="JobsHeadValue" xml:space="preserve">
+    <value>제작 중인 가치</value>
+  </data>
+  <data name="JobDetailJob" xml:space="preserve">
+    <value>이 작업</value>
+  </data>
+  <data name="JobDetailMoney" xml:space="preserve">
+    <value>비용과 가치</value>
+  </data>
+  <data name="JobDetailWhere" xml:space="preserve">
+    <value>담당자와 장소</value>
+  </data>
 </root>

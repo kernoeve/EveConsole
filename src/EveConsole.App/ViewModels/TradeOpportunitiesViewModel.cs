@@ -51,6 +51,10 @@ public class TradeRow
     public string DestUnitVol30dDisplay => $"{DestUnitVol30d:N0}";
     public string DestIskVol30dDisplay  => IskText.Exact(DestIskVol30d);
 
+    /// <summary>What the first and the last unit cost.</summary>
+    public double FirstBuy { get; init; }
+    public double LastBuy  { get; init; }
+
     /// <summary>Where the units come from more than one price.</summary>
     public string? AverageTip { get; init; }
 
@@ -76,6 +80,8 @@ public class TradeRow
         TotalProfit    = line.Profit,
         DestUnitVol30d = line.DestSales.Units,
         DestIskVol30d  = line.DestSales.Isk,
+        FirstBuy       = line.FirstBuy,
+        LastBuy        = line.LastBuy,
         AverageTip     = line.LastBuy > line.FirstBuy
             ? string.Format(MarketText.TipAverageOfOrders, IskText.Exact(line.FirstBuy), IskText.Exact(line.LastBuy)) : null,
         Doubts         = line.Doubts,
@@ -92,6 +98,8 @@ public class TradeOpportunitiesViewModel : ReactiveObject
     private readonly TradeOpportunitiesService _trades;
     private readonly MarketGroupLists     _groupLists;
     private readonly BatchAddService      _batchSvc;
+    private readonly MarketDetailsService _market;
+    private readonly AppErrorLogger       _errors;
 
     // ── Mode ──────────────────────────────────────────────────────────────────
 
@@ -150,24 +158,32 @@ public class TradeOpportunitiesViewModel : ReactiveObject
     public string MinIskVolume
     {
         get => _minIskVolume;
-        set => this.RaiseAndSetIfChanged(ref _minIskVolume, value);
+        set { this.RaiseAndSetIfChanged(ref _minIskVolume, value); this.RaisePropertyChanged(nameof(MoreInUse)); }
     }
 
     private string _minUnitVolume = "";
     public string MinUnitVolume
     {
         get => _minUnitVolume;
-        set => this.RaiseAndSetIfChanged(ref _minUnitVolume, value);
+        set { this.RaiseAndSetIfChanged(ref _minUnitVolume, value); this.RaisePropertyChanged(nameof(MoreInUse)); }
     }
 
     // Each buy is capped at what the destination's region sold in this many days; empty for no
     // cap. Thirty to start: a month's sales is about what a sell order there can expect to move.
-    private string _capDays = "30";
+    private const string CapDaysAtFirst = "30";
+    private string _capDays = CapDaysAtFirst;
     public string CapDays
     {
         get => _capDays;
-        set => this.RaiseAndSetIfChanged(ref _capDays, value);
+        set { this.RaiseAndSetIfChanged(ref _capDays, value); this.RaisePropertyChanged(nameof(MoreInUse)); }
     }
+
+    /// <summary>How many of the filters behind "More filters" change what is listed.</summary>
+    public int MoreInUse => new[]
+    {
+        !string.IsNullOrWhiteSpace(MinIskVolume), !string.IsNullOrWhiteSpace(MinUnitVolume), (CapDays ?? "").Trim() != CapDaysAtFirst,
+        HideDoubtful, ExcludedMarketGroups.Count > 0,
+    }.Count(set => set);
 
     // ── Excluded market groups (and everything nested under them) ────────────
 
@@ -233,7 +249,7 @@ public class TradeOpportunitiesViewModel : ReactiveObject
     public ObservableCollection<TradeRow> Results { get; } = [];
 
     /// <summary>The results as the grid shows them: filtered by name, sorted by its headers. The
-    /// summary below stays the whole list's — the filter only narrows what is looked at.</summary>
+    /// figures above stay the whole list's — the filter only narrows what is looked at.</summary>
     public DataGridCollectionView ResultsView { get; }
 
     /// <summary>Narrows the results to the items whose name contains what was typed, as it is
@@ -248,16 +264,102 @@ public class TradeOpportunitiesViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref _statusText, value);
     }
 
-    private string _summaryVolume  = "";
-    private string _summaryCost    = "";
-    private string _summaryProfit  = "";
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the list comes to, above it; empty until something is worked out.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
 
-    public string SummaryVolume { get => _summaryVolume;  private set => this.RaiseAndSetIfChanged(ref _summaryVolume, value); }
-    public string SummaryCost   { get => _summaryCost;    private set => this.RaiseAndSetIfChanged(ref _summaryCost,   value); }
-    public string SummaryProfit { get => _summaryProfit;  private set => this.RaiseAndSetIfChanged(ref _summaryProfit, value); }
+    private static List<HeadlineFigure> HeadlineOf(List<TradeRow> rows, double? hold, double? budget)
+    {
+        if (rows.Count == 0) return [];
+        double volume = rows.Sum(r => r.TotalVolume), cost = rows.Sum(r => r.TotalCost), profit = rows.Sum(r => r.TotalProfit);
+        var best   = rows.MaxBy(r => r.TotalProfit)!;
+        var marked = rows.Count(r => r.HasDoubts);
 
-    private bool _hasSummary;
-    public bool HasSummary { get => _hasSummary; private set => this.RaiseAndSetIfChanged(ref _hasSummary, value); }
+        List<HeadlineFigure> figures =
+        [
+            new(Plurals.Format(MarketText.ResourceManager, nameof(MarketText.HeadProfitFromOther), rows.Count), IskText.Short(profit), FigureTone.Good),
+            new(MarketText.HeadToSpend, IskText.Short(cost))
+            {
+                Detail = budget is { } most ? string.Format(MarketText.HeadOfLimit, IskText.Short(most)) : "",
+                Filled = cost / budget,
+            },
+            new(MarketText.HeadReturn, $"{(cost > 0 ? profit / cost : 0):P1}"),
+            hold is { } room
+                ? new(MarketText.HeadCargo, string.Format(MarketText.HeadPctFull, volume / room))
+                      { Detail = string.Format(MarketText.HeadVolumeOfHold, volume, room), Filled = volume / room }
+                : new(MarketText.HeadCargo, $"{volume:N0} m³"),
+            new(MarketText.HeadBestItem, best.TypeName) { TypeId = best.TypeId, Gain = IskText.Short(best.TotalProfit) },
+        ];
+        if (marked > 0)
+            figures.Add(HeadlineFigure.Marked(marked));
+        return figures;
+    }
+
+    // ── The row picked, beside the table ──────────────────────────────────────
+
+    private int? _destRegion;   // where the list was worked out for, whatever the boxes say since
+
+    private TradeRow? _selectedRow;
+    public TradeRow? SelectedRow
+    {
+        get => _selectedRow;
+        set
+        {
+            if (value == _selectedRow) return;
+            this.RaiseAndSetIfChanged(ref _selectedRow, value);
+            Details = value is null ? null : DetailsOf(value);
+            if (Details is { } details) _ = ReadPricesAsync(details, value!);
+        }
+    }
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the row picked; null for none.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+
+    private RowDetailsViewModel DetailsOf(TradeRow r) => new(r.TypeId, r.TypeName, () => SelectedRow = null)
+    {
+        Notes  = r.DoubtTip,
+        Groups =
+        [
+            new(MarketText.DetailThisTrade,
+            [
+                new(MarketText.ColQty,         r.QuantityDisplay),
+                new(MarketText.DetailBuyAt,    r.LastBuy > r.FirstBuy ? $"{IskText.Exact(r.FirstBuy)} – {IskText.Exact(r.LastBuy)}" : r.BestSellDisplay),
+                new(MarketText.DetailSellAt,   r.DestPriceDisplay),
+                new(MarketText.ColTotalCost,   r.TotalCostDisplay),
+                new(MarketText.ColTotalProfit, r.TotalProfitDisplay, FigureTone.Good),
+                new(IndustryText.ColMargin,    r.MarginDisplay),
+                new(AssetsText.ColItemVolume,  $"{r.TotalVolumeDisplay} m³"),
+                new(MarketText.ColProfitM,     r.ProfitM3Display),
+            ]),
+        ],
+    };
+
+    private async Task ReadPricesAsync(RowDetailsViewModel details, TradeRow r)
+    {
+        if (_destRegion is not { } region) return;
+        try
+        {
+            var prices = await _market.PricesInAsync(region, r.TypeId, RowDetailsViewModel.ChartDays);
+            List<RowDetailLine> lines = [new(MarketText.DetailUnitsSold, r.DestUnitVol30dDisplay), new("ISK", IskText.Short(r.DestIskVol30d))];
+            if (r.DestUnitVol30d > 0)
+            {
+                double average = r.DestIskVol30d / r.DestUnitVol30d, days = r.Quantity / (r.DestUnitVol30d / 30);
+                lines.Add(new(MarketText.DetailAveragePrice, IskText.Exact(average)));
+                lines.Add(new(MarketText.DetailAgainstAverage, (r.DestPrice / average - 1).ToString("+0.0%;-0.0%;0.0%")));
+                lines.Add(new(MarketText.DetailTimeToSell, days < 1 ? MarketText.DetailUnderADay
+                    : Plurals.Format(MarketText.ResourceManager, nameof(MarketText.DetailAboutDaysOther), (int)Math.Ceiling(days))));
+            }
+            details.Groups = [.. details.Groups, new(string.Format(MarketText.DetailSoldIn, prices.RegionName), lines)];
+            details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors.Log(nameof(TradeOpportunitiesViewModel), nameof(ReadPricesAsync), ex); }
+    }
 
     private bool _isCalculating;
     public bool IsCalculating { get => _isCalculating; private set => this.RaiseAndSetIfChanged(ref _isCalculating, value); }
@@ -268,8 +370,11 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 
     // ── Construction ──────────────────────────────────────────────────────────
 
-    public TradeOpportunitiesViewModel(TradeOpportunitiesService trades, MarketGroupLists groupLists, BatchAddService batchSvc, SellingCosts selling)
+    public TradeOpportunitiesViewModel(TradeOpportunitiesService trades, MarketGroupLists groupLists, BatchAddService batchSvc, SellingCosts selling,
+                                       MarketDetailsService market, AppErrorLogger errors)
     {
+        _market         = market;
+        _errors         = errors;
         Selling         = new SellingCostsViewModel(selling);
         _trades         = trades;
         _groupLists     = groupLists;
@@ -278,6 +383,7 @@ public class TradeOpportunitiesViewModel : ReactiveObject
         ResultsView     = new DataGridCollectionView(Results);
         NameFilter      = new ItemNameFilter<TradeRow>(ResultsView, Results, r => r.TypeName);
         Results.CollectionChanged += (_, _) => NameFilter.Update();
+        ExcludedMarketGroups.CollectionChanged += (_, _) => this.RaisePropertyChanged(nameof(MoreInUse));
         CalculateCommand           = ReactiveCommand.CreateFromTask(CalculateAsync);
         AddExcludedGroupCommand    = ReactiveCommand.CreateFromTask(AddExcludedGroupAsync);
         RemoveExcludedGroupCommand = ReactiveCommand.CreateFromTask<ExcludedMarketGroupVm>(RemoveExcludedGroupAsync);
@@ -297,6 +403,7 @@ public class TradeOpportunitiesViewModel : ReactiveObject
             if (value == _hideDoubtful) return;
             this.RaiseAndSetIfChanged(ref _hideDoubtful, value);
             UiState.SetBool(UiState.TradeHideDoubts, value);
+            this.RaisePropertyChanged(nameof(MoreInUse));
             if (Results.Count > 0 || _hidden > 0) CalculateCommand.Execute().Subscribe();
         }
     }
@@ -411,9 +518,10 @@ public class TradeOpportunitiesViewModel : ReactiveObject
             return;
         }
 
+        SelectedRow = null;
         Results.Clear();
-        HasSummary = false;
-        SummaryVolume = SummaryCost = SummaryProfit = PricesRead = "";
+        Headline = [];
+        PricesRead = "";
         _hidden = 0;
         StatusText = MarketText.StatusCalculating;
         IsCalculating = true;
@@ -435,28 +543,15 @@ public class TradeOpportunitiesViewModel : ReactiveObject
             }
 
             _hidden = plan.Hidden;
+            _destRegion = plan.DestRegion;
             PricesRead = PriceAges.Of((SourceStation.DisplayName, plan.SourceReadAt), (DestinationStation.DisplayName, plan.DestReadAt));
             var list = plan.Lines.Select(TradeRow.Of).ToList();
             // Default display order — highest total profit first. Column headers allow re-sorting.
             foreach (var r in list.OrderByDescending(r => r.TotalProfit)) Results.Add(r);
 
-            var totalVol    = list.Sum(r => r.TotalVolume);
-            var totalCost   = list.Sum(r => r.TotalCost);
-            var totalProfit = list.Sum(r => r.TotalProfit);
-
-            if (list.Count > 0)
-            {
-                SummaryVolume  = cargoM3 is { } hold ? $"{totalVol:N1} / {hold:N0} m³" : $"{totalVol:N1} m³";
-                SummaryCost    = IskText.Exact(totalCost);
-                SummaryProfit  = IskText.Exact(totalProfit);
-                HasSummary     = true;
-                StatusText     = Plurals.Format(MarketText.ResourceManager,
-                                     nameof(MarketText.StatusItemTypesLoadedOther), list.Count, totalVol);
-            }
-            else
-            {
-                StatusText = MarketText.StatusNoOpportunities;
-            }
+            Headline   = HeadlineOf(list, cargoM3, iskCap);
+            StatusText = list.Count == 0 ? MarketText.StatusNoOpportunities
+                       : Plurals.Format(MarketText.ResourceManager, nameof(MarketText.StatusItemTypesLoadedOther), list.Count, list.Sum(r => r.TotalVolume));
             if (plan.Hidden > 0) StatusText += " · " + string.Format(MarketText.DoubtfulHidden, plan.Hidden);
         }
         catch (Exception ex)

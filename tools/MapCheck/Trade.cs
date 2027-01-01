@@ -21,13 +21,13 @@ internal static class TradeChecks
     private const int GGoods = 990_801, GParent = 990_803, GJunk = 990_802;
     private const long Dest = 1_099_100_000_900, Nowhere = 1_099_100_000_901;
 
-    private sealed record Parts(TradeOpportunitiesService Trades, MarketGroupLists Lists, BatchAddService Batch, SellingCosts Selling);
+    private sealed record Parts(TradeOpportunitiesService Trades, MarketGroupLists Lists, BatchAddService Batch, SellingCosts Selling, MarketDetailsService Market, AppErrorLogger Errors);
 
     private static Parts? _parts;
 
     public static async Task SeedAsync(World w)
     {
-        _parts = new Parts(w.Get<TradeOpportunitiesService>(), w.Get<MarketGroupLists>(), w.Get<BatchAddService>(), w.Get<SellingCosts>());
+        _parts = new Parts(w.Get<TradeOpportunitiesService>(), w.Get<MarketGroupLists>(), w.Get<BatchAddService>(), w.Get<SellingCosts>(), w.Get<MarketDetailsService>(), w.Get<AppErrorLogger>());
         await using var db = await w.Db.CreateDbContextAsync();
         // Made at start-up by the app, as it is not in the model.
         await db.Database.ExecuteSqlRawAsync("""
@@ -88,7 +88,7 @@ internal static class TradeChecks
     {
         var p = _parts!;
         await p.Selling.SetAsync(0, 0);   // no fees, until they are what is checked
-        var vm = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling);
+        var vm = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling, p.Market, p.Errors);
         await vm.InitializeAsync();
         var source = vm.Stations.SingleOrDefault(s => s.LocationId == Station);
         var dest = vm.Stations.SingleOrDefault(s => s.LocationId == Dest);
@@ -125,7 +125,8 @@ internal static class TradeChecks
         Check("trade: Ore at the best sell and best buy, the one-ISK order ignored",
               ore is { BestSell: 100, DestPrice: 150, ProfitPerUnit: 50, TotalCost: 20_000, TotalProfit: 10_000, DestUnitVol30d: 200, DestIskVol30d: 30_000 }
               && ore.MarginDisplay == "50.0%" && ore.HasItemLink, $"{ore?.BestSell} {ore?.DestPrice} {ore?.DestUnitVol30d}");
-        Check("trade: the summary", vm.HasSummary && vm.SummaryVolume == "250.0 / 60,000 m³" && vm.SummaryProfit == "11,000.00" && !vm.IsCalculating, vm.SummaryVolume);
+        Check("trade: the summary", Cargo(vm) == "0% full, 250 of 60,000 m³" && vm.Headline[0] is { Figure: "11.0K", Caption: "Profit from 2 items" } && !vm.IsCalculating, Said(vm));
+        Check("trade: the best item and what to check first", vm.Headline is [.., { TypeId: TOre, Gain: "10.0K" }, { IsWarn: true }], Said(vm));
 
         // Trinket's history was never read, so nothing bears its price out.
         var unread = vm.Results.Single(r => r.TypeId == TTrinket);
@@ -145,12 +146,12 @@ internal static class TradeChecks
 
         vm.CargoM3 = "100";
         await Calc();
-        Check("trade: the hold full after 100 Ore", vm.Results.Select(r => (r.TypeId, r.Quantity)).SequenceEqual([(TOre, 100L)]), vm.SummaryVolume);
+        Check("trade: the hold full after 100 Ore", vm.Results.Select(r => (r.TypeId, r.Quantity)).SequenceEqual([(TOre, 100L)]) && Cargo(vm) == "100% full, 100 of 100 m³", Said(vm));
         vm.CargoM3 = "";
         vm.IskCap = "5000";
         await Calc();
         Check("trade: a budget: 50 Ore, nothing else affordable after", vm.Results.Select(r => (r.TypeId, r.Quantity)).SequenceEqual([(TOre, 50L)])
-              && vm.SummaryVolume == "50.0 m³", vm.SummaryVolume);
+              && Cargo(vm) == "50 m³, " && vm.Headline[1] is { Figure: "5.0K", Detail: "of 5.0K", Filled: 1 }, Said(vm));
         vm.IskCap = "";
         vm.CapDays = "";
         await Calc();
@@ -159,7 +160,7 @@ internal static class TradeChecks
         vm.CapDays = "30";
         vm.MinUnitVolume = "1000";
         Equal("trade: nothing the destination takes enough of", MarketText.StatusNoOpportunities, await Calc());
-        Check("trade: no summary then", !vm.HasSummary && vm.Results.Count == 0);
+        Check("trade: no summary then", !vm.HasHeadline && vm.Results.Count == 0);
         vm.MinUnitVolume = "";
         vm.MinIskVolume = "1000";
         await Calc();
@@ -179,13 +180,13 @@ internal static class TradeChecks
         Check("trade: a group left out, once", vm.ExcludedMarketGroups.Select(g => g.MarketGroupId).SequenceEqual([GParent]));
         await Calc();
         Check("trade: what is under it left out too", vm.Results.Select(r => r.TypeId).SequenceEqual([TOre]));
-        var again = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling);
+        var again = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling, p.Market, p.Errors);
         await again.InitializeAsync();
         Check("trade: kept for next time, by name", again.ExcludedMarketGroups.SingleOrDefault() is { MarketGroupId: GParent, Name: "Made-up Oddments" });
         vm.ShowMarketGroupPickerDialog = () => Task.FromResult<MarketGroupPickerResult?>(null);
         await vm.AddExcludedGroupCommand.Execute().ToTask();
         await vm.RemoveExcludedGroupCommand.Execute(vm.ExcludedMarketGroups[0]).ToTask();
-        var third = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling);
+        var third = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling, p.Market, p.Errors);
         await third.InitializeAsync();
         Check("trade: taken back out", vm.ExcludedMarketGroups.Count == 0 && third.ExcludedMarketGroups.Count == 0);
 
@@ -232,6 +233,10 @@ internal static class TradeChecks
         Check("trade: big sums in short form", new TradeRow { BestSell = 2_500_000_000, ProfitPerUnit = 1_000_000, TotalCost = 3e12 } is var big
               && big.BestSellDisplay == "2.50B" && big.ProfitUnitDisplay == "1.00M" && big.TotalCostDisplay == "3.00T");
     }
+
+    private static string Cargo(TradeOpportunitiesViewModel vm) => vm.Headline is [_, _, _, var hold, ..] ? $"{hold.Figure}, {hold.Detail}" : "";
+
+    private static string Said(TradeOpportunitiesViewModel vm) => string.Join(" | ", vm.Headline.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}{f.Gain}"));
 
     private static void Set(TradeOpportunitiesViewModel vm, string field, string value)
     {

@@ -67,6 +67,9 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
             JobsGrid.AddHandler(InputElement.PointerReleasedEvent,
                 new EventHandler<PointerReleasedEventArgs>(OnPointerReleased), RoutingStrategies.Tunnel);
             StatusPicker.SelectionChanged += OnStatusPickerChanged;
+            ActivityPicker.SelectionChanged += (_, _) => CountMore();
+            FromDatePicker.SelectedDateChanged += (_, _) => CountMore();
+            ThruDatePicker.SelectedDateChanged += (_, _) => CountMore();
             WireDetailLinks();
             _handlersAdded = true;
         }
@@ -108,11 +111,15 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
         }
     }
 
+    /// <summary>How many of the filters behind "More filters" are set.</summary>
+    private void CountMore() =>
+        More.InUse = new[] { ActivityPicker.SelectedIndex > 0, FromDatePicker.SelectedDate is not null || ThruDatePicker.SelectedDate is not null }.Count(set => set);
+
     private void BuildColumns()
     {
         JobsGrid.Columns.Clear();
 
-        JobsGrid.Columns.Add(new DataGridTemplateColumn
+        var marker = new DataGridTemplateColumn
         {
             Header = "", Tag = RowSelectorTag, IsReadOnly = true,
             Width = new DataGridLength(24), CanUserSort = false, CanUserResize = false,
@@ -124,7 +131,9 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
                     HorizontalAlignment = HorizontalAlignment.Center,
                     FontSize = FontSizes.Small, Foreground = Brushes.Gray,
                 }),
-        });
+        };
+        TableMemory.SetTitle(marker, CommonText.ColRowMark);
+        JobsGrid.Columns.Add(marker);
 
         foreach (var col in IndustryBrowserViewModel.DisplayColumns)
         {
@@ -133,10 +142,10 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
             // statuses, and stay plain.
             Action<GridRow>? onClick = c switch
             {
-                "Product"   => OpenProduct,
-                "Facility"  => OpenFacility,
-                "Installer" => OpenInstaller,
-                "Owner"     => OpenOwner,
+                "Product"   => IndustryBrowserViewModel.OpenProduct,
+                "Facility"  => IndustryBrowserViewModel.OpenFacility,
+                "Installer" => IndustryBrowserViewModel.OpenInstaller,
+                "Owner"     => IndustryBrowserViewModel.OpenOwner,
                 _           => null,
             };
 
@@ -162,23 +171,13 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
                     (_, _) => new SelectableCell(JobsGrid, c, _selectionSvc, onClick, isNumber, icon)),
             };
             if (isNumber) column.CellStyleClasses.Add("numbers");
+            TableMemory.SetTitle(column, IndustryBrowserViewModel.ColumnLabel(c));   // its header has the sort's arrow
             JobsGrid.Columns.Add(column);
         }
+        TableMemory.Rebuilt(JobsGrid);
     }
 
-    // ── Row links ─────────────────────────────────────────────────────────────
-    //
-    // A GridRow is a string dictionary, so every id arrives as text. The hidden id columns are
-    // COALESCEd to 0 rather than left null, so a missing one parses to zero and EntityNavigator
-    // ignores it — no null handling needed here.
-    //
-    // ⚠️ AllowThousands, and invariant. The view model no longer puts separators on an id column,
-    // but this is the place where a formatted id reads as zero and every link in the tool
-    // silently stops working — a parse that tolerates both spellings costs nothing and cannot
-    // regress. Same helper the Asset Browser's type id uses, for the same reason.
-    private static long Id(GridRow row, string col) =>
-        long.TryParse(row[col], System.Globalization.NumberStyles.Any,
-                      System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0;
+    private static long Id(GridRow row, string col) => IndustryBrowserViewModel.Id(row, col);
 
     /// <summary>The product's picture as the detail panel picks it: a copy for copying and
     /// invention, the original for research, else the item.</summary>
@@ -203,40 +202,6 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
             ? WorklistIcons.CorporationLogo(id) : WorklistIcons.Portrait(id);
     }
 
-    private static void OpenProduct(GridRow row)
-        => EntityNavigator.Instance.Item((int)Id(row, IndustryBrowserViewModel.ColProductTypeId));
-
-    private static void OpenBlueprint(GridRow row)
-        => EntityNavigator.Instance.Item((int)Id(row, IndustryBrowserViewModel.ColBlueprintTypeId));
-
-    private static void OpenInstaller(GridRow row)
-        => EntityNavigator.Instance.Entity(EntityKind.Pilot,
-                                           Id(row, IndustryBrowserViewModel.ColInstallerId));
-
-    /// <summary>Owner is a character or a corporation, and the row says which.</summary>
-    private static void OpenOwner(GridRow row)
-        => EntityNavigator.Instance.Entity(
-            row[IndustryBrowserViewModel.ColOwnerType] == "corporation"
-                ? EntityKind.PlayerCorp : EntityKind.Pilot,
-            Id(row, IndustryBrowserViewModel.ColOwnerId));
-
-    /// <summary>NPC station to the entity browser, player structure to its own tool — decided by
-    /// whether SdeStations named it, which the query reports rather than this guessing.</summary>
-    private static void OpenFacility(GridRow row)
-    {
-        var id = Id(row, IndustryBrowserViewModel.ColFacilityId);
-        if (row[IndustryBrowserViewModel.ColFacilityIsStation] == "1")
-            EntityNavigator.Instance.Entity(EntityKind.Station, id);
-        else
-            EntityNavigator.Instance.Structure(id);
-    }
-
-    private static void OpenSystem(GridRow row)
-        => EntityNavigator.Instance.System((int)Id(row, IndustryBrowserViewModel.ColSolarSystemId));
-
-    private static void OpenRegion(GridRow row)
-        => EntityNavigator.Instance.Region((int)Id(row, IndustryBrowserViewModel.ColRegionId));
-
     // ── Detail panel links ────────────────────────────────────────────────────
     //
     // These controls are named and filled imperatively rather than bound, so the links are
@@ -244,16 +209,10 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
     // .SelectedRow is the same row UpdateDetailPanel was given, so there is nothing to cache.
     private void WireDetailLinks()
     {
-        Link(DetailOwner,     OpenOwner);
-        Link(DetailInstaller, OpenInstaller);
-        Link(DetailFacility,  OpenFacility);
-        Link(DetailSystem,    OpenSystem);
-        Link(DetailRegion,    OpenRegion);
-        Link(DetailBlueprint, OpenBlueprint);
-        Link(DetailProduct,   OpenProduct);
-        Link(BlueprintImage,  OpenBlueprint);
-        Link(ProductImage,    OpenProduct);
-        Link(FacilityImage,   OpenFacility);
+        Link(DetailBlueprint, IndustryBrowserViewModel.OpenBlueprint);
+        Link(DetailProduct,   IndustryBrowserViewModel.OpenProduct);
+        Link(BlueprintImage,  IndustryBrowserViewModel.OpenBlueprint);
+        Link(ProductImage,    IndustryBrowserViewModel.OpenProduct);
     }
 
     /// <summary>Makes one detail control clickable. ⚠️ No Foreground change — the detail panel
@@ -443,6 +402,7 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
 
     private List<string> DataCols() =>
         JobsGrid.Columns
+            .Where(c => c.IsVisible).OrderBy(c => c.DisplayIndex)   // as they stand on the screen
             .Select(c => c.Tag as string ?? "")
             .Where(t => t.Length > 0 && t != RowSelectorTag)
             .ToList();
@@ -492,51 +452,14 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
             _detailClockActive = false;
         }
 
-        if (row is null)
+        if (row is null)   // the panel is put away
         {
-            DetailOwnerType.Text      = "";
-            DetailOwner.Text          = "";
-            DetailInstaller.Text      = "";
-            DetailStartDate.Text      = "";
-            DetailEndDate.Text        = "";
-            DetailCompletedBy.Text    = "";
-            DetailActivity.Text       = "";
-            DetailStatus.Text         = "";
-            DetailRuns.Text           = "";
-            DetailItemsProduced.Text   = "";
-            DetailSuccessChance.Text   = "";
-            DetailChancePanel.IsVisible = false;
-            DetailOutputLevels.IsVisible = false;
-            DetailBlueprint.Text      = "";
-            DetailProduct.Text        = "";
-            DetailFacility.Text       = "";
-            DetailSystem.Text = DetailRegion.Text = DetailSecurity.Text = "";
-            DetailLocSep1.IsVisible = DetailLocSep2.IsVisible = false;
-            DetailME.Text             = "";
-            DetailTE.Text             = "";
-            DetailTimeLeft.Text       = "";
-            DetailCost.Text           = "";
-            DetailItemsProducedImg.Text = "";
-            BlueprintImage.Source     = null;
-            ProductImage.Source       = null;
-            FacilityImage.Source      = null;
+            BlueprintImage.Source = null;
+            ProductImage.Source   = null;
             return;
         }
 
-        var ownerType = row["Owner Type"];
-        DetailOwnerType.Text      = ownerType == "character" ? IndustryText.OwnerTypePlayer
-                                  : ownerType == "corporation" ? IndustryText.OwnerTypeCorp : ownerType;
-        DetailOwner.Text          = row["Owner"];
-        DetailInstaller.Text      = row["Installer"];
-        DetailStartDate.Text      = row["Start Date"];
-        DetailEndDate.Text        = row["End Date"];
-        DetailCompletedBy.Text    = row[IndustryBrowserViewModel.ColCompletedBy];
-        DetailActivity.Text       = row["Activity"];
-        DetailStatus.Text         = row[IndustryBrowserViewModel.ColStatusLabel];
-        DetailRuns.Text           = row["Runs"];
-        DetailItemsProduced.Text  = row["Items Produced"];
-        var prob = row["Probability"];
-        DetailSuccessChance.Text  = double.TryParse(prob, System.Globalization.NumberStyles.Any,
+        DetailSuccessChance.Text  = double.TryParse(row["Probability"], System.Globalization.NumberStyles.Any,
             System.Globalization.CultureInfo.InvariantCulture, out var p)
             ? $"{Math.Round(p * 100.0, 1):0.0}%"
             : "";
@@ -545,17 +468,8 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
         ShowOutputLevels(row);
         DetailBlueprint.Text      = row["Blueprint"];
         DetailProduct.Text        = row["Product"];
-        DetailFacility.Text       = row["Facility"];
-        var sys = row["Solar System"]; var reg = row["Region"]; var sec = row["Security"];
-        DetailSystem.Text   = sys;
-        DetailRegion.Text   = reg;
-        DetailSecurity.Text = sec;
-        // A separator earns its place only when there is something on both sides of it.
-        DetailLocSep1.IsVisible = sys.Length > 0 && (reg.Length > 0 || sec.Length > 0);
-        DetailLocSep2.IsVisible = reg.Length > 0 && sec.Length > 0;
         DetailME.Text             = row[IndustryBrowserViewModel.ColME];
         DetailTE.Text             = row[IndustryBrowserViewModel.ColTE];
-        DetailCost.Text           = row["Cost"] is { Length: > 0 } c ? $"{c} ISK" : "";
 
         RefreshDetailTimeLeft();
         var sl = row["Status"].ToLowerInvariant();
@@ -617,8 +531,8 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
     private void RefreshDetailTimeLeft()
     {
         var row = ViewModel?.SelectedRow;
-        if (row is null) { DetailTimeLeft.Text = ""; return; }
-        DetailTimeLeft.Text = TimeRemainingHelper.Compute(row);
+        DetailTimeLeft.Text = row is null ? "" : TimeRemainingHelper.Compute(row);
+        DetailTimePanel.IsVisible = DetailTimeLeft.Text.Length > 0;
     }
 
     private async Task LoadDetailImagesAsync(GridRow row)
@@ -626,7 +540,6 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
         // The ids as the grid wrote them, in the interface's number format.
         _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColBlueprintTypeId], out long bpTypeId);
         _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColProductTypeId],   out long prodTypeId);
-        _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColFacilityTypeId],  out long facTypeId);
 
         _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColActivityId], out long actId);
         // Copying (5) and invention (8) output a blueprint COPY (lighter "bpc" icon); research
@@ -640,10 +553,9 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
         {
             EveImageLoader.LoadTypeAsync(bpTypeId,  bpVariant),
             EveImageLoader.LoadTypeAsync(prodTypeId, prodVariant),
-            EveImageLoader.LoadTypeAsync(facTypeId,  "render"),
         };
         var imgs = await Task.WhenAll(tasks);
-        Bitmap? bpImg = imgs[0], prodImg = imgs[1], facImg = imgs[2];
+        Bitmap? bpImg = imgs[0], prodImg = imgs[1];
 
         if (ViewModel?.SelectedRow != row) return;
 
@@ -652,6 +564,5 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
 
         BlueprintImage.Source = bpImg;
         ProductImage.Source   = prodImg;
-        FacilityImage.Source  = facImg;
     }
 }

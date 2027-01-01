@@ -5,6 +5,7 @@
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:services="using:EveConsole.Services"
              xmlns:controls="using:EveConsole.Controls"
+             xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.ItemValuationView"
              x:DataType="vm:ItemValuationViewModel">
 
@@ -103,7 +104,7 @@
     </StackPanel>
 
     <!-- ── Input and result ───────────────────────────────────────────── -->
-    <Grid Grid.Row="2" x:Name="Split" ColumnDefinitions="340,Auto,*">
+    <Grid Grid.Row="2" x:Name="Split" ColumnDefinitions="340,Auto,*,Auto">
 
       <TextBox Grid.Column="0" x:Name="InputBox"
                Text="{Binding InputText}"
@@ -121,25 +122,18 @@
         <TabItem Header="{x:Static loc:AssetsText.TabValues}">
           <Grid x:Name="ValuesTab" RowDefinitions="Auto,Auto,*,Auto,0,Auto" Margin="0 6 0 0">
 
-            <!-- Volume and count beside the filter. Each value's total, standing and coverage sit
+            <!-- What the list comes to, and the filter. Each value's total, standing and coverage sit
                  in its heading over the columns, as each station's do on the compare tab. -->
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="24" Margin="0 0 0 8">
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding VolumeText}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                <TextBlock Text="{x:Static loc:AssetsText.Volume}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
-              </StackPanel>
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding ItemsText}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                <TextBlock Text="{x:Static loc:AssetsText.ItemsUnits}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
-              </StackPanel>
-              <TextBox Text="{Binding Filter}" PlaceholderText="{x:Static loc:AssetsText.HintFilterByItemName}" Width="220" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center"
+            <StackPanel Grid.Row="0" Spacing="8" Margin="0 0 0 8">
+              <views:HeadlineFigures Items="{Binding Headline}" IsVisible="{Binding HasHeadline}" />
+              <TextBox Text="{Binding Filter}" PlaceholderText="{x:Static loc:AssetsText.HintFilterByItemName}" Width="220" FontSize="{x:Static themes:FontSizes.Body}" HorizontalAlignment="Left"
                        Background="{DynamicResource SurfaceInputBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                        ToolTip.Tip="{x:Static loc:AssetsText.TipShowOnlyTheItems}" />
             </StackPanel>
 
             <!-- Headings over the groups of three: the columns of one value share one. -->
             <controls:DataGridColumnGroups Grid.Row="1" x:Name="ValuesBand" />
-            <DataGrid Grid.Row="2" x:Name="ValuesGrid"
+            <DataGrid Grid.Row="2" x:Name="ValuesGrid" SelectedItem="{Binding SelectedValue}"
                       ItemsSource="{Binding ValueRows}"
                       IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                       Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
@@ -171,68 +165,68 @@
                 <DataGridTextColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColQty}"    Binding="{Binding QuantityText}" Width="80"  SortMemberPath="Quantity"    CellStyleClasses="num" />
                 <DataGridTextColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColItemVolume}" Binding="{Binding VolumeText}"   Width="100" SortMemberPath="TotalVolume" CellStyleClasses="num" />
 
-                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColUnit}" Width="100" SortMemberPath="MarketUnit" CellStyleClasses="ga gs" ClipboardContentBinding="{Binding Market.UnitText}">
+                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColUnit}" Width="100" SortMemberPath="MarketUnit" CellStyleClasses="num ga gs" ClipboardContentBinding="{Binding Market.UnitText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:ValueRowVm">
-                      <TextBlock Text="{Binding Market.UnitText}" ToolTip.Tip="{Binding Market.UnitExact}" Foreground="{Binding Market.FigureColor}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Market.UnitText}" ToolTip.Tip="{Binding Market.UnitExact}" Foreground="{Binding Market.FigureColor}" VerticalAlignment="Center" />
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColTotal}" Width="120" SortMemberPath="MarketTotal" CellStyleClasses="ga" ClipboardContentBinding="{Binding Market.TotalText}">
+                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColTotal}" Width="120" SortMemberPath="MarketTotal" CellStyleClasses="num ga" ClipboardContentBinding="{Binding Market.TotalText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:ValueRowVm">
-                      <TextBlock Text="{Binding Market.TotalText}" ToolTip.Tip="{Binding Market.TotalExact}" Foreground="{Binding Market.FigureColor}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Market.TotalText}" ToolTip.Tip="{Binding Market.TotalExact}" Foreground="{Binding Market.FigureColor}" VerticalAlignment="Center" />
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColVsBest}" Width="70" SortMemberPath="MarketPct" CellStyleClasses="ga" ClipboardContentBinding="{Binding Market.PctText}">
+                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColVsBest}" Width="70" SortMemberPath="MarketPct" CellStyleClasses="num ga" ClipboardContentBinding="{Binding Market.PctText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:ValueRowVm">
-                      <TextBlock Text="{Binding Market.PctText}" Foreground="{Binding Market.Color}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
-                    </DataTemplate>
-                  </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-
-                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColUnit}" Width="100" SortMemberPath="BuildUnit" CellStyleClasses="gb gs" ClipboardContentBinding="{Binding Build.UnitText}">
-                  <DataGridTemplateColumn.CellTemplate>
-                    <DataTemplate x:DataType="vm:ValueRowVm">
-                      <TextBlock Text="{Binding Build.UnitText}" ToolTip.Tip="{Binding Build.UnitExact}" Foreground="{Binding Build.FigureColor}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
-                    </DataTemplate>
-                  </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColTotal}" Width="120" SortMemberPath="BuildTotal" CellStyleClasses="gb" ClipboardContentBinding="{Binding Build.TotalText}">
-                  <DataGridTemplateColumn.CellTemplate>
-                    <DataTemplate x:DataType="vm:ValueRowVm">
-                      <TextBlock Text="{Binding Build.TotalText}" ToolTip.Tip="{Binding Build.TotalExact}" Foreground="{Binding Build.FigureColor}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
-                    </DataTemplate>
-                  </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColVsBest}" Width="70" SortMemberPath="BuildPct" CellStyleClasses="gb" ClipboardContentBinding="{Binding Build.PctText}">
-                  <DataGridTemplateColumn.CellTemplate>
-                    <DataTemplate x:DataType="vm:ValueRowVm">
-                      <TextBlock Text="{Binding Build.PctText}" Foreground="{Binding Build.Color}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Market.PctText}" Foreground="{Binding Market.Color}" VerticalAlignment="Center" />
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
 
-                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColUnit}" Width="110" SortMemberPath="ReprocessUnit" CellStyleClasses="gc gs" ClipboardContentBinding="{Binding Reprocess.UnitText}">
+                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColUnit}" Width="100" SortMemberPath="BuildUnit" CellStyleClasses="num gb gs" ClipboardContentBinding="{Binding Build.UnitText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:ValueRowVm">
-                      <TextBlock Text="{Binding Reprocess.UnitText}" ToolTip.Tip="{Binding Reprocess.UnitExact}" Foreground="{Binding Reprocess.FigureColor}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Build.UnitText}" ToolTip.Tip="{Binding Build.UnitExact}" Foreground="{Binding Build.FigureColor}" VerticalAlignment="Center" />
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColTotal}" Width="120" SortMemberPath="ReprocessTotal" CellStyleClasses="gc" ClipboardContentBinding="{Binding Reprocess.TotalText}">
+                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColTotal}" Width="120" SortMemberPath="BuildTotal" CellStyleClasses="num gb" ClipboardContentBinding="{Binding Build.TotalText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:ValueRowVm">
-                      <TextBlock Text="{Binding Reprocess.TotalText}" ToolTip.Tip="{Binding Reprocess.TotalExact}" Foreground="{Binding Reprocess.FigureColor}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Build.TotalText}" ToolTip.Tip="{Binding Build.TotalExact}" Foreground="{Binding Build.FigureColor}" VerticalAlignment="Center" />
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColVsBest}" Width="70" SortMemberPath="ReprocessPct" CellStyleClasses="gc" ClipboardContentBinding="{Binding Reprocess.PctText}">
+                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColVsBest}" Width="70" SortMemberPath="BuildPct" CellStyleClasses="num gb" ClipboardContentBinding="{Binding Build.PctText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:ValueRowVm">
-                      <TextBlock Text="{Binding Reprocess.PctText}" Foreground="{Binding Reprocess.Color}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding Build.PctText}" Foreground="{Binding Build.Color}" VerticalAlignment="Center" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColUnit}" Width="110" SortMemberPath="ReprocessUnit" CellStyleClasses="num gc gs" ClipboardContentBinding="{Binding Reprocess.UnitText}">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:ValueRowVm">
+                      <TextBlock Text="{Binding Reprocess.UnitText}" ToolTip.Tip="{Binding Reprocess.UnitExact}" Foreground="{Binding Reprocess.FigureColor}" VerticalAlignment="Center" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColTotal}" Width="120" SortMemberPath="ReprocessTotal" CellStyleClasses="num gc" ClipboardContentBinding="{Binding Reprocess.TotalText}">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:ValueRowVm">
+                      <TextBlock Text="{Binding Reprocess.TotalText}" ToolTip.Tip="{Binding Reprocess.TotalExact}" Foreground="{Binding Reprocess.FigureColor}" VerticalAlignment="Center" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColVsBest}" Width="70" SortMemberPath="ReprocessPct" CellStyleClasses="num gc" ClipboardContentBinding="{Binding Reprocess.PctText}">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:ValueRowVm">
+                      <TextBlock Text="{Binding Reprocess.PctText}" Foreground="{Binding Reprocess.Color}" VerticalAlignment="Center" />
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -249,26 +243,20 @@
                 <TextBlock Text="{x:Static loc:AssetsText.TargetReprocessedOutput}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold"
                            Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
                            ToolTip.Tip="{x:Static loc:AssetsText.TipReprocessedOutput}" />
-                <StackPanel VerticalAlignment="Center">
-                  <TextBlock Text="{Binding OutputVolumeText}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                  <TextBlock Text="{x:Static loc:AssetsText.Volume}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
-                </StackPanel>
-                <StackPanel VerticalAlignment="Center">
-                  <TextBlock Text="{Binding OutputMarketText}" FontSize="{x:Static themes:FontSizes.Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
-                  <TextBlock Text="{x:Static loc:AssetsText.GroupMarketValue}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextDimBrush}" />
-                </StackPanel>
-                <TextBlock Text="{Binding OutputCoverageText}" FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
+                <views:HeadlineFigures Items="{Binding OutputHeadline}" />
+                <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #OutputGrid}"
+                        Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" />
               </StackPanel>
-              <DataGrid Grid.Row="1" x:Name="OutputGrid"
+              <DataGrid Grid.Row="1" x:Name="OutputGrid" views:TableMemory.Name="valuation_output" SelectedItem="{Binding SelectedOutput}"
                         ItemsSource="{Binding OutputRows}"
                         IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
-                        FrozenColumnCount="1" CanUserReorderColumns="False">
+                        FrozenColumnCount="1">
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColItem}" Width="*" MinWidth="240" SortMemberPath="DisplayName" ClipboardContentBinding="{Binding DisplayName}">
+                  <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColItem}" Width="*" MinWidth="320" SortMemberPath="DisplayName" ClipboardContentBinding="{Binding DisplayName}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:ValueRowVm">
-                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <DockPanel HorizontalSpacing="6" VerticalAlignment="Center">
                           <Image Source="{Binding Icon}" Width="18" Height="18" IsVisible="{Binding HasType}" VerticalAlignment="Center" />
                           <Button Classes="link" Click="OnOpenItem" IsVisible="{Binding HasType}" ToolTip.Tip="{x:Static loc:AssetsText.TipOpenInItemBrowser}">
                             <TextBlock Text="{Binding DisplayName}" Classes="linktext" TextTrimming="CharacterEllipsis" />
@@ -277,28 +265,28 @@
                                      TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                           <TextBlock Text="{Binding Section}" IsVisible="{Binding HasSection}" FontSize="{x:Static themes:FontSizes.Small}"
                                      Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
-                          <TextBlock Text="{Binding Problem}" IsVisible="{Binding IsProblem}" FontSize="{x:Static themes:FontSizes.Small}"
-                                     Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center" />
                           <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" FontSize="{x:Static themes:FontSizes.Small}"
                                      Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"
                                      ToolTip.Tip="{x:Static loc:AssetsText.TipNoOrdersAtThis}" />
-                        </StackPanel>
+                          <TextBlock Text="{Binding Problem}" IsVisible="{Binding IsProblem}" FontSize="{x:Static themes:FontSizes.Small}"
+                                     Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Problem}" />
+                        </DockPanel>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
                   <DataGridTextColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColQty}"        Binding="{Binding QuantityText}" Width="110" SortMemberPath="Quantity"    CellStyleClasses="num" />
                   <DataGridTextColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.ColItemVolume}" Binding="{Binding VolumeText}"   Width="120" SortMemberPath="TotalVolume" CellStyleClasses="num" />
-                  <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.GroupMarketValue}" Width="130" SortMemberPath="MarketTotal" CellStyleClasses="ga gs" ClipboardContentBinding="{Binding Market.TotalText}">
+                  <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.GroupMarketValue}" Width="130" SortMemberPath="MarketTotal" CellStyleClasses="num ga gs" ClipboardContentBinding="{Binding Market.TotalText}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:ValueRowVm">
-                        <TextBlock Text="{Binding Market.TotalText}" ToolTip.Tip="{Binding Market.TotalExact}" Foreground="{Binding Market.FigureColor}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Market.TotalText}" ToolTip.Tip="{Binding Market.TotalExact}" Foreground="{Binding Market.FigureColor}" VerticalAlignment="Center" />
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.GroupBuildValue}" Width="130" SortMemberPath="BuildTotal" CellStyleClasses="gb gs" ClipboardContentBinding="{Binding Build.TotalText}">
+                  <DataGridTemplateColumn x:DataType="vm:ValueRowVm" Header="{x:Static loc:AssetsText.GroupBuildValue}" Width="130" SortMemberPath="BuildTotal" CellStyleClasses="num gb gs" ClipboardContentBinding="{Binding Build.TotalText}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:ValueRowVm">
-                        <TextBlock Text="{Binding Build.TotalText}" ToolTip.Tip="{Binding Build.TotalExact}" Foreground="{Binding Build.FigureColor}" TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Build.TotalText}" ToolTip.Tip="{Binding Build.TotalExact}" Foreground="{Binding Build.FigureColor}" VerticalAlignment="Center" />
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
@@ -348,7 +336,7 @@
             <!-- Each station's name over its unit, total and per cent, with its total, standing,
                  coverage and age beneath, and a × to take it out; the primary station stays. -->
             <controls:DataGridColumnGroups Grid.Row="1" x:Name="CompareBand" />
-            <DataGrid Grid.Row="2" x:Name="CompareGrid"
+            <DataGrid Grid.Row="2" x:Name="CompareGrid" SelectedItem="{Binding SelectedCompare}"
                       ItemsSource="{Binding CompareRows}"
                       IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Small}"
                       Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
@@ -376,6 +364,8 @@
         </TabItem>
 
       </TabControl>
+
+      <views:RowDetails Grid.Column="3" DataContext="{Binding Details}" />
     </Grid>
   </Grid>
 </UserControl>

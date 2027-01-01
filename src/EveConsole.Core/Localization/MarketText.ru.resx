@@ -310,6 +310,30 @@
   <data name="ColUpdated" xml:space="preserve">
     <value>Обновлено</value>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>Корпорации</value>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>Лучшее среднее</value>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>Лучшее применение ваших LP</value>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>ISK за LP</value>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>Среднее</value>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>Ваши запасы</value>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>Показать историю</value>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>Обновлено: {0}</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>История</value>
   </data>
@@ -372,6 +396,45 @@
   </data>
   <data name="ColDiff" xml:space="preserve">
     <value>Разница</value>
+  </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>Относительно цели</value>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>Относительно цели, %</value>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>Минимум относительно рынка</value>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>Минимум относительно рынка, %</value>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>Среднее относительно рынка</value>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>Среднее относительно рынка, %</value>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>Максимум относительно рынка</value>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>Максимум относительно рынка, %</value>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>Продаётся здесь</value>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>Цены</value>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>Самая низкая здесь</value>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>Средняя здесь</value>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>Самая высокая здесь</value>
   </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>Рын. цена</value>
@@ -609,15 +672,6 @@
   </data>
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>Убрать это исключение</value>
-  </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>Объём</value>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>Стоимость</value>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>Прибыль</value>
   </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>Цена продажи</value>
@@ -1102,14 +1156,11 @@
   <data name="TabPastOrders" xml:space="preserve">
     <value>Прошлые</value>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>Требуют внимания: {0:N0} из {1:N0}</value>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>В ордерах на продажу: {0}</value>
+    <value>В ордерах на продажу</value>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>В депозите: {0}</value>
+    <value>В депозите</value>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>Ордера на {0:HH:mm}, рынок на {1:HH:mm}</value>
@@ -1428,5 +1479,158 @@
   </data>
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>Стоимость производства единицы сейчас, а не в то время, когда действовал ордер.</value>
+  </data>
+  <data name="HeadProfitFromOne" xml:space="preserve">
+    <value>Прибыль с {0} предмета</value>
+  </data>
+  <data name="HeadProfitFromFew" xml:space="preserve">
+    <value>Прибыль с {0} предметов</value>
+  </data>
+  <data name="HeadProfitFromMany" xml:space="preserve">
+    <value>Прибыль с {0} предметов</value>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>Прибыль с {0} предмета</value>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>Потратить</value>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>из {0}</value>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>Доходность</value>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>Груз</value>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>{0:P0} занято</value>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} из {1:N0} m³</value>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>Лучший предмет</value>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>Сначала проверить</value>
+  </data>
+  <data name="HeadMarkedOne" xml:space="preserve">
+    <value>{0} отмечена</value>
+  </data>
+  <data name="HeadMarkedFew" xml:space="preserve">
+    <value>{0} отмечены</value>
+  </data>
+  <data name="HeadMarkedMany" xml:space="preserve">
+    <value>{0} отмечено</value>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0} отмечены</value>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>Продано</value>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>Куплено</value>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>Ждут принятия</value>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>Открытые контракты, предложенные другими тому, кто выбран в поле «Охват».</value>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>Ещё не приняты</value>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>Открытые контракты, созданные тем, кто выбран в поле «Охват».</value>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>Запрошенная цена</value>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>Сколько принесут ещё не принятые контракты, когда их примут.</value>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>Истекут за сутки</value>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>Ещё не принятые контракты, которые закончатся в ближайшие 24 часа.</value>
+  </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>Средняя цена в регионе {0} за {1} дн.</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>История цен этого предмета здесь ещё не загружена.</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>Эта сделка</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>Купить по</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>Продать по</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>Продано в регионе {0} за 30 дн.</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>Единиц</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>Средняя цена</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Цена продажи относительно неё</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>Время на продажу такого количества</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>меньше дня</value>
+  </data>
+  <data name="DetailAboutDaysOne" xml:space="preserve">
+    <value>около {0} дня</value>
+  </data>
+  <data name="DetailAboutDaysFew" xml:space="preserve">
+    <value>около {0} дней</value>
+  </data>
+  <data name="DetailAboutDaysMany" xml:space="preserve">
+    <value>около {0} дней</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>около {0} дней</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>Этот ордер</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>Выше стоимости производства</value>
+  </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>Комиссии за продажу</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>Самые дешёвые ордера на продажу здесь</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>Самые высокие ордера на покупку здесь</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · ваш</value>
+  </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>Заканчиваются</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>Осталось мало объёма или времени</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>Сколько это стоит</value>
   </data>
 </root>

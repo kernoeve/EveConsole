@@ -3,8 +3,10 @@
              xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.SaleListingView"
              x:DataType="vm:SaleListingViewModel"
+             x:Name="Root"
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
@@ -33,27 +35,40 @@
     </Style>
   </UserControl.Styles>
 
-  <Grid RowDefinitions="Auto,*">
+  <Grid RowDefinitions="Auto,Auto,*">
 
     <!-- Header -->
     <Border Grid.Row="0" Background="{DynamicResource SurfaceBaseBrush}" Padding="10 6" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
-      <Grid ColumnDefinitions="Auto,*,Auto">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
         <TextBlock Text="{Binding Title}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"
                    VerticalAlignment="Center" />
         <TextBlock Grid.Column="1" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                    VerticalAlignment="Center" Margin="12 0 12 0" />
-        <Button Grid.Column="2" Classes="link" Click="OnOpenSalesTracker" VerticalAlignment="Center">
+        <Button Grid.Column="2" Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" IsVisible="{Binding !#Root.IsSection}"
+                views:TableMemory.For="{Binding #ListingGrid}" FontSize="{x:Static themes:FontSizes.Body}" Padding="10 3" Margin="0 0 12 0" />
+        <Button Grid.Column="3" Classes="link" Click="OnOpenSalesTracker" VerticalAlignment="Center">
           <TextBlock Text="{x:Static loc:SalesText.SalesTracker}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource InfoBrush}" TextDecorations="Underline" />
         </Button>
       </Grid>
     </Border>
 
-    <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}"
+    <!-- What the sales come to. On the Overview, where this is a section among others, the list is all there is room for. -->
+    <Panel Grid.Row="1" IsVisible="{Binding !#Root.IsSection}">
+      <Border IsVisible="{Binding HasHeadline}" Padding="10 7" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+        <views:HeadlineFigures Items="{Binding Headline}" />
+      </Border>
+    </Panel>
+
+    <DockPanel Grid.Row="2">
+    <Panel DockPanel.Dock="Right" IsVisible="{Binding !#Root.IsSection}">
+      <views:RowDetails DataContext="{Binding Details}" />
+    </Panel>
+    <DataGrid x:Name="ListingGrid" views:TableMemory.Name="sale_listing" ItemsSource="{Binding Rows}"
               AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
-              CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
+              CanUserResizeColumns="True" CanUserSortColumns="True"
               Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.Columns>
-        <DataGridTemplateColumn Header="" Width="26" IsReadOnly="True" CanUserSort="False" CanUserResize="False">
+        <DataGridTemplateColumn Header="" Tag="picture" views:TableMemory.Title="{x:Static loc:CommonText.ColPicture}" Width="26" IsReadOnly="True" CanUserSort="False" CanUserResize="False">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleListingRowVm">
               <Image Source="{Binding Icon}" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center" />
@@ -79,7 +94,7 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn x:DataType="vm:SaleListingRowVm" Header="{x:Static loc:SalesText.ColItem}" SortMemberPath="Item" Width="*" ClipboardContentBinding="{Binding ItemName}">
+        <DataGridTemplateColumn x:DataType="vm:SaleListingRowVm" Header="{x:Static loc:SalesText.ColItem}" SortMemberPath="Item" Width="*" MinWidth="200" ClipboardContentBinding="{Binding ItemName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleListingRowVm">
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -94,30 +109,24 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn x:DataType="vm:SaleListingRowVm" Header="{x:Static loc:SalesText.ColAmount}"      Binding="{Binding Amount}"   SortMemberPath="AmountRaw" Width="78" CellStyleClasses="num" />
-        <!-- ⚠️ TextAlignment, not HorizontalAlignment. A template column's cell does not stretch
-             its content the way a text column's does, so HorizontalAlignment="Right" had nothing
-             to align against and these two read as left-aligned beside the Amount column. -->
-        <DataGridTemplateColumn x:DataType="vm:SaleListingRowVm" Header="{x:Static loc:SalesText.ColProfit}"   SortMemberPath="ProfitRaw"    Width="72" ClipboardContentBinding="{Binding Profit}">
+        <DataGridTextColumn x:DataType="vm:SaleListingRowVm" Header="{x:Static loc:SalesText.ColAmount}"      Binding="{Binding Amount}"   SortMemberPath="AmountRaw" Width="88" CellStyleClasses="num" />
+        <DataGridTemplateColumn x:DataType="vm:SaleListingRowVm" Header="{x:Static loc:SalesText.ColProfit}"   SortMemberPath="ProfitRaw"    CellStyleClasses="num" Width="84" ClipboardContentBinding="{Binding Profit}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleListingRowVm">
-              <TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}"
-                         HorizontalAlignment="Stretch" TextAlignment="Right"
-                         Margin="0 0 8 0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:SaleListingRowVm" Header="{x:Static loc:SalesText.ColProfit2}" SortMemberPath="ProfitPctRaw" Width="84" ClipboardContentBinding="{Binding ProfitPct}">
+        <DataGridTemplateColumn x:DataType="vm:SaleListingRowVm" Header="{x:Static loc:SalesText.ColProfit2}" SortMemberPath="ProfitPctRaw" CellStyleClasses="num" Width="84" ClipboardContentBinding="{Binding ProfitPct}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleListingRowVm">
-              <TextBlock Text="{Binding ProfitPct}" Foreground="{Binding ProfitBrush}" FontSize="{x:Static themes:FontSizes.Body}"
-                         HorizontalAlignment="Stretch" TextAlignment="Right"
-                         Margin="0 0 8 0" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ProfitPct}" Foreground="{Binding ProfitBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
       </DataGrid.Columns>
     </DataGrid>
+    </DockPanel>
 
   </Grid>
 </UserControl>

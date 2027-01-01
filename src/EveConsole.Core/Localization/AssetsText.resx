@@ -969,13 +969,29 @@ away: Edit list brings it back.</value>
     <value>Values</value>
     <comment>Tab in ItemValuationView.</comment>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>volume</value>
-    <comment>Text in ItemValuationView.</comment>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>Worth most</value>
+    <comment>Item Valuation: figure above the values, the best of the three totals; which of them it is (market, build or reprocessed value) follows.</comment>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>items / units</value>
-    <comment>Text in ItemValuationView.</comment>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>Items</value>
+    <comment>Item Valuation: figure above the values, how many different items the list has.</comment>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0} units</value>
+    <comment>Item Valuation: beside the number of items, how many units they are together.</comment>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>Not valued</value>
+    <comment>Item Valuation: figure above the values, how many items have no price.</comment>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>Each</value>
+    <comment>Item Valuation: heading in the panel beside the values, over what one is worth.</comment>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>All {0}</value>
+    <comment>Item Valuation: heading in the panel beside the values, over what all of them are worth; {0} is the quantity.</comment>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>filter by item name…</value>
@@ -2212,5 +2228,66 @@ away: Edit list brings it back.</value>
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>That file contains no groups.</value>
     <comment>Importing a collection of inventory levels from a file.</comment>
+  </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>Below target</value>
+    <comment>Above the inventory levels: caption over how many items there is too little of, with "of {n}" beside it.</comment>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>To buy what is missing</value>
+    <comment>Above the inventory levels: caption over what it costs, in ISK, to buy everything missing at market price.</comment>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>To build it</value>
+    <comment>Above the inventory levels: caption over what it costs, in ISK, to build what is missing instead.</comment>
+  </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>The level</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>Wanted</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>There or on the way</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>To spare</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>What is counted</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>Where the assets are</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>To fill the gap</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>Place {0}</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>Missing items without a price, not counted: {0:N0}</value>
+    <comment>Tooltip on InvHeadBuy and InvHeadBuild. {0} is a number of items.</comment>
+  </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>Stacks</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>Places</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>This stack</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>In all</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>Other places ({0})</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>Build cost per unit</value>
   </data>
 </root>

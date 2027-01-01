@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
+using Avalonia.VisualTree;
 using EveConsole.Models;
 using EveConsole.ViewModels;
 using EveConsole.Localization;
@@ -58,7 +59,6 @@ public partial class CorpActivityView : UserControl
             _ = vm.PostMonthlySummaryToDiscordAsync();
         };
 
-        Kill24hList.DoubleTapped += OnKill24hDoubleTapped;
         DataContextChanged += OnDataContextChanged;
     }
 
@@ -66,12 +66,10 @@ public partial class CorpActivityView : UserControl
     {
         if (DataContext is not CorpActivityViewModel vm) return;
 
-        vm.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(CorpActivityViewModel.ShowProjectDetailPanel))
-                UpdateProjectsGridRows(vm.ShowProjectDetailPanel);
-        };
-        UpdateProjectsGridRows(vm.ShowProjectDetailPanel);
+        if (_shown is not null) { _shown.Unpicked -= OnUnpicked; _shown.Refilled -= OnRefilled; }
+        _shown = vm;
+        vm.Unpicked += OnUnpicked;
+        vm.Refilled += OnRefilled;
 
         vm.ShowStandingProjectDialog = async (existing) =>
         {
@@ -100,31 +98,9 @@ public partial class CorpActivityView : UserControl
     private void OnOpenProjectLocation(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         => ((sender as Control)?.DataContext as StandingProjectRowVm)?.OpenLocation();
 
-    // ── Row links ─────────────────────────────────────────────────────────────
-    //
-    // One handler per kind of link rather than per grid, matched on the row type. Half a dozen
-    // lists across this view show a character name, and they are backed by six different row
-    // types that share no base class; a handler each would be six near-identical methods, while
-    // a switch here keeps every "open the pilot" link on one line of code.
+    /// <summary>A contributor of the project in the panel.</summary>
     private void OnOpenRowCharacter(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        switch ((sender as Control)?.DataContext)
-        {
-            case Activity24hPlayerRowVm r: r.OpenCharacter(); break;
-            case CorpTopPlayerRowVm     r: r.OpenCharacter(); break;
-            case CorpKillCharRowVm      r: r.OpenCharacter(); break;
-            case MiningLedgerRowVm      r: r.OpenCharacter(); break;
-            case ProjectContributorVm   r: r.OpenCharacter(); break;
-        }
-    }
-
-    /// <summary>Wallet counterparties — a donor or a tax payer can be a corporation as easily as
-    /// a pilot, so the row decides the kind from the id.</summary>
-    private void OnOpenRowParty(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-        => ((sender as Control)?.DataContext as WalletDetailRowVm)?.OpenParty();
-
-    private void OnOpenRowEntity(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-        => ((sender as Control)?.DataContext as TaxPayerRowVm)?.OpenEntity();
+        => ((sender as Control)?.DataContext as ProjectContributorVm)?.OpenCharacter();
 
     /// <summary>The ore on a mining row, in the Item Browser.</summary>
     private void OnOpenRowType(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -175,16 +151,52 @@ public partial class CorpActivityView : UserControl
             }
     }
 
-    // ⚠️ Shares OnKillRowDoubleTapped rather than reading Kill24hList.SelectedItem. Now that the
-    // rows carry links, a double-click can land on a Button, which does not select the row it
-    // sits in — so the selection was the wrong row, or the previous one, or none at all.
-    private void OnKill24hDoubleTapped(object? sender, TappedEventArgs e)
-        => OnKillRowDoubleTapped(sender, e);
+    // ── A pilot picked, in whichever list ─────────────────────────────────────
 
-    private void UpdateProjectsGridRows(bool showDetail)
+    private CorpActivityViewModel? _shown;
+
+    /// <summary>The list whose row the panel is about, and which row: a refresh gives the list new ones.</summary>
+    private DataGrid? _pickedIn;
+    private object?   _pickedRow;
+
+    private void OnMemberPicked(object? sender, SelectionChangedEventArgs e)
     {
-        ProjectsOuterGrid.RowDefinitions[1].Height = showDetail ? new GridLength(4)       : GridLength.Auto;
-        ProjectsOuterGrid.RowDefinitions[2].Height = showDetail ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        if (sender is not DataGrid { SelectedItem: ICorpMemberRow row } grid || DataContext is not CorpActivityViewModel vm) return;
+        if (_pickedIn is { } other && !ReferenceEquals(other, grid)) { _pickedIn = null; other.SelectedItem = null; }
+        (_pickedIn, _pickedRow) = (grid, row.RowKey);
+        vm.ShowMember(row);
+    }
+
+    /// <summary>A double-click goes straight to the pilot, or the corporation, in the Entity Browser.</summary>
+    private void OnMemberOpened(object? sender, TappedEventArgs e)
+    {
+        for (var c = e.Source as Control; c is not null; c = c.Parent as Control)
+            if (c.DataContext is ICorpMemberRow row) { CorpActivityViewModel.OpenMember(row); return; }
+    }
+
+    private void OnTopRowTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is ICorpMemberRow row && DataContext is CorpActivityViewModel vm) vm.ShowMember(row);
+    }
+
+    private void OnUnpicked()
+    {
+        if (_pickedIn is { } grid) grid.SelectedItem = null;
+        (_pickedIn, _pickedRow) = (null, null);
+    }
+
+    private void OnRefilled()
+    {
+        if (_pickedIn is not { SelectedItem: null } grid || _pickedRow is null || grid.ItemsSource is not { } rows) return;
+        foreach (var row in rows)
+            if (row is ICorpMemberRow m && Equals(m.RowKey, _pickedRow)) { grid.SelectedItem = row; return; }
+    }
+
+    /// <summary>One button for whichever table is on the screen.</summary>
+    private void OnColumns(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        var grid = this.GetVisualDescendants().OfType<DataGrid>().FirstOrDefault(g => g.IsEffectivelyVisible && TableMemory.GetName(g) is not null);
+        if (grid is not null) TableMemory.MenuOf(grid)?.Open(ColumnsButton);
     }
 
     private Window GetWindow() => (TopLevel.GetTopLevel(this) as Window)!;

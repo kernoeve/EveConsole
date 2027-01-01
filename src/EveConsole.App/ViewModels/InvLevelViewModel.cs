@@ -817,9 +817,93 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
             this.RaisePropertyChanged(nameof(IsItemRowSelected));
             this.RaisePropertyChanged(nameof(AreItemRowsSelected));
             this.RaisePropertyChanged(nameof(AreRowsSelected));
+            ShowPicked();
         }
     }
     public bool IsItemRowSelected => _selectedRow is InvItemRow;
+
+    // ── The item picked ───────────────────────────────────────────────────────
+
+    private readonly MarketDetailsService _market;
+    private readonly AppErrorLogger       _errors;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the item picked, beside the levels; null with none picked, or a group or collection.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private InvItemRow?     _detailsOf;
+    private RowDetailGroup? _places;
+
+    /// <summary>The panel for the item picked. Called again as its figures change, and keeps the panel then.</summary>
+    private void ShowPicked()
+    {
+        var item  = _selectedRow as InvItemRow;
+        var group = item is null ? null : _allGroups.FirstOrDefault(g => g.GroupId == item.GroupId);
+        if (item is null || group is null) { _detailsOf = null; _places = null; Details = null; return; }
+        if (Details is { } shown && ReferenceEquals(_detailsOf, item)) { shown.Groups = DetailsOf(item, group); return; }
+        _detailsOf = item;
+        _places    = null;
+        Details    = new(item.TypeId, item.DisplayName, () => SelectedRow = null) { Under = $"{group.GroupName} · {group.ScopeDisplay}", Groups = DetailsOf(item, group) };
+        _ = ReadDetailsAsync(Details, item, group);
+    }
+
+    private List<RowDetailGroup> DetailsOf(InvItemRow i, InvGroupRow g)
+    {
+        var tone = i.Severity switch { 0 => FigureTone.Good, 1 => FigureTone.Warn, _ => FigureTone.Bad };
+        List<RowDetailGroup> groups =
+        [
+            new(AssetsText.InvDetailLevel,
+            [
+                new(AssetsText.InvDetailWanted,  $"{i.TargetTotal:N0}"),
+                new(AssetsText.InvDetailCounted, $"{i.Available:N0}"),
+                new(i.Diff < 0 ? AssetsText.InvDetailMissing : AssetsText.InvDetailOver, $"{Math.Abs(i.Diff):N0}", tone),
+            ]),
+        ];
+
+        // Only what the group is set to count: a zero for the rest would read as none there.
+        List<RowDetailLine> from = [];
+        void From(bool counted, string label, long units) { if (counted) from.Add(new(label, $"{units:N0}")); }
+        From(g.IncludeAssets,           AssetsText.Assets,                        i.AssetsQty);
+        From(g.IncludeIndustryJobs,     AssetsText.GroupIndustryJobs,             i.IndustryJobsQty);
+        From(g.IncludeMarketBuyOrders,  AssetsText.IncludeOrdersShort,            i.BuyOrdersQty);
+        From(g.IncludeContractsBuying,  AssetsText.IncludeContractsShort,         i.ContractsQty);
+        From(g.IncludeMarketSellOrders, AssetsText.IncludeSellOrdersShort,        i.SellOrdersQty);
+        From(g.IncludeContractsSelling, AssetsText.IncludeContractsSellingShort,  i.ContractsSellingQty);
+        if (from.Count > 0) groups.Add(new(AssetsText.InvDetailFrom, from));
+
+        if (_places is not null) groups.Add(_places);
+
+        List<RowDetailLine> gap = [];
+        if (i.Diff < 0)
+        {
+            if (i.MarketDiff is { } buy)   gap.Add(new(AssetsText.InvHeadBuy,    IskText.Exact(-buy)));
+            if (i.BuildDiff  is { } build) gap.Add(new(AssetsText.InvHeadBuild,  IskText.Exact(-build)));
+            if (i.Volume > 0)              gap.Add(new(AssetsText.ColItemVolume, $"{InvItemRow.FormatVolume(-i.VolumeDiff)} m³"));
+        }
+        if (gap.Count > 0) groups.Add(new(AssetsText.InvDetailFill, gap));
+        return groups;
+    }
+
+    /// <summary>As many places as the panel names.</summary>
+    private const int PlacesShown = 8;
+
+    private async Task ReadDetailsAsync(RowDetailsViewModel details, InvItemRow item, InvGroupRow group)
+    {
+        try
+        {
+            // Off the UI thread, as the levels are read: SQLite answers on whatever thread asks.
+            if (group.IncludeAssets && await Task.Run(() => _svc.PlacesOfAsync(group.Scope, group.LocationId, group.PackagedOnly, item.TypeId)) is { Count: > 0 } places)
+            {
+                if (!ReferenceEquals(Details, details)) return;
+                List<RowDetailLine> lines = [.. places.Take(PlacesShown).Select(p => new RowDetailLine(p.Place, $"{p.Units:N0}"))];
+                if (places.Count > PlacesShown) lines.Add(new(string.Format(AssetsText.InvTipShortMore, places.Count - PlacesShown), $"{places.Skip(PlacesShown).Sum(p => p.Units):N0}"));
+                _places        = new(AssetsText.InvDetailWhere, lines);
+                details.Groups = DetailsOf(item, group);
+            }
+            if (await Task.Run(() => _market.PricesInScopeAsync(group.Scope, group.LocationId, item.TypeId, RowDetailsViewModel.ChartDays)) is { } prices)
+                details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors.Log(nameof(InvLevelViewModel), nameof(ReadDetailsAsync), ex); }
+    }
 
     private IReadOnlyList<InvItemRow> _selectedItemRows = [];
     /// <summary>Every highlighted item, across groups — set by the view, as the grid has no
@@ -960,12 +1044,16 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
         GameData                          gameData,
         InvLevelCollectionTransfer        transfer,
         AppPreferencesService              prefs,
+        MarketDetailsService              market,
+        AppErrorLogger                    errors,
         BatchAddService?             batchSvc      = null,
         ProductionCalculatorService? prodCalc      = null,
         FittingsService?             fittings      = null,
         ObservableCollection<Character>?   characters   = null)
     {
         _svc          = svc;
+        _market       = market;
+        _errors       = errors;
         _gameData     = gameData;
         _prefs        = prefs;
         _transfer     = transfer;
@@ -1083,11 +1171,17 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
     {
         StatusText = AssetsText.StatusLoadingAvailability;
         int updated = 0;
-        foreach (var groupRow in _allGroups)
+        _counting = true;
+        try
         {
-            await RefreshGroupAsync(groupRow);
-            updated += groupRow.AllItems.Count;
+            foreach (var groupRow in _allGroups)
+            {
+                await RefreshGroupAsync(groupRow);
+                updated += groupRow.AllItems.Count;
+            }
         }
+        finally { _counting = false; }
+        Headline = HeadlineOf([.. _allGroups.SelectMany(g => g.AllItems)]);
         StatusText = Plurals.Format(AssetsText.ResourceManager, nameof(AssetsText.StatusItemsUpdatedOther), updated, AppClock.LocalDateTime);
     }
 
@@ -1593,6 +1687,44 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
             col.SetCover(ItemsOf(col.CollectionId));
 
         _defaultCollRow?.SetCover(ItemsOf(null));
+        ShowPicked();
+
+        if (!_counting) Headline = HeadlineOf([.. _allGroups.SelectMany(g => g.AllItems)]);
+    }
+
+    /// <summary>What is on hand is not all read yet, and until it is everything looks short.</summary>
+    private bool _counting = true;
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What is missing over every group, and what it takes to fill it.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(List<InvItemRow> items)
+    {
+        if (items.Count == 0) return [];
+        var missing = items.Where(i => i.Diff < 0).ToList();
+        List<HeadlineFigure> figures =
+        [
+            new(AssetsText.InvHeadShort, $"{missing.Count:N0}", missing.Count == 0 ? FigureTone.Good : missing.Any(i => i.Severity >= 2) ? FigureTone.Bad : FigureTone.Warn)
+                { Detail = string.Format(MarketText.HeadOfLimit, $"{items.Count:N0}") },
+        ];
+        void Cost(string caption, Func<InvItemRow, double?> diff)
+        {
+            var priced = missing.Select(diff).OfType<double>().ToList();
+            if (priced.Count == 0) return;
+            figures.Add(new(caption, IskText.Short(-priced.Sum()))
+                { Tip = priced.Count < missing.Count ? string.Format(AssetsText.TipInvHeadNoPrice, missing.Count - priced.Count) : null });
+        }
+        Cost(AssetsText.InvHeadBuy,   i => i.MarketDiff);
+        Cost(AssetsText.InvHeadBuild, i => i.BuildDiff);
+        if (-missing.Sum(i => i.VolumeDiff) is > 0 and var volume)
+            figures.Add(new(AssetsText.ColItemVolume, $"{InvItemRow.FormatVolume(volume)} m³"));
+        return figures;
     }
 
     private void RebuildGridRows()
@@ -1627,49 +1759,9 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
                     AddGroupWithItems(g);
         }
 
-        SyncGridRows(desired);
+        GridRows.BringTo(desired);
         ApplyRowBanding();
         PersistExpansion();
-    }
-
-    /// <summary>
-    /// Brings <see cref="GridRows"/> to <paramref name="desired"/> with the fewest possible
-    /// changes.
-    ///
-    /// <para>Clearing and refilling would be simpler, but a collection reset sends the DataGrid's
-    /// scroll position back to the top — so adding one item to a group near the bottom of a long
-    /// list threw the reader back to the first row every time. Individual inserts and removes
-    /// leave the viewport where it was.</para>
-    /// </summary>
-    private void SyncGridRows(List<object> desired)
-    {
-        var wanted = new HashSet<object>(desired, ReferenceEqualityComparer.Instance);
-        for (var i = GridRows.Count - 1; i >= 0; i--)
-            if (!wanted.Contains(GridRows[i]))
-                GridRows.RemoveAt(i);
-
-        for (var i = 0; i < desired.Count; i++)
-        {
-            if (i < GridRows.Count && ReferenceEquals(GridRows[i], desired[i])) continue;
-
-            var at = IndexOfRow(desired[i], i);
-            if (at >= 0) GridRows.Move(at, i);
-            else         GridRows.Insert(i, desired[i]);
-        }
-
-        while (GridRows.Count > desired.Count)
-            GridRows.RemoveAt(GridRows.Count - 1);
-    }
-
-    /// <summary>
-    /// Reference-identity search, because rows are view models without value equality and
-    /// <see cref="ObservableCollection{T}.IndexOf"/> would fall back to <c>Equals</c>.
-    /// </summary>
-    private int IndexOfRow(object row, int from)
-    {
-        for (var i = from; i < GridRows.Count; i++)
-            if (ReferenceEquals(GridRows[i], row)) return i;
-        return -1;
     }
 
     // ── Expansion state ───────────────────────────────────────────────────────

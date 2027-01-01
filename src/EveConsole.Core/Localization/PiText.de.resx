@@ -598,6 +598,33 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>{0} m³ Exporte abholbereit, Wert {1} ISK</value>
   </data>
+  <data name="HeadStopped" xml:space="preserve">
+    <value>Extraktoren gestoppt</value>
+  </data>
+  <data name="HeadHauling" xml:space="preserve">
+    <value>Brauchen Transport</value>
+  </data>
+  <data name="HeadInputs" xml:space="preserve">
+    <value>Material knapp oder leer</value>
+  </data>
+  <data name="HeadWaiting" xml:space="preserve">
+    <value>Exporte abholbereit</value>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>Was ansteht</value>
+  </data>
+  <data name="DetailMoney" xml:space="preserve">
+    <value>Geld</value>
+  </data>
+  <data name="DetailOutput" xml:space="preserve">
+    <value>Ertrag</value>
+  </data>
+  <data name="DetailInput" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="DetailCustoms" xml:space="preserve">
+    <value>Ein- und Ausfuhrsteuer</value>
+  </data>
   <data name="TabVisits" xml:space="preserve">
     <value>Besuche</value>
   </data>

@@ -5,6 +5,7 @@
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:ctl="using:EveConsole.Controls"
              xmlns:svc="using:EveConsole.Services"
+             xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.StructureBrowserView"
              x:DataType="vm:StructureBrowserViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -53,13 +54,14 @@
     </Style>
   </UserControl.Styles>
 
-  <!-- List and viewer share the vertical space evenly; the splitter moves it. -->
-  <Grid RowDefinitions="Auto,1,Auto,1,*,4,*">
+  <!-- With a structure picked, list and viewer share the vertical space evenly, and the splitter moves it; with none the
+       list has it all (in code). The viewer is below and not beside: its fitting and tables need the width. -->
+  <Grid x:Name="Halves" RowDefinitions="Auto,1,Auto,1,*,4,*">
 
     <!-- ── Toolbar ──────────────────────────────────────────────────── -->
     <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" Padding="12 8"
             BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
-      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*">
         <Button Grid.Column="0" Command="{Binding RefreshCommand}" Content="{x:Static loc:MapText.Refresh}"
                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoSurfaceBrush}"
                 BorderThickness="1" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" />
@@ -75,7 +77,9 @@
         <CheckBox Grid.Column="4" IsChecked="{Binding ShowUnknown}"
                   Content="{x:Static loc:MapText.ShowUnknown}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextMutedBrush}"
                   VerticalAlignment="Center" Margin="14 0 0 0" />
-        <TextBlock Grid.Column="5" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
+        <Button Grid.Column="5" Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}"
+                views:TableMemory.For="{Binding #StructuresGrid}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="14 0 0 0" />
+        <TextBlock Grid.Column="6" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                    VerticalAlignment="Center" Margin="16 0 0 0"
                    TextTrimming="CharacterEllipsis" />
       </Grid>
@@ -85,18 +89,14 @@
 
     <!-- ── Filter bar (autocomplete text fields) ───────────────────────── -->
     <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" Padding="10 6">
-      <Grid ColumnDefinitions="*,*,*,*,*,*">
-        <StackPanel Grid.Column="0">
+      <StackPanel Spacing="6">
+      <WrapPanel ItemSpacing="4" LineSpacing="4">
+        <StackPanel Width="210">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.RegionLabel}" />
           <AutoCompleteBox Text="{Binding RegionText}" ItemsSource="{Binding RegionSuggestions}"
                            FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
         </StackPanel>
-        <StackPanel Grid.Column="1">
-          <TextBlock Classes="flabel" Text="{x:Static loc:MapText.ConstellationLabel}" />
-          <AutoCompleteBox Text="{Binding ConstellationText}" ItemsSource="{Binding ConstellationSuggestions}"
-                           FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
-        </StackPanel>
-        <StackPanel Grid.Column="2">
+        <StackPanel Width="210">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.SystemLabel}" />
           <AutoCompleteBox Text="{Binding SystemText}" ItemsSource="{Binding SystemSuggestions}"
                            FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}">            <AutoCompleteBox.ItemTemplate>
@@ -110,28 +110,38 @@
               </DataTemplate>
             </AutoCompleteBox.ItemTemplate>          </AutoCompleteBox>
         </StackPanel>
-        <StackPanel Grid.Column="3">
+        <StackPanel Width="210">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.TypeLabel}" />
           <AutoCompleteBox Text="{Binding TypeText}" ItemsSource="{Binding TypeSuggestions}"
                            FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
         </StackPanel>
-        <StackPanel Grid.Column="4">
+        <StackPanel Width="210">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.CorpLabel}" />
           <AutoCompleteBox Text="{Binding CorpText}" ItemsSource="{Binding CorpSuggestions}"
                            FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
         </StackPanel>
-        <StackPanel Grid.Column="5">
+        <views:MoreFilters x:Name="More" KeptAs="structure_browser" InUse="{Binding MoreInUse}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Bottom" />
+      </WrapPanel>
+      <WrapPanel ItemSpacing="4" LineSpacing="4" IsVisible="{Binding #More.IsChecked}">
+        <StackPanel Width="210">
+          <TextBlock Classes="flabel" Text="{x:Static loc:MapText.ConstellationLabel}" />
+          <AutoCompleteBox Text="{Binding ConstellationText}" ItemsSource="{Binding ConstellationSuggestions}"
+                           FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
+        </StackPanel>
+        <StackPanel Width="210">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.AllianceLabel}" />
           <AutoCompleteBox Text="{Binding AllianceText}" ItemsSource="{Binding AllianceSuggestions}"
                            FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
         </StackPanel>
-      </Grid>
+      </WrapPanel>
+      <views:HeadlineFigures Items="{Binding Headline}" IsVisible="{Binding HasHeadline}" Margin="2 2 0 0" />
+      </StackPanel>
     </Border>
 
     <Rectangle Grid.Row="3" Fill="{DynamicResource BorderSubtleBrush}" />
 
     <!-- ── Grid ────────────────────────────────────────────────────────── -->
-    <DataGrid Grid.Row="4"
+    <DataGrid Grid.Row="4" x:Name="StructuresGrid" views:TableMemory.Name="structures"
                 ItemsSource="{Binding Rows}"
                 AutoGenerateColumns="False"
                 CanUserReorderColumns="True" CanUserResizeColumns="True" CanUserSortColumns="True"
@@ -152,8 +162,17 @@
           </Style>
         </DataGrid.Styles>
         <DataGrid.Columns>
-          <DataGridTextColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColStructure}" Binding="{Binding Name}" Width="2*" />
-          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColType}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColStructure}" SortMemberPath="Name" Width="300" ClipboardContentBinding="{Binding Name}">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vm:StructureRow">
+                <Grid ColumnDefinitions="24,*">
+                  <views:TypeIcon Classes="row" TypeId="{Binding PictureId}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColType}" SortMemberPath="TypeLabel" Width="130" ClipboardContentBinding="{Binding TypeLabel}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -167,7 +186,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColSystem}" SortMemberPath="SystemLabel" Width="*" ClipboardContentBinding="{Binding SystemLabel}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColSystem}" SortMemberPath="SystemLabel" Width="100" ClipboardContentBinding="{Binding SystemLabel}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -181,7 +200,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColConstellation}" SortMemberPath="ConstellationLabel" Width="*" ClipboardContentBinding="{Binding ConstellationLabel}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColConstellation}" SortMemberPath="ConstellationLabel" Width="120" ClipboardContentBinding="{Binding ConstellationLabel}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -195,7 +214,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColRegion}" SortMemberPath="RegionLabel" Width="*" ClipboardContentBinding="{Binding RegionLabel}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColRegion}" SortMemberPath="RegionLabel" Width="120" ClipboardContentBinding="{Binding RegionLabel}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -209,10 +228,12 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColCorp}" SortMemberPath="CorpName" Width="1.4*" ClipboardContentBinding="{Binding CorpName}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColCorp}" SortMemberPath="CorpName" Width="190" ClipboardContentBinding="{Binding CorpName}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
-                <Panel>
+                <Grid ColumnDefinitions="24,*">
+                <Image Classes="row" views:WebImage.Path="{Binding CorpLogo}" />
+                <Panel Grid.Column="1">
                   <Button Classes="link" Click="OnOpenRowCorp" IsVisible="{Binding HasCorpLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheEntityBrowser}">
                     <TextBlock Text="{Binding CorpName}" Classes="linktext"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -220,10 +241,11 @@
                   <TextBlock Text="{Binding CorpName}" IsVisible="{Binding !HasCorpLink}"
                              VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </Panel>
+                </Grid>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColAlliance}" SortMemberPath="AllianceName" Width="1.4*" ClipboardContentBinding="{Binding AllianceName}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColAlliance}" SortMemberPath="AllianceName" Width="180" ClipboardContentBinding="{Binding AllianceName}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -237,27 +259,22 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColNearest}" Binding="{Binding NearestCelestial}" Width="*" />
-          <DataGridTextColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColStatus}" Binding="{Binding StatusText}" Width="Auto" />
+          <DataGridTextColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColNearest}" Binding="{Binding NearestCelestial}" Width="140" />
+          <DataGridTextColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColStatus}" Binding="{Binding StatusText}" Width="100" />
         </DataGrid.Columns>
       </DataGrid>
 
-    <GridSplitter Grid.Row="5" Height="4" Background="{DynamicResource BorderSubtleBrush}"
+    <GridSplitter Grid.Row="5" Height="4" IsVisible="{Binding HasSelection}" Background="{DynamicResource BorderSubtleBrush}"
                   HorizontalAlignment="Stretch" ResizeDirection="Rows" />
 
     <!-- ── Viewer for the selected structure ─────────────────────────── -->
-    <Border Grid.Row="6" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0">
+    <Border Grid.Row="6" x:Name="Viewer" IsVisible="{Binding HasSelection}" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0">
 
       <Panel>
-        <TextBlock Text="{x:Static loc:MapText.SelectAStructureAboveNote}"
-                   FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextFaintBrush}"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                   IsVisible="{Binding !HasSelection}" />
-
-        <Grid RowDefinitions="Auto,*" IsVisible="{Binding HasSelection}" Margin="12 8">
+        <Grid RowDefinitions="Auto,*" Margin="12 8">
 
           <!-- Header: identity and provenance -->
-          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0 0 0 8">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0 0 0 8">
             <StackPanel Grid.Column="0" Spacing="1">
               <TextBlock Text="{Binding Selected.Name}" FontSize="{x:Static themes:FontSizes.Lead}"
                          FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -291,6 +308,8 @@
             </StackPanel>
             <TextBlock Grid.Column="1" Text="{Binding DetailStatus}"
                        FontSize="{x:Static themes:FontSizes.Small}" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+            <Button Grid.Column="2" Content="✕" Command="{Binding CloseViewer}" Background="Transparent" BorderThickness="0" Padding="6 2" Margin="8 0 0 0" VerticalAlignment="Top"
+                    Foreground="{DynamicResource TextMutedBrush}" FontSize="{x:Static themes:FontSizes.Body}" ToolTip.Tip="{x:Static loc:ShellText.Close}" />
           </Grid>
 
           <TabControl Grid.Row="1">
@@ -486,7 +505,7 @@
                              HorizontalAlignment="Center" Margin="0 2 0 6" />
                 </Grid>
 
-                <DataGrid Grid.Column="1" ItemsSource="{Binding Fitting}" AutoGenerateColumns="False"
+                <DataGrid Grid.Column="1" views:TableMemory.Name="structure_fitting" ItemsSource="{Binding Fitting}" AutoGenerateColumns="False"
                           IsReadOnly="True" RowHeight="22"
                           Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}" BorderThickness="1 0 0 0"
                           BorderBrush="{DynamicResource BorderSubtleBrush}"
@@ -496,14 +515,17 @@
                     <DataGridTemplateColumn x:DataType="vm:FittingRow" Header="{x:Static loc:MapText.ColModule}" SortMemberPath="TypeName" Width="*" ClipboardContentBinding="{Binding TypeName}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:FittingRow">
-                          <Panel>
-                            <Button Classes="link" Click="OnOpenFittingItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                              <TextBlock Text="{Binding TypeName}" Classes="linktext"
+                          <Grid ColumnDefinitions="24,*">
+                            <views:TypeIcon Classes="row" TypeId="{Binding TypeId}" />
+                            <Panel Grid.Column="1">
+                              <Button Classes="link" Click="OnOpenFittingItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
+                                <TextBlock Text="{Binding TypeName}" Classes="linktext"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                              </Button>
+                              <TextBlock Text="{Binding TypeName}" IsVisible="{Binding !HasItemLink}"
                                          VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            </Button>
-                            <TextBlock Text="{Binding TypeName}" IsVisible="{Binding !HasItemLink}"
-                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                          </Panel>
+                            </Panel>
+                          </Grid>
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
@@ -515,7 +537,7 @@
 
             <!-- ── Assets ──────────────────────────────────────────── -->
             <TabItem Header="{x:Static loc:MapText.TabAssets}">
-              <DataGrid ItemsSource="{Binding Assets}" AutoGenerateColumns="False"
+              <DataGrid views:TableMemory.Name="structure_assets" ItemsSource="{Binding Assets}" AutoGenerateColumns="False"
                         IsReadOnly="True" RowHeight="22"
                         Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}" BorderThickness="0"
                         GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
@@ -526,14 +548,17 @@
                   <DataGridTemplateColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColItem}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StructureAssetRow">
-                        <Panel>
-                          <Button Classes="link" Click="OnOpenAssetItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                            <TextBlock Text="{Binding TypeLabel}" Classes="linktext"
+                        <Grid ColumnDefinitions="24,*">
+                          <views:TypeIcon Classes="row" TypeId="{Binding TypeId}" />
+                          <Panel Grid.Column="1">
+                            <Button Classes="link" Click="OnOpenAssetItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
+                              <TextBlock Text="{Binding TypeLabel}" Classes="linktext"
+                                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                            <TextBlock Text="{Binding TypeLabel}" IsVisible="{Binding !HasItemLink}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                          </Button>
-                          <TextBlock Text="{Binding TypeLabel}" IsVisible="{Binding !HasItemLink}"
-                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </Panel>
+                          </Panel>
+                        </Grid>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
@@ -561,7 +586,7 @@
 
             <!-- ── Cargo ───────────────────────────────────────────── -->
             <TabItem Header="{x:Static loc:MapText.TabCargo}">
-              <DataGrid ItemsSource="{Binding Cargo}" AutoGenerateColumns="False"
+              <DataGrid views:TableMemory.Name="structure_cargo" ItemsSource="{Binding Cargo}" AutoGenerateColumns="False"
                         IsReadOnly="True" RowHeight="22"
                         Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}" BorderThickness="0"
                         GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
@@ -570,14 +595,17 @@
                   <DataGridTemplateColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColItem}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StructureAssetRow">
-                        <Panel>
-                          <Button Classes="link" Click="OnOpenAssetItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                            <TextBlock Text="{Binding TypeLabel}" Classes="linktext"
+                        <Grid ColumnDefinitions="24,*">
+                          <views:TypeIcon Classes="row" TypeId="{Binding TypeId}" />
+                          <Panel Grid.Column="1">
+                            <Button Classes="link" Click="OnOpenAssetItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
+                              <TextBlock Text="{Binding TypeLabel}" Classes="linktext"
+                                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                            <TextBlock Text="{Binding TypeLabel}" IsVisible="{Binding !HasItemLink}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                          </Button>
-                          <TextBlock Text="{Binding TypeLabel}" IsVisible="{Binding !HasItemLink}"
-                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </Panel>
+                          </Panel>
+                        </Grid>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
@@ -590,7 +618,7 @@
 
             <!-- ── Fuel ────────────────────────────────────────────── -->
             <TabItem Header="{x:Static loc:MapText.TabFuel}">
-              <DataGrid ItemsSource="{Binding Fuel}" AutoGenerateColumns="False"
+              <DataGrid views:TableMemory.Name="structure_fuel" ItemsSource="{Binding Fuel}" AutoGenerateColumns="False"
                         IsReadOnly="True" RowHeight="22"
                         Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}" BorderThickness="0"
                         GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
@@ -598,14 +626,17 @@
                   <DataGridTemplateColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColItem}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StructureAssetRow">
-                        <Panel>
-                          <Button Classes="link" Click="OnOpenAssetItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                            <TextBlock Text="{Binding TypeLabel}" Classes="linktext"
+                        <Grid ColumnDefinitions="24,*">
+                          <views:TypeIcon Classes="row" TypeId="{Binding TypeId}" />
+                          <Panel Grid.Column="1">
+                            <Button Classes="link" Click="OnOpenAssetItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
+                              <TextBlock Text="{Binding TypeLabel}" Classes="linktext"
+                                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                            <TextBlock Text="{Binding TypeLabel}" IsVisible="{Binding !HasItemLink}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                          </Button>
-                          <TextBlock Text="{Binding TypeLabel}" IsVisible="{Binding !HasItemLink}"
-                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </Panel>
+                          </Panel>
+                        </Grid>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
@@ -617,7 +648,7 @@
 
             <!-- ── Fighters ────────────────────────────────────────── -->
             <TabItem Header="{x:Static loc:MapText.TabFighters}">
-              <DataGrid ItemsSource="{Binding Fighters}" AutoGenerateColumns="False"
+              <DataGrid views:TableMemory.Name="structure_fighters" ItemsSource="{Binding Fighters}" AutoGenerateColumns="False"
                         IsReadOnly="True" RowHeight="22"
                         Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}" BorderThickness="0"
                         GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
@@ -625,14 +656,17 @@
                   <DataGridTemplateColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColFighter}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StructureAssetRow">
-                        <Panel>
-                          <Button Classes="link" Click="OnOpenAssetItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                            <TextBlock Text="{Binding TypeLabel}" Classes="linktext"
+                        <Grid ColumnDefinitions="24,*">
+                          <views:TypeIcon Classes="row" TypeId="{Binding TypeId}" />
+                          <Panel Grid.Column="1">
+                            <Button Classes="link" Click="OnOpenAssetItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
+                              <TextBlock Text="{Binding TypeLabel}" Classes="linktext"
+                                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                            <TextBlock Text="{Binding TypeLabel}" IsVisible="{Binding !HasItemLink}"
                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                          </Button>
-                          <TextBlock Text="{Binding TypeLabel}" IsVisible="{Binding !HasItemLink}"
-                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </Panel>
+                          </Panel>
+                        </Grid>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
@@ -673,7 +707,7 @@
                   </StackPanel>
                 </Border>
 
-                <DataGrid Grid.Row="1" ItemsSource="{Binding Jobs}" AutoGenerateColumns="False"
+                <DataGrid Grid.Row="1" views:TableMemory.Name="structure_jobs" ItemsSource="{Binding Jobs}" AutoGenerateColumns="False"
                           IsReadOnly="True" RowHeight="22"
                           Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}" BorderThickness="0"
                           GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
@@ -682,20 +716,29 @@
                     <DataGridTemplateColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColProduct}" SortMemberPath="Product" Width="*" ClipboardContentBinding="{Binding Product}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:StructureJobRow">
-                          <Panel>
-                            <Button Classes="link" Click="OnOpenJobProduct" IsVisible="{Binding HasProductLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
-                              <TextBlock Text="{Binding Product}" Classes="linktext"
+                          <Grid ColumnDefinitions="24,*">
+                            <views:TypeIcon Classes="row" TypeId="{Binding ProductTypeId}" />
+                            <Panel Grid.Column="1">
+                              <Button Classes="link" Click="OnOpenJobProduct" IsVisible="{Binding HasProductLink}" ToolTip.Tip="{x:Static loc:MapText.TipOpenInTheItemBrowser}">
+                                <TextBlock Text="{Binding Product}" Classes="linktext"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                              </Button>
+                              <TextBlock Text="{Binding Product}" IsVisible="{Binding !HasProductLink}"
                                          VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            </Button>
-                            <TextBlock Text="{Binding Product}" IsVisible="{Binding !HasProductLink}"
-                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                          </Panel>
+                            </Panel>
+                          </Grid>
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColRuns}"     Binding="{Binding Runs}"     Width="70" />
+                    <DataGridTextColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColRuns}"     Binding="{Binding Runs}"     Width="70" CellStyleClasses="num" />
                     <DataGridTextColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColStatus}"   Binding="{Binding Status}"   Width="100" />
-                    <DataGridTextColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColEnds}"     Binding="{Binding EndDate}"  Width="140" />
+                    <DataGridTemplateColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColEnds}" SortMemberPath="EndsAt" Width="140" ClipboardContentBinding="{Binding EndDate}">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="vm:StructureJobRow">
+                          <views:TimeBar Text="{Binding EndDate}" Left="{Binding Left}" />
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>

@@ -336,6 +336,10 @@ public class ContractRowVm
     public string DateExpires   { get; }
     /// <summary>Sorts a contract with no expiry last, after every one that has one.</summary>
     public DateTimeOffset DateExpiresRaw { get; }
+    /// <summary>How much of its time is left, 0 to 100; null once nobody can take it any more.</summary>
+    public double? TimeLeft     { get; }
+    /// <summary>It ends within a day, as the figure above the list counts.</summary>
+    public bool   EndsSoon      { get; }
     public string Price         { get; }
     public decimal PriceRaw     { get; }
     public string Reward        { get; }
@@ -357,6 +361,8 @@ public class ContractRowVm
     // count or "(courier)" names nothing to open.
     public int  ContentsTypeId { get; }
     public bool HasContentsLink => ContentsTypeId > 0;
+    /// <summary>Whose picture the row carries: the first item in it, one with a title too.</summary>
+    public int  PictureTypeId { get; }
     public void OpenContents() => EntityNavigator.Instance.Item(ContentsTypeId);
 
     /// <summary>The issuing character where there is one, otherwise the issuing corporation —
@@ -424,6 +430,12 @@ public class ContractRowVm
         DateIssued    = c.DateIssued.ToLocalTime().ToString(CommonText.DateMonthDayTime);
         DateExpiresRaw = c.DateExpired ?? DateTimeOffset.MaxValue;
         DateExpires    = c.DateExpired is { } exp ? exp.ToLocalTime().ToString(CommonText.DateMonthDayTime) : "—";
+        if (IsActive && c.Status == "outstanding" && c.DateExpired is { } end)
+        {
+            var now  = AppClock.UtcNow;
+            TimeLeft = end > c.DateIssued ? Math.Clamp((end - now) / (end - c.DateIssued) * 100, 0, 100) : 0;
+            EndsSoon = end < now.AddDays(1);
+        }
         PriceRaw      = c.Price;
         Price         = c.Price  > 0 ? IskText.Short(c.Price)  : "—";
         RewardRaw     = c.Reward;
@@ -431,6 +443,7 @@ public class ContractRowVm
         Volume        = c.Volume > 0 ? $"{c.Volume:N0}" : "—";
 
         (Contents, ContentsTypeId) = ContractWords.Contents(c, items, typeNames);
+        PictureTypeId = ContentsTypeId > 0 ? ContentsTypeId : items.FirstOrDefault(i => i.IsIncluded)?.TypeId ?? 0;
 
         SearchText = string.Join(" ",
             new[] { c.Title ?? "" }.Concat(items.Select(Name))).ToLowerInvariant();
@@ -649,6 +662,11 @@ public class OwnedContractsViewModel : ReactiveObject
         set { this.RaiseAndSetIfChanged(ref _selectedAcceptor, value); ApplyFilter(); }
     }
 
+    /// <summary>How many of the filters behind "More filters" change what is listed.</summary>
+    public int MoreInUse => new[] { SelectedAssignee?.Id is not null, SelectedAcceptor?.Id is not null }.Count(set => set);
+    /// <summary>What it counts: several places set these, and each says so by its name.</summary>
+    private static bool IsBehind(string? name) => name is nameof(SelectedAssignee) or nameof(SelectedAcceptor);
+
     private ContractRowVm? _selectedRow;
     public ContractRowVm? SelectedRow
     {
@@ -713,6 +731,7 @@ public class OwnedContractsViewModel : ReactiveObject
         ContractsStore store, GameData game, OwnerDirectory owners, CourierCargoStore cargo, AppErrorLogger errorLogger,
         ContractNameResolver names, AlertRows alertRows, ContractsService? contracts = null)
     {
+        PropertyChanged += (_, e) => { if (IsBehind(e.PropertyName)) this.RaisePropertyChanged(nameof(MoreInUse)); };
         _alertRows   = alertRows;
         AlertFilter  = new AlertFilterVm(ApplyFilter);
         _contracts   = contracts;
@@ -1010,10 +1029,47 @@ public class OwnedContractsViewModel : ReactiveObject
             SelectedRow = rows.FirstOrDefault();
     }
 
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What is waiting and what is still open, for whoever is chosen, whatever else is filtered out.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    /// <summary>One row per contract: every party that can see one stores its own copy.</summary>
+    private IEnumerable<ContractRowVm> Distinct() => _all.GroupBy(r => r.ContractId).Select(g => g.First());
+
+    private List<HeadlineFigure> HeadlineFor(ContractScopeOption? scope)
+    {
+        if (_all.Count == 0) return [];
+        // Every owner together: everyone the app reads contracts for.
+        var who    = scope?.Ids ?? _all.Select(r => r.Record.OwnerId).ToHashSet();
+        var active = Distinct().Where(r => r.IsActive && (scope is null || scope.Covers(r))).ToList();
+        var open   = active.Where(r => r.Record.Status == "outstanding").ToList();
+        var made   = open.Where(r => who.Contains(ContractWords.From(r.Record))).ToList();
+        var given  = open.Count(r => r.AssigneeId is { } a && who.Contains(a) && !who.Contains(ContractWords.From(r.Record)));
+        var soon   = made.Count(r => r.DateExpiresRaw < AppClock.UtcNow.AddDays(1));
+
+        List<HeadlineFigure> figures =
+        [
+            new(MarketText.HeadContractsToAccept, $"{given:N0}", given > 0 ? FigureTone.Warn : FigureTone.Plain) { Tip = MarketText.TipHeadContractsToAccept },
+            new(MarketText.HeadContractsNotTaken, $"{made.Count:N0}") { Tip = MarketText.TipHeadContractsNotTaken },
+        ];
+        if (made.Sum(r => r.PriceRaw) is > 0 and var asked)
+            figures.Add(new(MarketText.HeadContractsAsked, IskText.Short(asked)) { Tip = MarketText.TipHeadContractsAsked });
+        if (soon > 0)
+            figures.Add(new(MarketText.HeadContractsExpire, $"{soon:N0}", FigureTone.Warn) { Tip = MarketText.TipHeadContractsExpire });
+        if (active.Count - open.Count is > 0 and var running)
+            figures.Add(new(MarketText.ContractStatusInProgress, $"{running:N0}"));
+        return figures;
+    }
+
     private List<ContractRowVm> FilteredRows()
     {
-        // One row per contract: every party that can see one stores its own copy.
-        IEnumerable<ContractRowVm> q = _all.GroupBy(r => r.ContractId).Select(g => g.First());
+        Headline = HeadlineFor(SelectedScope);
+        var q = Distinct();
 
         // An alert's, soonest to expire first; none until they are found.
         if (AlertFilter.IsOn)
@@ -1174,6 +1230,11 @@ public class PublicContractsViewModel : ReactiveObject
         set { this.RaiseAndSetIfChanged(ref _typeFilter, value); _ = DebounceReloadAsync(); }
     }
 
+    /// <summary>How many of the filters behind "More filters" change what is listed.</summary>
+    public int MoreInUse => new[] { _selectedStatus != "Active", _selectedContractType.Length > 0, _selectedCategory != AllCategories }.Count(set => set);
+    /// <summary>What it counts: several places set these, and each says so by its name.</summary>
+    private static bool IsBehind(string? name) => name is nameof(SelectedStatus) or nameof(SelectedContractType) or nameof(SelectedCategory);
+
     private ContractRowVm? _selectedRow;
     public ContractRowVm? SelectedRow
     {
@@ -1252,6 +1313,7 @@ public class PublicContractsViewModel : ReactiveObject
         _errorLogger = errorLogger;
         _names       = names;
         _selectedSort = SortOptions[0];
+        PropertyChanged += (_, e) => { if (IsBehind(e.PropertyName)) this.RaisePropertyChanged(nameof(MoreInUse)); };
 
         RefreshCommand      = ReactiveCommand.CreateFromTask(ReloadPageAsync);
         ClearFiltersCommand = ReactiveCommand.Create(() =>

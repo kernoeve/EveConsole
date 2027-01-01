@@ -727,11 +727,23 @@ Warrior II 5
   <data name="TabValues" xml:space="preserve">
     <value>估值</value>
   </data>
-  <data name="Volume" xml:space="preserve">
-    <value>体积</value>
+  <data name="ValHeadBest" xml:space="preserve">
+    <value>价值最高</value>
   </data>
-  <data name="ItemsUnits" xml:space="preserve">
-    <value>物品 / 件数</value>
+  <data name="ValHeadItems" xml:space="preserve">
+    <value>物品</value>
+  </data>
+  <data name="ValHeadUnits" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="ValHeadUnpriced" xml:space="preserve">
+    <value>未估价</value>
+  </data>
+  <data name="ValDetailEach" xml:space="preserve">
+    <value>单价</value>
+  </data>
+  <data name="ValDetailAll" xml:space="preserve">
+    <value>全部 {0} 件</value>
   </data>
   <data name="HintFilterByItemName" xml:space="preserve">
     <value>按物品名称筛选…</value>
@@ -1599,5 +1611,62 @@ Warrior II 5
   </data>
   <data name="InvCollectionNoGroups" xml:space="preserve">
     <value>该文件不包含任何分组。</value>
+  </data>
+  <data name="InvHeadShort" xml:space="preserve">
+    <value>低于目标</value>
+  </data>
+  <data name="InvHeadBuy" xml:space="preserve">
+    <value>购买缺少部分</value>
+  </data>
+  <data name="InvHeadBuild" xml:space="preserve">
+    <value>制造缺少部分</value>
+  </data>
+  <data name="InvDetailLevel" xml:space="preserve">
+    <value>库存水平</value>
+  </data>
+  <data name="InvDetailWanted" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="InvDetailCounted" xml:space="preserve">
+    <value>现有或在途</value>
+  </data>
+  <data name="InvDetailMissing" xml:space="preserve">
+    <value>缺少</value>
+  </data>
+  <data name="InvDetailOver" xml:space="preserve">
+    <value>富余</value>
+  </data>
+  <data name="InvDetailFrom" xml:space="preserve">
+    <value>计入的来源</value>
+  </data>
+  <data name="InvDetailWhere" xml:space="preserve">
+    <value>资产所在地</value>
+  </data>
+  <data name="InvDetailFill" xml:space="preserve">
+    <value>补足缺口所需</value>
+  </data>
+  <data name="InvDetailPlaceUnknown" xml:space="preserve">
+    <value>地点 {0}</value>
+  </data>
+  <data name="TipInvHeadNoPrice" xml:space="preserve">
+    <value>缺少但没有价格、未计入的物品：{0:N0}</value>
+  </data>
+  <data name="AssetsHeadStacks" xml:space="preserve">
+    <value>堆叠</value>
+  </data>
+  <data name="AssetsHeadPlaces" xml:space="preserve">
+    <value>地点</value>
+  </data>
+  <data name="AssetsDetailStack" xml:space="preserve">
+    <value>此堆叠</value>
+  </data>
+  <data name="AssetsDetailInAll" xml:space="preserve">
+    <value>总计</value>
+  </data>
+  <data name="AssetsDetailMorePlaces" xml:space="preserve">
+    <value>其他地点（{0}）</value>
+  </data>
+  <data name="AssetsDetailBuildEach" xml:space="preserve">
+    <value>单件制造成本</value>
   </data>
 </root>

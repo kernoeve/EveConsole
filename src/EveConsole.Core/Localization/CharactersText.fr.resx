@@ -16,6 +16,33 @@
   <data name="DoubleClickARowNote" xml:space="preserve">
     <value>Double-cliquez sur une ligne pour l'ouvrir dans l'onglet Détails.</value>
   </data>
+  <data name="HeadCharacters" xml:space="preserve">
+    <value>Personnages</value>
+  </data>
+  <data name="HeadOnline" xml:space="preserve">
+    <value>{0} en ligne</value>
+  </data>
+  <data name="HeadQueues" xml:space="preserve">
+    <value>File vide ou de moins d'un jour</value>
+  </data>
+  <data name="HeadFreeSlots" xml:space="preserve">
+    <value>Créneaux de travaux libres</value>
+  </data>
+  <data name="DetailNow" xml:space="preserve">
+    <value>Maintenant</value>
+  </data>
+  <data name="DetailWorth" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="DetailQueueEnds" xml:space="preserve">
+    <value>Fin de la file</value>
+  </data>
+  <data name="DetailLastSeen" xml:space="preserve">
+    <value>Vu pour la dernière fois</value>
+  </data>
+  <data name="OpenDetail" xml:space="preserve">
+    <value>Ouvrir dans l'onglet Détails</value>
+  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>Personnage</value>
   </data>
@@ -43,8 +70,8 @@
   <data name="ColSkillQueue" xml:space="preserve">
     <value>File compét.</value>
   </data>
-  <data name="TipEntriesInTheQueue" xml:space="preserve">
-    <value>Nombre d'entrées dans la file, et temps restant avant la fin de la dernière.</value>
+  <data name="TipQueueBar" xml:space="preserve">
+    <value>Nombre d'entrées dans la file, et temps restant avant la fin de la dernière. La barre est pleine à partir de 30 jours.</value>
   </data>
   <data name="ColTotalSp" xml:space="preserve">
     <value>PC totaux</value>

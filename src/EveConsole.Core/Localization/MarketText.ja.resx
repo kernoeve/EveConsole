@@ -310,6 +310,30 @@
   <data name="ColUpdated" xml:space="preserve">
     <value>更新日時</value>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>コーポレーション</value>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>最高の平均</value>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>所持LPの最良の使い道</value>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>LPあたりのISK</value>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>平均</value>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>保有分</value>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>履歴を表示</value>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>更新: {0}</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>履歴</value>
   </data>
@@ -372,6 +396,45 @@
   </data>
   <data name="ColDiff" xml:space="preserve">
     <value>差分</value>
+  </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>目標との差</value>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>目標との差 (%)</value>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>最安値と市場価格の差</value>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>最安値と市場価格の差 (%)</value>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>平均と市場価格の差</value>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>平均と市場価格の差 (%)</value>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>最高値と市場価格の差</value>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>最高値と市場価格の差 (%)</value>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>ここで販売中</value>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>価格</value>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>ここの最安値</value>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>ここの平均</value>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>ここの最高値</value>
   </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>マーケット価格</value>
@@ -591,15 +654,6 @@
   </data>
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>この除外を解除します</value>
-  </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>体積</value>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>コスト</value>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>利益</value>
   </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>売値</value>
@@ -1084,14 +1138,11 @@
   <data name="TabPastOrders" xml:space="preserve">
     <value>過去</value>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>要対応: {1:N0}件中{0:N0}件</value>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>売り注文: {0}</value>
+    <value>売り注文</value>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>エスクロー: {0}</value>
+    <value>エスクロー</value>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>注文: {0:HH:mm}時点、マーケット: {1:HH:mm}時点</value>
@@ -1392,5 +1443,131 @@
   </data>
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>現在の 1 個あたりの製造コストです。注文が有効だった当時のコストではありません。</value>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>アイテム{0}種の利益</value>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>必要資金</value>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>利益率</value>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>カーゴ</value>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>{0:P0}使用</value>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} / {1:N0} m³</value>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>最良のアイテム</value>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>要確認</value>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0}件に印</value>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>売却</value>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>購入</value>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>受諾待ち</value>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>「対象範囲」で選んだ相手に、他の人から出されている未受諾の契約。</value>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>まだ受諾されていない</value>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>「対象範囲」で選んだ相手が出している未受諾の契約。</value>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>希望価格</value>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>まだ受諾されていない契約が受諾されたときに入る金額。</value>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>1日以内に期限切れ</value>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>まだ受諾されておらず、24時間以内に終了する契約。</value>
+  </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>{0} の平均価格（過去 {1} 日間）</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>このアイテムの価格履歴はここではまだ読み込まれていません。</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>この取引</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>購入価格</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>売却価格</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>{0} での販売（過去 30 日間）</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>平均価格</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>売却価格との差</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>この数量の販売にかかる日数</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>1 日未満</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>約 {0} 日</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>この注文</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>範囲</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>製造コストとの差</value>
+  </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>販売手数料</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>ここの最安の売り注文</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>ここの最高額の買い注文</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0}・自分の注文</value>
+  </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>残りわずか</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>残り数量または残り時間がわずかです</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>アイテムの価値</value>
   </data>
 </root>

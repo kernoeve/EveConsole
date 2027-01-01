@@ -406,6 +406,14 @@
                                            Text="{x:Static loc:AlarmsText.SlackRichNote}" />
                               </StackPanel>
 
+                              <!-- Monthly Summary -->
+                              <StackPanel IsVisible="{Binding IsMonthly}" Spacing="4">
+                                <CheckBox IsChecked="{Binding SlackRich}"
+                                          Content="{x:Static loc:AlarmsText.SlackRichOption}" />
+                                <TextBlock Classes="hint"
+                                           Text="{x:Static loc:AlarmsText.SlackRichNote}" />
+                              </StackPanel>
+
                               <!-- Indy Park Compare: parks, the job list as the Compare tab edits it, and
                                    which tables and pictures to post. Nothing comes from the tab. -->
                               <StackPanel IsVisible="{Binding IsParkCompare}" Spacing="8">
@@ -581,7 +589,7 @@
                                 </StackPanel>
 
                                 <StackPanel Orientation="Horizontal" Spacing="14">
-                                  <CheckBox IsChecked="{Binding ShowIskLeft}" Content="{x:Static loc:AlarmsText.IskLeftColumn}" />
+                                  <CheckBox IsChecked="{Binding ShowIskLeft}" IsVisible="{Binding OffersIskLeft}" Content="{x:Static loc:AlarmsText.IskLeftColumn}" />
                                   <CheckBox IsChecked="{Binding ShowLastCompleted}" Content="{x:Static loc:AlarmsText.LastCompletedColumn}" />
                                 </StackPanel>
 

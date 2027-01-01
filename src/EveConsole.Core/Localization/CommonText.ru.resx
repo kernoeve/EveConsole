@@ -368,7 +368,7 @@
     <value>Название предмета:</value>
   </data>
   <data name="ItemNameFilterHint" xml:space="preserve">
-    <value>Название целиком или его часть</value>
+    <value>Найти предмет в списке</value>
   </data>
   <data name="CountSelected" xml:space="preserve">
     <value>Выбрано: {0}</value>
@@ -597,5 +597,26 @@
   </data>
   <data name="AlarmActionPhone" xml:space="preserve">
     <value>Уведомить мой телефон</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>Ещё фильтры</value>
+  </data>
+  <data name="MoreFiltersInUse" xml:space="preserve">
+    <value>Ещё фильтры · включено: {0}</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Столбцы</value>
+  </data>
+  <data name="TipColumns" xml:space="preserve">
+    <value>Выберите, какие столбцы показывать. Перетащите заголовок, чтобы переместить столбец, или его край, чтобы изменить ширину: таблица останется такой, как вы её оставили.</value>
+  </data>
+  <data name="ColumnsReset" xml:space="preserve">
+    <value>Сбросить столбцы</value>
+  </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>Картинка</value>
+  </data>
+  <data name="ColRowMark" xml:space="preserve">
+    <value>Вся строка</value>
   </data>
 </root>

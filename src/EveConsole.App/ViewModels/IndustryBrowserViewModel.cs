@@ -1,3 +1,4 @@
+using System.Globalization;
 ﻿using System.Collections.ObjectModel;
 using EveConsole.Services;
 using ReactiveUI.Reactive;
@@ -25,7 +26,7 @@ public class IndustryBrowserViewModel : ReactiveObject
     public  GridRow? SelectedRow
     {
         get => _selectedRow;
-        set => this.RaiseAndSetIfChanged(ref _selectedRow, value);
+        set { if (ReferenceEquals(value, _selectedRow)) return; this.RaiseAndSetIfChanged(ref _selectedRow, value); ShowPicked(); }
     }
 
     private string _statusText = "";
@@ -172,8 +173,12 @@ public class IndustryBrowserViewModel : ReactiveObject
     public IndustryBrowserViewModel(IndustryJobBrowser jobs,
                                     IndyFacilityCheckService? facilityCheck = null,
                                     Services.Worklist.InventionService? invention = null,
-                                    AlertRows? alertRows = null)
+                                    AlertRows? alertRows = null,
+                                    MarketDetailsService? market = null,
+                                    AppErrorLogger? errors = null)
     {
+        _market        = market;
+        _errors        = errors;
         _alertRows     = alertRows;
         AlertFilter    = new AlertFilterVm(() => _ = ReadAsync());
         _jobs          = jobs;
@@ -195,6 +200,146 @@ public class IndustryBrowserViewModel : ReactiveObject
         catch (OperationCanceledException) { throw; }
         catch (Exception) { return null; }   // a label beside a job, not worth failing the panel for
     }
+
+    // ── What the open jobs come to ────────────────────────────────────────────
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>Of every job not delivered yet, whatever the filters list.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private void ShowHeadline(OpenJobs open)
+    {
+        if (open.Running + open.Ready == 0) { Headline = []; return; }
+        List<HeadlineFigure> figures =
+        [
+            new(IndustryText.JobsHeadRunning, $"{open.Running:N0}"),
+            new(IndustryText.JobsHeadReady,   $"{open.Ready:N0}", open.Ready > 0 ? FigureTone.Good : FigureTone.Plain),
+        ];
+        if (open.Next is { } next)
+        {
+            // EVE time, as the table's dates are.
+            var at = next.UtcDateTime;
+            figures.Add(new(IndustryText.JobsHeadNext, at.ToString(at.Date == AppClock.UtcNow.UtcDateTime.Date ? "HH:mm" : "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)) { Detail = "EVE" });
+        }
+        if (open.Value > 0) figures.Add(new(IndustryText.JobsHeadValue, IskText.Short(open.Value)));
+        Headline = figures;
+    }
+
+    // ── The job picked, beside the table ──────────────────────────────────────
+
+    private readonly MarketDetailsService? _market;
+    private readonly AppErrorLogger?       _errors;
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the job picked; null for none.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+    private string? _detailsOf;
+
+    private void ShowPicked()
+    {
+        if (_selectedRow is not { } row) { _detailsOf = null; Details = null; return; }
+        if (Details is { } shown && _detailsOf == row["Job Id"] && shown.Notes == row[ColNote]) { shown.Groups = GroupsOf(row); return; }
+        _detailsOf = row["Job Id"];
+        var typeId = (int)Id(row, ColProductTypeId);
+        Details = new(typeId, row["Product"], () => SelectedRow = null) { Under = row["Activity"], Notes = row[ColNote], Groups = GroupsOf(row) };
+        // A print has no market of its own.
+        if (typeId > 0 && (Id(row, ColActivityId) is 1 or 9 or 11)) _ = ReadPricesAsync(Details, typeId);
+    }
+
+    private static List<RowDetailGroup> GroupsOf(GridRow r)
+    {
+        static void Line(List<RowDetailLine> to, string label, string value, Action? open = null) { if (value.Length > 0) to.Add(new(label, value) { Open = open }); }
+
+        var job = new List<RowDetailLine> { new(IndustryText.Status, r[ColStatusLabel], r["Status"] == "Ready" ? FigureTone.Good : FigureTone.Plain) };
+        Line(job, IndustryText.Runs,              r["Runs"]);
+        Line(job, IndustryText.ColSuccessfulRuns, r["Successful Runs"]);
+        Line(job, IndustryText.ColItemsProduced,  r["Items Produced"]);
+        Line(job, IndustryText.StartDate,         r["Start Date"]);
+        Line(job, IndustryText.EndDate,           r["End Date"]);
+        Line(job, IndustryText.CompletedBy,       r[ColCompletedBy]);
+
+        var worth = new List<RowDetailLine>();
+        Line(worth, IndustryText.ColJobCost,     r["Cost"]);
+        Line(worth, IndustryText.ColBuildCost,   r["Build Cost"]);
+        Line(worth, IndustryText.ColMarketValue, r["Market Value"]);
+
+        var where = new List<RowDetailLine>();
+        var type = r[ColOwnerType] switch { "character" => IndustryText.OwnerTypePlayer, "corporation" => IndustryText.OwnerTypeCorp, var other => other };
+        Line(where, $"{IndustryText.Owner} ({type})", r["Owner"], () => OpenOwner(r));
+        Line(where, IndustryText.Installer,   r["Installer"],    () => OpenInstaller(r));
+        Line(where, IndustryText.ColFacility, r["Facility"],     () => OpenFacility(r));
+        Line(where, AssetsText.ColSystem,     r["Solar System"] is { Length: > 0 } system ? $"{system}  {r["Security"]}" : "", () => OpenSystem(r));
+        Line(where, AssetsText.ColRegion,     r["Region"],       () => OpenRegion(r));
+
+        List<RowDetailGroup> groups = [new(IndustryText.JobDetailJob, job)];
+        if (worth.Count > 0) groups.Add(new(IndustryText.JobDetailMoney, worth));
+        groups.Add(new(IndustryText.JobDetailWhere, where));
+        return groups;
+    }
+
+    private async Task ReadPricesAsync(RowDetailsViewModel details, int typeId)
+    {
+        if (_market is null) return;
+        try
+        {
+            if (await Task.Run(() => _market.PricesInScopeAsync("Everywhere", null, typeId, RowDetailsViewModel.ChartDays)) is { } prices)
+                details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors?.Log(nameof(IndustryBrowserViewModel), nameof(ReadPricesAsync), ex); }
+    }
+
+    // ── Row links ─────────────────────────────────────────────────────────────
+    //
+    // A GridRow is a string dictionary, so every id arrives as text. The hidden id columns are
+    // COALESCEd to 0 rather than left null, so a missing one parses to zero and EntityNavigator
+    // ignores it — no null handling needed here.
+    //
+    // ⚠️ AllowThousands, and invariant. The view model no longer puts separators on an id column,
+    // but this is the place where a formatted id reads as zero and every link in the tool
+    // silently stops working — a parse that tolerates both spellings costs nothing and cannot
+    // regress. Same helper the Asset Browser's type id uses, for the same reason.
+    public static long Id(GridRow row, string col) =>
+        long.TryParse(row[col], System.Globalization.NumberStyles.Any,
+                      System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0;
+
+    public static void OpenProduct(GridRow row)
+        => EntityNavigator.Instance.Item((int)Id(row, ColProductTypeId));
+
+    public static void OpenBlueprint(GridRow row)
+        => EntityNavigator.Instance.Item((int)Id(row, ColBlueprintTypeId));
+
+    public static void OpenInstaller(GridRow row)
+        => EntityNavigator.Instance.Entity(EntityKind.Pilot,
+                                           Id(row, ColInstallerId));
+
+    /// <summary>Owner is a character or a corporation, and the row says which.</summary>
+    public static void OpenOwner(GridRow row)
+        => EntityNavigator.Instance.Entity(
+            row[ColOwnerType] == "corporation"
+                ? EntityKind.PlayerCorp : EntityKind.Pilot,
+            Id(row, ColOwnerId));
+
+    /// <summary>NPC station to the entity browser, player structure to its own tool — decided by
+    /// whether SdeStations named it, which the query reports rather than this guessing.</summary>
+    public static void OpenFacility(GridRow row)
+    {
+        var id = Id(row, ColFacilityId);
+        if (row[ColFacilityIsStation] == "1")
+            EntityNavigator.Instance.Entity(EntityKind.Station, id);
+        else
+            EntityNavigator.Instance.Structure(id);
+    }
+
+    public static void OpenSystem(GridRow row)
+        => EntityNavigator.Instance.System((int)Id(row, ColSolarSystemId));
+
+    public static void OpenRegion(GridRow row)
+        => EntityNavigator.Instance.Region((int)Id(row, ColRegionId));
 
     // ── Load ──────────────────────────────────────────────────────────────────
 
@@ -299,12 +444,19 @@ public class IndustryBrowserViewModel : ReactiveObject
             ownerOpts.AddRange(owners.Select(o => new Choice<string>(o, o)));
 
             await ApplyFacilityRigNotesAsync(rows, ct);
+            var open = await Task.Run(() => _jobs.OpenAsync(ct), ct);
 
             OnUi.Post(() =>
             {
                 if (ct.IsCancellationRequested) return;   // another list has been asked for since
+                ShowHeadline(open);
                 if (alert is not null) AlertFilter.Found(alert);
-                if (!again || !Merge(rows)) Rows = new ObservableCollection<GridRow>(rows);
+                if (!again || !Merge(rows))
+                {
+                    var picked = SelectedRow?["Job Id"];
+                    Rows = new ObservableCollection<GridRow>(_sort is { } by ? Sorted(rows, by.Column, by.Descending) : rows);
+                    SelectedRow = picked is null ? null : rows.Find(r => r["Job Id"] == picked);
+                }
                 OwnerOptions = ownerOpts;
                 var active  = rows.Count(r => r["Status"] is "Active" or "Paused" or "Ready");
                 StatusText  = Plurals.Format(IndustryText.ResourceManager, nameof(IndustryText.JobsCountOther), rows.Count) +
@@ -323,7 +475,12 @@ public class IndustryBrowserViewModel : ReactiveObject
         for (var i = Rows.Count - 1; i >= 0; i--)
         {
             var was = Rows[i];
-            if (!fresh.Remove(was["Job Id"], out var now)) { Rows.RemoveAt(i); continue; }
+            if (!fresh.Remove(was["Job Id"], out var now))
+            {
+                Rows.RemoveAt(i);
+                if (ReferenceEquals(SelectedRow, was)) SelectedRow = null;
+                continue;
+            }
             // Time Remaining counts down by itself.
             if (was.Keys.Union(now.Keys).All(k => k == "Time Remaining" || was[k] == now[k])) continue;
             Rows[i] = now;
@@ -457,7 +614,16 @@ public class IndustryBrowserViewModel : ReactiveObject
 
     // ── Sorting ───────────────────────────────────────────────────────────────
 
+    private (string Column, bool Descending)? _sort;
+
     public void Sort(List<GridRow> rows, string column, bool descending)
+    {
+        _sort = (column, descending);
+        var sorted = Sorted(rows, column, descending);
+        OnUi.Post(() => Rows = new ObservableCollection<GridRow>(sorted));
+    }
+
+    private static IOrderedEnumerable<GridRow> Sorted(List<GridRow> rows, string column, bool descending)
     {
         IOrderedEnumerable<GridRow> sorted;
 
@@ -478,7 +644,7 @@ public class IndustryBrowserViewModel : ReactiveObject
                               : rows.OrderBy(r => r[column]));
         }
 
-        OnUi.Post(() => Rows = new ObservableCollection<GridRow>(sorted));
+        return sorted;
     }
 
     // Sort key for Time Remaining: Ready=0, active jobs by seconds left, done jobs last.

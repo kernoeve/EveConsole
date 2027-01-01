@@ -168,15 +168,28 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         }
     }
 
+    /// <summary>The ids, which say something only to another tool.</summary>
+    private static readonly HashSet<string> StartHidden = ["Item Id", "Type Id", "Location Id"];
+
     private void RegenerateColumns(DataGrid grid, IReadOnlyList<string> columns, bool noHide = false)
     {
+        // Emptied while the list is read again: the columns stay as they stand, so nothing jumps.
+        if (columns.Count == 0 && grid.Columns.Count > 0) return;
+        List<string> wanted = [.. columns.Where(c => noHide || !AssetBrowserViewModel.HiddenColumns.Contains(c))];
+        if (wanted.Count > 0 && grid.Columns.Skip(1).Select(c => c.Tag as string).SequenceEqual(wanted))
+        {
+            grid.ItemsSource = RowsOf(grid);
+            if (_aggSort.TryGetValue(grid, out var sort) && sort.Col is { } by) SortRows(grid, by, sort.Desc);
+            return;
+        }
+
         grid.ItemsSource = null;
         grid.Columns.Clear();
 
         // ⚠️ The row marker carries the item's own icon where there is one. It used to be a grey
         // caret, which said only "this is a row" — true of every row, and therefore nothing. The
         // aggregate tabs have no Type Id to draw, so they keep the caret.
-        grid.Columns.Add(new DataGridTemplateColumn
+        var marker = new DataGridTemplateColumn
         {
             Header        = "",
             Tag           = RowSelectorTag,
@@ -230,22 +243,23 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                 _ = LoadRowIconAsync(img, typeId, IsBlueprintCopy(row!));
                 return img;
             }),
-        });
+        };
+        TableMemory.SetTitle(marker, grid == AssetGrid ? CommonText.ColPicture : CommonText.ColRowMark);
+        grid.Columns.Add(marker);
 
-        foreach (var col in columns)
+        foreach (var col in wanted)
         {
-            if (!noHide && AssetBrowserViewModel.HiddenColumns.Contains(col)) continue;
             var captured = col;
             // Five columns name something with a page of its own. Every grid is given the same
             // map; the aggregate tabs simply do not have all five columns, so the rest never
             // apply there.
             Action<GridRow>? onClick = captured switch
             {
-                "Type Name"     => OpenType,
-                "Owner Name"    => OpenOwner,
-                "Location Name" => OpenLocation,
-                "Solar System"  => OpenSystem,
-                "Region Name"   => OpenRegion,
+                "Type Name"     => AssetBrowserViewModel.OpenType,
+                "Owner Name"    => AssetBrowserViewModel.OpenOwner,
+                "Location Name" => AssetBrowserViewModel.OpenLocation,
+                "Solar System"  => AssetBrowserViewModel.OpenSystem,
+                "Region Name"   => AssetBrowserViewModel.OpenRegion,
                 _               => null,
             };
 
@@ -263,15 +277,20 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                     (_, _) => new SelectableCell(grid, captured, _selectionSvc, onClick, isNumber)),
             };
             if (isNumber) column.CellStyleClasses.Add("numbers");
+            TableMemory.SetTitle(column, AssetBrowserViewModel.ColumnLabel(captured));   // its header has the sort's arrow
+            TableMemory.SetStartsHidden(column, StartHidden.Contains(captured));
             grid.Columns.Add(column);
         }
+        if (wanted.Count > 0) TableMemory.Rebuilt(grid);
 
-        if (ViewModel is null) return;
-        grid.ItemsSource = grid == AssetGrid      ? ViewModel.DisplayRows
-                         : grid == LocationGrid   ? ViewModel.LocationRows
-                         : grid == SystemGrid     ? ViewModel.SystemRows
-                                                  : ViewModel.RegionRows;
+        grid.ItemsSource = RowsOf(grid);
     }
+
+    private IReadOnlyList<GridRow>? RowsOf(DataGrid grid) => ViewModel is not { } vm ? null
+        : grid == AssetGrid    ? vm.DisplayRows
+        : grid == LocationGrid ? vm.LocationRows
+        : grid == SystemGrid   ? vm.SystemRows
+                               : vm.RegionRows;
 
     /// <summary>A column's label and its sort arrow; on the blueprint columns with why a cell can be blank.</summary>
     private static object ColumnHeader(string column, string arrow = "")
@@ -343,7 +362,11 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         _aggSort.TryGetValue(grid, out var prev);
         bool desc = prev.Col == colName && !prev.Desc;
         _aggSort[grid] = (colName, desc);
+        SortRows(grid, colName, desc);
+    }
 
+    private void SortRows(DataGrid grid, string colName, bool desc)
+    {
         var items = (grid.ItemsSource as IEnumerable<GridRow>)?.ToList();
         if (items is null || items.Count == 0) return;
 
@@ -405,15 +428,14 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         var colTag = e.Column?.Tag as string;
         if (row is null || colTag is null) return;
 
+        if (grid == AssetGrid && row is not AssetGroupRow) ViewModel?.Pick(row);
+
         bool shift = (e.PointerPressedEventArgs.KeyModifiers & KeyModifiers.Shift) != 0;
         _isDragging = true;
 
         if (colTag == RowSelectorTag)
         {
-            var dataCols = grid.Columns
-                .Select(c => c.Tag as string ?? "")
-                .Where(t => t.Length > 0 && t != RowSelectorTag)
-                .ToList();
+            var dataCols = DataCols(grid);
             if (dataCols.Count == 0) return;
 
             if (shift && _cellGrid == grid && _anchorRow is not null)
@@ -448,6 +470,10 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         }
         RefreshSelectionService();
     }
+
+    /// <summary>The columns with something in them, as they stand on the screen.</summary>
+    private static List<string> DataCols(DataGrid grid) =>
+        [.. grid.Columns.Where(c => c.IsVisible).OrderBy(c => c.DisplayIndex).Select(c => c.Tag as string ?? "").Where(t => t.Length > 0 && t != RowSelectorTag)];
 
     private void OnGridPointerMoved(object? sender, PointerEventArgs e)
     {
@@ -494,10 +520,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
             return;
         }
 
-        var allCols = _cellGrid.Columns
-            .Select(c => c.Tag as string ?? "")
-            .Where(h => h.Length > 0 && h != RowSelectorTag)
-            .ToList();
+        var allCols = DataCols(_cellGrid);
         var allRows = (_cellGrid.ItemsSource as IEnumerable<GridRow>)?.ToList();
         if (allRows is null || allCols.Count == 0) { _selectionSvc.Clear(); return; }
 
@@ -527,10 +550,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
     {
         if (_cellGrid != grid || _anchorRow is null || _anchorCol is null) return;
 
-        var allCols = grid.Columns
-            .Select(c => c.Tag as string ?? "")
-            .Where(h => h.Length > 0 && h != RowSelectorTag)
-            .ToList();
+        var allCols = DataCols(grid);
         if (allCols.Count == 0) return;
 
         var allRows = (grid.ItemsSource as IEnumerable<GridRow>)?.ToList();
@@ -726,39 +746,4 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
     {
         _ = ViewModel?.LoadMoreAsync();
     }
-
-    // ── Row links ─────────────────────────────────────────────────────────────
-    //
-    // A GridRow is a string dictionary, so ids arrive as text. Every hidden id column is
-    // COALESCEd to 0 rather than left null, so a missing one parses to zero and EntityNavigator
-    // ignores it. ⚠️ A column absent from this grid also reads as "" — the aggregate tabs have no
-    // Type Name or Owner Name — which parses to zero for the same reason and does nothing.
-    private static long Id(GridRow row, string col) =>
-        long.TryParse(row[col], out var v) ? v : 0;
-
-    private static void OpenType(GridRow row)
-        => EntityNavigator.Instance.Item((int)Id(row, "Type Id"));
-
-    /// <summary>Owner is a character or a corporation, and the row says which.</summary>
-    private static void OpenOwner(GridRow row)
-        => EntityNavigator.Instance.Entity(
-            row["Owner Type"] == "corporation" ? EntityKind.PlayerCorp : EntityKind.Pilot,
-            Id(row, "Owner Id"));
-
-    /// <summary>NPC station to the entity browser, player structure to its own tool. The query
-    /// reports which from RootLocationType rather than this guessing at the id.</summary>
-    private static void OpenLocation(GridRow row)
-    {
-        // The detail grid names the column "Location Id"; the By Location tab aliases
-        // "Root Location Id" to the same name, so one lookup serves both.
-        var id = Id(row, "Location Id");
-        if (row["Is Station"] == "1") EntityNavigator.Instance.Entity(EntityKind.Station, id);
-        else                          EntityNavigator.Instance.Structure(id);
-    }
-
-    private static void OpenSystem(GridRow row)
-        => EntityNavigator.Instance.System((int)Id(row, "Solar System Id"));
-
-    private static void OpenRegion(GridRow row)
-        => EntityNavigator.Instance.Region((int)Id(row, "Region Id"));
 }

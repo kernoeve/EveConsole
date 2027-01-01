@@ -368,7 +368,7 @@
     <value>Artikelname:</value>
   </data>
   <data name="ItemNameFilterHint" xml:space="preserve">
-    <value>Ganzer Name oder ein Teil davon</value>
+    <value>Gegenstand in der Liste finden</value>
   </data>
   <data name="CountSelected" xml:space="preserve">
     <value>{0} ausgewählt</value>
@@ -597,5 +597,26 @@
   </data>
   <data name="AlarmActionPhone" xml:space="preserve">
     <value>Mein Handy benachrichtigen</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>Weitere Filter</value>
+  </data>
+  <data name="MoreFiltersInUse" xml:space="preserve">
+    <value>Weitere Filter · {0} aktiv</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Spalten</value>
+  </data>
+  <data name="TipColumns" xml:space="preserve">
+    <value>Wählen Sie, welche Spalten angezeigt werden. Ziehen Sie eine Überschrift, um eine Spalte zu verschieben, oder ihren Rand, um die Breite zu ändern: Die Tabelle bleibt so, wie Sie sie verlassen.</value>
+  </data>
+  <data name="ColumnsReset" xml:space="preserve">
+    <value>Spalten zurücksetzen</value>
+  </data>
+  <data name="ColPicture" xml:space="preserve">
+    <value>Bild</value>
+  </data>
+  <data name="ColRowMark" xml:space="preserve">
+    <value>Ganze Zeile</value>
   </data>
 </root>

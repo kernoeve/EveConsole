@@ -3,6 +3,7 @@
              xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Avalonia;assembly=LiveChartsCore.SkiaSharpView.Avalonia"
              x:Class="EveConsole.Views.LpMarketValuesView"
              x:DataType="vm:LpMarketValuesViewModel">
@@ -32,13 +33,15 @@
 
     <!-- ── Current Values ──────────────────────────────────────────────────── -->
     <TabItem Header="{x:Static loc:MarketText.TabCurrentValues}">
-      <Grid RowDefinitions="Auto,*" Margin="14 12">
+      <Grid RowDefinitions="Auto,Auto,*" Margin="14 12">
 
         <StackPanel Grid.Row="0" Spacing="4" Margin="0 0 0 8">
-          <Grid ColumnDefinitions="*,Auto">
+          <Grid ColumnDefinitions="*,Auto,Auto">
             <TextBlock Grid.Column="0" Text="{Binding Status}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
                        VerticalAlignment="Center" TextWrapping="Wrap"/>
-            <Button Grid.Column="1" Content="{x:Static loc:MarketText.Recalculate}" Click="OnRecalculateClick"
+            <Button Grid.Column="1" Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}"
+                    views:TableMemory.For="{Binding #CorpGrid}" Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="10 0 0 0"/>
+            <Button Grid.Column="2" Content="{x:Static loc:MarketText.Recalculate}" Click="OnRecalculateClick"
                     IsEnabled="{Binding CanRecalculate}"
                     Padding="10 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="10 0 0 0"
                     ToolTip.Tip="{x:Static loc:MarketText.TipRePriceEveryOffer}"/>
@@ -47,7 +50,11 @@
                      Text="{x:Static loc:MarketText.MeanIskPerLoyaltyNote}"/>
         </StackPanel>
 
-        <DataGrid Grid.Row="1" x:Name="CorpGrid"
+        <views:HeadlineFigures Grid.Row="1" Items="{Binding Headline}" IsVisible="{Binding HasHeadline}" Margin="0 0 0 8"/>
+
+        <DockPanel Grid.Row="2">
+        <views:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}"/>
+        <DataGrid x:Name="CorpGrid" views:TableMemory.Name="lp_values" SelectedItem="{Binding SelectedCorp}" RowHeight="26"
                   ItemsSource="{Binding Corps}"
                   IsReadOnly="True" AutoGenerateColumns="False" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
@@ -56,7 +63,9 @@
             <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColCorporation}" Width="240" SortMemberPath="CorporationName" ClipboardContentBinding="{Binding CorporationName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <Panel>
+                  <Grid ColumnDefinitions="26,*" VerticalAlignment="Center">
+                  <Image Classes="row" views:WebImage.Path="{Binding Logo}"/>
+                  <Panel Grid.Column="1">
                     <Button Classes="link" Click="OnOpenCorporation" IsVisible="{Binding HasCorpLink}"
                             ToolTip.Tip="{x:Static loc:MarketText.TipOpenInNpcEntities}">
                       <TextBlock Text="{Binding CorporationName}" Classes="linktext"
@@ -65,75 +74,76 @@
                     <TextBlock Text="{Binding CorporationName}" IsVisible="{Binding !HasCorpLink}"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                   </Panel>
+                  </Grid>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColIskLp}" Width="130" SortMemberPath="IskPerLp" ClipboardContentBinding="{Binding IskPerLpText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColIskLp}" CellStyleClasses="num" Width="130" SortMemberPath="IskPerLp" ClipboardContentBinding="{Binding IskPerLpText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <TextBlock Text="{Binding IskPerLpText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}"
-                             TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"
+                  <TextBlock Text="{Binding IskPerLpText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
                              ToolTip.Tip="{x:Static loc:MarketText.TipMeanIskPerLp}"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColMedian}" Width="120" SortMemberPath="MedianIskPerLp" ClipboardContentBinding="{Binding MedianText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColMedian}" CellStyleClasses="num" Width="120" SortMemberPath="MedianIskPerLp" ClipboardContentBinding="{Binding MedianText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
                   <TextBlock Text="{Binding MedianText}" FontSize="{x:Static themes:FontSizes.Body}"
-                             Foreground="{Binding MedianColor}"
-                             TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"
+                             Foreground="{Binding MedianColor}" VerticalAlignment="Center"
                              ToolTip.Tip="{x:Static loc:MarketText.TipTheMiddleOfferOver}"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColBestOffer}" Width="110" SortMemberPath="BestIskPerLp" ClipboardContentBinding="{Binding BestText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColBestOffer}" CellStyleClasses="num" Width="110" SortMemberPath="BestIskPerLp" ClipboardContentBinding="{Binding BestText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <TextBlock Text="{Binding BestText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource GoodBrush}"
-                             TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding BestText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource GoodBrush}" VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColBestItem}" Width="*" SortMemberPath="BestOfferName" ClipboardContentBinding="{Binding BestOfferName}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColBestItem}" Width="*" MinWidth="230" SortMemberPath="BestOfferName" ClipboardContentBinding="{Binding BestOfferName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <Button Content="{Binding BestOfferName}"
+                  <Grid ColumnDefinitions="24,*" VerticalAlignment="Center">
+                  <views:TypeIcon Classes="row" TypeId="{Binding BestTypeId}"/>
+                  <Button Grid.Column="1"
                           Command="{Binding $parent[UserControl].((vm:LpMarketValuesViewModel)DataContext).OpenInItemBrowserCommand}"
                           CommandParameter="{Binding BestTypeId}"
                           Background="Transparent" BorderThickness="0" Padding="0"
                           FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
                           HorizontalContentAlignment="Left" VerticalAlignment="Center"
-                          ToolTip.Tip="{x:Static loc:MarketText.TipOpenInItemBrowser}"/>
+                          ToolTip.Tip="{x:Static loc:MarketText.TipOpenInItemBrowser}">
+                    <TextBlock Text="{Binding BestOfferName}" TextTrimming="CharacterEllipsis"/>
+                  </Button>
+                  </Grid>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColCounted}" Width="90" SortMemberPath="ValuedOffers" ClipboardContentBinding="{Binding CoverageText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColCounted}" CellStyleClasses="num" Width="90" SortMemberPath="ValuedOffers" ClipboardContentBinding="{Binding CoverageText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
                   <TextBlock Text="{Binding CoverageText}" FontSize="{x:Static themes:FontSizes.Body}"
-                             Foreground="{Binding CoverageColor}"
-                             TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"
+                             Foreground="{Binding CoverageColor}" VerticalAlignment="Center"
                              ToolTip.Tip="{x:Static loc:MarketText.TipOffersBehindTheseFigures}"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColYourLp}" Width="110" SortMemberPath="LpHeld" ClipboardContentBinding="{Binding HeldText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColYourLp}" CellStyleClasses="num" Width="110" SortMemberPath="LpHeld" ClipboardContentBinding="{Binding HeldText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
-                  <TextBlock Text="{Binding HeldText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding HeldColor}"
-                             TextAlignment="Right" Margin="0 0 6 0" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding HeldText}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{Binding HeldColor}" VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColHoldingWorth}" Binding="{Binding HoldingValueText}" Width="150"
+            <DataGridTextColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColHoldingWorth}" Binding="{Binding HoldingValueText}" CellStyleClasses="num" Width="160"
                                 SortMemberPath="HoldingValue"/>
             <!-- Sorted on the timestamp, not the "d MMM HH:mm" text, which would order by day
                  number and put 1 April ahead of 2 March. -->
@@ -141,6 +151,7 @@
                                 SortMemberPath="ComputedAt"/>
           </DataGrid.Columns>
         </DataGrid>
+        </DockPanel>
       </Grid>
     </TabItem>
 

@@ -289,10 +289,10 @@ public sealed class MessageBlockVm : ReactiveObject
         _showIskLeft       = model.ShowIskLeft;
         _showLastCompleted = model.ShowLastCompleted;
 
-        // A new Top 10, project list or Industry Ops list starts rich. A saved section keeps what it
+        // A new Top 10, monthly summary, project list or Industry Ops list starts rich. A saved section keeps what it
         // was saved with.
         _slackRich = fresh
-            ? model.Type is MessageBlock.TypeTop10 or MessageBlock.TypeProjects or MessageBlock.TypeIndustryOpps
+            ? model.Type is MessageBlock.TypeTop10 or MessageBlock.TypeMonthly or MessageBlock.TypeProjects or MessageBlock.TypeIndustryOpps
             : model.SlackRich;
 
         _boxWidth       = BoxWidthOptions.FirstOrDefault(w => w.Key == model.BoxWidth) ?? BoxWidthOptions[0];
@@ -401,7 +401,7 @@ public sealed class MessageBlockVm : ReactiveObject
             foreach (var n in new[]
                      {
                          nameof(IsText), nameof(NeedsCorp), nameof(NeedsMonth),
-                         nameof(IsTop10), nameof(IsSale), nameof(IsProjects), nameof(IsChart), nameof(IsOpps),
+                         nameof(IsTop10), nameof(IsMonthly), nameof(IsSale), nameof(IsProjects), nameof(IsChart), nameof(IsOpps),
                          nameof(IsParkCompare), nameof(IsSystemIndex),
                          nameof(TextPicturePicker), nameof(ProjectPicturePicker),
                          nameof(Heading), nameof(ShowWebhookChartWarning), nameof(ShowWebhookPicturesWarning),
@@ -419,6 +419,7 @@ public sealed class MessageBlockVm : ReactiveObject
     public bool IsChart    => Type is MessageBlock.TypeIskChart or MessageBlock.TypeActivityChart
                                    or MessageBlock.TypeKillChart or MessageBlock.TypeMiningChart;
     public bool IsTop10    => Type == MessageBlock.TypeTop10;
+    public bool IsMonthly  => Type == MessageBlock.TypeMonthly;
     public bool IsSale     => Type == MessageBlock.TypeSale;
     public bool IsProjects => Type == MessageBlock.TypeProjects;
     public bool IsOpps     => Type == MessageBlock.TypeIndustryOpps;
@@ -482,6 +483,7 @@ public sealed class MessageBlockVm : ReactiveObject
         {
             var followed = FollowsDefault;
             this.RaiseAndSetIfChanged(ref _projectFilter, value ?? ProjectFilterOptions[^1]);
+            this.RaisePropertyChanged(nameof(OffersIskLeft));
             this.RaisePropertyChanged(nameof(DefaultTitle));
             if (followed) SectionTitle = DefaultTitle;
         }
@@ -530,6 +532,9 @@ public sealed class MessageBlockVm : ReactiveObject
     private bool _showIskLeft = true;
     public bool ShowIskLeft { get => _showIskLeft; set => this.RaiseAndSetIfChanged(ref _showIskLeft, value); }
 
+    /// <summary>Whether the list has that column to offer. The choice itself is kept for when it has again.</summary>
+    public bool OffersIskLeft => StandingProjectReport.HasProgress(ProjectFilter.Key);
+
     private bool _showLastCompleted = true;
     public bool ShowLastCompleted
     {
@@ -539,7 +544,7 @@ public sealed class MessageBlockVm : ReactiveObject
 
     private bool _slackRich;
 
-    /// <summary>Top 10 and standing projects: images and lined-up columns on Slack, or the text
+    /// <summary>Top 10, monthly summary and standing projects: images and lined-up columns on Slack, or the text
     /// table. Discord always gets the text.</summary>
     public bool SlackRich
     {

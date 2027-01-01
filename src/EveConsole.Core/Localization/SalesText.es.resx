@@ -1271,6 +1271,51 @@ Haz clic para abrir el contrato {0} en la herramienta Contratos.</value>
   <data name="ColAcquired" xml:space="preserve">
     <value>Adquisición</value>
   </data>
+  <data name="DetailThisSale" xml:space="preserve">
+    <value>Esta venta</value>
+  </data>
+  <data name="DetailEach" xml:space="preserve">
+    <value>Precio por unidad</value>
+  </data>
+  <data name="DetailWhatWasSold" xml:space="preserve">
+    <value>Lo que se vendió</value>
+  </data>
+  <data name="DetailItemListed" xml:space="preserve">
+    <value>Todas sus ventas en esta lista</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Esta venta frente a él</value>
+  </data>
+  <data name="PostHeadValue" xml:space="preserve">
+    <value>En oferta por</value>
+  </data>
+  <data name="PostHeadInStock" xml:space="preserve">
+    <value>Artículos en existencias</value>
+  </data>
+  <data name="PostHeadBelowCost" xml:space="preserve">
+    <value>Por debajo del coste</value>
+  </data>
+  <data name="TipPostHead" xml:space="preserve">
+    <value>De todas las publicaciones: lo que hay en existencias y en fabricación, a su precio de venta. Un artículo en varias publicaciones cuenta en cada una.</value>
+  </data>
+  <data name="PostDetailInStock" xml:space="preserve">
+    <value>En existencias</value>
+  </data>
+  <data name="PostDetailInBuild" xml:space="preserve">
+    <value>En fabricación</value>
+  </data>
+  <data name="PostDetailReserved" xml:space="preserve">
+    <value>Reservado</value>
+  </data>
+  <data name="PostDetailByHand" xml:space="preserve">
+    <value>{0} · puesto a mano</value>
+  </data>
+  <data name="PostDetailReady" xml:space="preserve">
+    <value>Próximo en estar listo</value>
+  </data>
+  <data name="PostDetailSalePrice" xml:space="preserve">
+    <value>Precio de venta</value>
+  </data>
   <data name="TipProfitSum" xml:space="preserve">
     <value>Vendido por {0}, menos {1} de tasas y un coste de {2}.</value>
   </data>
@@ -2520,5 +2565,29 @@ No se destruye nada: sus encargos se quedan en Seguimiento de encargos, y se con
   </data>
   <data name="CloudflareRefused" xml:space="preserve">
     <value>Cloudflare rechazó {0}: {1}</value>
+  </data>
+  <data name="OrdersHeadOpen" xml:space="preserve">
+    <value>Pedidos abiertos</value>
+  </data>
+  <data name="OrdersHeadShort" xml:space="preserve">
+    <value>Con faltantes</value>
+  </data>
+  <data name="OrdersHeadSelling" xml:space="preserve">
+    <value>Pagarán los compradores</value>
+  </data>
+  <data name="OrdersHeadBuying" xml:space="preserve">
+    <value>Pagaremos</value>
+  </data>
+  <data name="TipOrdersHeadUncosted" xml:space="preserve">
+    <value>Sin contar {0} sin coste de fabricación</value>
+  </data>
+  <data name="OrdersDetailSupply" xml:space="preserve">
+    <value>Cómo va</value>
+  </data>
+  <data name="OrdersDetailMoney" xml:space="preserve">
+    <value>Precio y beneficio</value>
+  </data>
+  <data name="OrdersDetailOrder" xml:space="preserve">
+    <value>Este pedido</value>
   </data>
 </root>

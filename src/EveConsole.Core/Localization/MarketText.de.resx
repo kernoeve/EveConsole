@@ -310,6 +310,30 @@
   <data name="ColUpdated" xml:space="preserve">
     <value>Aktualisiert</value>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>Corporations</value>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>Bester Durchschnitt</value>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>Beste Verwendung Ihrer LP</value>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>ISK pro LP</value>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>Durchschnitt</value>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>Ihr Guthaben</value>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>Verlauf anzeigen</value>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>Aktualisiert {0}</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>Verlauf</value>
   </data>
@@ -372,6 +396,45 @@
   </data>
   <data name="ColDiff" xml:space="preserve">
     <value>Diff.</value>
+  </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>Gegenüber Ziel</value>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>Gegenüber Ziel, %</value>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>Niedrigster gegenüber Marktpreis</value>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>Niedrigster gegenüber Marktpreis, %</value>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>Durchschnitt gegenüber Marktpreis</value>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>Durchschnitt gegenüber Marktpreis, %</value>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>Höchster gegenüber Marktpreis</value>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>Höchster gegenüber Marktpreis, %</value>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>Hier im Verkauf</value>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>Preise</value>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>Niedrigster hier</value>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>Durchschnitt hier</value>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>Höchster hier</value>
   </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>Marktpreis</value>
@@ -597,15 +660,6 @@
   </data>
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>Diesen Ausschluss entfernen</value>
-  </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>Volumen</value>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>Kosten</value>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>Gewinn</value>
   </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>Verkaufspreis</value>
@@ -1090,14 +1144,11 @@
   <data name="TabPastOrders" xml:space="preserve">
     <value>Vergangene</value>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>Handlungsbedarf: {0:N0} von {1:N0}</value>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>In Verkaufsaufträgen: {0}</value>
+    <value>In Verkaufsaufträgen</value>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>Hinterlegt: {0}</value>
+    <value>Hinterlegt</value>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>Aufträge von {0:HH:mm}, Markt von {1:HH:mm}</value>
@@ -1404,5 +1455,140 @@
   </data>
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>Was eine Einheit heute in der Herstellung kostet, nicht was sie zur Zeit des Auftrags gekostet hat.</value>
+  </data>
+  <data name="HeadProfitFromOne" xml:space="preserve">
+    <value>Gewinn aus {0} Gegenstand</value>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>Gewinn aus {0} Gegenständen</value>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>Auszugeben</value>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>von {0}</value>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>Rendite</value>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>Fracht</value>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>{0:P0} voll</value>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} von {1:N0} m³</value>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>Bester Gegenstand</value>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>Zuerst prüfen</value>
+  </data>
+  <data name="HeadMarkedOne" xml:space="preserve">
+    <value>{0} markiert</value>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0} markiert</value>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>Verkauft</value>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>Gekauft</value>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>Anzunehmen</value>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>Offene Verträge von anderen an den unter „Umfang“ Gewählten.</value>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>Noch nicht angenommen</value>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>Offene Verträge, die der unter „Umfang“ Gewählte erstellt hat.</value>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>Geforderter Preis</value>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>Was die noch nicht angenommenen Verträge einbringen, sobald sie jemand annimmt.</value>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>Laufen binnen eines Tages ab</value>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>Noch nicht angenommene Verträge, die in den nächsten 24 Stunden enden.</value>
+  </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>Durchschnittspreis in {0}, letzte {1} Tage</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>Für diesen Gegenstand wurde hier noch kein Preisverlauf abgerufen.</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>Dieser Handel</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>Kaufen zu</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>Verkaufen zu</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>Verkauft in {0}, letzte 30 Tage</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>Einheiten</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>Durchschnittspreis</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Verkaufspreis im Vergleich</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>Zeit, um so viele zu verkaufen</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>unter einem Tag</value>
+  </data>
+  <data name="DetailAboutDaysOne" xml:space="preserve">
+    <value>etwa {0} Tag</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>etwa {0} Tage</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>Dieser Auftrag</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>Reichweite</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>Über Baukosten</value>
+  </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>Verkaufsgebühren</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>Günstigste Verkaufsaufträge hier</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>Höchste Kaufaufträge hier</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · Ihrer</value>
+  </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>Laufen aus</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>Wenig Menge oder wenig Zeit übrig</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>Was es wert ist</value>
   </data>
 </root>

@@ -412,6 +412,38 @@
     <value>Updated</value>
     <comment>Column header in LpMarketValuesView.</comment>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>Corporations</value>
+    <comment>LP Market Values: figure above the table, how many corporations' stores have a value.</comment>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>Best average</value>
+    <comment>LP Market Values: figure above the table, the highest mean ISK per LP of any store; the corporation's name follows.</comment>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>Best use of your LP</value>
+    <comment>LP Market Values: figure above the table, the item with the most ISK per LP among the stores the user has LP with.</comment>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>ISK per LP</value>
+    <comment>LP Market Values: heading in the panel beside the table.</comment>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>Average</value>
+    <comment>LP Market Values: line in the panel beside the table, the mean ISK per LP.</comment>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>What you hold</value>
+    <comment>LP Market Values: heading in the panel beside the table, over the user's LP and its worth.</comment>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>Show its history</value>
+    <comment>LP Market Values: button in the panel beside the table, opens the History tab on the corporation.</comment>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>Updated {0}</value>
+    <comment>LP Market Values: under the corporation's name in the panel beside the table; {0} is a date and time.</comment>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>History</value>
     <comment>Tab in LpMarketValuesView.</comment>
@@ -495,6 +527,58 @@
   <data name="ColDiff" xml:space="preserve">
     <value>DIFF</value>
     <comment>Column header in MarketLevelView.</comment>
+  </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>Against target</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>Against target, %</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>Lowest against market price</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>Lowest against market price, %</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>Average against market price</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>Average against market price, %</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>Highest against market price</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>Highest against market price, %</value>
+    <comment>Market Levels: a column in the list of columns, where the short header alone (DIFF, %) could be any of eight.</comment>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>On sale here</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>Prices</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>Lowest here</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>Average here</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>Highest here</value>
+    <comment>Market Levels: a line or heading in the panel about the item picked. The percentage beside a price is against the market price.</comment>
   </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>MKT PRICE</value>
@@ -795,18 +879,6 @@
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>Remove this exclusion</value>
     <comment>Tooltip in TradeOpportunitiesView.</comment>
-  </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>VOLUME</value>
-    <comment>Label in TradeOpportunitiesView.</comment>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>COST</value>
-    <comment>Label in TradeOpportunitiesView.</comment>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>PROFIT</value>
-    <comment>Label in TradeOpportunitiesView.</comment>
   </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>Sell Price</value>
@@ -1452,17 +1524,13 @@
     <value>Past</value>
     <comment>Tab of the Market Orders tool: orders that have ended.</comment>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>Need attention: {0:N0} of {1:N0}</value>
-    <comment>Top of Market Orders. {0} is how many need attention, {1} how many there are.</comment>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>In sell orders: {0}</value>
-    <comment>Top of Market Orders. {0} is an ISK amount: price times what is left, over the sell orders.</comment>
+    <value>In sell orders</value>
+    <comment>Caption over the ISK value of all open sell orders.</comment>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>In escrow: {0}</value>
-    <comment>Top of Market Orders. {0} is the ISK the game holds for the buy orders.</comment>
+    <value>In escrow</value>
+    <comment>Caption over the ISK held in escrow for all open buy orders.</comment>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>Orders from {0:HH:mm}, market from {1:HH:mm}</value>
@@ -1871,5 +1939,181 @@
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>What a unit costs to build now, not what it cost when the order ran.</value>
     <comment>Market Orders, past orders: tooltip on the Build Cost column.</comment>
+  </data>
+  <data name="HeadProfitFromOne" xml:space="preserve">
+    <value>Profit from {0} item</value>
+    <comment>Above the results: caption over the total profit. {0} is how many different items.</comment>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>Profit from {0} items</value>
+    <comment>Above the results: caption over the total profit. {0} is how many different items.</comment>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>To spend</value>
+    <comment>Above the results: caption over what buying everything listed costs.</comment>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>of {0}</value>
+    <comment>Above the results: beside what is to be spent. {0} is the ISK Cap typed, as 5.00B.</comment>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>Return</value>
+    <comment>Above the results: caption over the profit as a percentage of what is spent.</comment>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>Cargo</value>
+    <comment>Above the results: caption over how full the hold is, or how many m³ there are.</comment>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>{0:P0} full</value>
+    <comment>Above the results: how full the hold is, as 99% full.</comment>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} of {1:N0} m³</value>
+    <comment>Above the results: the volume listed, of the cargo space typed.</comment>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>Best item</value>
+    <comment>Above the results: caption over the item with the most profit.</comment>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>Check first</value>
+    <comment>Above the results: caption over how many rows carry a warning mark.</comment>
+  </data>
+  <data name="HeadMarkedOne" xml:space="preserve">
+    <value>{0} marked</value>
+    <comment>Above the results: how many rows carry a warning mark.</comment>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0} marked</value>
+    <comment>Above the results: how many rows carry a warning mark.</comment>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>Sold</value>
+    <comment>Market Orders, past orders: caption over the ISK the sell orders brought in.</comment>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>Bought</value>
+    <comment>Market Orders, past orders: caption over the ISK the buy orders paid.</comment>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>To accept</value>
+    <comment>Above the contracts, for whoever Scope says: caption over how many open contracts are offered to them.</comment>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>Open contracts offered to whoever Scope says, by somebody else.</value>
+    <comment>Tooltip on HeadContractsToAccept.</comment>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>Not taken yet</value>
+    <comment>Above the contracts, for whoever Scope says: caption over how many of their own contracts are still open.</comment>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>Open contracts made by whoever Scope says.</value>
+    <comment>Tooltip on HeadContractsNotTaken.</comment>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>Asking price</value>
+    <comment>Above the contracts, for whoever Scope says: caption over the ISK their open contracts ask for.</comment>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>What the contracts not taken yet bring in once somebody accepts them.</value>
+    <comment>Tooltip on HeadContractsAsked.</comment>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>Expire within a day</value>
+    <comment>Above the contracts, for whoever Scope says: caption over how many of their own open contracts end in the next 24 hours.</comment>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>Contracts not taken yet that end in the next 24 hours.</value>
+    <comment>Tooltip on HeadContractsExpire.</comment>
+  </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>Average price in {0}, last {1} days</value>
+    <comment>Heading over a chart in the details panel. {0} is a region's name, {1} a number of days.</comment>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>No price history has been read for this item here yet.</value>
+    <comment>In the details panel, in place of the chart.</comment>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>This trade</value>
+    <comment>Heading in the details panel of Trade Opportunities.</comment>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>Buy at</value>
+    <comment>Label before the price or range of prices the units are bought at.</comment>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>Sell at</value>
+    <comment>Label before the price the units are sold at.</comment>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>Sold in {0}, last 30 days</value>
+    <comment>Heading in the details panel; {0} is a region's name.</comment>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>Units</value>
+    <comment>Label: how many units were sold in the region.</comment>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>Average price</value>
+    <comment>Label: the average price they were sold at.</comment>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>Sell price against it</value>
+    <comment>Label right under the average price: how far the sell price is above or below it, as a percentage.</comment>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>Time to sell this many</value>
+    <comment>Label: how long the region takes to buy as many units as this trade carries, at its rate over 30 days.</comment>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>under a day</value>
+    <comment>Value beside "Time to sell this many".</comment>
+  </data>
+  <data name="DetailAboutDaysOne" xml:space="preserve">
+    <value>about {0} day</value>
+    <comment>Value beside "Time to sell this many"; {0} is a whole number.</comment>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>about {0} days</value>
+    <comment>Value beside "Time to sell this many"; {0} is a whole number.</comment>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>This order</value>
+    <comment>Heading in the details panel of Market Orders.</comment>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>Range</value>
+    <comment>Label before how far a buy order reaches.</comment>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>Above build cost</value>
+    <comment>Label: the order's price less what the item costs to build, in ISK and as a percentage.</comment>
+  </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>Selling fees</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>Cheapest sell orders here</value>
+    <comment>Heading over the best few sell orders at the same station.</comment>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>Highest buy orders here</value>
+    <comment>Heading over the best few buy orders at the same station.</comment>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · yours</value>
+    <comment>A price in the list of orders at a station that is one of the user's own; {0} is the price.</comment>
+  </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>Running out</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>Little volume or little time left</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>What it is worth</value>
   </data>
 </root>

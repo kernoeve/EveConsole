@@ -48,6 +48,7 @@ static partial class Scenarios
         await Run("assets saved filters", AssetsSavedFilters);
         await Run("profit after fees", ProfitAfterFees);
         await Run("trade marks", TradeMarks);
+        await Run("tables remember", TablesRemember);
         await Run("order contract search", OrderContractSearch);
         await Run("alert links", AlertLinks);
         await Run("scanned signatures", ScannedSignatures);
@@ -708,7 +709,7 @@ static partial class Scenarios
         Check.That(bounty is { AmountRaw: 4_000_000m }, "the two bounty entries are not summed into one row of 4,000,000");
         Check.That(vm.IncomeTypeRows.All(r => r.AmountRaw > 0), "an expense is listed as income");
 
-        await Ui.SelectTab(view, CorpText.TabIncome);
+        await Ui.SelectTab(view, CorpText.TabWallet);
         var grid = Ui.Find<DataGrid>(view, g => ReferenceEquals(g.ItemsSource, vm.IncomeTypeRows));
         if (!Check.That(grid is { IsEffectivelyVisible: true }, "the income grid is not shown")) return;
         await Ui.Expect(() => Ui.GridRows<WalletTypeRowVm>(grid!).Count == 3, "the income grid does not draw three rows");

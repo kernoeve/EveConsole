@@ -1035,7 +1035,7 @@ public class CorpActivityService
                 IskPayout = g.Sum(c => (decimal)c.Contributed
                               * (decimal)completedProjects.GetValueOrDefault(c.ProjectId, 0.0))
             })
-            .OrderByDescending(x => x.IskPayout)
+            .OrderByDescending(x => x.IskPayout).ThenBy(x => x.CharacterId)   // as in ApplyTop10WithTies
             .ToList();
 
         var filtered = byChar
@@ -1264,8 +1264,11 @@ public class CorpActivityService
     private static List<RankedPlayerRow> ApplyTop10WithTies(
         List<PlayerRaw> rawRows, IReadOnlySet<long>? excludeIds)
     {
+        // ⚠️ The query leaves ties in any order, and a Slack box stops at ten people: without an
+        // order of their own, two posts of one month could name different people.
         var filtered = rawRows
             .Where(r => excludeIds?.Contains(r.CharacterId) != true)
+            .OrderByDescending(r => r.Amount).ThenBy(r => r.CharacterId)
             .ToList();
 
         // % of total is measured against the whole (post-exclude) population, not just the top 10.
@@ -1502,6 +1505,181 @@ public class CorpActivityService
             """).ToListAsync(ct);
         return rows.Select(r => new WalletTypeRow(r.RefType, r.Count, (decimal)r.Amount)).ToList();
     }
+
+    // ── A period and the one before it, and one pilot in it ─────────────────
+
+    /// <summary>What came in and went out in a period and in the one of the same length before it. Counted as the lists by type
+    /// are: money moved between the corporation's own divisions is neither.
+    ///
+    /// <para>⚠️ The figures before are null where the records do not reach back over all of that period: half a period of records
+    /// would read as income that doubled.</para></summary>
+    public sealed record WalletCompared(decimal Income, decimal Expense, decimal? IncomeBefore, decimal? ExpenseBefore);
+
+    public async Task<WalletCompared> GetWalletComparedAsync(long corpId, int days, CancellationToken ct = default)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var since    = SqlCutoff(AppClock.UtcNow.AddDays(-days));
+        var before   = SqlCutoff(AppClock.UtcNow.AddDays(-2 * days));
+        var rows     = await db.Database.SqlQuery<WalletComparedRaw>($"""
+            SELECT CAST(CASE WHEN "Date" >= {since} THEN 1 ELSE 0 END AS INTEGER) AS "IsNow",
+                   COALESCE(SUM(CASE WHEN CAST("Amount" AS DOUBLE PRECISION) > 0 THEN CAST("Amount" AS DOUBLE PRECISION) ELSE 0 END), 0) AS "Income",
+                   COALESCE(SUM(CASE WHEN CAST("Amount" AS DOUBLE PRECISION) < 0 THEN -CAST("Amount" AS DOUBLE PRECISION) ELSE 0 END), 0) AS "Expense"
+            FROM "EsiWalletJournal"
+            WHERE "OwnerId" = {corpId} AND "OwnerType" = 'corporation'
+              AND "Date" >= {before}
+              AND NOT ("RefType" = 'corporation_account_withdrawal'
+                       AND "FirstPartyId" = "SecondPartyId")
+            GROUP BY 1
+            """).ToListAsync(ct);
+        var now  = rows.FirstOrDefault(r => r.IsNow == 1);
+        var then = rows.FirstOrDefault(r => r.IsNow == 0);
+        var reaches = (await db.Database.SqlQuery<IdRaw>($"""
+            SELECT 1 AS "Id" FROM "EsiWalletJournal"
+            WHERE "OwnerId" = {corpId} AND "OwnerType" = 'corporation' AND "Date" < {before} LIMIT 1
+            """).ToListAsync(ct)).Count > 0;
+        return new((decimal)(now?.Income ?? 0), (decimal)(now?.Expense ?? 0),
+                   reaches ? (decimal)(then?.Income ?? 0) : null, reaches ? (decimal)(then?.Expense ?? 0) : null);
+    }
+
+    /// <summary>What was mined in the period before the last <paramref name="days"/> days, at the reprocessed value the ledger's rows are given; null where the ledger does not reach back over all of it.</summary>
+    public async Task<double?> GetMinedValueBeforeAsync(long corpId, int days, CancellationToken ct = default)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var since    = SqlCutoff(AppClock.UtcNow.AddDays(-days));
+        var before   = SqlCutoff(AppClock.UtcNow.AddDays(-2 * days));
+        var reaches  = (await db.Database.SqlQuery<IdRaw>($"""
+            SELECT 1 AS "Id" FROM "EsiCorpMiningLedgerDays" WHERE "CorporationId" = {corpId} AND "LastUpdated" < {before} LIMIT 1
+            """).ToListAsync(ct)).Count > 0;
+        if (!reaches) return null;
+        return (await db.Database.SqlQuery<ValueRaw>($"""
+            SELECT COALESCE(SUM(m."Quantity" * COALESCE(r."Value", 0)), 0) AS "Value"
+            FROM "EsiCorpMiningLedgerDays" m
+            LEFT JOIN "ReprocessingValues" r ON r."TypeId" = m."TypeId"
+            WHERE m."CorporationId" = {corpId} AND m."LastUpdated" >= {before} AND m."LastUpdated" < {since}
+            """).ToListAsync(ct)).FirstOrDefault()?.Value ?? 0;
+    }
+
+    /// <summary>Kills and losses in the period before the last <paramref name="days"/> days; null where the killmails kept do not reach back over all of it.</summary>
+    public async Task<(int Kills, int Losses)?> GetKillsBeforeAsync(long corpId, int days, CancellationToken ct = default)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var since    = SqlCutoff(AppClock.UtcNow.AddDays(-days));
+        var before   = SqlCutoff(AppClock.UtcNow.AddDays(-2 * days));
+        var reaches  = (await db.Database.SqlQuery<IdRaw>($"""
+            SELECT 1 AS "Id" FROM "KillMailDetails" d
+            JOIN "EsiKillMailRefs" r ON r."KillMailId" = d."KillMailId"
+                AND r."OwnerId" = {corpId} AND r."OwnerType" = 'corporation'
+            WHERE d."KillMailTime" < {before} LIMIT 1
+            """).ToListAsync(ct)).Count > 0;
+        if (!reaches) return null;
+        var row      = (await db.Database.SqlQuery<KillMonthRaw>($"""
+            SELECT '' AS "Month",
+                   CAST(COUNT(DISTINCT CASE WHEN d."VictimCorpId" != {corpId} THEN d."KillMailId" END) AS INTEGER) AS "Kills",
+                   CAST(COUNT(DISTINCT CASE WHEN d."VictimCorpId" =  {corpId} THEN d."KillMailId" END) AS INTEGER) AS "Losses"
+            FROM "KillMailDetails" d
+            JOIN "EsiKillMailRefs" r ON r."KillMailId" = d."KillMailId"
+                AND r."OwnerId" = {corpId} AND r."OwnerType" = 'corporation'
+            WHERE d."KillMailTime" >= {before} AND d."KillMailTime" < {since}
+            """).ToListAsync(ct)).FirstOrDefault();
+        return (row?.Kills ?? 0, row?.Losses ?? 0);
+    }
+
+    /// <summary>The members on each kill of the last <paramref name="days"/> days, once each, so that a kill's worth can be put beside every pilot who was on it.</summary>
+    public async Task<List<(int KillMailId, long CharacterId)>> GetKillMembersAsync(long corpId, int days, CancellationToken ct = default)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
+        var rows     = await db.Database.SqlQuery<KillMemberRaw>($"""
+            SELECT DISTINCT d."KillMailId", a."CharacterId"
+            FROM "KillMailDetails" d
+            JOIN "EsiKillMailRefs" r ON r."KillMailId" = d."KillMailId"
+                AND r."OwnerId" = {corpId} AND r."OwnerType" = 'corporation'
+            JOIN "KillMailAttackers" a ON a."KillMailId" = d."KillMailId"
+            WHERE d."VictimCorpId" != {corpId} AND a."CorporationId" = {corpId}
+              AND a."CharacterId" != 0 AND d."KillMailTime" >= {cutoff}
+            """).ToListAsync(ct);
+        return rows.Select(r => (r.KillMailId, r.CharacterId)).ToList();
+    }
+
+    /// <summary>What one pilot, or a corporation that pays tax, did for the corporation between two moments, and what they paid in over each of the last twelve months.</summary>
+    public sealed record MemberActivity(
+        decimal RattingTax, decimal IndustryTax, decimal Donations, decimal ProjectPayouts,
+        long UnitsMined, double MinedValue, int Kills, int Losses,
+        IReadOnlyList<(string Month, decimal PaidIn)> Months);
+
+    public async Task<MemberActivity> GetMemberActivityAsync(
+        long corpId, long memberId, DateTimeOffset since, DateTimeOffset until, DateTimeOffset? minedSince = null, CancellationToken ct = default)
+    {
+        using var db = _dbFactory.CreateDbContext();
+        var from     = SqlCutoff(since);
+        var to       = SqlCutoff(until);
+        var minedFrom = SqlCutoff(minedSince ?? since);   // the ledger dates a day's ore at its midnight, so the last 24 hours look further back
+
+        var paid = (await db.Database.SqlQuery<MemberPaidRaw>($"""
+            SELECT
+                COALESCE(SUM(CASE WHEN "RefType" IN ('bounty_prizes','bounty_prize','ess_escrow_transfer','daily_goal_payouts')
+                                   AND "SecondPartyId" = {memberId} AND CAST("Amount" AS DOUBLE PRECISION) > 0 THEN CAST("Amount" AS DOUBLE PRECISION) ELSE 0 END), 0) AS "Ratting",
+                COALESCE(SUM(CASE WHEN "RefType" IN ('industry_job_tax','manufacturing_tax','reprocessing_tax')
+                                   AND "FirstPartyId" = {memberId} AND CAST("Amount" AS DOUBLE PRECISION) > 0 THEN CAST("Amount" AS DOUBLE PRECISION) ELSE 0 END), 0) AS "Industry",
+                COALESCE(SUM(CASE WHEN "RefType" = 'player_donation'
+                                   AND "FirstPartyId" = {memberId} AND CAST("Amount" AS DOUBLE PRECISION) > 0 THEN CAST("Amount" AS DOUBLE PRECISION) ELSE 0 END), 0) AS "Donations",
+                COALESCE(SUM(CASE WHEN "RefType" = 'project_payouts'
+                                   AND "SecondPartyId" = {memberId} AND CAST("Amount" AS DOUBLE PRECISION) < 0 THEN -CAST("Amount" AS DOUBLE PRECISION) ELSE 0 END), 0) AS "Payouts"
+            FROM "EsiWalletJournal"
+            WHERE "OwnerId" = {corpId} AND "OwnerType" = 'corporation'
+              AND "Date" >= {from} AND "Date" < {to}
+              AND ("FirstPartyId" = {memberId} OR "SecondPartyId" = {memberId})
+            """).ToListAsync(ct)).FirstOrDefault();
+
+        var mined = (await db.Database.SqlQuery<MemberMinedRaw>($"""
+            SELECT CAST(COALESCE(SUM(m."Quantity"), 0) AS BIGINT) AS "Units",
+                   COALESCE(SUM(m."Quantity" * COALESCE(r."Value", 0)), 0) AS "Value"
+            FROM "EsiCorpMiningLedgerDays" m
+            LEFT JOIN "ReprocessingValues" r ON r."TypeId" = m."TypeId"
+            WHERE m."CorporationId" = {corpId} AND m."CharacterId" = {memberId}
+              AND m."LastUpdated" >= {minedFrom} AND m."LastUpdated" < {to}
+            """).ToListAsync(ct)).FirstOrDefault();
+
+        var kills = (await db.Database.SqlQuery<KillMonthRaw>($"""
+            SELECT '' AS "Month",
+                   CAST(COUNT(DISTINCT CASE WHEN d."VictimCorpId" != {corpId} AND EXISTS (
+                            SELECT 1 FROM "KillMailAttackers" a
+                            WHERE a."KillMailId" = d."KillMailId" AND a."CharacterId" = {memberId} AND a."CorporationId" = {corpId})
+                        THEN d."KillMailId" END) AS INTEGER) AS "Kills",
+                   CAST(COUNT(DISTINCT CASE WHEN d."VictimCorpId" = {corpId} AND d."VictimCharId" = {memberId} THEN d."KillMailId" END) AS INTEGER) AS "Losses"
+            FROM "KillMailDetails" d
+            JOIN "EsiKillMailRefs" r ON r."KillMailId" = d."KillMailId"
+                AND r."OwnerId" = {corpId} AND r."OwnerType" = 'corporation'
+            WHERE d."KillMailTime" >= {from} AND d."KillMailTime" < {to}
+            """).ToListAsync(ct)).FirstOrDefault();
+
+        var thisMonth = new DateTimeOffset(AppClock.UtcNow.Year, AppClock.UtcNow.Month, 1, 0, 0, 0, TimeSpan.Zero);
+        var yearAgo   = SqlCutoff(thisMonth.AddMonths(-11));
+        var byMonth   = (await db.Database.SqlQuery<DailyAmountRaw>($"""
+            SELECT substr(CAST("Date" AS TEXT), 1, 7) AS "Day",
+                   COALESCE(SUM(CAST("Amount" AS DOUBLE PRECISION)), 0) AS "Amount"
+            FROM "EsiWalletJournal"
+            WHERE "OwnerId" = {corpId} AND "OwnerType" = 'corporation'
+              AND "Date" >= {yearAgo} AND CAST("Amount" AS DOUBLE PRECISION) > 0
+              AND (("RefType" IN ('bounty_prizes','bounty_prize','ess_escrow_transfer','daily_goal_payouts') AND "SecondPartyId" = {memberId})
+                OR ("RefType" IN ('industry_job_tax','manufacturing_tax','reprocessing_tax','player_donation') AND "FirstPartyId" = {memberId}))
+            GROUP BY substr(CAST("Date" AS TEXT), 1, 7)
+            """).ToListAsync(ct)).ToDictionary(r => r.Day, r => (decimal)r.Amount);
+
+        // Every month, also those with nothing in them: a gap is what the chart is looked at for.
+        var months = Enumerable.Range(0, 12)
+            .Select(i => thisMonth.AddMonths(i - 11).ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture))
+            .Select(m => (m, byMonth.GetValueOrDefault(m))).ToList();
+
+        return new((decimal)(paid?.Ratting ?? 0), (decimal)(paid?.Industry ?? 0), (decimal)(paid?.Donations ?? 0), (decimal)(paid?.Payouts ?? 0),
+                   mined?.Units ?? 0, mined?.Value ?? 0, kills?.Kills ?? 0, kills?.Losses ?? 0, months);
+    }
+
+    private sealed class WalletComparedRaw { public int IsNow { get; set; } public double Income { get; set; } public double Expense { get; set; } }
+    private sealed class ValueRaw          { public double Value { get; set; } }
+    private sealed class KillMemberRaw     { public int KillMailId { get; set; } public long CharacterId { get; set; } }
+    private sealed class MemberPaidRaw     { public double Ratting { get; set; } public double Industry { get; set; } public double Donations { get; set; } public double Payouts { get; set; } }
+    private sealed class MemberMinedRaw    { public long Units { get; set; } public double Value { get; set; } }
 
     // ── 24h Activity ──────────────────────────────────────────────────────────
 

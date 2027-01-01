@@ -3,6 +3,7 @@
              xmlns:themes="using:EveConsole.Themes"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.MarketOrdersView"
              x:DataType="vm:MarketOrdersViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -36,12 +37,6 @@
     <Style Selector="Button.link:pointerover TextBlock.linktext">
       <Setter Property="TextDecorations" Value="Underline" />
     </Style>
-    <Style Selector="TextBlock.attention">
-      <Setter Property="Foreground" Value="{DynamicResource GoodBrush}" />
-    </Style>
-    <Style Selector="TextBlock.attention.warn">
-      <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
-    </Style>
   </UserControl.Styles>
 
   <Grid RowDefinitions="Auto,*">
@@ -49,15 +44,12 @@
       <StackPanel Spacing="6">
         <!-- What needs doing, and what is tied up. -->
         <Grid ColumnDefinitions="*,Auto">
-          <WrapPanel>
-            <TextBlock Text="{Binding Attention}" FontSize="{x:Static themes:FontSizes.Lead}" FontWeight="SemiBold" Margin="0 0 20 0"
-                       Classes.warn="{Binding NeedsAttention}" Classes="attention" />
-            <TextBlock Text="{Binding Selling}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 0 20 0" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Escrow}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 0 20 0" VerticalAlignment="Center" />
-          </WrapPanel>
+          <Panel>
+            <views:HeadlineFigures Items="{Binding Headline}" />
+            <TextBlock Text="{Binding Nothing}" FontSize="{x:Static themes:FontSizes.Lead}" Foreground="{DynamicResource TextMutedBrush}" />
+          </Panel>
           <TextBlock Grid.Column="1" Text="{Binding DataAge}" Classes="flabel" ToolTip.Tip="{x:Static loc:MarketText.TipOrdersDataAge}" />
         </Grid>
-        <TextBlock Text="{x:Static loc:MarketText.MarketOrdersNote}" FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
         <WrapPanel>
           <ComboBox ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" MinWidth="120" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
           <ComboBox ItemsSource="{Binding States}" SelectedItem="{Binding State}" MinWidth="150" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" IsVisible="{Binding !IsPast}" />
@@ -68,15 +60,21 @@
           <TextBox Text="{Binding ItemName}" Width="200" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4"
                    PlaceholderText="{x:Static loc:CommonText.ItemNameFilterHint}" />
           <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:MarketText.Refresh}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
-          <TextBlock Text="{Binding StatusText}" Classes="flabel" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 4" />
+          <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #OpenGrid}" IsVisible="{Binding !IsPast}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
+          <Button Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}" views:TableMemory.For="{Binding #PastGrid}" IsVisible="{Binding IsPast}" FontSize="{x:Static themes:FontSizes.Body}" VerticalAlignment="Center" Margin="0 0 8 4" />
+          <TextBlock Text="{Binding StatusText}" Classes="flabel" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 8 4" />
+          <!-- What the list is made of, for whoever wonders. -->
+          <TextBlock Text="ⓘ" Classes="flabel" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 4" ToolTip.Tip="{x:Static loc:MarketText.MarketOrdersNote}" />
         </WrapPanel>
       </StackPanel>
     </Border>
 
-    <TabControl Grid.Row="1" Padding="0" Background="Transparent" SelectedIndex="{Binding TabIndex}">
+    <DockPanel Grid.Row="1">
+    <views:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}" />
+    <TabControl Padding="0" Background="Transparent" SelectedIndex="{Binding TabIndex}">
     <TabItem Header="{x:Static loc:MarketText.TabOpenOrders}" FontSize="{x:Static themes:FontSizes.Body}">
-      <DataGrid ItemsSource="{Binding OpenView}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
-                CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
+      <DataGrid x:Name="OpenGrid" views:TableMemory.Name="market_orders.open" ItemsSource="{Binding OpenView}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
+                CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
                 Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.Columns>
         <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="85" SortMemberPath="StateRank" ClipboardContentBinding="{Binding StateText}">
@@ -86,19 +84,22 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColOrderSide}" Width="55" SortMemberPath="Side" ClipboardContentBinding="{Binding Side}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColOrderSide}" Width="72" SortMemberPath="Side" ClipboardContentBinding="{Binding Side}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
               <TextBlock Text="{Binding Side}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColItem}" Width="175" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColItem}" Width="200" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <Button Classes="link" Click="OnOpenItem" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
-                <TextBlock Text="{Binding TypeName}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              </Button>
+              <Grid ColumnDefinitions="24,*">
+                <views:TypeIcon Classes="row" TypeId="{Binding TypeId}" />
+                <Button Grid.Column="1" Classes="link" Click="OnOpenItem" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
+                  <TextBlock Text="{Binding TypeName}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Button>
+              </Grid>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
@@ -111,51 +112,57 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColHeldBy}" Width="130" SortMemberPath="Owner" ClipboardContentBinding="{Binding Owner}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColHeldBy}" Width="154" SortMemberPath="Owner" ClipboardContentBinding="{Binding Owner}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <Button Classes="link" Click="OnOpenOwner" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheEntityBrowser}">
-                <TextBlock Text="{Binding Owner}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              </Button>
+              <Grid ColumnDefinitions="24,*">
+                <Image Classes="row" views:WebImage.Path="{Binding OwnerPicture}" />
+                <Button Grid.Column="1" Classes="link" Click="OnOpenOwner" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheEntityBrowser}">
+                  <TextBlock Text="{Binding Owner}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Button>
+              </Grid>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColPlacedBy}" Width="110" SortMemberPath="PlacedBy" ClipboardContentBinding="{Binding PlacedBy}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColPlacedBy}" Width="144" SortMemberPath="PlacedBy" ClipboardContentBinding="{Binding PlacedBy}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <TextBlock Text="{Binding PlacedBy}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Grid ColumnDefinitions="24,*">
+                <Image Classes="row" views:WebImage.Path="{Binding PlacedByPicture}" />
+                <TextBlock Grid.Column="1" Text="{Binding PlacedBy}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </Grid>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColPrice}" Width="118" SortMemberPath="Price" ClipboardContentBinding="{Binding PriceText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColPrice}" CellStyleClasses="num" Width="126" SortMemberPath="Price" ClipboardContentBinding="{Binding PriceText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <TextBlock Text="{Binding PriceText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+              <TextBlock Text="{Binding PriceText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:IndustryText.ColBuildCost}" Width="110" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:IndustryText.ColBuildCost}" CellStyleClasses="num" Width="126" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <TextBlock Text="{Binding BuildCostText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" ToolTip.Tip="{x:Static loc:MarketText.TipBuildCost}" />
+              <TextBlock Text="{Binding BuildCostText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{x:Static loc:MarketText.TipBuildCost}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColBestOther}" Width="110" SortMemberPath="Rival" ClipboardContentBinding="{Binding RivalText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColBestOther}" CellStyleClasses="num" Width="126" SortMemberPath="Rival" ClipboardContentBinding="{Binding RivalText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <TextBlock Text="{Binding RivalText}" Foreground="{Binding RivalColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" ToolTip.Tip="{Binding RivalTip}" />
+              <TextBlock Text="{Binding RivalText}" Foreground="{Binding RivalColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RivalTip}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColOrderBehind}" Width="95" SortMemberPath="Behind" ClipboardContentBinding="{Binding BehindText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColOrderBehind}" CellStyleClasses="num" Width="120" SortMemberPath="Behind" ClipboardContentBinding="{Binding BehindText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <TextBlock Text="{Binding BehindText}" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+              <TextBlock Text="{Binding BehindText}" Foreground="{DynamicResource WarnBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColPriceToSet}" Width="110" SortMemberPath="PriceToSet" ClipboardContentBinding="{Binding PriceToSetText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColPriceToSet}" CellStyleClasses="num" Width="126" SortMemberPath="PriceToSet" ClipboardContentBinding="{Binding PriceToSetText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
               <Button Classes="link" Click="OnCopyPrice" IsVisible="{Binding HasPriceToSet}" HorizontalAlignment="Right" ToolTip.Tip="{x:Static loc:MarketText.TipPriceToSet}">
@@ -164,24 +171,24 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColRemaining}" Width="105" SortMemberPath="RemainingPct" ClipboardContentBinding="{Binding RemainingText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColRemaining}" CellStyleClasses="num" Width="140" SortMemberPath="RemainingPct" ClipboardContentBinding="{Binding RemainingText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <TextBlock Text="{Binding RemainingText}" Foreground="{Binding RemainingColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" ToolTip.Tip="{Binding PctText}" />
+              <TextBlock Text="{Binding RemainingText}" Foreground="{Binding RemainingColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PctText}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColIskLeft}" Width="70" SortMemberPath="IskLeft" ClipboardContentBinding="{Binding IskLeftText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColIskLeft}" CellStyleClasses="num" Width="84" SortMemberPath="IskLeft" ClipboardContentBinding="{Binding IskLeftText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <TextBlock Text="{Binding IskLeftText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+              <TextBlock Text="{Binding IskLeftText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColExpires}" Width="150" SortMemberPath="ExpiresAt" ClipboardContentBinding="{Binding ExpiresText}">
+        <DataGridTemplateColumn x:DataType="vm:OpenOrderRowVm" Header="{x:Static loc:MarketText.ColExpires}" Width="172" SortMemberPath="ExpiresAt" ClipboardContentBinding="{Binding ExpiresText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:OpenOrderRowVm">
-              <TextBlock Text="{Binding ExpiresText}" Foreground="{Binding ExpiresColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <views:TimeBar Text="{Binding ExpiresText}" Left="{Binding Order.TimeLeftPercent}" IsShort="{Binding Order.IsExpiring}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
@@ -189,8 +196,8 @@
       </DataGrid>
     </TabItem>
     <TabItem Header="{x:Static loc:MarketText.TabPastOrders}" FontSize="{x:Static themes:FontSizes.Body}">
-      <DataGrid ItemsSource="{Binding PastView}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
-                CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
+      <DataGrid x:Name="PastGrid" views:TableMemory.Name="market_orders.past" ItemsSource="{Binding PastView}" SelectedItem="{Binding SelectedPast}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
+                CanUserResizeColumns="True" CanUserSortColumns="True" ContextRequested="OnRowMenu"
                 Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.Columns>
         <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColOrderResult}" Width="85" SortMemberPath="ResultText" ClipboardContentBinding="{Binding ResultText}">
@@ -200,19 +207,22 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColOrderSide}" Width="55" SortMemberPath="Side" ClipboardContentBinding="{Binding Side}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColOrderSide}" Width="72" SortMemberPath="Side" ClipboardContentBinding="{Binding Side}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
               <TextBlock Text="{Binding Side}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColItem}" Width="175" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColItem}" Width="200" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
-              <Button Classes="link" Click="OnOpenItem" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
-                <TextBlock Text="{Binding TypeName}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              </Button>
+              <Grid ColumnDefinitions="24,*">
+                <views:TypeIcon Classes="row" TypeId="{Binding TypeId}" />
+                <Button Grid.Column="1" Classes="link" Click="OnOpenItem" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
+                  <TextBlock Text="{Binding TypeName}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Button>
+              </Grid>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
@@ -225,47 +235,53 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColHeldBy}" Width="130" SortMemberPath="Owner" ClipboardContentBinding="{Binding Owner}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColHeldBy}" Width="154" SortMemberPath="Owner" ClipboardContentBinding="{Binding Owner}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
-              <Button Classes="link" Click="OnOpenOwner" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheEntityBrowser}">
-                <TextBlock Text="{Binding Owner}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-              </Button>
+              <Grid ColumnDefinitions="24,*">
+                <Image Classes="row" views:WebImage.Path="{Binding OwnerPicture}" />
+                <Button Grid.Column="1" Classes="link" Click="OnOpenOwner" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheEntityBrowser}">
+                  <TextBlock Text="{Binding Owner}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Button>
+              </Grid>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColPlacedBy}" Width="110" SortMemberPath="PlacedBy" ClipboardContentBinding="{Binding PlacedBy}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColPlacedBy}" Width="144" SortMemberPath="PlacedBy" ClipboardContentBinding="{Binding PlacedBy}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
-              <TextBlock Text="{Binding PlacedBy}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Grid ColumnDefinitions="24,*">
+                <Image Classes="row" views:WebImage.Path="{Binding PlacedByPicture}" />
+                <TextBlock Grid.Column="1" Text="{Binding PlacedBy}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </Grid>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColPrice}" Width="118" SortMemberPath="Price" ClipboardContentBinding="{Binding PriceText}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColPrice}" CellStyleClasses="num" Width="126" SortMemberPath="Price" ClipboardContentBinding="{Binding PriceText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
-              <TextBlock Text="{Binding PriceText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+              <TextBlock Text="{Binding PriceText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:IndustryText.ColBuildCost}" Width="110" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:IndustryText.ColBuildCost}" CellStyleClasses="num" Width="126" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
-              <TextBlock Text="{Binding BuildCostText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" ToolTip.Tip="{x:Static loc:MarketText.TipBuildCostToday}" />
+              <TextBlock Text="{Binding BuildCostText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{x:Static loc:MarketText.TipBuildCostToday}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColTraded}" Width="105" SortMemberPath="Traded" ClipboardContentBinding="{Binding TradedText}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="{x:Static loc:MarketText.ColTraded}" CellStyleClasses="num" Width="140" SortMemberPath="Traded" ClipboardContentBinding="{Binding TradedText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
-              <TextBlock Text="{Binding TradedText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+              <TextBlock Text="{Binding TradedText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="ISK" Width="80" SortMemberPath="Isk" ClipboardContentBinding="{Binding IskShort}">
+        <DataGridTemplateColumn x:DataType="vm:PastOrderRowVm" Header="ISK" CellStyleClasses="num" Width="80" SortMemberPath="Isk" ClipboardContentBinding="{Binding IskShort}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PastOrderRowVm">
-              <TextBlock Text="{Binding IskShort}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+              <TextBlock Text="{Binding IskShort}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
@@ -294,5 +310,6 @@
       </DataGrid>
     </TabItem>
     </TabControl>
+    </DockPanel>
   </Grid>
 </UserControl>

@@ -208,16 +208,14 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
     var alone = Boxes(new SlackRichList("A", Rows(1))).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks");
     Check("box: a list of one is only number 1", alone.GetArrayLength() == 1 && alone[0].GetProperty("type").GetString() == "section");
 
-    // Ties have no ceiling, and a container holds ten blocks.
-    var tiedKids = Boxes(new SlackRichList("A", Rows(16))).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks");
-    Check("ties: still ten blocks", tiedKids.GetArrayLength() == 10, tiedKids.GetArrayLength().ToString());
-    var tied = tiedKids[9].GetProperty("elements");
-    Check("ties: a context's ten elements at most", tied.GetArrayLength() <= 10, tied.GetArrayLength().ToString());
-    Check("ties: at rank 10", tied[0].GetProperty("text").GetString() == "*10.*");
-    Check("ties: the rest are counted, not lost", tied[tied.GetArrayLength() - 1].GetProperty("text").GetString()!.Contains("(+3)"),
-        tied[tied.GetArrayLength() - 1].GetProperty("text").GetString() ?? "");
-    var justOver = Boxes(new SlackRichList("A", Rows(11))).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks")[9].GetProperty("elements");
-    Check("ties: two at rank 10 are both named", justOver.GetArrayLength() == 5 && !justOver[4].GetProperty("text").GetString()!.Contains("(+"));
+    // Others tied with the tenth make the list longer than ten; the box stops at ten, one to a row.
+    foreach (var count in new[] { 10, 11, 16 })
+    {
+        var tenKids = Boxes(new SlackRichList("A", Rows(count))).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks");
+        Check($"ties: {count} in the list, ten in the box", tenKids.GetArrayLength() == 10, tenKids.GetArrayLength().ToString());
+        var tenth = tenKids[9].GetProperty("elements");
+        Check($"ties: {count} in the list, one person at rank 10", tenth.GetArrayLength() == 3 && tenth[0].GetProperty("text").GetString() == "*10.*", tenth.ToString());
+    }
 
     // The amount hidden: a share and nothing else.
     var hidden = Boxes(new SlackRichList("A", [.. Enumerable.Range(1, 5).Select(i => Row(i, value: null))]))
@@ -230,6 +228,73 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
     var longRow = Boxes(new SlackRichList("A", [Row(1), Row(2, name: "Interstellar Mining & Logistics Consortium of the Far Reach")]))
         .GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks")[1].GetProperty("elements")[2].GetProperty("text").GetString()!;
     Check("long name: cut to fit the box", longRow.Contains("...") && Drawn(longRow.Replace("&amp;", "&")) <= 18460 + 166, Drawn(longRow.Replace("&amp;", "&")).ToString());
+}
+
+// ── Monthly summary ───────────────────────────────────────────────────────────
+
+{
+    MonthlySummaryReport.SummaryLine Head(string t) => new(t, IsHeader: true);
+    MonthlySummaryReport.SummaryLine[] lines =
+    [
+        Head(":moneybag: Income"), new("Ratting tax", "812.00M", "+96.00M", "+13.4%"), new("A line named & cut because nobody could ever read all of it", "0.00", "—"),
+        new("Other", "5.00M", "+5.00M"), new("Total income", "1.62B", "+210.00M", "+14.9%", IsTotal: true),
+        Head("Net"), new("Net position", "680.00M", "—", "0.0%"),
+        Head("Combat"), new("Kills", "1,056", "-15", "-21.1%"), new("ISK efficiency", "81.6%", "+2.1 pts"),
+    ];
+    var sections = MonthlySummaryReport.SlackSections(lines);
+    Check("summary: a section each", sections.Count == 3);
+    Check("summary: a total stands apart with its change and percentage", sections[0].Main == new SlackSummaryRow("Total income", "1.62B", "+210.00M (+14.9%)") && sections[0].Rows.Count == 3, $"{sections[0].Main}");
+    Check("summary: so does an only line, and no change is a dash", sections[1].Main is { Value: "680.00M", Change: "–" } && sections[1].Rows.Count == 0, $"{sections[1].Main}");
+    Check("summary: a section with neither has only rows", sections[2].Main is null && sections[2].Rows.Count == 2);
+    Check("summary: the change itself where there is no percentage", sections[0].Rows[2].Change == "+5.00M" && sections[2].Rows[1].Change == "+2.1 pts");
+
+    var items = SlackRichBlocks.SummaryBoxes("A & B — October", "Compared", "https://images.evetech.net/corporations/5/logo?size=128", sections);
+    Check("summary: a heading and a layout", items.Count == 2);
+    var top = Json(items[0].Block);
+    Check("summary: the heading has the corp's logo, and is escaped",
+        top.GetProperty("accessory").GetProperty("image_url").GetString()!.Contains("/corporations/5/") && top.GetProperty("text").GetProperty("text").GetString() == "*A &amp; B — October*\nCompared");
+    var grid = Json(items[1].Block).GetProperty("rows");
+    Check("summary: two to a row, a lone box keeping its width", grid.GetArrayLength() == 2 && grid.EnumerateArray().All(r => r.GetProperty("items").GetArrayLength() == 2));
+    JsonElement Kids(int row, int item) => grid[row].GetProperty("items")[item].GetProperty("block").GetProperty("child_blocks");
+    Check("summary: the total first, then the rows", Kids(0, 0).GetArrayLength() == 2 && Kids(0, 0)[0].GetProperty("text").GetProperty("text").GetString() == "Total income\n*1.62B*   +210.00M (+14.9%)");
+    var wide = SlackRichBlocks.SummaryBoxes("x", "y", "z", [new("Wide", null, [new(new string('W', 14), "1855.08B", "+655.37B", "+54.6%")]), new("Room", null, [new("Ratting tax", "59.22B", "-13.98B", "-19.1%")])]);
+    var said = JsonSerializer.Serialize(wide[1].Block);
+    Check("summary: the change and the percentage where both fit", said.Contains("13.98B") && said.Contains("19.1%"));
+    Check("summary: only the percentage where a name would be cut", !said.Contains("655.37B") && said.Contains("54.6%"));
+    SlackSummarySection Tall(string title, int rows, bool main = false) =>
+        new(title, main ? new SlackSummaryRow("Sum", "1", "+1") : null, [.. Enumerable.Range(1, rows).Select(i => new SlackSummaryRow($"Row {i}", "1", "+1", "+1.0%"))]);
+    var paired = Json(SlackRichBlocks.SummaryBoxes("x", "y", "z", [Tall("Income", 6, true), Tall("Expenses", 5, true), Tall("Net", 0, true), Tall("Combat", 5), Tall("Mining", 2), Tall("Projects", 4), Tall("Members", 0, true)])[1].Block).GetProperty("rows");
+    var titles = paired.EnumerateArray().SelectMany(r => r.GetProperty("items").EnumerateArray()).Select(i => i.GetProperty("block")).Where(b => b.TryGetProperty("title", out _)).ToList();
+    Check("summary: each box beside one of about its height", string.Join(",", titles.Select(b => b.GetProperty("title").GetProperty("text").GetString())) == "Income,Expenses,Net,Mining,Combat,Projects,Members", string.Join(",", titles.Select(b => b.GetProperty("title").GetProperty("text").GetString())));
+    int LinesOf(JsonElement box) => box.GetProperty("child_blocks").EnumerateArray().Last().GetProperty("elements")[0].GetProperty("text").GetString()!.Split('\n').Length;
+    Check("summary: and as tall as it", LinesOf(titles[0]) == LinesOf(titles[1]) && LinesOf(titles[4]) == LinesOf(titles[5]));
+    Check("summary: an only line is the whole box", Json(SlackRichBlocks.SummaryBoxes("x", "y", "z", [sections[1]])[1].Block).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("child_blocks").GetArrayLength() == 1);
+    string[] rows = [.. new[] { Kids(0, 0)[1], Kids(1, 0)[0] }.SelectMany(k => k.GetProperty("elements")[0].GetProperty("text").GetString()!.Split('\n')).Where(r => r != "\u2800")];
+    Check("summary: every row", rows.Length == 5, rows.Length.ToString());
+    Check("summary: every row fits, a long name cut", rows.All(r => Drawn(r.Replace("&amp;", "&")) <= 23000 + 170) && rows[1].Contains("..."), string.Join(",", rows.Select(r => Drawn(r.Replace("&amp;", "&")))));
+    var ends = rows.Select(r => Drawn(r.Replace("&amp;", "&"))).ToList();
+    Check("summary: a box's rows end together", ends[..3].Max() - ends[..3].Min() <= 170, string.Join(",", ends));
+    Check("summary: no sections, no message", SlackRichBlocks.SummaryBoxes("x", "y", "z", []).Count == 0);
+
+    // A real month, every section, in every language: nothing cut, nothing too wide.
+    var months = new CorpActivityService.MonthSummary(2026, 10, Month(1.0m), Month(0.6m));
+    static CorpActivityService.MonthFigures Month(decimal of) => new(
+        new WalletMonthRow("2026-10", 1_812.44e6m * of, 0, 888.88e6m * of, 204.40e6m * of, 640.60e6m * of, 444.44e6m * of, 96.96e6m * of,
+            310.10e6m * of, 88.88e6m * of, 250.50e6m * of, 940.40e6m * of, 66.66e6m * of),
+        (int)(1_456 * of), (int)(240 * of), 88.44e9m * of, 19.96e9m, (long)(48_888_888 * of), 1_141.40e6m * of, (int)(64 * of), (int)(28 * of), 2_100.40e6m * of, (int)(24 * of), 1_840.60e6m * of);
+    foreach (var language in new[] { "en", "de", "es", "fr", "ja", "ko", "ru", "zh-Hans" })
+    {
+        var was = System.Globalization.CultureInfo.CurrentUICulture;
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(language);
+        try
+        {
+            var built = MonthlySummaryReport.SlackSections(MonthlySummaryReport.Build(months));
+            var texts = JsonSerializer.Serialize(SlackRichBlocks.SummaryBoxes("x", "y", "z", built).Select(i => i.Block));
+            Check($"summary: all seven sections, {language}", built.Count == 7, built.Count.ToString());
+            Check($"summary: no name cut, {language}", !texts.Contains("..."), string.Join(" | ", texts.Split("\\n").Where(l => l.Contains("...")).Select(l => System.Text.RegularExpressions.Regex.Unescape(l.Split("...")[0]))));
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = was; }
+    }
 }
 
 // ── System Index and Indy Park Compare ────────────────────────────────────────
@@ -822,7 +887,8 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
     Check("saved: ticked, a Top 10 is rich", Saved("""{"Type":"corp_top10","SlackRich":true}""").UsesSlackRich);
     Check("saved: ticked, a project list is rich", Saved("""{"Type":"standing_projects","SlackRich":true}""").UsesSlackRich);
     Check("saved: other kinds have no rich format", !Saved("""{"Type":"text","SlackRich":true}""").UsesSlackRich);
-    Check("saved: nor does the monthly summary", !Saved("""{"Type":"corp_monthly","SlackRich":true}""").UsesSlackRich);
+    Check("saved: a monthly summary from before the option stays text", !Saved("""{"Type":"corp_monthly"}""").UsesSlackRich);
+    Check("saved: ticked, a monthly summary is rich", Saved("""{"Type":"corp_monthly","SlackRich":true}""").UsesSlackRich);
 
     var json = new ScheduledTaskConfig { Blocks = [new MessageBlock { Type = MessageBlock.TypeTop10, SlackRich = true }] }.ToJson();
     Check("saved: the choice survives saving", ScheduledTaskConfig.FromJson(json).Blocks[0].SlackRich);
@@ -892,6 +958,8 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
 
     Check("editor: a new project list starts in the Slack format", Editor(new MessageBlock { Type = MessageBlock.TypeProjects }, fresh: true).SlackRich);
     Check("editor: a new Top 10 still does", Editor(new MessageBlock { Type = MessageBlock.TypeTop10 }, fresh: true).SlackRich);
+    Check("editor: a new monthly summary does", Editor(new MessageBlock { Type = MessageBlock.TypeMonthly }, fresh: true) is { SlackRich: true, IsMonthly: true });
+    Check("editor: a saved monthly summary keeps what it was saved with", !Editor(new MessageBlock { Type = MessageBlock.TypeMonthly }).SlackRich);
     Check("editor: a saved project list keeps what it was saved with", !Editor(new MessageBlock { Type = MessageBlock.TypeProjects }).SlackRich);
     Check("editor: a new Industry Ops list starts in the Slack format", Editor(new MessageBlock { Type = MessageBlock.TypeIndustryOpps }, fresh: true).SlackRich);
     Check("editor: a saved one keeps what it was saved with", !Editor(new MessageBlock { Type = MessageBlock.TypeIndustryOpps }).SlackRich);
@@ -1037,10 +1105,10 @@ try
         definition = project.Id;
     }
 
-    MessageBlock ProjectList(bool rich, long[] include, string title = "") => new()
+    MessageBlock ProjectList(bool rich, long[] include, string title = "", string filter = ProjectFilters.All) => new()
     {
         Type = MessageBlock.TypeProjects, CorpId = Corp, ProjectType = StandingProjectReport.DestroyNpc,
-        ProjectFilter = ProjectFilters.All, SlackRich = rich, SectionTitle = title, ShowHeaders = true,
+        ProjectFilter = filter, SlackRich = rich, SectionTitle = title, ShowHeaders = true,
         IntroText = "About this list", PictureKind = SlackPicture.Alliance, PictureId = 99, PictureName = "Anyone",
         IncludedProjectIds = [.. include],
     };
@@ -1057,6 +1125,16 @@ try
     Check("project post: the row", projectBox.GetProperty("child_blocks")[2].GetProperty("elements")[0].GetProperty("text").GetString()!.Contains("Jita"));
     Check("project post: a title that was written is kept",
         Json((await renderer.RenderSlackRichAsync([ProjectList(true, [definition], "Mine")], DateTime.UtcNow)).Messages[0].Blocks[0]).GetProperty("rows")[0].GetProperty("items")[0].GetProperty("block").GetProperty("title").GetProperty("text").GetString() == "Mine");
+
+    // Only a running project has anything remaining, so a list of the missing alone has no columns for it.
+    foreach (var filter in new[] { ProjectFilters.All, ProjectFilters.MissingAndLow, ProjectFilters.Missing })
+        foreach (var asBox in new[] { true, false })
+        {
+            var listed = JsonSerializer.Serialize((await renderer.RenderSlackRichAsync([ProjectList(asBox, [definition], filter: filter)], DateTime.UtcNow)).Messages.SelectMany(m => m.Blocks));
+            string[] progress = [EveConsole.Localization.CorpText.ReportColRemaining, EveConsole.Localization.CorpText.ReportColIskLeft, "%"];
+            Check($"project post: {(asBox ? "box" : "text")}, {filter}: {(filter == ProjectFilters.Missing ? "nothing about what remains" : "what remains")}",
+                listed.Contains("Jita") && listed.Contains(EveConsole.Localization.CorpText.ReportColStatus) && progress.All(h => listed.Contains(h) == (filter != ProjectFilters.Missing)), listed);
+        }
 
     var nothingListed = await renderer.RenderSlackRichAsync([ProjectList(true, [])], DateTime.UtcNow);
     Check("project post: no rows, no title or text either", nothingListed.Messages.Count == 0 && !nothingListed.AnyDynamicContent, nothingListed.Messages.Count.ToString());
@@ -1114,6 +1192,8 @@ try
         (await corp.GetTopKillersAsync(Corp, from, to)).First(r => r.CharacterId == 90_000_001).Amount == 5);
     Check("solo: exclusions are honoured", (await corp.GetTopSoloKillersAsync(Corp, from, to, new HashSet<long> { 90_000_001 })).All(r => r.CharacterId != 90_000_001));
     Check("solo: ties at the foot are kept", solo.Count > 10, solo.Count.ToString());
+    Check("solo: tied pilots come in one fixed order",
+        solo.SequenceEqual(solo.OrderByDescending(r => r.Amount).ThenBy(r => r.CharacterId)), string.Join(",", solo.Select(r => r.CharacterId)));
 
     var kinds = await corp.GetEntityKindsAsync([90_000_001, 1_500_000_000, 98_000_555, 99_000_555, 1_000_125]);
     Check("kinds: from what ESI said", kinds[90_000_001] == "character" && kinds[1_500_000_000] == "corporation");
@@ -1152,6 +1232,14 @@ try
     Check("rich: the same share as the text post", richJson.Contains(whole.ToString("F1") + "%"));
     Check("rich: number 1's amount is a count, not ISK", !richJson.Contains(" ISK"));
     Check("rich: real images", richJson.Contains("/characters/90000001/portrait?size=128") && richJson.Contains("/characters/90000002/portrait?size=64"));
+
+    MessageBlock Monthly(bool ticked) => new() { Type = MessageBlock.TypeMonthly, CorpId = Corp, MonthsBack = 1, SlackRich = ticked };
+    var summary = await renderer.RenderSlackRichAsync([Monthly(true)], now);
+    var summaryJson = JsonSerializer.Serialize(summary.Messages.SelectMany(m => m.Blocks));
+    Check("summary post: one message, with the corp's logo", summary.Messages.Count == 1 && summaryJson.Contains($"/corporations/{Corp}/logo"), summaryJson);
+    Check("summary post: is dynamic, and says its month where blocks cannot show", summary.AnyDynamicContent && summary.Messages[0].Fallback.Contains("October"), summary.Messages[0].Fallback);
+    var summaryText = (await renderer.RenderAsync([Monthly(false)], now)).Text;
+    Check("summary post: unticked, the text as it always was", summaryText.Contains("```") && summaryText.Contains("October"), summaryText);
 
     var empty = await renderer.RenderSlackRichAsync([Top10("ratting")], now);
     Check("rich: an empty month is no messages", empty.Messages.Count == 0 && !empty.AnyDynamicContent);
@@ -1193,6 +1281,11 @@ try
     Check("run: ticked, not a fenced table", !Fenced(fake.Posts[0]));
     Check("run: says it posted with images", saidRich == string.Format(EveConsole.Localization.AlarmsText.RunPostedRich, 1), saidRich);
 
+    var (okMonth, saidMonth) = await Run([Monthly(true)]);
+    Check("run: a monthly summary, ticked, goes as blocks", okMonth && fake.Posts.Count == 1 && fake.Posts[0].Contains("\"blocks\"") && !Fenced(fake.Posts[0]), saidMonth);
+    var (_, _) = await Run([Monthly(true)], answer: "invalid_blocks");
+    Check("run: refused, it goes as its text", fake.Posts.Count == 2 && Fenced(fake.Posts[1]));
+
     var (okText, saidText) = await Run([Top10("kills", rich: false)]);
     Check("run: unticked, the text as it always was", okText && fake.Posts.Count == 1 && !fake.Posts[0].Contains("\"blocks\"") && Fenced(fake.Posts[0]), saidText);
 
@@ -1208,6 +1301,31 @@ try
 
     var (okNone, saidNone) = await Run([Top10("ratting")]);
     Check("run: an empty month posts nothing", okNone && fake.Posts.Count == 0 && saidNone == EveConsole.Localization.AlarmsText.RunRenderedEmpty, saidNone);
+
+    // ── The buttons on Corp Activity, for the month picked there ──
+
+    await slack.SetWebhookIdAsync(SlackService.AreaCorpMonthly, 1);
+    await slack.SetWebhookIdAsync(SlackService.AreaCorpTop10, 1);
+    var made   = new Corporation { Id = (int)Corp, Name = "Made-up Holdings" };
+    var screen = new EveConsole.ViewModels.CorpActivityViewModel(corp, [made], excludes, new CorpReportTitles(prefs), slack, errorLogger: errors, posts: renderer);
+    screen.SelectedCorp         = made;
+    screen.SelectedSummaryYear  = screen.SelectedTop10Year  = 2026;
+    screen.SelectedSummaryMonth = screen.SelectedTop10Month = screen.Top10Months.First(m => m.Number == 10);
+
+    async Task<List<string>> Press(Func<Task> button, string? answer = null)
+    {
+        fake.Reset(answer, int.MaxValue);
+        await button();
+        return [.. fake.Posts];
+    }
+    var pressed = await Press(screen.PostMonthlySummaryToSlackAsync);
+    Check("button: the summary goes in boxes, for its month", pressed.Count == 1 && pressed[0].Contains("\"blocks\"") && pressed[0].Contains("October") && pressed[0].Contains($"/corporations/{Corp}/logo"), string.Join("\n", pressed) + screen.SlackStatus);
+    pressed = await Press(() => screen.PostTop10ToSlackAsync(includeIsk: false));
+    Check("button: the Top 10 go in boxes with portraits, every list that has anybody", pressed.Count == 1 && pressed[0].Contains("\"blocks\"") && pressed[0].Contains("/portrait") && pressed[0].Contains("Solo") && !pressed[0].Contains(" ISK"), string.Join("\n", pressed) + screen.SlackStatus);
+    pressed = await Press(screen.PostMonthlySummaryToSlackAsync, answer: "invalid_blocks");
+    Check("button: refused, it goes as text", pressed.Count == 2 && !pressed[1].Contains("\"blocks\""), string.Join("\n", pressed));
+    pressed = await Press(screen.PostMonthlySummaryToSlackAsync, answer: "no_service");
+    Check("button: a removed webhook says so, and nothing more is tried", pressed.Count == 1 && screen.SlackStatus.Contains("no_service"), screen.SlackStatus);
 
     // ── Sections in order, their pictures with them, their heading once ──
 

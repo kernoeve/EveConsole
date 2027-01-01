@@ -310,6 +310,30 @@
   <data name="ColUpdated" xml:space="preserve">
     <value>更新时间</value>
   </data>
+  <data name="LpHeadCorps" xml:space="preserve">
+    <value>军团</value>
+  </data>
+  <data name="LpHeadBestRate" xml:space="preserve">
+    <value>最高平均值</value>
+  </data>
+  <data name="LpHeadBestUse" xml:space="preserve">
+    <value>你的 LP 最佳用途</value>
+  </data>
+  <data name="LpDetailRates" xml:space="preserve">
+    <value>每 LP 的 ISK</value>
+  </data>
+  <data name="LpDetailMean" xml:space="preserve">
+    <value>平均值</value>
+  </data>
+  <data name="LpDetailHolding" xml:space="preserve">
+    <value>你持有的</value>
+  </data>
+  <data name="LpDetailHistory" xml:space="preserve">
+    <value>查看历史</value>
+  </data>
+  <data name="LpDetailUpdated" xml:space="preserve">
+    <value>更新于 {0}</value>
+  </data>
   <data name="TabHistory" xml:space="preserve">
     <value>历史</value>
   </data>
@@ -372,6 +396,45 @@
   </data>
   <data name="ColDiff" xml:space="preserve">
     <value>差值</value>
+  </data>
+  <data name="MlColDiff" xml:space="preserve">
+    <value>与目标相比</value>
+  </data>
+  <data name="MlColDiffPct" xml:space="preserve">
+    <value>与目标相比 (%)</value>
+  </data>
+  <data name="MlColMinDiff" xml:space="preserve">
+    <value>最低价与市场价相比</value>
+  </data>
+  <data name="MlColMinDiffPct" xml:space="preserve">
+    <value>最低价与市场价相比 (%)</value>
+  </data>
+  <data name="MlColAvgDiff" xml:space="preserve">
+    <value>均价与市场价相比</value>
+  </data>
+  <data name="MlColAvgDiffPct" xml:space="preserve">
+    <value>均价与市场价相比 (%)</value>
+  </data>
+  <data name="MlColMaxDiff" xml:space="preserve">
+    <value>最高价与市场价相比</value>
+  </data>
+  <data name="MlColMaxDiffPct" xml:space="preserve">
+    <value>最高价与市场价相比 (%)</value>
+  </data>
+  <data name="MlDetailOnSale" xml:space="preserve">
+    <value>此处在售</value>
+  </data>
+  <data name="MlDetailPrices" xml:space="preserve">
+    <value>价格</value>
+  </data>
+  <data name="MlDetailLowest" xml:space="preserve">
+    <value>此处最低</value>
+  </data>
+  <data name="MlDetailAverage" xml:space="preserve">
+    <value>此处平均</value>
+  </data>
+  <data name="MlDetailHighest" xml:space="preserve">
+    <value>此处最高</value>
   </data>
   <data name="ColMktPrice" xml:space="preserve">
     <value>市场价</value>
@@ -591,15 +654,6 @@
   </data>
   <data name="TipRemoveThisExclusion" xml:space="preserve">
     <value>移除此排除项</value>
-  </data>
-  <data name="VolumeLabel" xml:space="preserve">
-    <value>体积</value>
-  </data>
-  <data name="CostLabel" xml:space="preserve">
-    <value>成本</value>
-  </data>
-  <data name="ProfitLabel" xml:space="preserve">
-    <value>利润</value>
   </data>
   <data name="ColSellPrice" xml:space="preserve">
     <value>卖价</value>
@@ -1084,14 +1138,11 @@
   <data name="TabPastOrders" xml:space="preserve">
     <value>历史</value>
   </data>
-  <data name="OrdersNeedAttention" xml:space="preserve">
-    <value>需要处理：{0:N0} / {1:N0}</value>
-  </data>
   <data name="OrdersIskSelling" xml:space="preserve">
-    <value>卖单中：{0}</value>
+    <value>卖单中</value>
   </data>
   <data name="OrdersIskEscrow" xml:space="preserve">
-    <value>契约金：{0}</value>
+    <value>契约金</value>
   </data>
   <data name="OrdersDataAge" xml:space="preserve">
     <value>订单截至 {0:HH:mm}，市场截至 {1:HH:mm}</value>
@@ -1392,5 +1443,131 @@
   </data>
   <data name="TipBuildCostToday" xml:space="preserve">
     <value>现在制造单件的成本，而不是订单有效时的成本。</value>
+  </data>
+  <data name="HeadProfitFromOther" xml:space="preserve">
+    <value>{0} 种物品的利润</value>
+  </data>
+  <data name="HeadToSpend" xml:space="preserve">
+    <value>需花费</value>
+  </data>
+  <data name="HeadOfLimit" xml:space="preserve">
+    <value>/ {0}</value>
+  </data>
+  <data name="HeadReturn" xml:space="preserve">
+    <value>回报率</value>
+  </data>
+  <data name="HeadCargo" xml:space="preserve">
+    <value>货舱</value>
+  </data>
+  <data name="HeadPctFull" xml:space="preserve">
+    <value>已用 {0:P0}</value>
+  </data>
+  <data name="HeadVolumeOfHold" xml:space="preserve">
+    <value>{0:N0} / {1:N0} m³</value>
+  </data>
+  <data name="HeadBestItem" xml:space="preserve">
+    <value>最佳物品</value>
+  </data>
+  <data name="HeadCheckFirst" xml:space="preserve">
+    <value>先检查</value>
+  </data>
+  <data name="HeadMarkedOther" xml:space="preserve">
+    <value>{0} 个已标记</value>
+  </data>
+  <data name="HeadSold" xml:space="preserve">
+    <value>已卖出</value>
+  </data>
+  <data name="HeadBought" xml:space="preserve">
+    <value>已买入</value>
+  </data>
+  <data name="HeadContractsToAccept" xml:space="preserve">
+    <value>待接受</value>
+  </data>
+  <data name="TipHeadContractsToAccept" xml:space="preserve">
+    <value>由他人提供给所选范围内对象的未接受合同。</value>
+  </data>
+  <data name="HeadContractsNotTaken" xml:space="preserve">
+    <value>尚未被接受</value>
+  </data>
+  <data name="TipHeadContractsNotTaken" xml:space="preserve">
+    <value>所选范围内对象创建的未接受合同。</value>
+  </data>
+  <data name="HeadContractsAsked" xml:space="preserve">
+    <value>要价</value>
+  </data>
+  <data name="TipHeadContractsAsked" xml:space="preserve">
+    <value>尚未被接受的合同被接受后可获得的金额。</value>
+  </data>
+  <data name="HeadContractsExpire" xml:space="preserve">
+    <value>一天内到期</value>
+  </data>
+  <data name="TipHeadContractsExpire" xml:space="preserve">
+    <value>尚未被接受且将在 24 小时内结束的合同。</value>
+  </data>
+  <data name="DetailPriceIn" xml:space="preserve">
+    <value>{0} 平均价格，最近 {1} 天</value>
+  </data>
+  <data name="DetailNoHistory" xml:space="preserve">
+    <value>此处尚未读取该物品的价格历史。</value>
+  </data>
+  <data name="DetailThisTrade" xml:space="preserve">
+    <value>此次交易</value>
+  </data>
+  <data name="DetailBuyAt" xml:space="preserve">
+    <value>买入价</value>
+  </data>
+  <data name="DetailSellAt" xml:space="preserve">
+    <value>卖出价</value>
+  </data>
+  <data name="DetailSoldIn" xml:space="preserve">
+    <value>{0} 最近 30 天成交</value>
+  </data>
+  <data name="DetailUnitsSold" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="DetailAveragePrice" xml:space="preserve">
+    <value>平均价格</value>
+  </data>
+  <data name="DetailAgainstAverage" xml:space="preserve">
+    <value>卖出价与其相比</value>
+  </data>
+  <data name="DetailTimeToSell" xml:space="preserve">
+    <value>售出此数量所需时间</value>
+  </data>
+  <data name="DetailUnderADay" xml:space="preserve">
+    <value>不到一天</value>
+  </data>
+  <data name="DetailAboutDaysOther" xml:space="preserve">
+    <value>约 {0} 天</value>
+  </data>
+  <data name="DetailThisOrder" xml:space="preserve">
+    <value>此订单</value>
+  </data>
+  <data name="DetailRange" xml:space="preserve">
+    <value>范围</value>
+  </data>
+  <data name="DetailAboveBuild" xml:space="preserve">
+    <value>高于制造成本</value>
+  </data>
+  <data name="DetailSellingFees" xml:space="preserve">
+    <value>出售费用</value>
+  </data>
+  <data name="DetailBestSells" xml:space="preserve">
+    <value>此处最低价卖单</value>
+  </data>
+  <data name="DetailBestBuys" xml:space="preserve">
+    <value>此处最高价买单</value>
+  </data>
+  <data name="DetailYours" xml:space="preserve">
+    <value>{0} · 您的</value>
+  </data>
+  <data name="StandHeadEnding" xml:space="preserve">
+    <value>即将耗尽</value>
+  </data>
+  <data name="TipStandHeadEnding" xml:space="preserve">
+    <value>剩余数量或时间不多</value>
+  </data>
+  <data name="StandDetailWorth" xml:space="preserve">
+    <value>物品价值</value>
   </data>
 </root>

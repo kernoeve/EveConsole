@@ -33,12 +33,12 @@
   <TabControl Padding="0" Background="{DynamicResource SurfaceBaseBrush}">
     <TabItem Header="{x:Static loc:SalesText.TabDefinitions}" FontSize="{x:Static themes:FontSizes.Body}">
 
-  <Grid RowDefinitions="Auto,1,*">
+  <Grid RowDefinitions="Auto,1,Auto,*">
 
     <!-- ── Toolbar ──────────────────────────────────────────────────── -->
     <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" Padding="12 8"
             BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
-      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*">
 
         <Button Grid.Column="0"
                 Command="{Binding AddPostingCommand}"
@@ -70,7 +70,10 @@
                   MinWidth="90" FontSize="{x:Static themes:FontSizes.Body}"
                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
 
-        <TextBlock Grid.Column="5"
+        <Button Grid.Column="5" Content="{x:Static loc:CommonText.Columns}" ToolTip.Tip="{x:Static loc:CommonText.TipColumns}"
+                v:TableMemory.For="{Binding #MainGrid}" Padding="12 4" FontSize="{x:Static themes:FontSizes.Body}" Margin="16 0 0 0" />
+
+        <TextBlock Grid.Column="6"
                    Text="{Binding StatusText}"
                    FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextDimBrush}"
                    VerticalAlignment="Center" Margin="16 0 0 0" />
@@ -79,11 +82,20 @@
 
     <Rectangle Grid.Row="1" Fill="{DynamicResource BorderSubtleBrush}" />
 
+    <!-- What the postings come to -->
+    <Border Grid.Row="2" IsVisible="{Binding HasHeadline}" Background="{DynamicResource SurfacePanelBrush}" Padding="12 7"
+            BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1">
+      <v:HeadlineFigures Items="{Binding Headline}" />
+    </Border>
+
+    <DockPanel Grid.Row="3">
+    <v:RowDetails DockPanel.Dock="Right" DataContext="{Binding Details}" />
+
     <!-- ── Data grid ─────────────────────────────────────────────────── -->
     <!-- Bound by name at run time, not checked by the build: its rows are postings, sections, places and items, four classes
          with the same property names and no common one to give as the row type. -->
-    <DataGrid Grid.Row="2" x:CompileBindings="False"
-              x:Name="MainGrid"
+    <DataGrid x:CompileBindings="False"
+              x:Name="MainGrid" v:TableMemory.Name="sale_posting"
               ItemsSource="{Binding GridRows}"
               SelectedItem="{Binding SelectedRow}"
               SelectionMode="Extended"
@@ -156,7 +168,7 @@
       <DataGrid.Columns>
 
         <!-- POSTING / SECTION / ITEM -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColPostingSectionItem}" Width="*" MinWidth="420" IsReadOnly="True" ClipboardContentBinding="{Binding PostingName}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColPostingSectionItem}" Tag="PostingName" Width="420" MinWidth="300" IsReadOnly="True" ClipboardContentBinding="{Binding PostingName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <Canvas ClipToBounds="False" Height="25">
@@ -257,8 +269,9 @@
                 <!-- ⚠️ Canvas.Left/Top go on the Button, not the inner TextBlock: the Canvas
                      positions its direct children, and leaving them on the text would stack every
                      item name at the origin. -->
+                <v:TypeIcon Classes="row" TypeId="{Binding TypeId, FallbackValue=0}" IsVisible="{Binding IsItem}" Canvas.Left="32" Canvas.Top="3" />
                 <Button IsVisible="{Binding IsItem}" Classes="link" Click="OnOpenItem"
-                        Canvas.Left="32" Canvas.Top="5"
+                        Canvas.Left="56" Canvas.Top="5"
                         ToolTip.Tip="{x:Static loc:SalesText.TipOpenInTheItemBrowser}">
                   <TextBlock Text="{Binding DisplayName}" Classes="linktext"
                              FontSize="{x:Static themes:FontSizes.Body}" Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -269,7 +282,7 @@
         </DataGridTemplateColumn>
 
         <!-- NAME OVERRIDE -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColNameOverride}" Width="150" MinWidth="120" ClipboardContentBinding="{Binding NameOverride}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColNameOverride}" Tag="NameOverride" Width="120" MinWidth="120" ClipboardContentBinding="{Binding NameOverride}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <!-- On a place row, its section's heading: empty for the last step of the path. -->
@@ -288,7 +301,7 @@
         </DataGridTemplateColumn>
 
         <!-- PREFIX -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColPrefix}" Width="110" MinWidth="80" ClipboardContentBinding="{Binding NamePrefix}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColPrefix}" Tag="NamePrefix" Width="80" MinWidth="80" ClipboardContentBinding="{Binding NamePrefix}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBox Classes="cell"
@@ -301,7 +314,7 @@
 
         <!-- COLOUR — six-digit hex, EVE mail only. Blank falls back to the section's colour, or
              to whatever the by-state rule says if the posting has one. -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColColour}" Width="90" MinWidth="70" ClipboardContentBinding="{Binding ColorHex}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColColour}" Tag="ColorHex" Width="72" MinWidth="70" ClipboardContentBinding="{Binding ColorHex}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBox Classes="cell"
@@ -313,17 +326,17 @@
         </DataGridTemplateColumn>
 
         <!-- IN STOCK -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColInStock}" Width="94" MinWidth="94" IsReadOnly="True" ClipboardContentBinding="{Binding InStockText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColInStock}" Tag="InStock" CellStyleClasses="num" Width="94" MinWidth="94" IsReadOnly="True" ClipboardContentBinding="{Binding InStockText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock IsVisible="{Binding IsItem}" Text="{Binding InStockText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- IN STOCK OVERRIDE -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColStockOvr}" Width="94" MinWidth="94" ClipboardContentBinding="{Binding InStockOverrideText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColStockOvr}" CellStyleClasses="num" Tag="InStockOverride" Width="94" MinWidth="94" ClipboardContentBinding="{Binding InStockOverrideText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBox Classes="cell" TextAlignment="Right"
@@ -334,17 +347,17 @@
         </DataGridTemplateColumn>
 
         <!-- IN BUILD -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColInBuild}" Width="94" MinWidth="94" IsReadOnly="True" ClipboardContentBinding="{Binding InBuildText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColInBuild}" Tag="InBuild" CellStyleClasses="num" Width="94" MinWidth="94" IsReadOnly="True" ClipboardContentBinding="{Binding InBuildText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock IsVisible="{Binding IsItem}" Text="{Binding InBuildText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- IN BUILD OVERRIDE -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColBuildOvr}" Width="94" MinWidth="94" ClipboardContentBinding="{Binding InBuildOverrideText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColBuildOvr}" CellStyleClasses="num" Tag="InBuildOverride" Width="94" MinWidth="94" ClipboardContentBinding="{Binding InBuildOverrideText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBox Classes="cell" TextAlignment="Right"
@@ -355,17 +368,17 @@
         </DataGridTemplateColumn>
 
         <!-- RESERVED -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColReserved}" Width="94" MinWidth="94" IsReadOnly="True" ClipboardContentBinding="{Binding ReservedText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColReserved}" Tag="Reserved" CellStyleClasses="num" Width="94" MinWidth="94" IsReadOnly="True" ClipboardContentBinding="{Binding ReservedText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock IsVisible="{Binding IsItem}" Text="{Binding ReservedText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- RESERVED OVERRIDE -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColRsrvOvr}" Width="94" MinWidth="94" ClipboardContentBinding="{Binding ReservedOverrideText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColRsrvOvr}" CellStyleClasses="num" Tag="ReservedOverride" Width="94" MinWidth="94" ClipboardContentBinding="{Binding ReservedOverrideText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBox Classes="cell" TextAlignment="Right"
@@ -377,116 +390,107 @@
 
         <!-- NEEDED: on a posting a store buys into "only what's needed", what each item still needs,
              as the store asks for it. Blank on every other posting. -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColNeeded}" Width="94" MinWidth="80" IsReadOnly="True" ClipboardContentBinding="{Binding NeededText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColNeeded}" Tag="Needed" CellStyleClasses="num" Width="94" MinWidth="80" IsReadOnly="True" ClipboardContentBinding="{Binding NeededText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock IsVisible="{Binding IsItem}" Text="{Binding NeededText}"
                          ToolTip.Tip="{Binding NeedTip}"
-                         Foreground="{DynamicResource InfoBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                         Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- BUILD COST -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColBuildCost2}" Width="95" MinWidth="85" IsReadOnly="True" ClipboardContentBinding="{Binding BuildCostText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColBuildCost2}" Tag="BuildCost" CellStyleClasses="num" Width="95" MinWidth="85" IsReadOnly="True" ClipboardContentBinding="{Binding BuildCostText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock IsVisible="{Binding IsItem}" Text="{Binding BuildCostText}"
-                         Foreground="{DynamicResource GoodBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                         Foreground="{DynamicResource GoodBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- MARKET VALUE -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColMktValue}" Width="95" MinWidth="85" IsReadOnly="True" ClipboardContentBinding="{Binding MarketValueText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColMktValue}" Tag="MarketValue" CellStyleClasses="num" Width="95" MinWidth="85" IsReadOnly="True" ClipboardContentBinding="{Binding MarketValueText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock IsVisible="{Binding IsItem}" Text="{Binding MarketValueText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- CONTRACT VALUE -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColContract2}" Width="95" MinWidth="85" IsReadOnly="True" ClipboardContentBinding="{Binding ContractValueText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColContract2}" Tag="ContractValue" CellStyleClasses="num" Width="95" MinWidth="85" IsReadOnly="True" ClipboardContentBinding="{Binding ContractValueText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock IsVisible="{Binding IsItem}" Text="{Binding ContractValueText}"
-                         Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                         Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- SALE PRICE (+ posting total) -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColSalePrice}" Width="105" MinWidth="95" IsReadOnly="True" ClipboardContentBinding="{Binding SalePriceText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColSalePrice}" Tag="SalePrice" CellStyleClasses="num" Width="105" MinWidth="95" IsReadOnly="True" ClipboardContentBinding="{Binding SalePriceText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <Panel>
                 <TextBlock IsVisible="{Binding IsItem}" Text="{Binding SalePriceText}"
-                           Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                           Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <TextBlock IsVisible="{Binding IsSection}" Text="{Binding TotalSaleValueText}"
-                           Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                           Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <TextBlock IsVisible="{Binding IsPosting}" Text="{Binding TotalSaleValueText}"
-                           Foreground="{DynamicResource WarnBrush}" FontWeight="Bold"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                           Foreground="{DynamicResource WarnBrush}" FontWeight="Bold" VerticalAlignment="Center" />
               </Panel>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- PROFIT (+ posting total) -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColProfit3}" Width="100" MinWidth="90" IsReadOnly="True" ClipboardContentBinding="{Binding ProfitText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColProfit3}" Tag="Profit" CellStyleClasses="num" Width="100" MinWidth="90" IsReadOnly="True" ClipboardContentBinding="{Binding ProfitText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <Panel>
                 <TextBlock IsVisible="{Binding IsItem}" Text="{Binding ProfitText}"
-                           Foreground="{Binding ProfitColor}" FontWeight="SemiBold"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                           Foreground="{Binding ProfitColor}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <TextBlock IsVisible="{Binding IsSection}" Text="{Binding TotalProfitText}"
-                           Foreground="{Binding TotalProfitColor}" FontWeight="SemiBold"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                           Foreground="{Binding TotalProfitColor}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <TextBlock IsVisible="{Binding IsPosting}" Text="{Binding TotalProfitText}"
-                           Foreground="{Binding TotalProfitColor}" FontWeight="Bold"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                           Foreground="{Binding TotalProfitColor}" FontWeight="Bold" VerticalAlignment="Center" />
               </Panel>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- PROFIT % (+ posting total) -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColProfit4}" Width="85" MinWidth="75" IsReadOnly="True" ClipboardContentBinding="{Binding ProfitPctText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColProfit4}" Tag="ProfitPct" CellStyleClasses="num" Width="85" MinWidth="75" IsReadOnly="True" ClipboardContentBinding="{Binding ProfitPctText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <Panel>
                 <TextBlock IsVisible="{Binding IsItem}" Text="{Binding ProfitPctText}"
-                           Foreground="{Binding ProfitColor}"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                           Foreground="{Binding ProfitColor}" VerticalAlignment="Center" />
                 <TextBlock IsVisible="{Binding IsSection}" Text="{Binding TotalProfitPctText}"
-                           Foreground="{Binding TotalProfitColor}" FontWeight="SemiBold"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                           Foreground="{Binding TotalProfitColor}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 <TextBlock IsVisible="{Binding IsPosting}" Text="{Binding TotalProfitPctText}"
-                           Foreground="{Binding TotalProfitColor}" FontWeight="Bold"
-                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                           Foreground="{Binding TotalProfitColor}" FontWeight="Bold" VerticalAlignment="Center" />
               </Panel>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
         <!-- READY (earliest job completion — only when out of stock but building, if enabled) -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColReadyEst}" Width="130" MinWidth="110" IsReadOnly="True" ClipboardContentBinding="{Binding CompletionDateText}">
+        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColReadyEst}" Tag="CompletionDate" CellStyleClasses="num" Width="130" MinWidth="110" IsReadOnly="True" ClipboardContentBinding="{Binding CompletionDateText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBlock IsVisible="{Binding IsItem}" Text="{Binding CompletionDateText}"
-                         Foreground="{DynamicResource GoodBrush}"
-                         HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
+                         Foreground="{DynamicResource GoodBrush}" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
       </DataGrid.Columns>
     </DataGrid>
+    </DockPanel>
 
   </Grid>
     </TabItem>

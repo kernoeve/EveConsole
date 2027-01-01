@@ -1960,4 +1960,61 @@
   <data name="TipOwnedIncludeInvented" xml:space="preserve">
     <value>Avec « Seulement mes plans » : un plan que vous détenez, original ou copie, fait aussi apparaître les objets inventés à partir de lui ; un BPO ou BPC T1 amène donc ses objets T2. Leurs chiffres incluent le coût d'invention. S'applique au prochain Calcul.</value>
   </data>
+  <data name="OppsHeadWorth" xml:space="preserve">
+    <value>À construire</value>
+  </data>
+  <data name="OppsHeadMargin" xml:space="preserve">
+    <value>Marge typique</value>
+  </data>
+  <data name="TipOppsHeadMargin" xml:space="preserve">
+    <value>La moitié des objets listés ont une marge plus élevée, l’autre moitié une marge plus basse.</value>
+  </data>
+  <data name="OppsHeadSlotDay" xml:space="preserve">
+    <value>Meilleur par jour-créneau</value>
+  </data>
+  <data name="OppsDetailBuilding" xml:space="preserve">
+    <value>Construire une unité</value>
+  </data>
+  <data name="OppsDetailMaterials" xml:space="preserve">
+    <value>dont matériaux</value>
+  </data>
+  <data name="OppsDetailJobs" xml:space="preserve">
+    <value>dont coût des travaux</value>
+  </data>
+  <data name="OppsDetailMarginThen" xml:space="preserve">
+    <value>Marge à ce prix</value>
+  </data>
+  <data name="OppsDetailProfitThen" xml:space="preserve">
+    <value>Bénéfice sur toutes</value>
+  </data>
+  <data name="TipOppsHeadSlotDay" xml:space="preserve">
+    <value>Rapporte le plus pour chaque jour où un créneau est occupé.</value>
+  </data>
+  <data name="OppsHeadMonth" xml:space="preserve">
+    <value>Plus gros bénéfice sur 30 jours</value>
+  </data>
+  <data name="TipOppsHeadMonth" xml:space="preserve">
+    <value>Aurait rapporté le plus si vous aviez construit chaque unité achetée dans la région ces 30 derniers jours.</value>
+  </data>
+  <data name="JobsHeadRunning" xml:space="preserve">
+    <value>En cours</value>
+  </data>
+  <data name="JobsHeadReady" xml:space="preserve">
+    <value>Prêts à livrer</value>
+  </data>
+  <data name="JobsHeadNext" xml:space="preserve">
+    <value>Prochain terminé</value>
+  </data>
+  <data name="JobsHeadValue" xml:space="preserve">
+    <value>Valeur en production</value>
+  </data>
+  <data name="JobDetailJob" xml:space="preserve">
+    <value>Ce travail</value>
+  </data>
+  <data name="JobDetailMoney" xml:space="preserve">
+    <value>Coût et valeur</value>
+  </data>
+  <data name="JobDetailWhere" xml:space="preserve">
+    <value>Qui et où</value>
+  </data>
 </root>

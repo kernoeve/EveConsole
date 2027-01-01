@@ -16,22 +16,6 @@
     <value>ACTIVITY (24H)</value>
     <comment>Tab in CorpActivityView.</comment>
   </data>
-  <data name="PlayersActiveLabel" xml:space="preserve">
-    <value>PLAYERS ACTIVE:</value>
-    <comment>Label in CorpActivityView.</comment>
-  </data>
-  <data name="IncomeLabel" xml:space="preserve">
-    <value>INCOME:</value>
-    <comment>Label in CorpActivityView.</comment>
-  </data>
-  <data name="ExpensesLabel" xml:space="preserve">
-    <value>EXPENSES:</value>
-    <comment>Label in CorpActivityView.</comment>
-  </data>
-  <data name="RattingLabel" xml:space="preserve">
-    <value>RATTING</value>
-    <comment>Label in CorpActivityView.</comment>
-  </data>
   <data name="ColCharacter" xml:space="preserve">
     <value>CHARACTER</value>
     <comment>Column header in CorpActivityView.</comment>
@@ -43,14 +27,6 @@
   <data name="ColValue" xml:space="preserve">
     <value>VALUE</value>
     <comment>Column header in CorpActivityView.</comment>
-  </data>
-  <data name="IndustryLabel" xml:space="preserve">
-    <value>INDUSTRY</value>
-    <comment>Label in CorpActivityView.</comment>
-  </data>
-  <data name="MiningLabel" xml:space="preserve">
-    <value>MINING</value>
-    <comment>Label in CorpActivityView.</comment>
   </data>
   <data name="RecentKillsLossesLabel" xml:space="preserve">
     <value>RECENT KILLS &amp; LOSSES</value>
@@ -176,10 +152,6 @@
     <value>MINING (reprocessed value)</value>
     <comment>Text in CorpActivityView.</comment>
   </data>
-  <data name="TabIncome" xml:space="preserve">
-    <value>INCOME</value>
-    <comment>Tab in CorpActivityView.</comment>
-  </data>
   <data name="IncomeByTypeLabel" xml:space="preserve">
     <value>INCOME BY TYPE</value>
     <comment>Label in CorpActivityView.</comment>
@@ -232,17 +204,9 @@
     <value>REASON</value>
     <comment>Column header in CorpActivityView.</comment>
   </data>
-  <data name="TabExpense" xml:space="preserve">
-    <value>EXPENSE</value>
-    <comment>Tab in CorpActivityView.</comment>
-  </data>
   <data name="ExpensesByTypeLabel" xml:space="preserve">
     <value>EXPENSES BY TYPE</value>
     <comment>Label in CorpActivityView.</comment>
-  </data>
-  <data name="TabRattingTaxes" xml:space="preserve">
-    <value>RATTING TAXES</value>
-    <comment>Tab in CorpActivityView.</comment>
   </data>
   <data name="RattingTaxLabel" xml:space="preserve">
     <value>RATTING TAX</value>
@@ -252,10 +216,6 @@
     <value>DAILY RATTING TAX</value>
     <comment>Label in CorpActivityView.</comment>
   </data>
-  <data name="TabIndustryTaxes" xml:space="preserve">
-    <value>INDUSTRY TAXES</value>
-    <comment>Tab in CorpActivityView.</comment>
-  </data>
   <data name="IndustryTaxLabel" xml:space="preserve">
     <value>INDUSTRY TAX</value>
     <comment>Label in CorpActivityView.</comment>
@@ -264,33 +224,13 @@
     <value>DAILY INDUSTRY TAX</value>
     <comment>Label in CorpActivityView.</comment>
   </data>
-  <data name="TabDonations" xml:space="preserve">
-    <value>DONATIONS</value>
-    <comment>Tab in CorpActivityView.</comment>
-  </data>
-  <data name="DonationsLabel" xml:space="preserve">
-    <value>DONATIONS</value>
-    <comment>Label in CorpActivityView.</comment>
-  </data>
-  <data name="ColDonated" xml:space="preserve">
-    <value>DONATED</value>
-    <comment>Column header in CorpActivityView.</comment>
-  </data>
   <data name="DailyDonationsLabel" xml:space="preserve">
     <value>DAILY DONATIONS</value>
     <comment>Label in CorpActivityView.</comment>
   </data>
-  <data name="ColDonor" xml:space="preserve">
-    <value>DONOR</value>
-    <comment>Column header in CorpActivityView.</comment>
-  </data>
   <data name="TabMining" xml:space="preserve">
     <value>MINING</value>
     <comment>Tab in CorpActivityView.</comment>
-  </data>
-  <data name="MiningLedgerLabel" xml:space="preserve">
-    <value>MINING LEDGER</value>
-    <comment>Label in CorpActivityView.</comment>
   </data>
   <data name="NoMiningDataForNote" xml:space="preserve">
     <value>No mining data for this period. If a step failed, the status line above says so.</value>
@@ -320,10 +260,6 @@
     <value>KILLMAILS</value>
     <comment>Tab in CorpActivityView.</comment>
   </data>
-  <data name="KillmailsLabel" xml:space="preserve">
-    <value>KILLMAILS</value>
-    <comment>Label in CorpActivityView.</comment>
-  </data>
   <data name="DailyKillsLossesLabel" xml:space="preserve">
     <value>DAILY KILLS / LOSSES</value>
     <comment>Label in CorpActivityView.</comment>
@@ -335,14 +271,6 @@
   <data name="TabActive" xml:space="preserve">
     <value>ACTIVE</value>
     <comment>Tab in CorpActivityView.</comment>
-  </data>
-  <data name="TotalRewardLabel" xml:space="preserve">
-    <value>Total Reward:</value>
-    <comment>Label in CorpActivityView.</comment>
-  </data>
-  <data name="RemainingLabel" xml:space="preserve">
-    <value>Remaining:</value>
-    <comment>Label in CorpActivityView.</comment>
   </data>
   <data name="NoActiveCorpProjects" xml:space="preserve">
     <value>No active corp projects.</value>
@@ -444,30 +372,6 @@
     <value>No standing projects defined. Click '+ Add Project' to create one.</value>
     <comment>Note in CorpActivityView.</comment>
   </data>
-  <data name="SelectAProjectAboveNote" xml:space="preserve">
-    <value>Select a project above to view details.</value>
-    <comment>Note in CorpActivityView.</comment>
-  </data>
-  <data name="TabDetails" xml:space="preserve">
-    <value>DETAILS</value>
-    <comment>Tab in CorpActivityView.</comment>
-  </data>
-  <data name="ConfigurationLabel" xml:space="preserve">
-    <value>CONFIGURATION</value>
-    <comment>Label in CorpActivityView.</comment>
-  </data>
-  <data name="TabContributors" xml:space="preserve">
-    <value>CONTRIBUTORS</value>
-    <comment>Tab in CorpActivityView.</comment>
-  </data>
-  <data name="ColContributed" xml:space="preserve">
-    <value>CONTRIBUTED</value>
-    <comment>Column header in CorpActivityView.</comment>
-  </data>
-  <data name="ColOfTarget" xml:space="preserve">
-    <value>% OF TARGET</value>
-    <comment>Column header in CorpActivityView.</comment>
-  </data>
   <data name="TabTop10Lists" xml:space="preserve">
     <value>TOP 10 LISTS</value>
     <comment>Tab in CorpActivityView.</comment>
@@ -523,10 +427,6 @@
   <data name="MonthlySummaryLabel" xml:space="preserve">
     <value>MONTHLY SUMMARY</value>
     <comment>Label in CorpActivityView.</comment>
-  </data>
-  <data name="ThisMonth" xml:space="preserve">
-    <value>This month</value>
-    <comment>Text in CorpActivityView.</comment>
   </data>
   <data name="Change" xml:space="preserve">
     <value>Change</value>
@@ -1960,10 +1860,6 @@
     <value>Total expenses</value>
     <comment>Monthly Summary row: the sum of the Expenses rows.</comment>
   </data>
-  <data name="SummaryRowNetPosition" xml:space="preserve">
-    <value>Net position</value>
-    <comment>Monthly Summary row under Net: income less expenses.</comment>
-  </data>
   <data name="SummaryRowKills" xml:space="preserve">
     <value>Kills</value>
     <comment>Monthly Summary row under Combat: number of kills.</comment>
@@ -2524,10 +2420,6 @@
     <value>Starbases</value>
     <comment>Corp Structures: tick box, show starbases (POS control towers).</comment>
   </data>
-  <data name="CsSummary" xml:space="preserve">
-    <value>{0} structures · {1} starbases · {2} low on fuel · {3} out</value>
-    <comment>Corp Structures: summary above the list. {0} Upwell structures, {1} starbases, {2} running low, {3} out of fuel.</comment>
-  </data>
   <data name="CsLoading" xml:space="preserve">
     <value>Loading…</value>
     <comment>Corp Structures: status while reading.</comment>
@@ -2600,13 +2492,17 @@
     <value>Skyhooks</value>
     <comment>Corp Structures: filter tick box, show skyhooks.</comment>
   </data>
-  <data name="CsSummarySkyhooksOne" xml:space="preserve">
-    <value>{0} skyhook</value>
-    <comment>Corp Structures: added to the summary above the list; {0} skyhooks. Singular form.</comment>
+  <data name="CsHeadLow" xml:space="preserve">
+    <value>Low on fuel</value>
+    <comment>Corp Structures: a figure above the list: how many structures and starbases run out of fuel soon.</comment>
   </data>
-  <data name="CsSummarySkyhooksOther" xml:space="preserve">
-    <value>{0} skyhooks</value>
-    <comment>Corp Structures: added to the summary above the list; {0} skyhooks.</comment>
+  <data name="CsHeadOffFit" xml:space="preserve">
+    <value>Off their fit</value>
+    <comment>Corp Structures: a figure above the list: how many structures do not carry the fit set for their type.</comment>
+  </data>
+  <data name="CsFuelBarTip" xml:space="preserve">
+    <value>The bar is full when the fuel lasts {0} days or more.</value>
+    <comment>Corp Structures: tooltip on the fuel left, which has a bar under it. {0} is 30.</comment>
   </data>
   <data name="CsSkyhook" xml:space="preserve">
     <value>Skyhook</value>
@@ -2688,26 +2584,6 @@
     <value>{0} · {1}</value>
     <comment>Mercenary Dens: a level 0–4, then the amount out of 100: "3 · 72".</comment>
   </data>
-  <data name="DenSummaryOne" xml:space="preserve">
-    <value>{0} den</value>
-    <comment>Mercenary Dens: summary above the list; {0} dens. Singular form.</comment>
-  </data>
-  <data name="DenSummaryOther" xml:space="preserve">
-    <value>{0} dens</value>
-    <comment>Mercenary Dens: summary above the list; {0} dens.</comment>
-  </data>
-  <data name="DenSummaryHigh" xml:space="preserve">
-    <value>{0} at anarchy {1} or above</value>
-    <comment>Mercenary Dens: summary; {0} dens at anarchy level {1} or above.</comment>
-  </data>
-  <data name="DenSummaryOpsOne" xml:space="preserve">
-    <value>{0} operation open</value>
-    <comment>Mercenary Dens: summary; {0} tactical operations open. Singular form.</comment>
-  </data>
-  <data name="DenSummaryOpsOther" xml:space="preserve">
-    <value>{0} operations open</value>
-    <comment>Mercenary Dens: summary; {0} tactical operations open.</comment>
-  </data>
   <data name="DenInfomorphs" xml:space="preserve">
     <value>Infomorphs</value>
     <comment>Mercenary Dens: detail label.</comment>
@@ -2715,6 +2591,22 @@
   <data name="DenInfomorphsRate" xml:space="preserve">
     <value>{0} (+{1} an hour)</value>
     <comment>Mercenary Dens: {0} infomorphs held, {1} gained an hour between the last two readings.</comment>
+  </data>
+  <data name="DenHeadDens" xml:space="preserve">
+    <value>Dens</value>
+    <comment>Mercenary Dens: figure above the list, how many dens there are.</comment>
+  </data>
+  <data name="DenHeadHigh" xml:space="preserve">
+    <value>Anarchy {0} or above</value>
+    <comment>Mercenary Dens: figure above the list, how many dens have reached anarchy level {0}, where the alert is raised.</comment>
+  </data>
+  <data name="DenHeadOperations" xml:space="preserve">
+    <value>Open operations</value>
+    <comment>Mercenary Dens: figure above the list, tactical operations that can be run now, over all dens.</comment>
+  </data>
+  <data name="DenHeadPerHour" xml:space="preserve">
+    <value>+{0} an hour</value>
+    <comment>Mercenary Dens: beside the infomorphs figure, how many are gained an hour over all dens.</comment>
   </data>
   <data name="DenDevelopment" xml:space="preserve">
     <value>Development</value>
@@ -3260,14 +3152,6 @@
     <value>Fit check</value>
     <comment>Corp Structures: list column, the structure against its type's fit.</comment>
   </data>
-  <data name="CsSummaryFit" xml:space="preserve">
-    <value>{0} not matching their fit</value>
-    <comment>Corp Structures: added to the summary above the list; {0} structures that do not carry their fit.</comment>
-  </data>
-  <data name="CsSummaryIskPerDay" xml:space="preserve">
-    <value>fuel {0} ISK a day</value>
-    <comment>Corp Structures: added to the summary above the list; {0} ISK all the listed structures' fuel costs a day. Keep ISK.</comment>
-  </data>
   <data name="CsSectionFitCheck" xml:space="preserve">
     <value>Fit check</value>
     <comment>Corp Structures: detail section, the structure against its type's fit.</comment>
@@ -3508,5 +3392,96 @@
   <data name="CareerSoldierOfFortune" xml:space="preserve">
     <value>Soldier of Fortune</value>
     <comment>Corp Activity, the career a corporation project belongs to, one of the game's four: fights other players.</comment>
+  </data>
+  <data name="TabWallet" xml:space="preserve">
+    <value>WALLET</value>
+    <comment>Tab of Corp Activity: income, expenses, taxes and donations</comment>
+  </data>
+  <data name="WalletShow" xml:space="preserve">
+    <value>Show</value>
+    <comment>In front of the Wallet tab's choices: All income, All expenses, Ratting tax, …</comment>
+  </data>
+  <data name="WalletAllIncome" xml:space="preserve">
+    <value>All income</value>
+  </data>
+  <data name="WalletAllExpenses" xml:space="preserve">
+    <value>All expenses</value>
+  </data>
+  <data name="TipPeriodShared" xml:space="preserve">
+    <value>One period for Wallet, Mining and Killmails</value>
+  </data>
+  <data name="HeadAgainstBefore" xml:space="preserve">
+    <value>{0} on the period before</value>
+    <comment>{0} is ▲ 15% or ▼ 15%</comment>
+  </data>
+  <data name="HeadInMonth" xml:space="preserve">
+    <value>{0} in {1}</value>
+    <comment>Beside this month's figure: what the month before came to. {0} an amount or a count, {1} a month such as 2026-11</comment>
+  </data>
+  <data name="HeadMonth" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="HeadLast24Hours" xml:space="preserve">
+    <value>Last 24 hours</value>
+  </data>
+  <data name="HeadPaidIn" xml:space="preserve">
+    <value>Paid in</value>
+    <comment>Caption over a count: how many players paid the corporation tax or donated</comment>
+  </data>
+  <data name="HeadPaidInTip" xml:space="preserve">
+    <value>Everyone who paid ratting tax or industry tax, or donated, in this period</value>
+  </data>
+  <data name="HeadTopPayer" xml:space="preserve">
+    <value>Paid in most</value>
+    <comment>Caption over a player's name</comment>
+  </data>
+  <data name="HeadMiners" xml:space="preserve">
+    <value>Players mining</value>
+    <comment>Caption over a count</comment>
+  </data>
+  <data name="HeadTopMiner" xml:space="preserve">
+    <value>Top miner</value>
+    <comment>Caption over a player's name</comment>
+  </data>
+  <data name="HeadMostMined" xml:space="preserve">
+    <value>Most valuable ore</value>
+    <comment>Caption over an ore's name: the one whose mined amount was worth most</comment>
+  </data>
+  <data name="HeadActiveProjects" xml:space="preserve">
+    <value>Active projects</value>
+    <comment>Caption over a count</comment>
+  </data>
+  <data name="HeadNearestDone" xml:space="preserve">
+    <value>Closest to done</value>
+    <comment>Caption over the project furthest along</comment>
+  </data>
+  <data name="HeadPaidToCorp" xml:space="preserve">
+    <value>Paid to the corporation</value>
+  </data>
+  <data name="HeadPaidOutToThem" xml:space="preserve">
+    <value>Paid out to them</value>
+    <comment>What corporation projects paid this player</comment>
+  </data>
+  <data name="HeadPaidByMonth" xml:space="preserve">
+    <value>Paid in, last 12 months</value>
+  </data>
+  <data name="HeadProject" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="HeadProjectAsks" xml:space="preserve">
+    <value>What it asks for</value>
+    <comment>Heading over what a corporation project wants delivered, destroyed, …</comment>
+  </data>
+  <data name="HeadProgress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="HeadContributors" xml:space="preserve">
+    <value>Contributors</value>
+  </data>
+  <data name="ColDestroyed" xml:space="preserve">
+    <value>DESTROYED</value>
+  </data>
+  <data name="ColLost" xml:space="preserve">
+    <value>LOST</value>
   </data>
 </root>

@@ -48,19 +48,36 @@ static partial class Use
             var corps = W.Corp.Orders.Select(o => o.OrderId).ToHashSet();
             Check.That(vm.Owner.Label == MarketText.ScopeAllCharsCorps && Open().Count > 0 && Open().All(r => r.Holder.IsPersonal) && !Open().Any(r => corps.Contains(r.OrderId)),
                 $"opens on {vm.Owner.Label}, with a corporation's that isn't personal: {Open().Any(r => corps.Contains(r.OrderId))}");
-            var ownAttention = vm.Attention;
+            static string Said(MarketOrdersViewModel m) => string.Join(" | ", m.Headline.Select(f => $"{f.Caption}: {f.Figure} {f.Detail}"));
+            var own = Said(vm);
             vm.Owner = vm.Owners[0];
-            Check.That(vm.Attention != ownAttention, $"the totals don't follow whose orders are shown: {vm.Attention}");
+            Check.That(Said(vm) != own, $"the totals don't follow whose orders are shown: {own}");
             Check.That(all.IsSubsetOf(Open().Select(r => r.OrderId)) && Open().DistinctBy(r => r.OrderId).Count() == Open().Count, $"{Open().Count} open orders shown, {all.Count} in the game");
 
             Check.That(Row(bid.OrderId) is { State: OrderState.Beaten } b && b.StateText == MarketText.OrderStateOutbid && b.PriceToSet == 98_770_000m && b.PriceToCopy == "98770000",
                 $"the bid that was beaten: {Row(bid.OrderId)?.StateText}, {Row(bid.OrderId)?.PriceToCopy}");
             Check.That(Row(ask.OrderId) is { State: OrderState.Beaten } a && a.StateText == MarketText.OrderStateUndercut && a.PriceToCopy == "0.49",
                 $"the ask that was undercut: {Row(ask.OrderId)?.StateText}, {Row(ask.OrderId)?.PriceToCopy}");
-            Check.That(vm.NeedsAttention && Open()[0].State == OrderState.Beaten, "what needs attention doesn't come first");
+            Check.That(vm.Headline[0].IsWarn && vm.Headline[0].Figure == $"{Open().Count(r => r.Order.NeedsAttention)}" && vm.Headline[1].Figure == $"{Open().Count(r => r.State == OrderState.Beaten)}", $"the figures above the orders: {Said(vm)}");
+            Check.That(Open()[0].State == OrderState.Beaten, "what needs attention doesn't come first");
             Check.That(Row(ask.OrderId) is { BuildCost: cost } made && made.BuildCostText == $"{cost:N2}", $"what the item costs to build: {Row(ask.OrderId)?.BuildCostText}");
             var corp = Row(W.Corp.Orders[0].OrderId);
             Check.That(corp is { Holder.IsCorporation: true, PlacedBy: "Pilot Alpha" }, $"the corporation's order is placed by {corp?.PlacedBy}");
+            Check.That(corp?.OwnerPicture == $"corporations/{corp?.Holder.OwnerId}/logo?size=32" && corp?.PlacedByPicture == $"characters/{corp?.Holder.PlacedById}/portrait?size=32"
+                && Row(ask.OrderId) is { } mine && mine.OwnerPicture == $"characters/{mine.Holder.OwnerId}/portrait?size=32", $"the pictures beside who holds and placed an order: {corp?.OwnerPicture}, {corp?.PlacedByPicture}");
+
+            // The order picked, beside the table: what it is behind, and the best of the book at its station.
+            vm.Selected = Row(ask.OrderId);
+            await Ui.Expect(() => vm.Details is { Groups.Count: > 1 }, "the best orders at the station don't come", 15);
+            Check.That(vm.Details is { } about && about.TypeId == FakeWorld.Part && about.Groups[0].Lines.Any(l => l.Label == MarketText.ColPriceToSet && l.Value == Row(ask.OrderId)!.PriceToSetText)
+                && about.Groups[1].Title == MarketText.DetailBestSells && about.Groups[1].Lines[0].Label == "0.50",
+                $"the details of the ask that was undercut: {string.Join(" | ", vm.Details?.Groups.SelectMany(g => g.Lines).Select(l => $"{l.Label} {l.Value}") ?? [])}");
+            Check.That(Ui.All<RowDetails>(Ui.Main).Any(d => ReferenceEquals(d.DataContext, vm.Details) && d.IsEffectivelyVisible), "the order's details aren't on screen");
+            Check.That(Ui.All<TimeBar>(Ui.Main).Any(b => b.IsEffectivelyVisible && b.Left is >= 0 and <= 100), "no bar shows how long an order has left");
+            await Ui.Settle(300);
+            Ui.Shot(Ui.Main, "market-orders-details");
+            vm.Details!.Close();
+            Check.That(vm.Details is null && vm.Selected is null, "closing the details leaves them");
 
             // Marked personal, its orders come under the first choice too, on rows that were already there.
             await using (var db = await Ui.Db.CreateDbContextAsync())
@@ -106,6 +123,7 @@ static partial class Use
             await Ui.Expect(() => ended.IsSubsetOf(Past().Select(r => r.OrderId)), $"{Past().Count} past orders shown, {ended.Count} in the game", 20);
             vm.Result = vm.Results.First(r => r.Value == OrderOutcome.Filled);
             Check.That(Past().Count > 0 && Past().All(r => r.Order.Outcome == OrderOutcome.Filled), "filtering to filled orders shows others");
+            Check.That(vm.Headline is [{ IsGood: true }, _, { Detail.Length: > 0 }] && vm.Headline[2].Figure == $"{Past().Count}", $"the figures above the past orders: {Said(vm)}");
             await Ui.Settle(300);
             Ui.Shot(Ui.Main, "market-orders-past");
             vm.Result = vm.Results[0];

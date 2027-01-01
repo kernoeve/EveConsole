@@ -192,10 +192,6 @@
     <value>Status</value>
     <comment>Column header in StructureBrowserView.</comment>
   </data>
-  <data name="SelectAStructureAboveNote" xml:space="preserve">
-    <value>Select a structure above to view and edit it.</value>
-    <comment>Note in StructureBrowserView.</comment>
-  </data>
   <data name="LocationId" xml:space="preserve">
     <value>Location ID</value>
     <comment>Text in StructureBrowserView.</comment>
@@ -1327,6 +1323,18 @@
   <data name="StatusStructuresUnknownHidden" xml:space="preserve">
     <value>{0} shown · {1} unknown hidden.</value>
     <comment>Structure Browser status line. {0} is how many structures are shown, {1} how many ESI cannot describe and are hidden.</comment>
+  </data>
+  <data name="StrHeadKnown" xml:space="preserve">
+    <value>Structures</value>
+    <comment>Structure Browser: figure above the list, how many structures ESI describes.</comment>
+  </data>
+  <data name="StrHeadUnknown" xml:space="preserve">
+    <value>Unknown</value>
+    <comment>Structure Browser: figure above the list, how many structures ESI will not describe.</comment>
+  </data>
+  <data name="StrHeadOwners" xml:space="preserve">
+    <value>Owning corporations</value>
+    <comment>Structure Browser: figure above the list, how many corporations own the structures known.</comment>
   </data>
   <data name="StatusResolving" xml:space="preserve">
     <value>Resolving structures via ESI…</value>

@@ -796,6 +796,42 @@
     <value>{0} m³ of exports waiting, worth {1} ISK</value>
     <comment>PI tool summary line, last part. {0} is cubic metres, {1} an ISK amount.</comment>
   </data>
+  <data name="HeadStopped" xml:space="preserve">
+    <value>Extractors stopped</value>
+    <comment>Planetary Industry: a figure above the colonies: how many extractors have stopped.</comment>
+  </data>
+  <data name="HeadHauling" xml:space="preserve">
+    <value>Need hauling</value>
+    <comment>Planetary Industry: a figure above the colonies: how many have their storage full or nearly.</comment>
+  </data>
+  <data name="HeadInputs" xml:space="preserve">
+    <value>Inputs low or out</value>
+    <comment>Planetary Industry: a figure above the colonies: how many factory planets are out of input or soon will be.</comment>
+  </data>
+  <data name="HeadWaiting" xml:space="preserve">
+    <value>Exports waiting</value>
+    <comment>Planetary Industry: a figure above the colonies, and a heading in the panel: what is in storage to be picked up.</comment>
+  </data>
+  <data name="DetailDue" xml:space="preserve">
+    <value>What is due</value>
+    <comment>Planetary Industry: heading in the panel about the colony picked, over when extractors end, storage fills and inputs run out.</comment>
+  </data>
+  <data name="DetailMoney" xml:space="preserve">
+    <value>Money</value>
+    <comment>Planetary Industry: heading in the panel over what the colony earns and costs a day.</comment>
+  </data>
+  <data name="DetailOutput" xml:space="preserve">
+    <value>Output</value>
+    <comment>Planetary Industry: line in the panel: what the colony makes a day, in ISK.</comment>
+  </data>
+  <data name="DetailInput" xml:space="preserve">
+    <value>Inputs</value>
+    <comment>Planetary Industry: line in the panel: what is brought in a day, in ISK.</comment>
+  </data>
+  <data name="DetailCustoms" xml:space="preserve">
+    <value>Import and export charges</value>
+    <comment>Planetary Industry: line in the panel: import and export charges a day, in ISK.</comment>
+  </data>
   <data name="TabVisits" xml:space="preserve">
     <value>Visits</value>
     <comment>PI tool tab: when to log in to look after the colonies, and what to do there.</comment>

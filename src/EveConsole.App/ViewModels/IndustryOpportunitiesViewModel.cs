@@ -90,21 +90,21 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
     public string MinMargin30d
     {
         get => _minMargin30d;
-        set => this.RaiseAndSetIfChanged(ref _minMargin30d, value);
+        set { this.RaiseAndSetIfChanged(ref _minMargin30d, value); this.RaisePropertyChanged(nameof(MoreInUse)); }
     }
 
     private string _minIskVolume = UiState.Get(UiState.IndustryOppsMinIskVol) ?? "";
     public string MinIskVolume
     {
         get => _minIskVolume;
-        set => this.RaiseAndSetIfChanged(ref _minIskVolume, value);
+        set { this.RaiseAndSetIfChanged(ref _minIskVolume, value); this.RaisePropertyChanged(nameof(MoreInUse)); }
     }
 
     private string _minUnitVolume = UiState.Get(UiState.IndustryOppsMinUnitVol) ?? "";
     public string MinUnitVolume
     {
         get => _minUnitVolume;
-        set => this.RaiseAndSetIfChanged(ref _minUnitVolume, value);
+        set { this.RaiseAndSetIfChanged(ref _minUnitVolume, value); this.RaisePropertyChanged(nameof(MoreInUse)); }
     }
 
     /// <summary>
@@ -130,6 +130,7 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         MetaGroups.SelectionChanged += () =>
         {
             UiState.Set(UiState.IndustryOppsMetaGroups, string.Join(",", MetaGroups.SelectedKeys));
+            this.RaisePropertyChanged(nameof(GroupsInUse));
             _ = ApplyDetailAsync();
         };
     }
@@ -145,6 +146,7 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         {
             this.RaiseAndSetIfChanged(ref _bpoOnly, value);
             UiState.SetBool(UiState.IndustryOppsBpoOnly, value);
+            this.RaisePropertyChanged(nameof(MoreInUse));
         }
     }
 
@@ -161,6 +163,7 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
             if (value == _hideDoubtful) return;
             this.RaiseAndSetIfChanged(ref _hideDoubtful, value);
             UiState.SetBool(UiState.IndustryOppsHideDoubts, value);
+            this.RaisePropertyChanged(nameof(MoreInUse));
             if (!_hasRefreshed) return;
             BuildSummary();
             _ = ApplyDetailAsync();
@@ -197,6 +200,19 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
             UiState.SetBool(UiState.IndustryOppsOwnedInvents, value);
         }
     }
+
+    /// <summary>How many of the filters behind "More filters" change what is listed.</summary>
+    public int MoreInUse => new[]
+    {
+        !string.IsNullOrWhiteSpace(MinIskVolume), !string.IsNullOrWhiteSpace(MinUnitVolume), !string.IsNullOrWhiteSpace(MinMargin30d),
+        !BpoOnly, HideDoubtful,
+    }.Count(set => set);
+
+    /// <summary>The same for the Detail tab's own: which kinds of item it lists.</summary>
+    public int GroupsInUse => new[]
+    {
+        !MetaGroups.SelectedKeys.Select(int.Parse).ToHashSet().SetEquals(OppsMetaGroups.Default), ExcludedMarketGroups.Count > 0, IncludedMarketGroups.Count > 0,
+    }.Count(set => set);
 
     // ── Name filter ───────────────────────────────────────────────────────────
 
@@ -317,6 +333,101 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
                 $"{sort.PropertyPath}:{(sort.Direction == ListSortDirection.Ascending ? "asc" : "desc")}");
     }
 
+    // ── The row picked, in either tab ─────────────────────────────────────────
+
+    private readonly MarketDetailsService _market;
+    private readonly AppErrorLogger       _errors;
+    /// <summary>The region of the market priced at, for what sold there; null when it isn't known.</summary>
+    private int? _regionId;
+
+    private IndustryRow? _selectedRow;
+    /// <summary>The row picked in the Detail tab's list.</summary>
+    public IndustryRow? SelectedRow
+    {
+        get => _selectedRow;
+        set
+        {
+            if (value == _selectedRow) return;
+            this.RaiseAndSetIfChanged(ref _selectedRow, value);
+            Show(value);
+        }
+    }
+
+    /// <summary>A row picked in one of the Summary's lists, which have no one selection to bind.</summary>
+    public void PickInSummary(IndustryRow row)
+    {
+        if (row == Picked) return;
+        _selectedRow = null;
+        this.RaisePropertyChanged(nameof(SelectedRow));
+        Show(row);
+    }
+
+    /// <summary>The row the details are of.</summary>
+    public IndustryRow? Picked { get; private set; }
+
+    private RowDetailsViewModel? _details;
+    /// <summary>What is known about the row picked, beside the lists; null with none picked.</summary>
+    public RowDetailsViewModel? Details { get => _details; private set => this.RaiseAndSetIfChanged(ref _details, value); }
+
+    private void Show(IndustryRow? row)
+    {
+        Picked  = row;
+        Details = row is null ? null : new(row.TypeId, row.TypeName, Unpick)
+        {
+            Notes  = row.DoubtTip,
+            Groups = [new(IndustryText.OppsDetailBuilding, BuildLines(row, null))],
+        };
+        if (Details is { } details) _ = ReadDetailsAsync(details, row!);
+    }
+
+    private void Unpick()
+    {
+        _selectedRow = null;
+        this.RaisePropertyChanged(nameof(SelectedRow));
+        Show(null);
+    }
+
+    private static List<RowDetailLine> BuildLines(IndustryRow r, BuildCost? cost)
+    {
+        List<RowDetailLine> lines = [new(IndustryText.ColBuildCost, r.BuildCostDisplay)];
+        // Only while it is what the row was worked out from: costs are worked out again in the background.
+        if (cost is { Bought: false } && Math.Abs((double)cost.TotalCost - r.BuildCost) < 0.01)
+        {
+            lines.Add(new(IndustryText.OppsDetailMaterials, IskText.Exact((double)cost.MaterialCost)));
+            lines.Add(new(IndustryText.OppsDetailJobs,      IskText.Exact((double)cost.JobCost)));
+        }
+        lines.Add(new(IndustryText.ColSellPrice, r.SellPriceDisplay));
+        if (r.Kept < 1) lines.Add(new(MarketText.DetailSellingFees, IskText.Exact(r.SellPrice * (1 - r.Kept))));
+        lines.Add(new(IndustryText.ColProfitUnit,    r.ProfitUnitDisplay, r.ProfitPerUnit >= 0 ? FigureTone.Good : FigureTone.Bad));
+        lines.Add(new(IndustryText.ColMargin,        r.MarginDisplay));
+        lines.Add(new(IndustryText.ColBuildTime,     r.BuildTimeDisplay));
+        lines.Add(new(IndustryText.ColProfitSlotDay, r.ProfitPerSlotDayDisplay));
+        return lines;
+    }
+
+    private async Task ReadDetailsAsync(RowDetailsViewModel details, IndustryRow r)
+    {
+        try
+        {
+            if (await _market.BuildCostAsync(r.TypeId) is { } cost)
+                details.Groups = [new(IndustryText.OppsDetailBuilding, BuildLines(r, cost))];
+            if (_regionId is not { } region) return;
+            var prices = await _market.PricesInAsync(region, r.TypeId, RowDetailsViewModel.ChartDays);
+            List<RowDetailLine> lines = [new(MarketText.DetailUnitsSold, r.UnitVol30dDisplay)];
+            if (r.HasSales30d)
+            {
+                lines.Add(new("ISK", IskText.Short(r.IskVol30d)));
+                lines.Add(new(MarketText.DetailAveragePrice, r.AvgPrice30dDisplay));
+                lines.Add(new(MarketText.DetailAgainstAverage, (r.SellPrice / r.AvgPrice30d - 1).ToString("+0.0%;-0.0%;0.0%")));
+                lines.Add(new(IndustryText.OppsDetailMarginThen, r.Margin30dDisplay, r.Margin30d >= 0 ? FigureTone.Good : FigureTone.Bad));
+                lines.Add(new(IndustryText.OppsDetailProfitThen, r.Profit30dDisplay, r.Profit30d >= 0 ? FigureTone.Good : FigureTone.Bad));
+            }
+            details.Groups = [.. details.Groups, new(string.Format(MarketText.DetailSoldIn, prices.RegionName), lines)];
+            details.ShowPrices(prices.RegionName, prices.Days);
+        }
+        catch (Exception ex) { _errors.Log(nameof(IndustryOpportunitiesViewModel), nameof(ReadDetailsAsync), ex); }
+    }
+
     private string _statusText = IndustryText.OppsStatusStart;
     public string StatusText
     {
@@ -326,6 +437,32 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
 
     private bool _isCalculating;
     public bool IsCalculating { get => _isCalculating; private set => this.RaiseAndSetIfChanged(ref _isCalculating, value); }
+
+    private IReadOnlyList<HeadlineFigure> _headline = [];
+    /// <summary>What the Detail tab's list comes to, above it; empty while there is none.</summary>
+    public IReadOnlyList<HeadlineFigure> Headline
+    {
+        get => _headline;
+        private set { this.RaiseAndSetIfChanged(ref _headline, value); this.RaisePropertyChanged(nameof(HasHeadline)); }
+    }
+    public bool HasHeadline => _headline.Count > 0;
+
+    private static List<HeadlineFigure> HeadlineOf(List<IndustryRow> rows)
+    {
+        if (rows.Count == 0) return [];
+        List<HeadlineFigure> figures =
+        [
+            new(IndustryText.OppsHeadWorth, $"{rows.Count:N0}"),
+            new(IndustryText.OppsHeadMargin, $"{rows.Select(r => r.Margin).Order().ElementAt(rows.Count / 2):P1}") { Tip = IndustryText.TipOppsHeadMargin },
+        ];
+        if (rows.MaxBy(r => r.ProfitPerSlotDay) is { ProfitPerSlotDay: > 0 } fast)
+            figures.Add(new(IndustryText.OppsHeadSlotDay, fast.TypeName) { TypeId = fast.TypeId, Gain = IskText.Short(fast.ProfitPerSlotDay), Tip = IndustryText.TipOppsHeadSlotDay });
+        if (rows.MaxBy(r => r.Profit30d) is { Profit30d: > 0 } month)
+            figures.Add(new(IndustryText.OppsHeadMonth, month.TypeName) { TypeId = month.TypeId, Gain = IskText.Short(month.Profit30d), Tip = IndustryText.TipOppsHeadMonth });
+        if (rows.Count(r => r.HasDoubts) is > 0 and var marked)
+            figures.Add(HeadlineFigure.Marked(marked));
+        return figures;
+    }
 
     // ── Summary: the best of each kind of item ───────────────────────────────
 
@@ -366,10 +503,13 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         var rows = Shown.Where(filter.Keeps).ToList();
         int hidden = HideDoubtful ? _allRows.Count(r => r.HasDoubts && filter.Keeps(r)) : 0;
 
+        var picked = SelectedRow;   // the list lets go of it as it is emptied
         Results.Clear();
         // ResultsView sorts them — by the sort the user left, Profit 30d if none. They come in
         // that default order anyway, so the list reads the same with the sort cleared.
         foreach (var r in rows) Results.Add(r);
+        if (picked is not null) SelectedRow = rows.Contains(picked) ? picked : null;
+        Headline = HeadlineOf(rows);
 
         int noSell = rows.Count(r => !r.HasSellOrders);
         var note   = noSell > 0 ? "  ·  " + string.Format(IndustryText.OppsNoteHistoryPriced, noSell) : "";
@@ -391,8 +531,11 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
 
     // ── Construction ──────────────────────────────────────────────────────────
 
-    public IndustryOpportunitiesViewModel(IndustryOpportunitiesService service, MarketGroupLists groupLists, BatchAddService batchSvc, SellingCosts selling)
+    public IndustryOpportunitiesViewModel(IndustryOpportunitiesService service, MarketGroupLists groupLists, BatchAddService batchSvc, SellingCosts selling,
+                                          MarketDetailsService market, AppErrorLogger errors)
     {
+        _market         = market;
+        _errors         = errors;
         Selling         = new SellingCostsViewModel(selling);
         _groupLists     = groupLists;
         _batchSvc       = batchSvc;
@@ -406,6 +549,8 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         RestoreSort();
         ResultsView.SortDescriptions.CollectionChanged += (_, _) => SaveSort();
         LoadMetaGroups();
+        ExcludedMarketGroups.CollectionChanged += (_, _) => this.RaisePropertyChanged(nameof(GroupsInUse));
+        IncludedMarketGroups.CollectionChanged += (_, _) => this.RaisePropertyChanged(nameof(GroupsInUse));
         RefreshCommand             = ReactiveCommand.CreateFromTask(RefreshAsync);
         AddExcludedGroupCommand    = ReactiveCommand.CreateFromTask(AddExcludedGroupAsync);
         RemoveExcludedGroupCommand = ReactiveCommand.CreateFromTask<ExcludedMarketGroupVm>(RemoveExcludedGroupAsync);
@@ -525,7 +670,9 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         UiState.Set(UiState.IndustryOppsMinMargin,  (MinMargin     ?? "").Trim());
         UiState.Set(UiState.IndustryOppsMinMargin30d, (MinMargin30d ?? "").Trim());
 
+        Unpick();
         Results.Clear();
+        Headline = [];
         SummarySections.Clear();
         StatusText = IndustryText.OppsStatusCalculating;
         IsCalculating = true;
@@ -561,6 +708,7 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
 
             _allRows     = result.Rows;
             _regionName  = result.RegionName;
+            _regionId    = result.RegionId;
             _needsVolume = query.NeedsVolume;
             _hasRefreshed = true;
             PricesRead = string.Join("  ", new[]
